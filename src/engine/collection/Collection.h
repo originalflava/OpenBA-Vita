@@ -270,6 +270,16 @@ struct ArraySpec {
     uint32_t    seedZeroLo, seedZeroHi;
 };
 
+// A row's stride for a typed element: retail's literal on LP64 (asserted, so the x64 row is
+// unchanged), the element's real size on ILP32 (the PS Vita), where an element holding pointers
+// or Strings is smaller and a literal stride puts every element past the first where its typed
+// readers do not look. The unwritten / seed windows above are documentation only (no reader).
+template <class E, uint32_t kRetailStride>
+constexpr uint32_t ElemStride() {
+    static_assert(sizeof(void*) != 8 || sizeof(E) == kRetailStride, "the element is retail's stride on LP64");
+    return static_cast<uint32_t>(sizeof(E));
+}
+
 // ---------------------------------------------------------------------------
 // B.4 (R-CORE) — the element view of a hand-derived row
 // ---------------------------------------------------------------------------

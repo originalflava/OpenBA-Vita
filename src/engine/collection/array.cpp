@@ -1071,7 +1071,7 @@ void DestroyPkgEntryRange(void* ignoredThis, uint8_t* base, int count) {
 // where GetFileName's typed index steps 12 bytes and a literal 0x10 put every entry past the
 // first at the wrong address (the Vita's first LoadPackages died copying such a name).
 const ArraySpec kSpec_PkgEntry = {                // 0x1800298f0  Array<Entry>
-    "Array<IO::PackageFile::Entry>", sizeof(RtIO::PackageFileEntry), 8, &AssignPkgEntry, nullptr,
+    "Array<IO::PackageFile::Entry>", ElemStride<RtIO::PackageFileEntry, 0x10>(), 8, &AssignPkgEntry, nullptr,
     &DestroyPkgEntryRange, true,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,
@@ -1354,11 +1354,19 @@ static void VertexElementInit(Video::VertexLayout::Element* d) {
     d->format     = Video::VertexLayout::Format();
 }
 void InitVertexElement(uint8_t* d) { InitAs<Video::VertexLayout::Element, &VertexElementInit>(d); }
+// ILP32: the range release's DestroySpec steps x64's 0x20, so the elements are released typed
+// (each name's destructor, the same one-reference release) at their real stride.
 void DestroyVertexElement(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_18004fe20(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_18004fe20(ignoredThis, base, count);
+    } else {
+        Video::VertexLayout::Element* const e = reinterpret_cast<Video::VertexLayout::Element*>(base);  // CAST-OK: elem_stride
+        for (int i = 0; i < count; ++i) e[i].~Element();
+    }
 }
 const ArraySpec kSpec_VertexElement = {           // 0x180056240
-    "Array<VertexLayout::Element>", 0x20, 8, &AssignVertexElement, &InitVertexElement,
+    "Array<VertexLayout::Element>", ElemStride<Video::VertexLayout::Element, 0x20>(), 8,
+    &AssignVertexElement, &InitVertexElement,
     &DestroyVertexElement, false,
     /*assign unwritten*/ 0x1c, 0x20,
     /*init   unwritten*/ 0x1c, 0x20,

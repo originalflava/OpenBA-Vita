@@ -1571,7 +1571,8 @@ void* RtColl_ArrayDtorAnim_18001c1e0(void* self) {
     const int32_t n = a->_size;
     uint8_t* p = a->_data;
     if (n > 0) {                                   // TEST EAX,EAX / JLE
-        for (int32_t i = 0; i < n; ++i, p += 0x70) RtGraphics_Animation_Dtor(p);
+        // Retail steps 0x70, x64's sizeof(Graphics::Animation); it is 0x60 at ILP32.
+        for (int32_t i = 0; i < n; ++i, p += sizeof(Graphics::Animation)) RtGraphics_Animation_Dtor(p);
     }
     void* r = ArrayDtorImpl(a);
     return r;

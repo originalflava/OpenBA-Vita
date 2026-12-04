@@ -453,8 +453,10 @@ void ResidenceComponent::AddResident(int family, Object::InternalPtr<CitizenComp
     rec->SetSize(rec->_size + 1, *citizenIBP);   // 0x140003110
     // Re-read count (3110 updated it) and sort the family when it holds >1 member.
     int newCount = rec->_size;
+    // Retail passes width 8 (x64's InternalPtr): the element size, which is 4 at ILP32.
     if (newCount > 1)
-        RtCrt_Qsort_18007f050(rec->_data, static_cast<size_t>(newCount), 8, &RosterCompare_9e20);   // CALL 0x14003ae10
+        RtCrt_Qsort_18007f050(rec->_data, static_cast<size_t>(newCount), sizeof(*rec->_data),
+                              &RosterCompare_9e20);   // CALL 0x14003ae10
 }
 
 // ===== The slots and the state table =====

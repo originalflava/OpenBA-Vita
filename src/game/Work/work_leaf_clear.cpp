@@ -321,7 +321,9 @@ void Map::SortTilesByDistance(GridTileArray* arr, int refCell) const {
             e.distance = dy * dy + dx * dx;
         }
     }
-    RtCrt_Qsort_18007f050(base, static_cast<size_t>(count), 0x10, &WorkLeaf_TileDistCompare);   // JMP 0x14003ae10
+    // Retail passes width 0x10 (x64's GridTile): the record size, which is 0xC at ILP32.
+    RtCrt_Qsort_18007f050(base, static_cast<size_t>(count), sizeof(GridTile),
+                          &WorkLeaf_TileDistCompare);   // JMP 0x14003ae10
 }
 
 // ============================================================

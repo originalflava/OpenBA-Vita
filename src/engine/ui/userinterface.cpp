@@ -130,7 +130,7 @@ namespace {
 using UI::UserInterface;
 
 constexpr size_t kUiSize = sizeof(UserInterface);
-static_assert(kUiSize == 0x128, "layout header and this file must agree");
+RT_PIN_SIZE(kUiSize, 0x128, "layout header and this file must agree");
 
 // ---- Timer::_secondsPerTick, the class static Play reads --------------------
 // (system/Timer.h), read fresh on every call.

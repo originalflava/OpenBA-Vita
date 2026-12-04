@@ -113,9 +113,9 @@ float NegateBySignMask(float v) {
 // The three publish windows are rows of Context::PixelConstantStaging::pixel.
 constexpr uint32_t kPixelRow0 = offsetof(Context, _pixelConstantStaging) +
                                 offsetof(Context::PixelConstantStaging, pixel);
-static_assert(kPixelRow0 + 0 * 0x10 == kPixelShadow,   "shadow   = pixel[0] (+0x248)");
-static_assert(kPixelRow0 + 2 * 0x10 == kPixelColour,   "colour   = pixel[2] (+0x268)");
-static_assert(kPixelRow0 + 3 * 0x10 == kPixelPosition, "position = pixel[3] (+0x278)");
+RT_PIN_LAYOUT(kPixelRow0 + 0 * 0x10 == kPixelShadow,   "shadow   = pixel[0] (+0x248)");
+RT_PIN_LAYOUT(kPixelRow0 + 2 * 0x10 == kPixelColour,   "colour   = pixel[2] (+0x268)");
+RT_PIN_LAYOUT(kPixelRow0 + 3 * 0x10 == kPixelPosition, "position = pixel[3] (+0x278)");
 
 }  // namespace
 

@@ -37,6 +37,10 @@
 #pragma once
 #include <cstdint>
 
+// Included here, outside the extern "C" block below: CompProf_Now's 32-bit ARM arm calls
+// Platform::PerfCounter, which must keep C++ linkage.
+#include "platform_time.h"
+
 class GameUpdateLoop;
 namespace Object { class Base; }
 
@@ -106,7 +110,7 @@ static inline long long CompProf_Now() { return (long long)__rdtsc(); }
 #else
 // 32-bit ARM: the cycle counter (PMCCNTR) is not readable from user mode by default. The
 // performance counter ticks slower, but CompProf's tick rate is calibrated against it anyway.
-#include "platform_time.h"
+// (platform_time.h is included at the top, outside the extern "C" block.)
 static inline long long CompProf_Now() {
     int64_t ticks = 0;
     Platform::PerfCounter(&ticks);

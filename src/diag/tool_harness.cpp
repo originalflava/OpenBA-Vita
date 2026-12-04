@@ -142,6 +142,14 @@ extern "C" ClearAreaComponent* ClearAreaComponent_HarnessFind(ComponentEntity* e
 extern "C" int   ClearAreaComponent_HarnessSweepComp(ClearAreaComponent* realComp);
 extern "C" ComponentEntity* ClearAreaComponent_HarnessOwner(ClearAreaComponent* realComp);
 
+// Defined in the game (buildcomponent_state1.cpp, bridgetool_calcpath.cpp). Declared at file
+// scope: an extern "C" declaration inside the anonymous namespace below gets internal linkage
+// (GCC 15, arm-vita-eabi) and never binds to the definition.
+extern "C" ComponentEntity* g_pConstructionDemoEntity;   // the demo foundation's owner entity
+extern "C" ComponentEntity* g_BridgeLastMaster;
+extern "C" ComponentEntity* g_BridgeLastSegments[32];
+extern "C" int   g_BridgeLastSegmentCount;
+
 namespace {
 
 // RemovalTool field offsets (DragTool base + RemovalTool).
@@ -2304,8 +2312,8 @@ void FireClearHarvest() {
 // The whole rest of the sequence is observed through the DestroySM traces — this only
 // supplies the click.
 
-// The demo foundation's owner entity (starttown.cpp; set alongside g_pConstructionDemoSite).
-extern "C" ComponentEntity* g_pConstructionDemoEntity;
+// The demo foundation's owner entity (starttown.cpp; set alongside g_pConstructionDemoSite),
+// declared at file scope above.
 
 enum UpgradeStage { UP_IDLE = 0, UP_WAIT_BUILT, UP_DIALOG_OPEN, UP_DONE };
 UpgradeStage s_up_stage      = UP_IDLE;
@@ -2738,9 +2746,7 @@ void PickTick(int frameNum) {
     }
 }
 
-extern "C" ComponentEntity* g_BridgeLastMaster;
-extern "C" ComponentEntity* g_BridgeLastSegments[32];
-extern "C" int   g_BridgeLastSegmentCount;
+// g_BridgeLastMaster / g_BridgeLastSegments / g_BridgeLastSegmentCount: declared at file scope above.
 
 enum BridgeStage { BR_IDLE = 0, BR_DRAG, BR_WAIT_BUILT, BR_SELECT_SETTLE, BR_DONE };
 BridgeStage s_br_stage     = BR_IDLE;

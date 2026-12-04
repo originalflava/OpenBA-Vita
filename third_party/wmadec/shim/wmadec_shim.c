@@ -66,6 +66,11 @@ void *av_malloc(size_t size)
         size = 1;                       /* mem.c: av_malloc(0) returns a valid pointer */
 #ifdef _WIN32
     ptr = _aligned_malloc(size, SHIM_ALIGN);
+#elif defined(__vita__)
+    /* VitaSDK's newlib has no posix_memalign; C11 aligned_alloc (newlib, on memalign)
+     * returns memory free() and realloc() accept. The size is rounded up to a multiple
+     * of the alignment, as C11 requires. */
+    ptr = aligned_alloc(SHIM_ALIGN, (size + SHIM_ALIGN - 1) & ~(size_t)(SHIM_ALIGN - 1));
 #else
     if (posix_memalign(&ptr, SHIM_ALIGN, size))
         ptr = NULL;

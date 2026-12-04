@@ -53,11 +53,11 @@ public:
     uint8_t  _pad3C[4];          // +0x3C: padding
 };
 
-static_assert(offsetof(Tutorial, setup) == 0x20, "+0x20");
-static_assert(offsetof(Tutorial, steps) == 0x28, "+0x28");
-static_assert(offsetof(Tutorial, steps) + offsetof(Collection::Array<TutorialStep*>, _size) == 0x30, "+0x30");
-static_assert(offsetof(Tutorial, steps) + offsetof(Collection::Array<TutorialStep*>, _capacity) == 0x34, "+0x34");
-static_assert(offsetof(Tutorial, currentStep) == 0x38, "+0x38");
-static_assert(sizeof(Tutorial) == 0x40, "Tutorial is 0x40 (create 0x140026e50 MemAlloc(0x40))");
-static_assert(offsetof(Tutorial, _pad3C) == 0x3C, "Tutorial::_pad3C");
-static_assert(alignof(Tutorial) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(Tutorial, setup) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(Tutorial, steps) == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(Tutorial, steps) + offsetof(Collection::Array<TutorialStep*>, _size) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(Tutorial, steps) + offsetof(Collection::Array<TutorialStep*>, _capacity) == 0x34, "+0x34");
+RT_PIN_LAYOUT(offsetof(Tutorial, currentStep) == 0x38, "+0x38");
+RT_PIN_SIZE(sizeof(Tutorial), 0x40, "Tutorial is 0x40 (create 0x140026e50 MemAlloc(0x40))");
+RT_PIN_LAYOUT(offsetof(Tutorial, _pad3C) == 0x3C, "Tutorial::_pad3C");
+RT_PIN_LAYOUT(alignof(Tutorial) == 8, "qword-aligned");

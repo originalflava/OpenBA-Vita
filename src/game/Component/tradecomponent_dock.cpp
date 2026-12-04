@@ -196,8 +196,7 @@ TradeResourceNode* AvlNext(TradeResourceNode* n) {
 // binary-compatible with it.
 template <class T>
 struct StackArray { T* base; int32_t count; int32_t cap; };
-static_assert(sizeof(StackArray<ComponentDescription*>) == 0x10,
-              "StackArray must match the engine's array header");
+RT_PIN_SIZE(sizeof(StackArray<ComponentDescription*>), 0x10, "StackArray must match the engine's array header");
 
 template <class T>
 void StackArrayPush(StackArray<T>& a, T value, int align) {

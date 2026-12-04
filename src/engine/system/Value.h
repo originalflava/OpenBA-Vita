@@ -72,8 +72,8 @@ struct Random {
     int32_t  index;
     uint32_t mt[624];
 };
-static_assert(offsetof(Random, mt) == 4, "Random::mt must sit at +0x04");
-static_assert(sizeof(Random) == 2500, "System::Random must be 2500 (0x9c4) bytes");
+RT_PIN_LAYOUT(offsetof(Random, mt) == 4, "Random::mt must sit at +0x04");
+RT_PIN_SIZE(sizeof(Random), 2500, "System::Random must be 2500 (0x9c4) bytes");
 
 // ============================================================
 // System::Time — a tick count at Timer's resolution.
@@ -96,7 +96,7 @@ static_assert(sizeof(Random) == 2500, "System::Random must be 2500 (0x9c4) bytes
 // here so a layout change still fails this header's build.
 // ============================================================
 #include "../global_types.h"   // the one global `struct Time`
-static_assert(sizeof(Time) == 8, "System::Time must be 8 bytes");
+RT_PIN_SIZE(sizeof(Time), 8, "System::Time must be 8 bytes");
 
 // ============================================================
 // System::Color — one packed uint32, byte-addressed B,G,R,A (little-endian,
@@ -111,7 +111,7 @@ static_assert(sizeof(Time) == 8, "System::Time must be 8 bytes");
 struct Color {
     uint32_t value;
 };
-static_assert(sizeof(Color) == 4, "System::Color must be 4 bytes");
+RT_PIN_SIZE(sizeof(Color), 4, "System::Color must be 4 bytes");
 
 // ============================================================================
 // ENDGAME B.3.4b — the REAL `System::Random`, `Time`, `Color` and `DateTime`.
@@ -233,12 +233,12 @@ public:
     uint32_t _mt[624];   // +0x004
 };
 
-static_assert(sizeof(Random) == 2500, "System::Random is 2500 (0x9c4) bytes");
-static_assert(sizeof(Random) == sizeof(::Random), "class and POD interchangeable");
-static_assert(offsetof(Random, _index) == 0x00, "Random::_index @ +0x00");
-static_assert(offsetof(Random, _mt)    == 0x04, "Random::_mt @ +0x04");
-static_assert(offsetof(Random, _index) == offsetof(::Random, index), "alias index");
-static_assert(offsetof(Random, _mt)    == offsetof(::Random, mt),    "alias mt");
+RT_PIN_SIZE(sizeof(Random), 2500, "System::Random is 2500 (0x9c4) bytes");
+RT_PIN_LAYOUT(sizeof(Random) == sizeof(::Random), "class and POD interchangeable");
+RT_PIN_LAYOUT(offsetof(Random, _index) == 0x00, "Random::_index @ +0x00");
+RT_PIN_LAYOUT(offsetof(Random, _mt)    == 0x04, "Random::_mt @ +0x04");
+RT_PIN_LAYOUT(offsetof(Random, _index) == offsetof(::Random, index), "alias index");
+RT_PIN_LAYOUT(offsetof(Random, _mt)    == offsetof(::Random, mt),    "alias mt");
 static_assert(!std::is_polymorphic<Random>::value,
               "System::Random must never acquire a vtable: retail has none");
 static_assert(std::is_standard_layout<Random>::value,
@@ -274,10 +274,10 @@ public:
     int64_t _ticks;   // +0x00
 };
 
-static_assert(sizeof(Time) == 8, "System::Time is 8 bytes");
-static_assert(sizeof(Time) == sizeof(::Time), "class and POD interchangeable");
-static_assert(offsetof(Time, _ticks) == 0x00, "Time::_ticks @ +0x00");
-static_assert(offsetof(Time, _ticks) == offsetof(::Time, ticks), "alias ticks");
+RT_PIN_SIZE(sizeof(Time), 8, "System::Time is 8 bytes");
+RT_PIN_LAYOUT(sizeof(Time) == sizeof(::Time), "class and POD interchangeable");
+RT_PIN_LAYOUT(offsetof(Time, _ticks) == 0x00, "Time::_ticks @ +0x00");
+RT_PIN_LAYOUT(offsetof(Time, _ticks) == offsetof(::Time, ticks), "alias ticks");
 static_assert(!std::is_polymorphic<Time>::value,
               "System::Time must never acquire a vtable: retail has none");
 static_assert(std::is_standard_layout<Time>::value, "reached through a cast");
@@ -308,10 +308,10 @@ constexpr uint32_t kColorBlack   = 0xff000000u;   // opaque black: text drop sha
 constexpr uint32_t kColorGrey    = 0xff808080u;   // opaque 50% grey: list hover, the menu backdrop (DialogLoopT::Draw)
 constexpr uint32_t kColorRgbMask = 0x00ffffffu;   // the RGB bits; the complement is the alpha byte
 
-static_assert(sizeof(Color) == 4, "System::Color is 4 bytes");
-static_assert(sizeof(Color) == sizeof(::Color), "class and POD interchangeable");
-static_assert(offsetof(Color, _value) == 0x00, "Color::_value @ +0x00");
-static_assert(offsetof(Color, _value) == offsetof(::Color, value), "alias value");
+RT_PIN_SIZE(sizeof(Color), 4, "System::Color is 4 bytes");
+RT_PIN_LAYOUT(sizeof(Color) == sizeof(::Color), "class and POD interchangeable");
+RT_PIN_LAYOUT(offsetof(Color, _value) == 0x00, "Color::_value @ +0x00");
+RT_PIN_LAYOUT(offsetof(Color, _value) == offsetof(::Color, value), "alias value");
 static_assert(!std::is_polymorphic<Color>::value,
               "System::Color must never acquire a vtable: retail has none");
 static_assert(std::is_standard_layout<Color>::value, "reached through a cast");
@@ -361,10 +361,10 @@ public:
     uint32_t _highDateTime;   // +0x04  FILETIME::dwHighDateTime
 };
 
-static_assert(sizeof(DateTime) == 8, "System::DateTime is a FILETIME: 8 bytes");
-static_assert(offsetof(DateTime, _lowDateTime)  == 0x00, "FILETIME::dwLowDateTime");
-static_assert(offsetof(DateTime, _highDateTime) == 0x04, "FILETIME::dwHighDateTime");
-static_assert(alignof(DateTime) == 4,
+RT_PIN_SIZE(sizeof(DateTime), 8, "System::DateTime is a FILETIME: 8 bytes");
+RT_PIN_LAYOUT(offsetof(DateTime, _lowDateTime)  == 0x00, "FILETIME::dwLowDateTime");
+RT_PIN_LAYOUT(offsetof(DateTime, _highDateTime) == 0x04, "FILETIME::dwHighDateTime");
+RT_PIN_LAYOUT(alignof(DateTime) == 4,
               "a FILETIME is two DWORDs and is 4-aligned -- NOT an int64. Every "
               "caller passes it by pointer, so this must not drift to 8.");
 static_assert(!std::is_polymorphic<DateTime>::value,

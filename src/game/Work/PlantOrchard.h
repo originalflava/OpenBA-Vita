@@ -72,11 +72,11 @@ public:
                                       //        from OrchardComponent+0x60). NOT the OrchardDescription.
 };
 
-static_assert(sizeof(PlantOrchard) == 0x70, "PlantOrchard is 0x70 (retail create MemAlloc)");
-static_assert(alignof(PlantOrchard) == 8, "PlantOrchard is 8-aligned");
-static_assert(offsetof(PlantOrchard, _cells) == 0x48, "PlantOrchard +0x48");
-static_assert(offsetof(PlantOrchard, _cells) + offsetof(PlantOrchard::CellSet, _count) == 0x50, "PlantOrchard +0x50");
-static_assert(offsetof(PlantOrchard, _claimedSlots) == 0x58, "PlantOrchard +0x58");
-static_assert(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _size) == 0x60, "PlantOrchard +0x60");
-static_assert(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _capacity) == 0x64, "PlantOrchard +0x64");
-static_assert(offsetof(PlantOrchard, _treeType) == 0x68, "PlantOrchard +0x68");
+RT_PIN_SIZE(sizeof(PlantOrchard), 0x70, "PlantOrchard is 0x70 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(PlantOrchard) == 8, "PlantOrchard is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PlantOrchard, _cells) == 0x48, "PlantOrchard +0x48");
+RT_PIN_LAYOUT(offsetof(PlantOrchard, _cells) + offsetof(PlantOrchard::CellSet, _count) == 0x50, "PlantOrchard +0x50");
+RT_PIN_LAYOUT(offsetof(PlantOrchard, _claimedSlots) == 0x58, "PlantOrchard +0x58");
+RT_PIN_LAYOUT(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _size) == 0x60, "PlantOrchard +0x60");
+RT_PIN_LAYOUT(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _capacity) == 0x64, "PlantOrchard +0x64");
+RT_PIN_LAYOUT(offsetof(PlantOrchard, _treeType) == 0x68, "PlantOrchard +0x68");

@@ -24,8 +24,8 @@ struct PathId {
     uint32_t value;   // +0x08 — the packfile id
     uint32_t _pad0c;  // +0x0c — NEVER WRITTEN by the ctor or the wrapper
 };
-static_assert(sizeof(PathId) == 0x10, "the element fills Set::Node's +0x00..+0x0f");
-static_assert(offsetof(PathId, value) == 0x08,
+RT_PIN_SIZE(sizeof(PathId), 0x10, "the element fills Set::Node's +0x00..+0x0f");
+RT_PIN_LAYOUT(offsetof(PathId, value) == 0x08,
               "0x1800278e9 MOV dword ptr [RAX+0x8],ECX");
 
 // B.4 (R-COLL): the node 0x1800278c0 allocates (0x30, align 8) and builds —
@@ -44,15 +44,15 @@ struct PathIdNode {
     int16_t     height;    // +0x2a
     uint32_t    pad2c;     // +0x2c  never written by the ctor
 };
-static_assert(sizeof(PathIdNode) == 0x30, "0x1800278c0 allocates 0x30");
-static_assert(offsetof(PathIdNode, element) == 0x00, "PathIdNode::element @ +0x00");
-static_assert(offsetof(PathIdNode, element) + offsetof(PathId, value) == 0x08, "0x1800aef12 CMP [RBX+0x8],EAX");
-static_assert(offsetof(PathIdNode, parent)  == offsetof(rtsetavl::Node, parent),  "PathIdNode::parent @ +0x10");
-static_assert(offsetof(PathIdNode, left)    == offsetof(rtsetavl::Node, left),    "PathIdNode::left @ +0x18");
-static_assert(offsetof(PathIdNode, right)   == offsetof(rtsetavl::Node, right),   "PathIdNode::right @ +0x20");
-static_assert(offsetof(PathIdNode, balance) == offsetof(rtsetavl::Node, balance), "PathIdNode::balance @ +0x28");
-static_assert(offsetof(PathIdNode, height)  == offsetof(rtsetavl::Node, height),  "PathIdNode::height @ +0x2a");
-static_assert(offsetof(PathIdNode, pad2c)   == 0x2c, "PathIdNode::pad2c @ +0x2c");
+RT_PIN_SIZE(sizeof(PathIdNode), 0x30, "0x1800278c0 allocates 0x30");
+RT_PIN_LAYOUT(offsetof(PathIdNode, element) == 0x00, "PathIdNode::element @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathIdNode, element) + offsetof(PathId, value) == 0x08, "0x1800aef12 CMP [RBX+0x8],EAX");
+RT_PIN_LAYOUT(offsetof(PathIdNode, parent)  == offsetof(rtsetavl::Node, parent),  "PathIdNode::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(PathIdNode, left)    == offsetof(rtsetavl::Node, left),    "PathIdNode::left @ +0x18");
+RT_PIN_LAYOUT(offsetof(PathIdNode, right)   == offsetof(rtsetavl::Node, right),   "PathIdNode::right @ +0x20");
+RT_PIN_LAYOUT(offsetof(PathIdNode, balance) == offsetof(rtsetavl::Node, balance), "PathIdNode::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(PathIdNode, height)  == offsetof(rtsetavl::Node, height),  "PathIdNode::height @ +0x2a");
+RT_PIN_LAYOUT(offsetof(PathIdNode, pad2c)   == 0x2c, "PathIdNode::pad2c @ +0x2c");
 
 // The {root, count} header the insert core takes: set_avl.h's `Set` with the
 // typed node. SetupFileSystem holds it as a stack local ([RBP-0x49] root,
@@ -62,8 +62,8 @@ struct PathIdSet {
     int32_t     count;   // +0x08
     int32_t     pad0c;   // +0x0c
 };
-static_assert(sizeof(PathIdSet) == sizeof(rtsetavl::Set), "PathIdSet is {root, count}");
-static_assert(offsetof(PathIdSet, count) == offsetof(rtsetavl::Set, count), "PathIdSet::count @ +0x08");
+RT_PIN_LAYOUT(sizeof(PathIdSet) == sizeof(rtsetavl::Set), "PathIdSet is {root, count}");
+RT_PIN_LAYOUT(offsetof(PathIdSet, count) == offsetof(rtsetavl::Set, count), "PathIdSet::count @ +0x08");
 
 PathIdNode** Insert(PathIdSet* set, PathIdNode** outSlot, char* const* key,
                     const uint32_t* value);                     // 0x180027380

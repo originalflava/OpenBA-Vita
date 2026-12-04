@@ -46,24 +46,24 @@ struct TerrainSizeRow {
     int32_t basinRadiusMax;      // +0x3C
     int32_t basinRadiusMin;      // +0x40
 };
-static_assert(sizeof(TerrainSizeRow) == 0x44, "TerrainSizeRow stride 0x44");
-static_assert(offsetof(TerrainSizeRow, mapSize) == 0x0, "TerrainSizeRow::mapSize");
-static_assert(offsetof(TerrainSizeRow, riverCount2) == 0x4, "TerrainSizeRow::riverCount2");
-static_assert(offsetof(TerrainSizeRow, riverMinEdge2) == 0x8, "TerrainSizeRow::riverMinEdge2");
-static_assert(offsetof(TerrainSizeRow, riverMaxEdge2) == 0xC, "TerrainSizeRow::riverMaxEdge2");
-static_assert(offsetof(TerrainSizeRow, riverMinEdge1) == 0x14, "TerrainSizeRow::riverMinEdge1");
-static_assert(offsetof(TerrainSizeRow, riverMaxEdge1) == 0x18, "TerrainSizeRow::riverMaxEdge1");
-static_assert(offsetof(TerrainSizeRow, flatAreaConnections) == 0x1C, "TerrainSizeRow::flatAreaConnections");
-static_assert(offsetof(TerrainSizeRow, maxRangeCount) == 0x2C, "TerrainSizeRow::maxRangeCount");
-static_assert(offsetof(TerrainSizeRow, minRangeBand) == 0x30, "TerrainSizeRow::minRangeBand");
-static_assert(offsetof(TerrainSizeRow, maxRangeBand) == 0x34, "TerrainSizeRow::maxRangeBand");
-static_assert(offsetof(TerrainSizeRow, basinRadiusMax) == 0x3C, "TerrainSizeRow::basinRadiusMax");
-static_assert(offsetof(TerrainSizeRow, riverCount1) == 0x10, "TerrainSizeRow +0x10");
-static_assert(offsetof(TerrainSizeRow, secondaryPathCount) == 0x20, "TerrainSizeRow +0x20");
-static_assert(offsetof(TerrainSizeRow, erosionIterations) == 0x24, "TerrainSizeRow +0x24");
-static_assert(offsetof(TerrainSizeRow, minRangeCount) == 0x28, "TerrainSizeRow +0x28");
-static_assert(offsetof(TerrainSizeRow, basinsPerRange) == 0x38, "TerrainSizeRow +0x38");
-static_assert(offsetof(TerrainSizeRow, basinRadiusMin) == 0x40, "TerrainSizeRow +0x40");
+RT_PIN_SIZE(sizeof(TerrainSizeRow), 0x44, "TerrainSizeRow stride 0x44");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, mapSize) == 0x0, "TerrainSizeRow::mapSize");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, riverCount2) == 0x4, "TerrainSizeRow::riverCount2");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, riverMinEdge2) == 0x8, "TerrainSizeRow::riverMinEdge2");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, riverMaxEdge2) == 0xC, "TerrainSizeRow::riverMaxEdge2");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, riverMinEdge1) == 0x14, "TerrainSizeRow::riverMinEdge1");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, riverMaxEdge1) == 0x18, "TerrainSizeRow::riverMaxEdge1");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, flatAreaConnections) == 0x1C, "TerrainSizeRow::flatAreaConnections");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, maxRangeCount) == 0x2C, "TerrainSizeRow::maxRangeCount");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, minRangeBand) == 0x30, "TerrainSizeRow::minRangeBand");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, maxRangeBand) == 0x34, "TerrainSizeRow::maxRangeBand");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, basinRadiusMax) == 0x3C, "TerrainSizeRow::basinRadiusMax");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, riverCount1) == 0x10, "TerrainSizeRow +0x10");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, secondaryPathCount) == 0x20, "TerrainSizeRow +0x20");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, erosionIterations) == 0x24, "TerrainSizeRow +0x24");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, minRangeCount) == 0x28, "TerrainSizeRow +0x28");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, basinsPerRange) == 0x38, "TerrainSizeRow +0x38");
+RT_PIN_LAYOUT(offsetof(TerrainSizeRow, basinRadiusMin) == 0x40, "TerrainSizeRow +0x40");
 
 // One point of a feature polyline (0x1C). e910 / ec50 stamp every point with
 // two radial brushes (0x1400ce910 / 0x1400cec50); the path builder 0x1400cc850
@@ -77,14 +77,14 @@ struct TerrainPathPoint {
     float outerRadius;           // +0x14 (the channel half-width the water mesh reads)
     float outerFalloff;          // +0x18
 };
-static_assert(sizeof(TerrainPathPoint) == 0x1C, "TerrainPathPoint stride 0x1C");
-static_assert(offsetof(TerrainPathPoint, x) == 0x0, "TerrainPathPoint::x");
-static_assert(offsetof(TerrainPathPoint, y) == 0x4, "TerrainPathPoint::y");
-static_assert(offsetof(TerrainPathPoint, innerFalloff) == 0x10, "TerrainPathPoint::innerFalloff");
-static_assert(offsetof(TerrainPathPoint, strength) == 0x08, "TerrainPathPoint +0x08");
-static_assert(offsetof(TerrainPathPoint, innerRadius) == 0x0C, "TerrainPathPoint +0x0C");
-static_assert(offsetof(TerrainPathPoint, outerRadius) == 0x14, "TerrainPathPoint +0x14");
-static_assert(offsetof(TerrainPathPoint, outerFalloff) == 0x18, "TerrainPathPoint +0x18");
+RT_PIN_SIZE(sizeof(TerrainPathPoint), 0x1C, "TerrainPathPoint stride 0x1C");
+RT_PIN_LAYOUT(offsetof(TerrainPathPoint, x) == 0x0, "TerrainPathPoint::x");
+RT_PIN_LAYOUT(offsetof(TerrainPathPoint, y) == 0x4, "TerrainPathPoint::y");
+RT_PIN_LAYOUT(offsetof(TerrainPathPoint, innerFalloff) == 0x10, "TerrainPathPoint::innerFalloff");
+RT_PIN_LAYOUT(offsetof(TerrainPathPoint, strength) == 0x08, "TerrainPathPoint +0x08");
+RT_PIN_LAYOUT(offsetof(TerrainPathPoint, innerRadius) == 0x0C, "TerrainPathPoint +0x0C");
+RT_PIN_LAYOUT(offsetof(TerrainPathPoint, outerRadius) == 0x14, "TerrainPathPoint +0x14");
+RT_PIN_LAYOUT(offsetof(TerrainPathPoint, outerFalloff) == 0x18, "TerrainPathPoint +0x18");
 
 // A radial stamp {x, y, radius} (0xC; grown by 0x1400245d0).
 struct TerrainStamp {
@@ -92,17 +92,17 @@ struct TerrainStamp {
     float y;                     // +0x04
     float radius;                // +0x08
 };
-static_assert(sizeof(TerrainStamp) == 0x0C && alignof(TerrainStamp) == 4, "TerrainStamp stride 0xC");
-static_assert(offsetof(TerrainStamp, x) == 0x0, "TerrainStamp::x");
-static_assert(offsetof(TerrainStamp, y) == 0x4, "TerrainStamp::y");
-static_assert(offsetof(TerrainStamp, radius) == 0x8, "TerrainStamp::radius");
+RT_PIN_LAYOUT(sizeof(TerrainStamp) == 0x0C && alignof(TerrainStamp) == 4, "TerrainStamp stride 0xC");
+RT_PIN_LAYOUT(offsetof(TerrainStamp, x) == 0x0, "TerrainStamp::x");
+RT_PIN_LAYOUT(offsetof(TerrainStamp, y) == 0x4, "TerrainStamp::y");
+RT_PIN_LAYOUT(offsetof(TerrainStamp, radius) == 0x8, "TerrainStamp::radius");
 
 // The polyline list's row (worldgen_f390_coastline.cpp): append 0x140024460 deep-
 // copies each path (0x140024ac0), the destructor 0x1400175d0 frees every path.
 extern const rtcoll::ArraySpec kSpec_WgPathVec;
 using TerrainPathList = Collection::Array<RawArray<TerrainPathPoint>, Collection::DefaultAllocator,
                                           Collection::ExplicitSpec<&kSpec_WgPathVec>>;
-static_assert(sizeof(TerrainPathList) == 0x10, "Array header 0x10");
+RT_PIN_SIZE(sizeof(TerrainPathList), 0x10, "Array header 0x10");
 
 struct TerrainHeightfield {
     int32_t gridSize;                      // +0x00 2 * sizeRow->mapSize (f390)
@@ -117,17 +117,17 @@ struct TerrainHeightfield {
     TerrainGenerator* generator;           // +0xA20
     TerrainSizeRow*   sizeRow;             // +0xA28 generator->sizeRows + sizeIndex
 };
-static_assert(offsetof(TerrainHeightfield, heightmap) == 0x08, "TerrainHeightfield +0x08");
-static_assert(offsetof(TerrainHeightfield, paths) == 0x18, "TerrainHeightfield +0x18");
-static_assert(offsetof(TerrainHeightfield, riverPoints) == 0x28, "TerrainHeightfield +0x28");
-static_assert(offsetof(TerrainHeightfield, basinStamps) == 0x38, "TerrainHeightfield +0x38");
-static_assert(offsetof(TerrainHeightfield, waterFeatures) == 0x48, "TerrainHeightfield +0x48");
-static_assert(offsetof(TerrainHeightfield, random) == 0x58, "TerrainHeightfield +0x58");
-static_assert(offsetof(TerrainHeightfield, generator) == 0xA20, "TerrainHeightfield +0xA20");
-static_assert(offsetof(TerrainHeightfield, sizeRow) == 0xA28, "TerrainHeightfield +0xA28");
-static_assert(sizeof(TerrainHeightfield) == 0xA30, "b0230's stack record is 0xA30");
-static_assert(offsetof(TerrainHeightfield, gridSize) == 0x0, "TerrainHeightfield::gridSize");
-static_assert(offsetof(TerrainHeightfield, _pad04) == 0x4, "TerrainHeightfield::_pad04");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, heightmap) == 0x08, "TerrainHeightfield +0x08");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, paths) == 0x18, "TerrainHeightfield +0x18");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, riverPoints) == 0x28, "TerrainHeightfield +0x28");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, basinStamps) == 0x38, "TerrainHeightfield +0x38");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, waterFeatures) == 0x48, "TerrainHeightfield +0x48");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, random) == 0x58, "TerrainHeightfield +0x58");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, generator) == 0xA20, "TerrainHeightfield +0xA20");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, sizeRow) == 0xA28, "TerrainHeightfield +0xA28");
+RT_PIN_SIZE(sizeof(TerrainHeightfield), 0xA30, "b0230's stack record is 0xA30");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, gridSize) == 0x0, "TerrainHeightfield::gridSize");
+RT_PIN_LAYOUT(offsetof(TerrainHeightfield, _pad04) == 0x4, "TerrainHeightfield::_pad04");
 
 // The f390 height-pipeline stages (worldgen_f390_*.cpp), each on the heightfield.
 void wg_f390_coastline(TerrainHeightfield* hf);   // 0x1400cd090 coastline ring -> paths

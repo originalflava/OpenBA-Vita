@@ -59,16 +59,16 @@ public:
     uint8_t _pad44[4];                          // +0x44 never written by the ctor
 };
 
-static_assert(sizeof(CreateRemovalDescription) == 0x48, "CreateRemovalDescription is 0x48 (create 0x140032b70 MemAlloc(0x48))");
-static_assert(offsetof(CreateRemovalDescription, _pad21) == 0x21, "CreateRemovalDescription::_pad21");
-static_assert(offsetof(CreateRemovalDescription, _pad44) == 0x44, "CreateRemovalDescription::_pad44");
-static_assert(alignof(CreateRemovalDescription) == 8, "CreateRemovalDescription alignment");
-static_assert(offsetof(CreateRemovalDescription, _removeResources) == 0x20, "CreateRemovalDescription::_removeResources @ +0x20");
-static_assert(offsetof(CreateRemovalDescription, _removeTypes) == 0x28, "CreateRemovalDescription::_removeTypes @ +0x28");
-static_assert(offsetof(CreateRemovalDescription, _removeTypes) + offsetof(CreateRemovalDescription::RefList, _size) == 0x30, "CreateRemovalDescription::_removeTypes count @ +0x30");
-static_assert(offsetof(CreateRemovalDescription, _removeTypes) + offsetof(CreateRemovalDescription::RefList, _capacity) == 0x34, "CreateRemovalDescription::_removeTypes capacity @ +0x34");
-static_assert(offsetof(CreateRemovalDescription, _remover) == 0x38, "CreateRemovalDescription::_remover @ +0x38");
-static_assert(offsetof(CreateRemovalDescription, _removeRoads) == 0x40, "CreateRemovalDescription::_removeRoads @ +0x40");
-static_assert(offsetof(CreateRemovalDescription, _removeBuildings) == 0x41, "CreateRemovalDescription::_removeBuildings @ +0x41");
-static_assert(offsetof(CreateRemovalDescription, _cancelClear) == 0x42, "CreateRemovalDescription::_cancelClear @ +0x42");
-static_assert(offsetof(CreateRemovalDescription, _increasePriority) == 0x43, "CreateRemovalDescription::_increasePriority @ +0x43");
+RT_PIN_SIZE(sizeof(CreateRemovalDescription), 0x48, "CreateRemovalDescription is 0x48 (create 0x140032b70 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _pad21) == 0x21, "CreateRemovalDescription::_pad21");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _pad44) == 0x44, "CreateRemovalDescription::_pad44");
+RT_PIN_LAYOUT(alignof(CreateRemovalDescription) == 8, "CreateRemovalDescription alignment");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _removeResources) == 0x20, "CreateRemovalDescription::_removeResources @ +0x20");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _removeTypes) == 0x28, "CreateRemovalDescription::_removeTypes @ +0x28");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _removeTypes) + offsetof(CreateRemovalDescription::RefList, _size) == 0x30, "CreateRemovalDescription::_removeTypes count @ +0x30");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _removeTypes) + offsetof(CreateRemovalDescription::RefList, _capacity) == 0x34, "CreateRemovalDescription::_removeTypes capacity @ +0x34");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _remover) == 0x38, "CreateRemovalDescription::_remover @ +0x38");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _removeRoads) == 0x40, "CreateRemovalDescription::_removeRoads @ +0x40");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _removeBuildings) == 0x41, "CreateRemovalDescription::_removeBuildings @ +0x41");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _cancelClear) == 0x42, "CreateRemovalDescription::_cancelClear @ +0x42");
+RT_PIN_LAYOUT(offsetof(CreateRemovalDescription, _increasePriority) == 0x43, "CreateRemovalDescription::_increasePriority @ +0x43");

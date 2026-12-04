@@ -420,69 +420,67 @@ public:
     const ElementDescription* _description; // +0xb8  ExternalPtr<UI::ElementDescription>; CreateInstance 0x180115ad0 stores its const `this` (B4 H4)
 };
 
-static_assert(sizeof(Element) == 0xC0,
-              "UI::Element is 0xC0 bytes (MOV EDX,0xc0 in its slot-0 vector "
+RT_PIN_SIZE(sizeof(Element), 0xC0, "UI::Element is 0xC0 bytes (MOV EDX,0xc0 in its slot-0 vector "
               "deleting destructor 0x180035c10)");
-static_assert(offsetof(Element, _pad7c) == 0x7C, "Element::_pad7c");
-static_assert(offsetof(Element, _pad8c) == 0x8C, "Element::_pad8c");
-static_assert(alignof(Element) == 8, "UI::Element aligns to 8 (the vptr)");
-static_assert(sizeof(Element::UpdateState) == 0x30,
-              "UpdateState is 0x30 (operator= 0x180035880 copies six qwords)");
-static_assert(offsetof(Element::UpdateState, dragActive) == 0x0, "UpdateState::dragActive");
-static_assert(offsetof(Element::UpdateState, buttonPressed) == 0x1, "UpdateState::buttonPressed");
-static_assert(offsetof(Element::UpdateState, middlePressed) == 0x2, "UpdateState::middlePressed");
-static_assert(offsetof(Element::UpdateState, rightPressed) == 0x3, "UpdateState::rightPressed");
-static_assert(offsetof(Element::UpdateState, leftReleased) == 0x4, "UpdateState::leftReleased");
-static_assert(offsetof(Element::UpdateState, middleReleased) == 0x5, "UpdateState::middleReleased");
-static_assert(offsetof(Element::UpdateState, rightReleased) == 0x6, "UpdateState::rightReleased");
-static_assert(offsetof(Element::UpdateState, middleDown) == 0x9, "UpdateState::middleDown");
-static_assert(offsetof(Element::UpdateState, pad0a) == 0xA, "UpdateState::pad0a");
-static_assert(offsetof(Element::UpdateState, pad21) == 0x21, "UpdateState::pad21");
-static_assert(alignof(Element::UpdateState) == 8, "UpdateState aligns to 8");
+RT_PIN_LAYOUT(offsetof(Element, _pad7c) == 0x7C, "Element::_pad7c");
+RT_PIN_LAYOUT(offsetof(Element, _pad8c) == 0x8C, "Element::_pad8c");
+RT_PIN_LAYOUT(alignof(Element) == 8, "UI::Element aligns to 8 (the vptr)");
+RT_PIN_SIZE(sizeof(Element::UpdateState), 0x30, "UpdateState is 0x30 (operator= 0x180035880 copies six qwords)");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, dragActive) == 0x0, "UpdateState::dragActive");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, buttonPressed) == 0x1, "UpdateState::buttonPressed");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, middlePressed) == 0x2, "UpdateState::middlePressed");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, rightPressed) == 0x3, "UpdateState::rightPressed");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, leftReleased) == 0x4, "UpdateState::leftReleased");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, middleReleased) == 0x5, "UpdateState::middleReleased");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, rightReleased) == 0x6, "UpdateState::rightReleased");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, middleDown) == 0x9, "UpdateState::middleDown");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, pad0a) == 0xA, "UpdateState::pad0a");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, pad21) == 0x21, "UpdateState::pad21");
+RT_PIN_LAYOUT(alignof(Element::UpdateState) == 8, "UpdateState aligns to 8");
 static_assert(std::is_trivially_copyable<Element::UpdateState>::value,
               "operator= 0x180035880 is a plain six-qword copy");
-static_assert(offsetof(Element::UpdateState, leftDown)      == 0x07, "");
-static_assert(offsetof(Element::UpdateState, rightDown)           == 0x08, "");
-static_assert(offsetof(Element::UpdateState, dragDx)        == 0x0c, "");
-static_assert(offsetof(Element::UpdateState, dragDy)        == 0x10, "");
-static_assert(offsetof(Element::UpdateState, wheel)         == 0x14, "");
-static_assert(offsetof(Element::UpdateState, mouseX)        == 0x18, "");
-static_assert(offsetof(Element::UpdateState, mouseY)        == 0x1c, "");
-static_assert(offsetof(Element::UpdateState, mouseCaptured) == 0x20, "");
-static_assert(offsetof(Element::UpdateState, config)        == 0x28, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, leftDown)      == 0x07, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, rightDown)           == 0x08, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, dragDx)        == 0x0c, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, dragDy)        == 0x10, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, wheel)         == 0x14, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, mouseX)        == 0x18, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, mouseY)        == 0x1c, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, mouseCaptured) == 0x20, "");
+RT_PIN_LAYOUT(offsetof(Element::UpdateState, config)        == 0x28, "");
 
 // The retail offsets, measured on the class (the Wave 7 set, unchanged).
-static_assert(offsetof(Element, _factoryIndex)     == 0x08, "Internal::_factoryIndex (POD _handleIndex)");
-static_assert(offsetof(Element, _generation)       == 0x0c, "Internal::_generation (POD _handleId)");
-static_assert(offsetof(Element, _name)             == 0x10, "");
-static_assert(offsetof(Element, _leftPad)          == 0x18, "");
-static_assert(offsetof(Element, _rightPad)         == 0x1c, "");
-static_assert(offsetof(Element, _topPad)           == 0x20, "");
-static_assert(offsetof(Element, _bottomPad)        == 0x24, "");
-static_assert(offsetof(Element, _minWidth)         == 0x28, "");
-static_assert(offsetof(Element, _minHeight)        == 0x2c, "");
-static_assert(offsetof(Element, _alignment)        == 0x30, "");
-static_assert(offsetof(Element, _flags)            == 0x34, "");
-static_assert(offsetof(Element, _color)            == 0x38, "");
-static_assert(offsetof(Element, _mouseCursorIndex) == 0x3c, "");
-static_assert(offsetof(Element, _toolTipDialog)    == 0x40, "");
-static_assert(offsetof(Element, _toolTip)          == 0x48, "");
-static_assert(offsetof(Element, _toolTipString)    == 0x58, "");
-static_assert(offsetof(Element, _layoutWidth)      == 0x60, "");
-static_assert(offsetof(Element, _layoutHeight)     == 0x64, "");
-static_assert(offsetof(Element, _layoutLeft)       == 0x68, "");
-static_assert(offsetof(Element, _layoutTop)        == 0x6c, "");
-static_assert(offsetof(Element, _layoutRight)      == 0x70, "");
-static_assert(offsetof(Element, _layoutBottom)     == 0x74, "");
-static_assert(offsetof(Element, _unreadIndex)        == 0x78, "");
-static_assert(offsetof(Element, _userData)         == 0x80, "");
-static_assert(offsetof(Element, _elementId)        == 0x88, "");
-static_assert(offsetof(Element, _dialogParent)     == 0x90, "");
-static_assert(offsetof(Element, _parent)           == 0x98, "");
-static_assert(offsetof(Element, _children)         == 0xa0, "");
-static_assert(offsetof(Element, _border)           == 0xb0, "");
-static_assert(offsetof(Element, _description)      == 0xb8, "");
-static_assert(offsetof(Element, _name) == sizeof(Object::Internal),
+RT_PIN_LAYOUT(offsetof(Element, _factoryIndex)     == 0x08, "Internal::_factoryIndex (POD _handleIndex)");
+RT_PIN_LAYOUT(offsetof(Element, _generation)       == 0x0c, "Internal::_generation (POD _handleId)");
+RT_PIN_LAYOUT(offsetof(Element, _name)             == 0x10, "");
+RT_PIN_LAYOUT(offsetof(Element, _leftPad)          == 0x18, "");
+RT_PIN_LAYOUT(offsetof(Element, _rightPad)         == 0x1c, "");
+RT_PIN_LAYOUT(offsetof(Element, _topPad)           == 0x20, "");
+RT_PIN_LAYOUT(offsetof(Element, _bottomPad)        == 0x24, "");
+RT_PIN_LAYOUT(offsetof(Element, _minWidth)         == 0x28, "");
+RT_PIN_LAYOUT(offsetof(Element, _minHeight)        == 0x2c, "");
+RT_PIN_LAYOUT(offsetof(Element, _alignment)        == 0x30, "");
+RT_PIN_LAYOUT(offsetof(Element, _flags)            == 0x34, "");
+RT_PIN_LAYOUT(offsetof(Element, _color)            == 0x38, "");
+RT_PIN_LAYOUT(offsetof(Element, _mouseCursorIndex) == 0x3c, "");
+RT_PIN_LAYOUT(offsetof(Element, _toolTipDialog)    == 0x40, "");
+RT_PIN_LAYOUT(offsetof(Element, _toolTip)          == 0x48, "");
+RT_PIN_LAYOUT(offsetof(Element, _toolTipString)    == 0x58, "");
+RT_PIN_LAYOUT(offsetof(Element, _layoutWidth)      == 0x60, "");
+RT_PIN_LAYOUT(offsetof(Element, _layoutHeight)     == 0x64, "");
+RT_PIN_LAYOUT(offsetof(Element, _layoutLeft)       == 0x68, "");
+RT_PIN_LAYOUT(offsetof(Element, _layoutTop)        == 0x6c, "");
+RT_PIN_LAYOUT(offsetof(Element, _layoutRight)      == 0x70, "");
+RT_PIN_LAYOUT(offsetof(Element, _layoutBottom)     == 0x74, "");
+RT_PIN_LAYOUT(offsetof(Element, _unreadIndex)        == 0x78, "");
+RT_PIN_LAYOUT(offsetof(Element, _userData)         == 0x80, "");
+RT_PIN_LAYOUT(offsetof(Element, _elementId)        == 0x88, "");
+RT_PIN_LAYOUT(offsetof(Element, _dialogParent)     == 0x90, "");
+RT_PIN_LAYOUT(offsetof(Element, _parent)           == 0x98, "");
+RT_PIN_LAYOUT(offsetof(Element, _children)         == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(Element, _border)           == 0xb0, "");
+RT_PIN_LAYOUT(offsetof(Element, _description)      == 0xb8, "");
+RT_PIN_LAYOUT(offsetof(Element, _name) == sizeof(Object::Internal),
               "Element's own fields begin at the end of the Object::Internal base");
 
 } // namespace UI

@@ -100,16 +100,16 @@ private:
     void     EvictAndUnregister();   // the body shared by [7] 0x14012a0e0 and 0x140129920
 };
 
-static_assert(sizeof(ResidenceComponent) == 0x60, "ResidenceComponent is 0x60 (create 0x140037440)");
-static_assert(alignof(ResidenceComponent) == 8, "ResidenceComponent alignment");
-static_assert(offsetof(ResidenceComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(ResidenceComponent), 0x60, "ResidenceComponent is 0x60 (create 0x140037440)");
+RT_PIN_LAYOUT(alignof(ResidenceComponent) == 8, "ResidenceComponent alignment");
+RT_PIN_LAYOUT(offsetof(ResidenceComponent, _controller) == 0x28,
               "ResidenceComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(ResidenceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(ResidenceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14012a2a0)");
-static_assert(offsetof(ResidenceComponent, heatRemaining) == 0x48, "ResidenceComponent +0x48");
-static_assert(offsetof(ResidenceComponent, residentSlots) == 0x50, "ResidenceComponent +0x50");
-static_assert(offsetof(ResidenceComponent, residentSlots) + offsetof(ResidenceComponent::FamilyArray, _size) == 0x58, "ResidenceComponent +0x58");
-static_assert(offsetof(ResidenceComponent, residentSlots) + offsetof(ResidenceComponent::FamilyArray, _capacity) == 0x5C, "ResidenceComponent +0x5c (SetSize 0x140037ad0)");
-static_assert(sizeof(ResidenceComponent::Family) == 0x10, "a family is 0x10 bytes (0x140037ad0 stride)");
-static_assert(offsetof(ResidenceComponent::Family, _size) == 0x08, "family count +0x08 (0x14012a53c)");
-static_assert(offsetof(ResidenceComponent::Family, _capacity) == 0x0C, "family capacity +0x0C (0x140007960)");
+RT_PIN_LAYOUT(offsetof(ResidenceComponent, heatRemaining) == 0x48, "ResidenceComponent +0x48");
+RT_PIN_LAYOUT(offsetof(ResidenceComponent, residentSlots) == 0x50, "ResidenceComponent +0x50");
+RT_PIN_LAYOUT(offsetof(ResidenceComponent, residentSlots) + offsetof(ResidenceComponent::FamilyArray, _size) == 0x58, "ResidenceComponent +0x58");
+RT_PIN_LAYOUT(offsetof(ResidenceComponent, residentSlots) + offsetof(ResidenceComponent::FamilyArray, _capacity) == 0x5C, "ResidenceComponent +0x5c (SetSize 0x140037ad0)");
+RT_PIN_SIZE(sizeof(ResidenceComponent::Family), 0x10, "a family is 0x10 bytes (0x140037ad0 stride)");
+RT_PIN_LAYOUT(offsetof(ResidenceComponent::Family, _size) == 0x08, "family count +0x08 (0x14012a53c)");
+RT_PIN_LAYOUT(offsetof(ResidenceComponent::Family, _capacity) == 0x0C, "family capacity +0x0C (0x140007960)");

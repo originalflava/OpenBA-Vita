@@ -249,16 +249,16 @@ static const float kSlopeScaledBiasScale = 4096.0f;      // MULSS @ 0x18000387d
 // The D3D11 desc structs must be exactly the shapes the original hard-codes.
 // The blend-desc size in particular is load-bearing: the original memsets
 // 0x108 bytes at 0x180003821 (`mov r8d, 0x108`).
-static_assert(sizeof(D3D11_BLEND_DESC)         == 0x108, "D3D11_BLEND_DESC (memset 0x108 @ 0x180003821)");
-static_assert(sizeof(D3D11_RASTERIZER_DESC)    == 0x28,  "D3D11_RASTERIZER_DESC");
-static_assert(sizeof(D3D11_DEPTH_STENCIL_DESC) == 0x34,  "D3D11_DEPTH_STENCIL_DESC");
-static_assert(offsetof(D3D11_BLEND_DESC, RenderTarget)              == 0x08, "BLEND_DESC::RenderTarget");
-static_assert(offsetof(D3D11_DEPTH_STENCIL_DESC, StencilReadMask)   == 0x10, "DS_DESC::StencilReadMask");
-static_assert(offsetof(D3D11_DEPTH_STENCIL_DESC, FrontFace)         == 0x14, "DS_DESC::FrontFace");
-static_assert(offsetof(D3D11_DEPTH_STENCIL_DESC, BackFace)          == 0x24, "DS_DESC::BackFace");
-static_assert(offsetof(D3D11_RASTERIZER_DESC, DepthBias)            == 0x0c, "RS_DESC::DepthBias");
-static_assert(offsetof(D3D11_RASTERIZER_DESC, SlopeScaledDepthBias) == 0x14, "RS_DESC::SlopeScaledDepthBias");
-static_assert(offsetof(D3D11_RASTERIZER_DESC, MultisampleEnable)    == 0x20, "RS_DESC::MultisampleEnable");
+RT_PIN_SIZE(sizeof(D3D11_BLEND_DESC), 0x108, "D3D11_BLEND_DESC (memset 0x108 @ 0x180003821)");
+RT_PIN_SIZE(sizeof(D3D11_RASTERIZER_DESC), 0x28, "D3D11_RASTERIZER_DESC");
+RT_PIN_SIZE(sizeof(D3D11_DEPTH_STENCIL_DESC), 0x34, "D3D11_DEPTH_STENCIL_DESC");
+RT_PIN_LAYOUT(offsetof(D3D11_BLEND_DESC, RenderTarget)              == 0x08, "BLEND_DESC::RenderTarget");
+RT_PIN_LAYOUT(offsetof(D3D11_DEPTH_STENCIL_DESC, StencilReadMask)   == 0x10, "DS_DESC::StencilReadMask");
+RT_PIN_LAYOUT(offsetof(D3D11_DEPTH_STENCIL_DESC, FrontFace)         == 0x14, "DS_DESC::FrontFace");
+RT_PIN_LAYOUT(offsetof(D3D11_DEPTH_STENCIL_DESC, BackFace)          == 0x24, "DS_DESC::BackFace");
+RT_PIN_LAYOUT(offsetof(D3D11_RASTERIZER_DESC, DepthBias)            == 0x0c, "RS_DESC::DepthBias");
+RT_PIN_LAYOUT(offsetof(D3D11_RASTERIZER_DESC, SlopeScaledDepthBias) == 0x14, "RS_DESC::SlopeScaledDepthBias");
+RT_PIN_LAYOUT(offsetof(D3D11_RASTERIZER_DESC, MultisampleEnable)    == 0x20, "RS_DESC::MultisampleEnable");
 
 // ============================================================================
 // Runtime-side dependencies — DIRECT REFERENCES (ENDGAME B.3R, block DX)

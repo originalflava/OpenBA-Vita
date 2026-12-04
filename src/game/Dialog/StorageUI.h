@@ -29,10 +29,10 @@ struct StorageUIRow {
     UI::NumberElement* numberCount;    // +0x08 "numberCount": the amount stored
     UI::Element*       cell;           // +0x10 the table cell (InternalPtr<Element>)
 };
-static_assert(sizeof(StorageUIRow) == 0x18, "StorageUI row stride 0x18 (0x1400b8820)");
-static_assert(offsetof(StorageUIRow, labelStorage) == 0x0, "StorageUIRow::labelStorage");
-static_assert(offsetof(StorageUIRow, numberCount) == 0x08, "StorageUIRow::numberCount @ +0x08");
-static_assert(offsetof(StorageUIRow, cell) == 0x10, "StorageUIRow::cell @ +0x10");
+RT_PIN_SIZE(sizeof(StorageUIRow), 0x18, "StorageUI row stride 0x18 (0x1400b8820)");
+RT_PIN_LAYOUT(offsetof(StorageUIRow, labelStorage) == 0x0, "StorageUIRow::labelStorage");
+RT_PIN_LAYOUT(offsetof(StorageUIRow, numberCount) == 0x08, "StorageUIRow::numberCount @ +0x08");
+RT_PIN_LAYOUT(offsetof(StorageUIRow, cell) == 0x10, "StorageUIRow::cell @ +0x10");
 
 class StorageUI final : public UI::DialogController {
     DECLARE_EXE_TYPE(StorageUI)
@@ -60,6 +60,6 @@ public:
     Collection::Array<StorageUIRow> rows;
 };
 
-static_assert(offsetof(StorageUI, rows) == 0x30, "StorageUI::rows @ +0x30 (0x1400b8820)");
-static_assert(sizeof(StorageUI) == 0x40, "StorageUI is 0x40 (create 0x140021330 MemAlloc(0x40))");
-static_assert(alignof(StorageUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(StorageUI, rows) == 0x30, "StorageUI::rows @ +0x30 (0x1400b8820)");
+RT_PIN_SIZE(sizeof(StorageUI), 0x40, "StorageUI is 0x40 (create 0x140021330 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(StorageUI) == 8, "qword-aligned (the vptr)");

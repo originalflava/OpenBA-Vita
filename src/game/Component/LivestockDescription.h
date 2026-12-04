@@ -43,8 +43,8 @@ public:
     float _productionInterval;                  // +0x2c x 300 s per production credit (LivestockComponent::Update)
 };
 
-static_assert(sizeof(LivestockDescription) == 0x30, "LivestockDescription is 0x30 (create 0x1400354e0 MemAlloc(0x30))");
-static_assert(alignof(LivestockDescription) == 8, "LivestockDescription alignment");
-static_assert(offsetof(LivestockDescription, _byproduct) == 0x20, "LivestockDescription::_byproduct @ +0x20");
-static_assert(offsetof(LivestockDescription, _type) == 0x28, "LivestockDescription::_type @ +0x28");
-static_assert(offsetof(LivestockDescription, _productionInterval) == 0x2c, "LivestockDescription::_productionInterval @ +0x2c");
+RT_PIN_SIZE(sizeof(LivestockDescription), 0x30, "LivestockDescription is 0x30 (create 0x1400354e0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(LivestockDescription) == 8, "LivestockDescription alignment");
+RT_PIN_LAYOUT(offsetof(LivestockDescription, _byproduct) == 0x20, "LivestockDescription::_byproduct @ +0x20");
+RT_PIN_LAYOUT(offsetof(LivestockDescription, _type) == 0x28, "LivestockDescription::_type @ +0x28");
+RT_PIN_LAYOUT(offsetof(LivestockDescription, _productionInterval) == 0x2c, "LivestockDescription::_productionInterval @ +0x2c");

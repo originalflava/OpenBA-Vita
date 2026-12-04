@@ -139,16 +139,15 @@ public:
     EntryArray _entries;    // +0x20  data, +0x28 size (GetCount), +0x2C capacity
 };
 
-static_assert(sizeof(StringTable::TextEntry) == 0x10, "StringTable entry stride 0x10");
-static_assert(offsetof(StringTable::TextEntry, name) == 0x00, "entry name at +0x00");
-static_assert(offsetof(StringTable::TextEntry, text) == 0x08, "entry text at +0x08");
-static_assert(sizeof(StringTable) == 0x30,
-              "UI::StringTable is 0x30 bytes (CreateNewObject 0x1800022b1 allocates 0x30)");
-static_assert(alignof(StringTable) == 8, "UI::StringTable aligns to 8 (the vptr)");
-static_assert(offsetof(StringTable, _entries) == 0x20, "GetText 0x180002550 reads *(this+0x20)");
-static_assert(offsetof(StringTable, _entries) + 0x08 == 0x28, "GetCount 0x180002610 reads +0x28");
-static_assert(offsetof(StringTable, _entries) + 0x0c == 0x2C, "Array capacity at +0x2C");
-static_assert(offsetof(StringTable, _entries) == sizeof(Object::External),
+RT_PIN_SIZE(sizeof(StringTable::TextEntry), 0x10, "StringTable entry stride 0x10");
+RT_PIN_LAYOUT(offsetof(StringTable::TextEntry, name) == 0x00, "entry name at +0x00");
+RT_PIN_LAYOUT(offsetof(StringTable::TextEntry, text) == 0x08, "entry text at +0x08");
+RT_PIN_SIZE(sizeof(StringTable), 0x30, "UI::StringTable is 0x30 bytes (CreateNewObject 0x1800022b1 allocates 0x30)");
+RT_PIN_LAYOUT(alignof(StringTable) == 8, "UI::StringTable aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(StringTable, _entries) == 0x20, "GetText 0x180002550 reads *(this+0x20)");
+RT_PIN_LAYOUT(offsetof(StringTable, _entries) + 0x08 == 0x28, "GetCount 0x180002610 reads +0x28");
+RT_PIN_LAYOUT(offsetof(StringTable, _entries) + 0x0c == 0x2C, "Array capacity at +0x2C");
+RT_PIN_LAYOUT(offsetof(StringTable, _entries) == sizeof(Object::External),
               "StringTable's own bytes begin right after Object::External");
 
 }  // namespace UI

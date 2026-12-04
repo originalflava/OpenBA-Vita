@@ -43,9 +43,9 @@ public:
     float _heatInterval;                        // +0x2c fuel-consumption period
 };
 
-static_assert(sizeof(ResidenceDescription) == 0x30, "ResidenceDescription is 0x30 (create 0x1400374a0 MemAlloc(0x30))");
-static_assert(alignof(ResidenceDescription) == 8, "ResidenceDescription alignment");
-static_assert(offsetof(ResidenceDescription, _maxFamilies) == 0x20, "ResidenceDescription::_maxFamilies @ +0x20");
-static_assert(offsetof(ResidenceDescription, _maxResidentsPerFamily) == 0x24, "ResidenceDescription::_maxResidentsPerFamily @ +0x24");
-static_assert(offsetof(ResidenceDescription, _coldThreshold) == 0x28, "ResidenceDescription::_coldThreshold @ +0x28");
-static_assert(offsetof(ResidenceDescription, _heatInterval) == 0x2c, "ResidenceDescription::_heatInterval @ +0x2c");
+RT_PIN_SIZE(sizeof(ResidenceDescription), 0x30, "ResidenceDescription is 0x30 (create 0x1400374a0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(ResidenceDescription) == 8, "ResidenceDescription alignment");
+RT_PIN_LAYOUT(offsetof(ResidenceDescription, _maxFamilies) == 0x20, "ResidenceDescription::_maxFamilies @ +0x20");
+RT_PIN_LAYOUT(offsetof(ResidenceDescription, _maxResidentsPerFamily) == 0x24, "ResidenceDescription::_maxResidentsPerFamily @ +0x24");
+RT_PIN_LAYOUT(offsetof(ResidenceDescription, _coldThreshold) == 0x28, "ResidenceDescription::_coldThreshold @ +0x28");
+RT_PIN_LAYOUT(offsetof(ResidenceDescription, _heatInterval) == 0x2c, "ResidenceDescription::_heatInterval @ +0x2c");

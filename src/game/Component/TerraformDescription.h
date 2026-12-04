@@ -45,9 +45,9 @@ public:
     uint32_t _ceilingModifyBits;                // +0x34 terrain-type bits the ceiling pass may change (uint door)
 };
 
-static_assert(sizeof(TerraformDescription) == 0x38, "TerraformDescription is 0x38 (create 0x14000ccf0 MemAlloc(0x38))");
-static_assert(alignof(TerraformDescription) == 8, "TerraformDescription alignment");
-static_assert(offsetof(TerraformDescription, _floorMesh) == 0x20, "TerraformDescription::_floorMesh @ +0x20");
-static_assert(offsetof(TerraformDescription, _ceilingMesh) == 0x28, "TerraformDescription::_ceilingMesh @ +0x28");
-static_assert(offsetof(TerraformDescription, _floorModifyBits) == 0x30, "TerraformDescription::_floorModifyBits @ +0x30");
-static_assert(offsetof(TerraformDescription, _ceilingModifyBits) == 0x34, "TerraformDescription::_ceilingModifyBits @ +0x34");
+RT_PIN_SIZE(sizeof(TerraformDescription), 0x38, "TerraformDescription is 0x38 (create 0x14000ccf0 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(TerraformDescription) == 8, "TerraformDescription alignment");
+RT_PIN_LAYOUT(offsetof(TerraformDescription, _floorMesh) == 0x20, "TerraformDescription::_floorMesh @ +0x20");
+RT_PIN_LAYOUT(offsetof(TerraformDescription, _ceilingMesh) == 0x28, "TerraformDescription::_ceilingMesh @ +0x28");
+RT_PIN_LAYOUT(offsetof(TerraformDescription, _floorModifyBits) == 0x30, "TerraformDescription::_floorModifyBits @ +0x30");
+RT_PIN_LAYOUT(offsetof(TerraformDescription, _ceilingModifyBits) == 0x34, "TerraformDescription::_ceilingModifyBits @ +0x34");

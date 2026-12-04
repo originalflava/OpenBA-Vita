@@ -565,7 +565,7 @@ void WorldGeometry::BuildFromHeightfield(TerrainHeightfield* hf) {
 // The tree MemAllocs the heightfield (retail: b0230's stack) with 0x10 bytes past
 // its 0xA30 and zeroes all of it.
 static constexpr uint64_t kHeightfieldAlloc = 0xa40;
-static_assert(kHeightfieldAlloc >= sizeof(TerrainHeightfield), "the allocation covers the record");
+RT_PIN_LAYOUT(kHeightfieldAlloc >= sizeof(TerrainHeightfield), "the allocation covers the record");
 
 // ============================================================
 // b0230 — TerrainBuild_Dispatcher (top-level worldgen entry).

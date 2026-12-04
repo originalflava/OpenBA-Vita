@@ -131,8 +131,8 @@ struct Constants {
     float detailAoStrength;
     float dummy0;
 };
-static_assert(sizeof(Constants) == 240, "ASSAOConstants is 240 bytes (ASSAO.hlsl)");
-static_assert(sizeof(Constants) <= kSlotBytes, "one constants block per ring slot");
+RT_PIN_SIZE(sizeof(Constants), 240, "ASSAOConstants is 240 bytes (ASSAO.hlsl)");
+RT_PIN_LAYOUT(sizeof(Constants) <= kSlotBytes, "one constants block per ring slot");
 
 enum Program : int {
     kVsMain,

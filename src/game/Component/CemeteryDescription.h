@@ -42,6 +42,6 @@ public:
                                                 //       IsDerivedFrom ComponentDescription; the tombstone the burial builds)
 };
 
-static_assert(sizeof(CemeteryDescription) == 0x28, "CemeteryDescription is 0x28 (create 0x1400040b0 MemAlloc(0x28))");
-static_assert(alignof(CemeteryDescription) == 8, "CemeteryDescription alignment");
-static_assert(offsetof(CemeteryDescription, _tombstone) == 0x20, "CemeteryDescription::_tombstone @ +0x20");
+RT_PIN_SIZE(sizeof(CemeteryDescription), 0x28, "CemeteryDescription is 0x28 (create 0x1400040b0 MemAlloc(0x28))");
+RT_PIN_LAYOUT(alignof(CemeteryDescription) == 8, "CemeteryDescription alignment");
+RT_PIN_LAYOUT(offsetof(CemeteryDescription, _tombstone) == 0x20, "CemeteryDescription::_tombstone @ +0x20");

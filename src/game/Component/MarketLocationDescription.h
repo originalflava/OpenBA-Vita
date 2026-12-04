@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x140008780
 };
 
-static_assert(sizeof(MarketLocationDescription) == 0x20, "MarketLocationDescription is 0x20 (create 0x140008720 MemAlloc(0x20))");
-static_assert(alignof(MarketLocationDescription) == 8, "MarketLocationDescription alignment");
+RT_PIN_SIZE(sizeof(MarketLocationDescription), 0x20, "MarketLocationDescription is 0x20 (create 0x140008720 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(MarketLocationDescription) == 8, "MarketLocationDescription alignment");

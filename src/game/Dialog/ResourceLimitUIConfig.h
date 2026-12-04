@@ -38,6 +38,6 @@ public:
     uint8_t _pad24[4]      = {};                                   // +0x24 (never written by retail)
 };
 
-static_assert(sizeof(ResourceLimitUIConfig) == 0x28, "ResourceLimitUIConfig is 0x28 (create 0x140013780)");
-static_assert(alignof(ResourceLimitUIConfig) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ResourceLimitUIConfig, _resourceIndex) == 0x20, "index @ +0x20 (Serialize 0x140077b10)");
+RT_PIN_SIZE(sizeof(ResourceLimitUIConfig), 0x28, "ResourceLimitUIConfig is 0x28 (create 0x140013780)");
+RT_PIN_LAYOUT(alignof(ResourceLimitUIConfig) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ResourceLimitUIConfig, _resourceIndex) == 0x20, "index @ +0x20 (Serialize 0x140077b10)");

@@ -97,17 +97,17 @@ public:
                                          //       DestroyDescription's _replaceEntity)
 };
 
-static_assert(sizeof(DestroyComponent) == 0x68, "DestroyComponent is 0x68 (create 0x140033bc0)");
-static_assert(offsetof(DestroyComponent, _pad52) == 0x52, "DestroyComponent::_pad52");
-static_assert(offsetof(DestroyComponent, _pad5C) == 0x5C, "DestroyComponent::_pad5C");
-static_assert(alignof(DestroyComponent) == 8, "DestroyComponent alignment");
-static_assert(offsetof(DestroyComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(DestroyComponent), 0x68, "DestroyComponent is 0x68 (create 0x140033bc0)");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, _pad52) == 0x52, "DestroyComponent::_pad52");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, _pad5C) == 0x5C, "DestroyComponent::_pad5C");
+RT_PIN_LAYOUT(alignof(DestroyComponent) == 8, "DestroyComponent alignment");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, _controller) == 0x28,
               "DestroyComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(DestroyComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(DestroyComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14011dc80)");
-static_assert(offsetof(DestroyComponent, burnTime) == 0x48, "DestroyComponent +0x48");
-static_assert(offsetof(DestroyComponent, burning) == 0x50, "DestroyComponent +0x50");
-static_assert(offsetof(DestroyComponent, hasBuildComponent) == 0x51, "DestroyComponent +0x51");
-static_assert(offsetof(DestroyComponent, progress) == 0x54, "DestroyComponent +0x54");
-static_assert(offsetof(DestroyComponent, progressTarget) == 0x58, "DestroyComponent +0x58");
-static_assert(offsetof(DestroyComponent, upgradeTarget) == 0x60, "DestroyComponent +0x60");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, burnTime) == 0x48, "DestroyComponent +0x48");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, burning) == 0x50, "DestroyComponent +0x50");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, hasBuildComponent) == 0x51, "DestroyComponent +0x51");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, progress) == 0x54, "DestroyComponent +0x54");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, progressTarget) == 0x58, "DestroyComponent +0x58");
+RT_PIN_LAYOUT(offsetof(DestroyComponent, upgradeTarget) == 0x60, "DestroyComponent +0x60");

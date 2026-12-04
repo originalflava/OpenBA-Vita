@@ -39,7 +39,7 @@ public:
     uint64_t unusedElement = 0;           // +0x38: zeroed
 };
 
-static_assert(sizeof(ResourceLimitUI) == 0x40, "ResourceLimitUI is 0x40 (create 0x1400136b0 MemAlloc(0x40))");
-static_assert(alignof(ResourceLimitUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ResourceLimitUI, editLimit) == 0x30, "ResourceLimitUI +0x30");
-static_assert(offsetof(ResourceLimitUI, unusedElement) == 0x38, "ResourceLimitUI +0x38");
+RT_PIN_SIZE(sizeof(ResourceLimitUI), 0x40, "ResourceLimitUI is 0x40 (create 0x1400136b0 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(ResourceLimitUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ResourceLimitUI, editLimit) == 0x30, "ResourceLimitUI +0x30");
+RT_PIN_LAYOUT(offsetof(ResourceLimitUI, unusedElement) == 0x38, "ResourceLimitUI +0x38");

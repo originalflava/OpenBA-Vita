@@ -121,7 +121,7 @@ struct IndexRecord {
     uint64_t payloadHash;   // +0x40 Hash64 of the payload
     uint64_t check;         // +0x48 Hash64 of +0x00..+0x47
 };
-static_assert(sizeof(IndexRecord) == 80, "derived.idx records are 80 bytes");
+RT_PIN_SIZE(sizeof(IndexRecord), 80, "derived.idx records are 80 bytes");
 
 // The three files' header. A change resets the cache. 2: the generation in the dat / idx headers,
 // derived.used's stamps.

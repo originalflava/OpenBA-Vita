@@ -356,47 +356,45 @@ public:
 // (`MOV EDX,0xf0`), and the constructor's last store is the
 // FileInfo's +0x18 at object offset 0xd8, inside a 0x30-byte member starting at
 // 0xc0 — 0xc0 + 0x30 == 0xf0 exactly.
-static_assert(sizeof(PackageFile) == 0xf0,
-              "IO::PackageFile is 0xf0 bytes -- the element size of its deleting dtor 0x1800259d0");
-static_assert(offsetof(PackageFile, _pad94) == 0x94, "PackageFile::_pad94");
-static_assert(offsetof(PackageFile, _padAd) == 0xAD, "PackageFile::_padAd");
-static_assert(sizeof(Object::External) == 0x20,
-              "PackageFile's own fields start where External's end");
+RT_PIN_SIZE(sizeof(PackageFile), 0xf0, "IO::PackageFile is 0xf0 bytes -- the element size of its deleting dtor 0x1800259d0");
+RT_PIN_LAYOUT(offsetof(PackageFile, _pad94) == 0x94, "PackageFile::_pad94");
+RT_PIN_LAYOUT(offsetof(PackageFile, _padAd) == 0xAD, "PackageFile::_padAd");
+RT_PIN_SIZE(sizeof(Object::External), 0x20, "PackageFile's own fields start where External's end");
 
-static_assert(offsetof(PackageFile, _includeList)      == 0x20, "ctor 1800b4489 PutQ(0x20,0)");
-static_assert(offsetof(PackageFile, _includeList) + offsetof(Collection::Array<System::String>, _size) == 0x28,
+RT_PIN_LAYOUT(offsetof(PackageFile, _includeList)      == 0x20, "ctor 1800b4489 PutQ(0x20,0)");
+RT_PIN_LAYOUT(offsetof(PackageFile, _includeList) + offsetof(Collection::Array<System::String>, _size) == 0x28,
               "Serialize 1800b6153 reads the count at +0x28");
-static_assert(offsetof(PackageFile, _excludeList)      == 0x30, "ctor 1800b4491 PutQ(0x30,0)");
-static_assert(offsetof(PackageFile, _excludeList) + offsetof(Collection::Array<System::String>, _size) == 0x38,
+RT_PIN_LAYOUT(offsetof(PackageFile, _excludeList)      == 0x30, "ctor 1800b4491 PutQ(0x30,0)");
+RT_PIN_LAYOUT(offsetof(PackageFile, _excludeList) + offsetof(Collection::Array<System::String>, _size) == 0x38,
               "Serialize 1800b6193 reads the count at +0x38");
-static_assert(offsetof(PackageFile, _name)        == 0x40, "GetName 0x18002532a MOV RAX,[RCX+0x40]");
-static_assert(offsetof(PackageFile, _author)      == 0x48, "GetAuthor 0x18002536a");
-static_assert(offsetof(PackageFile, _description) == 0x50, "GetDescription 0x1800253aa");
-static_assert(offsetof(PackageFile, _icon)    == 0x58, "~PackageFile 0x1800b45c0 releases [RBX+0x58]");
-static_assert(offsetof(PackageFile, _preview)    == 0x60, "~PackageFile 0x1800b4599 releases [RBX+0x60]");
-static_assert(offsetof(PackageFile, _version)     == 0x68, "GetVersion 0x1800253d0");
-static_assert(offsetof(PackageFile, _userVersion) == 0x6c, "GetUserVersion 0x1800253e0");
-static_assert(offsetof(PackageFile, _priority)    == 0x70, "sort 0x1800264a0 CMP dword [RCX+0x70],EAX");
-static_assert(offsetof(PackageFile, _platform)    == 0x74, "GetPlatform 0x1800253f0");
-static_assert(offsetof(PackageFile, _iconWidth)   == 0x78, "GetIconWidth 0x180025510");
-static_assert(offsetof(PackageFile, _iconHeight)  == 0x7c, "GetIconHeight 0x180025520");
-static_assert(offsetof(PackageFile, _iconData)    == 0x80, "GetIconData 0x180025530 LEA RDX,[RCX+0x80]");
-static_assert(offsetof(PackageFile, _iconData) + offsetof(Collection::Array<uint32_t>, _size) == 0x88,
+RT_PIN_LAYOUT(offsetof(PackageFile, _name)        == 0x40, "GetName 0x18002532a MOV RAX,[RCX+0x40]");
+RT_PIN_LAYOUT(offsetof(PackageFile, _author)      == 0x48, "GetAuthor 0x18002536a");
+RT_PIN_LAYOUT(offsetof(PackageFile, _description) == 0x50, "GetDescription 0x1800253aa");
+RT_PIN_LAYOUT(offsetof(PackageFile, _icon)    == 0x58, "~PackageFile 0x1800b45c0 releases [RBX+0x58]");
+RT_PIN_LAYOUT(offsetof(PackageFile, _preview)    == 0x60, "~PackageFile 0x1800b4599 releases [RBX+0x60]");
+RT_PIN_LAYOUT(offsetof(PackageFile, _version)     == 0x68, "GetVersion 0x1800253d0");
+RT_PIN_LAYOUT(offsetof(PackageFile, _userVersion) == 0x6c, "GetUserVersion 0x1800253e0");
+RT_PIN_LAYOUT(offsetof(PackageFile, _priority)    == 0x70, "sort 0x1800264a0 CMP dword [RCX+0x70],EAX");
+RT_PIN_LAYOUT(offsetof(PackageFile, _platform)    == 0x74, "GetPlatform 0x1800253f0");
+RT_PIN_LAYOUT(offsetof(PackageFile, _iconWidth)   == 0x78, "GetIconWidth 0x180025510");
+RT_PIN_LAYOUT(offsetof(PackageFile, _iconHeight)  == 0x7c, "GetIconHeight 0x180025520");
+RT_PIN_LAYOUT(offsetof(PackageFile, _iconData)    == 0x80, "GetIconData 0x180025530 LEA RDX,[RCX+0x80]");
+RT_PIN_LAYOUT(offsetof(PackageFile, _iconData) + offsetof(Collection::Array<uint32_t>, _size) == 0x88,
               "Serialize 1800b620f reads the count at +0x88");
-static_assert(offsetof(PackageFile, _previewByteCount) == 0x90,
+RT_PIN_LAYOUT(offsetof(PackageFile, _previewByteCount) == 0x90,
               "ReadPackfile 0x1800b4e09 reads [this+0x90] as the byte count of the "
               "+0x98 array read; the ctor's store list jumps PutQ(0x88,0) to PutQ(0x98,0)");
-static_assert(offsetof(PackageFile, _previewData) == 0x98, "GetPreviewData 0x180025580 LEA RDX,[RCX+0x98]");
-static_assert(offsetof(PackageFile, _previewData) + offsetof(Collection::Array<uint8_t>, _size) == 0xa0,
+RT_PIN_LAYOUT(offsetof(PackageFile, _previewData) == 0x98, "GetPreviewData 0x180025580 LEA RDX,[RCX+0x98]");
+RT_PIN_LAYOUT(offsetof(PackageFile, _previewData) + offsetof(Collection::Array<uint8_t>, _size) == 0xa0,
               "ctor 1800b44ce PutQ(0xA0,0)");
-static_assert(offsetof(PackageFile, _crc)         == 0xa8, "GetCRC 0x180025500 / GetPackfileId 0x1800ab050");
-static_assert(offsetof(PackageFile, _overridable) == 0xac, "ctor 1800b44dc MOV byte [RCX+0xac],1");
-static_assert(offsetof(PackageFile, _entries)     == 0xb0, "GetFileName 0x180025475 ADD RDX,[RCX+0xb0]");
-static_assert(offsetof(PackageFile, _entries) + offsetof(PackageFile::EntryArray, _size) == 0xb8,
+RT_PIN_LAYOUT(offsetof(PackageFile, _crc)         == 0xa8, "GetCRC 0x180025500 / GetPackfileId 0x1800ab050");
+RT_PIN_LAYOUT(offsetof(PackageFile, _overridable) == 0xac, "ctor 1800b44dc MOV byte [RCX+0xac],1");
+RT_PIN_LAYOUT(offsetof(PackageFile, _entries)     == 0xb0, "GetFileName 0x180025475 ADD RDX,[RCX+0xb0]");
+RT_PIN_LAYOUT(offsetof(PackageFile, _entries) + offsetof(PackageFile::EntryArray, _size) == 0xb8,
               "LoadPackages 0x1800ab889 MOV EAX,[RCX+0xb8]");
-static_assert(sizeof(PackageFile::EntryArray) == 0x10, "the 16-byte Array header");
-static_assert(offsetof(PackageFile, _file)        == 0xc0, "ctor 1800b44f1 ADD RCX,0xc0");
-static_assert(sizeof(RtIO::FileInfo) == 0x30, "the embedded FileInfo is what makes 0xc0 + 0x30 == 0xf0");
+RT_PIN_SIZE(sizeof(PackageFile::EntryArray), 0x10, "the 16-byte Array header");
+RT_PIN_LAYOUT(offsetof(PackageFile, _file)        == 0xc0, "ctor 1800b44f1 ADD RCX,0xc0");
+RT_PIN_SIZE(sizeof(RtIO::FileInfo), 0x30, "the embedded FileInfo is what makes 0xc0 + 0x30 == 0xf0");
 
 // (B.4 Z LAST IO: the cross-asserts against the `RtIO::PackageFileView` POD
 // are gone with the POD; the pins above are the class's own.)

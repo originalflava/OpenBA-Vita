@@ -55,10 +55,10 @@ public:
     Profession* studentProfession; // +0x48: ExternalPtr<Profession>: a student's title (PostLifeEvent)
 };
 
-static_assert(sizeof(ProfessionList) == 0x50, "ProfessionList is 0x50");
-static_assert(offsetof(ProfessionList, professions) == 0x20, "+0x20");
-static_assert(sizeof(Collection::Array<Profession*>) == 0x10, "Array header is 0x10");
-static_assert(offsetof(ProfessionList, laborerProfession) == 0x30, "+0x30");
-static_assert(offsetof(ProfessionList, builderProfession) == 0x38, "+0x38");
-static_assert(offsetof(ProfessionList, childProfession) == 0x40, "+0x40");
-static_assert(offsetof(ProfessionList, studentProfession) == 0x48, "+0x48");
+RT_PIN_SIZE(sizeof(ProfessionList), 0x50, "ProfessionList is 0x50");
+RT_PIN_LAYOUT(offsetof(ProfessionList, professions) == 0x20, "+0x20");
+RT_PIN_SIZE(sizeof(Collection::Array<Profession*>), 0x10, "Array header is 0x10");
+RT_PIN_LAYOUT(offsetof(ProfessionList, laborerProfession) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(ProfessionList, builderProfession) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(ProfessionList, childProfession) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(ProfessionList, studentProfession) == 0x48, "+0x48");

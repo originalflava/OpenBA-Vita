@@ -33,9 +33,9 @@ public:
     uint8_t   _pad29[7];         // +0x29 padding
 };
 
-static_assert(sizeof(CompleteRoad) == 0x30, "CompleteRoad is 0x30 (create 0x140021ec0 MemAlloc)");
-static_assert(offsetof(CompleteRoad, _pad29) == 0x29, "CompleteRoad::_pad29");
-static_assert(alignof(CompleteRoad) == 8, "CompleteRoad is 8-aligned");
-static_assert(offsetof(CompleteRoad, roadTileIndex) == 0x20, "CompleteRoad +0x20");
-static_assert(offsetof(CompleteRoad, roadType) == 0x24, "CompleteRoad +0x24");
-static_assert(offsetof(CompleteRoad, roadDirection) == 0x28, "CompleteRoad +0x28");
+RT_PIN_SIZE(sizeof(CompleteRoad), 0x30, "CompleteRoad is 0x30 (create 0x140021ec0 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(CompleteRoad, _pad29) == 0x29, "CompleteRoad::_pad29");
+RT_PIN_LAYOUT(alignof(CompleteRoad) == 8, "CompleteRoad is 8-aligned");
+RT_PIN_LAYOUT(offsetof(CompleteRoad, roadTileIndex) == 0x20, "CompleteRoad +0x20");
+RT_PIN_LAYOUT(offsetof(CompleteRoad, roadType) == 0x24, "CompleteRoad +0x24");
+RT_PIN_LAYOUT(offsetof(CompleteRoad, roadDirection) == 0x28, "CompleteRoad +0x28");

@@ -56,7 +56,7 @@ namespace {
 constexpr uint32_t kSetsPerSlot = 8;          // a frame draws the pass once: an apply set
 constexpr VkDeviceSize kRingSlots = 8;        // a frame writes one constants block
 constexpr VkDeviceSize kSlotBytes = 256;      // one block, at the strictest uniform offset alignment
-static_assert(sizeof(MapEdgeBackend::Frame) <= kSlotBytes, "one constants block per ring slot");
+RT_PIN_LAYOUT(sizeof(MapEdgeBackend::Frame) <= kSlotBytes, "one constants block per ring slot");
 
 enum Program : int {
     kVsFullscreen,

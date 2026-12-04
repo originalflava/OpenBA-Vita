@@ -27,9 +27,9 @@ struct TitleDescToolTipData {
     System::String title;   // +0x00
     System::String desc;    // +0x08
 };
-static_assert(sizeof(TitleDescToolTipData) == 0x10, "two Strings (0x14007b730 reads +0 / +8)");
-static_assert(offsetof(TitleDescToolTipData, title) == 0x00, "");
-static_assert(offsetof(TitleDescToolTipData, desc) == 0x08, "");
+RT_PIN_SIZE(sizeof(TitleDescToolTipData), 0x10, "two Strings (0x14007b730 reads +0 / +8)");
+RT_PIN_LAYOUT(offsetof(TitleDescToolTipData, title) == 0x00, "");
+RT_PIN_LAYOUT(offsetof(TitleDescToolTipData, desc) == 0x08, "");
 
 class TitleDescToolTipUI final : public UI::DialogController {
     DECLARE_EXE_TYPE(TitleDescToolTipUI)
@@ -45,5 +45,5 @@ public:
 
 };
 
-static_assert(sizeof(TitleDescToolTipUI) == 0x30, "TitleDescToolTipUI is 0x30 (create 0x1400144c0 MemAlloc(0x30))");
-static_assert(alignof(TitleDescToolTipUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(TitleDescToolTipUI), 0x30, "TitleDescToolTipUI is 0x30 (create 0x1400144c0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(TitleDescToolTipUI) == 8, "qword-aligned (the vptr)");

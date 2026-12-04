@@ -26,9 +26,9 @@
 
 #include <new>
 
-static_assert(sizeof(pthread_mutex_t) <= sizeof(Platform::LockStorage),
+RT_PIN_LAYOUT(sizeof(pthread_mutex_t) <= sizeof(Platform::LockStorage),
               "a pthread_mutex_t must fit the retail 0x28-byte lock slot in place");
-static_assert(alignof(pthread_mutex_t) <= alignof(Platform::LockStorage),
+RT_PIN_LAYOUT(alignof(pthread_mutex_t) <= alignof(Platform::LockStorage),
               "LockStorage is aligned for a pthread_mutex_t");
 
 namespace Platform {

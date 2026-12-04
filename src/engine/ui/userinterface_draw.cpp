@@ -144,7 +144,7 @@ using UI::SpriteDraw;
 // A dialog-list node: element, prev, next. `Draw` only ever walks it forwards
 // through `next`.
 using Node = Collection::LinkedList<UI::DialogInstancePtr>::Node;
-static_assert(sizeof(Node) == 0x18, "LinkedList node is value/prev/next");
+RT_PIN_SIZE(sizeof(Node), 0x18, "LinkedList node is value/prev/next");
 
 // Bit-exact float negation. Retail negates through `XORPS` against four copies
 // of 0x80000000 (0x1801617c0), which turns +0.0f into -0.0f; a C `-x` is

@@ -60,9 +60,9 @@ public:
     int32_t        _height;        // +0x7c (ctor -1)
 };
 
-static_assert(sizeof(FrustumOutlineDescription) == 0x80, "FrustumOutlineDescription is 0x80 (create 0x1400122c0)");
-static_assert(alignof(FrustumOutlineDescription) == 8, "FrustumOutlineDescription alignment");
-static_assert(offsetof(FrustumOutlineDescription, _spriteSheet) == 0x68, "+0x68 ExternalPtr");
-static_assert(offsetof(FrustumOutlineDescription, _spriteName) == 0x70, "+0x70 String");
-static_assert(offsetof(FrustumOutlineDescription, _width) == 0x78, "+0x78 int");
-static_assert(offsetof(FrustumOutlineDescription, _height) == 0x7c, "+0x7c int");
+RT_PIN_SIZE(sizeof(FrustumOutlineDescription), 0x80, "FrustumOutlineDescription is 0x80 (create 0x1400122c0)");
+RT_PIN_LAYOUT(alignof(FrustumOutlineDescription) == 8, "FrustumOutlineDescription alignment");
+RT_PIN_LAYOUT(offsetof(FrustumOutlineDescription, _spriteSheet) == 0x68, "+0x68 ExternalPtr");
+RT_PIN_LAYOUT(offsetof(FrustumOutlineDescription, _spriteName) == 0x70, "+0x70 String");
+RT_PIN_LAYOUT(offsetof(FrustumOutlineDescription, _width) == 0x78, "+0x78 int");
+RT_PIN_LAYOUT(offsetof(FrustumOutlineDescription, _height) == 0x7c, "+0x7c int");

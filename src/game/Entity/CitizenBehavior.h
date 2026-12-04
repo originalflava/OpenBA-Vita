@@ -74,14 +74,14 @@ struct ProfessionResourceEntry {
     int32_t  _pad14;        // +0x14: not serialized
     System::Time timer;       // +0x18: System::Time
 };
-static_assert(sizeof(ProfessionResourceEntry) == 0x20, "ProfessionResourceEntry size");
-static_assert(offsetof(ProfessionResourceEntry, currentCount)  == 0x00, "");
-static_assert(offsetof(ProfessionResourceEntry, previousCount) == 0x04, "");
-static_assert(offsetof(ProfessionResourceEntry, maxCount)      == 0x08, "");
-static_assert(offsetof(ProfessionResourceEntry, consumedCount)    == 0x0C, "");
-static_assert(offsetof(ProfessionResourceEntry, producedCount)      == 0x10, "");
-static_assert(offsetof(ProfessionResourceEntry, _pad14)      == 0x14, "");
-static_assert(offsetof(ProfessionResourceEntry, timer)         == 0x18, "");
+RT_PIN_SIZE(sizeof(ProfessionResourceEntry), 0x20, "ProfessionResourceEntry size");
+RT_PIN_LAYOUT(offsetof(ProfessionResourceEntry, currentCount)  == 0x00, "");
+RT_PIN_LAYOUT(offsetof(ProfessionResourceEntry, previousCount) == 0x04, "");
+RT_PIN_LAYOUT(offsetof(ProfessionResourceEntry, maxCount)      == 0x08, "");
+RT_PIN_LAYOUT(offsetof(ProfessionResourceEntry, consumedCount)    == 0x0C, "");
+RT_PIN_LAYOUT(offsetof(ProfessionResourceEntry, producedCount)      == 0x10, "");
+RT_PIN_LAYOUT(offsetof(ProfessionResourceEntry, _pad14)      == 0x14, "");
+RT_PIN_LAYOUT(offsetof(ProfessionResourceEntry, timer)         == 0x18, "");
 
 // ============================================================
 // ResourceNotifyEntry — one element of the +0x180 array (stride 0x10, 2 of them).
@@ -92,10 +92,10 @@ struct ResourceNotifyEntry {
     int32_t  maxCapacity;     // +0x04: max capacity (5% threshold = max/20)
     System::Time timer;       // +0x08: System::Time, countdown to the next notification
 };
-static_assert(sizeof(ResourceNotifyEntry) == 0x10, "ResourceNotifyEntry size");
-static_assert(offsetof(ResourceNotifyEntry, current)     == 0x00, "");
-static_assert(offsetof(ResourceNotifyEntry, maxCapacity) == 0x04, "");
-static_assert(offsetof(ResourceNotifyEntry, timer)       == 0x08, "");
+RT_PIN_SIZE(sizeof(ResourceNotifyEntry), 0x10, "ResourceNotifyEntry size");
+RT_PIN_LAYOUT(offsetof(ResourceNotifyEntry, current)     == 0x00, "");
+RT_PIN_LAYOUT(offsetof(ResourceNotifyEntry, maxCapacity) == 0x04, "");
+RT_PIN_LAYOUT(offsetof(ResourceNotifyEntry, timer)       == 0x08, "");
 
 // ============================================================
 // PopulationSummary — a 0x18-byte stats record (tree-side; not a retail field
@@ -109,13 +109,13 @@ struct PopulationSummary {
     int32_t  deadCount;        // +0x10: dead citizens this frame
     int32_t  educatedCount;    // +0x14: educated workers count
 };
-static_assert(sizeof(PopulationSummary) == 0x18, "PopulationSummary size");
-static_assert(offsetof(PopulationSummary, totalWorkers)     == 0x00, "");
-static_assert(offsetof(PopulationSummary, totalWorkersIncl) == 0x04, "");
-static_assert(offsetof(PopulationSummary, adultCount)         == 0x08, "");
-static_assert(offsetof(PopulationSummary, childCount)         == 0x0C, "");
-static_assert(offsetof(PopulationSummary, deadCount)        == 0x10, "");
-static_assert(offsetof(PopulationSummary, educatedCount)    == 0x14, "");
+RT_PIN_SIZE(sizeof(PopulationSummary), 0x18, "PopulationSummary size");
+RT_PIN_LAYOUT(offsetof(PopulationSummary, totalWorkers)     == 0x00, "");
+RT_PIN_LAYOUT(offsetof(PopulationSummary, totalWorkersIncl) == 0x04, "");
+RT_PIN_LAYOUT(offsetof(PopulationSummary, adultCount)         == 0x08, "");
+RT_PIN_LAYOUT(offsetof(PopulationSummary, childCount)         == 0x0C, "");
+RT_PIN_LAYOUT(offsetof(PopulationSummary, deadCount)        == 0x10, "");
+RT_PIN_LAYOUT(offsetof(PopulationSummary, educatedCount)    == 0x14, "");
 
 // ============================================================
 // PathCellPair — one element of PathGraph::m_pairs (stride 8, align 4)
@@ -126,10 +126,10 @@ struct PathCellPair {
     int32_t  cellA;           // +0x00: the larger of the two anchor cells
     int32_t  cellB;           // +0x04: the smaller
 };
-static_assert(sizeof(PathCellPair) == 0x08, "PathCellPair size");
-static_assert(alignof(PathCellPair) == 4, "PathCellPair align (MemAlloc(.., 4))");
-static_assert(offsetof(PathCellPair, cellA) == 0x00, "");
-static_assert(offsetof(PathCellPair, cellB) == 0x04, "");
+RT_PIN_SIZE(sizeof(PathCellPair), 0x08, "PathCellPair size");
+RT_PIN_LAYOUT(alignof(PathCellPair) == 4, "PathCellPair align (MemAlloc(.., 4))");
+RT_PIN_LAYOUT(offsetof(PathCellPair, cellA) == 0x00, "");
+RT_PIN_LAYOUT(offsetof(PathCellPair, cellB) == 0x04, "");
 
 // The pair BuildPathGraph appends for one (profession entity, residence) cell pair: the
 // larger cell first. 0x1400d73d3 / 0x1400d73d7 store {entityCell, buildingCell}, then
@@ -164,7 +164,7 @@ inline int32_t EducatedPercent(int32_t educated, int32_t adults) {
 // dword is never written. The node is Action/PathAvl.h's AvlNode30 (the same 0x30
 // layout the region-pair cache's tree uses; AvlInsert30 0x14001c940 inserts it).
 using PathCostNode = AvlNode30;
-static_assert(sizeof(PathCostNode) == 0x30, "PathCostNode is MemAlloc(0x30, 8) (0x140025a10, 0x14001cc40)");
+RT_PIN_SIZE(sizeof(PathCostNode), 0x30, "PathCostNode is MemAlloc(0x30, 8) (0x140025a10, 0x14001cc40)");
 
 // ============================================================
 // The +0x100 (Profession) / +0x160 (ComponentDescription template) entity-bucket
@@ -218,19 +218,19 @@ using CitizenBucketNode = typename CitizenBucketSet<Key>::Node;
 
 using ProfessionBucket = CitizenBucketNode<Profession>;            // +0x100
 using TemplateBucket   = CitizenBucketNode<ComponentDescription>;  // +0x160
-static_assert(sizeof(CitizenBucket<Profession>) == 0x18, "bucket element {key, Array}");
-static_assert(sizeof(ProfessionBucket) == 0x38, "bucket node is MemAlloc(0x38, 8) (0x140017460)");
-static_assert(offsetof(ProfessionBucket, element)  == 0x00, "");
-static_assert(offsetof(CitizenBucket<Profession>, key)      == 0x00, "");
-static_assert(offsetof(CitizenBucket<Profession>, entities) == 0x08, "");
-static_assert(offsetof(ProfessionBucket, parent)   == 0x18, "");
-static_assert(offsetof(ProfessionBucket, left)     == 0x20, "");
-static_assert(offsetof(ProfessionBucket, right)    == 0x28, "");
-static_assert(offsetof(ProfessionBucket, balance)  == 0x30, "");
-static_assert(offsetof(ProfessionBucket, height)   == 0x32, "");
-static_assert(offsetof(ProfessionBucket, _padTail) == 0x34, "");
-static_assert(sizeof(TemplateBucket) == 0x38, "");
-static_assert(sizeof(CitizenBucketSet<Profession>) == 0x10, "{root qword, count dword} + pad");
+RT_PIN_SIZE(sizeof(CitizenBucket<Profession>), 0x18, "bucket element {key, Array}");
+RT_PIN_SIZE(sizeof(ProfessionBucket), 0x38, "bucket node is MemAlloc(0x38, 8) (0x140017460)");
+RT_PIN_LAYOUT(offsetof(ProfessionBucket, element)  == 0x00, "");
+RT_PIN_LAYOUT(offsetof(CitizenBucket<Profession>, key)      == 0x00, "");
+RT_PIN_LAYOUT(offsetof(CitizenBucket<Profession>, entities) == 0x08, "");
+RT_PIN_LAYOUT(offsetof(ProfessionBucket, parent)   == 0x18, "");
+RT_PIN_LAYOUT(offsetof(ProfessionBucket, left)     == 0x20, "");
+RT_PIN_LAYOUT(offsetof(ProfessionBucket, right)    == 0x28, "");
+RT_PIN_LAYOUT(offsetof(ProfessionBucket, balance)  == 0x30, "");
+RT_PIN_LAYOUT(offsetof(ProfessionBucket, height)   == 0x32, "");
+RT_PIN_LAYOUT(offsetof(ProfessionBucket, _padTail) == 0x34, "");
+RT_PIN_SIZE(sizeof(TemplateBucket), 0x38, "");
+RT_PIN_SIZE(sizeof(CitizenBucketSet<Profession>), 0x10, "{root qword, count dword} + pad");
 
 // ---- 0x140017230: the one keyed insert both bucket trees share ---------------
 // Retail compiled the bucket Set's keyed insert once and folded the two Key
@@ -250,10 +250,10 @@ struct CitizenBucketEntities {
     int32_t           count;      // +0x08
     int32_t           capacity;   // +0x0C
 };
-static_assert(sizeof(CitizenBucketEntities) == 0x10, "the array record 0x140015ec0 copies");
-static_assert(offsetof(CitizenBucketEntities, data) == 0x0, "CitizenBucketEntities::data");
-static_assert(offsetof(CitizenBucketEntities, count)    == 0x08, "");
-static_assert(offsetof(CitizenBucketEntities, capacity) == 0x0C, "");
+RT_PIN_SIZE(sizeof(CitizenBucketEntities), 0x10, "the array record 0x140015ec0 copies");
+RT_PIN_LAYOUT(offsetof(CitizenBucketEntities, data) == 0x0, "CitizenBucketEntities::data");
+RT_PIN_LAYOUT(offsetof(CitizenBucketEntities, count)    == 0x08, "");
+RT_PIN_LAYOUT(offsetof(CitizenBucketEntities, capacity) == 0x0C, "");
 
 namespace CitizenBucketCore { struct Tree; struct Node; }   // the core's own view (keystone_a_restree.cpp)
 extern "C" CitizenBucketCore::Node** ResidenceComponent_impl_7230(CitizenBucketCore::Tree* tree,
@@ -280,10 +280,10 @@ struct WaterCellPair {
     int32_t  cellA;           // +0x00
     int32_t  cellB;           // +0x04
 };
-static_assert(sizeof(WaterCellPair) == 0x08, "WaterCellPair size");
-static_assert(alignof(WaterCellPair) == 4, "WaterCellPair align (0x140017f60: MemAlloc(.., 4))");
-static_assert(offsetof(WaterCellPair, cellA) == 0x00, "");
-static_assert(offsetof(WaterCellPair, cellB) == 0x04, "");
+RT_PIN_SIZE(sizeof(WaterCellPair), 0x08, "WaterCellPair size");
+RT_PIN_LAYOUT(alignof(WaterCellPair) == 4, "WaterCellPair align (0x140017f60: MemAlloc(.., 4))");
+RT_PIN_LAYOUT(offsetof(WaterCellPair, cellA) == 0x00, "");
+RT_PIN_LAYOUT(offsetof(WaterCellPair, cellB) == 0x04, "");
 
 // The hand-derived rows of the other four arrays (their growth bodies are retail's
 // own monomorphisations, not the trait-derived row). Definitions: Entity/
@@ -338,13 +338,13 @@ struct PathGraph {
     void     CostAdd(int high, int low, int32_t cost); // insert-or-find, a present cost kept
     void     CostClear();                              // every pair gone (and m_bst freed)
 };
-static_assert(sizeof(PathGraph) == 0x28, "PathGraph size");
-static_assert(offsetof(PathGraph, m_pairs)        == 0x00, "");
-static_assert(offsetof(PathGraph, m_pairCount)    == 0x08, "");
-static_assert(offsetof(PathGraph, m_pairCapacity) == 0x0C, "");
-static_assert(offsetof(PathGraph, m_pendingIdx)   == 0x10, "");
-static_assert(offsetof(PathGraph, _pad14)         == 0x14, "");
-static_assert(offsetof(PathGraph, m_bst)          == 0x18, "");
+RT_PIN_SIZE(sizeof(PathGraph), 0x28, "PathGraph size");
+RT_PIN_LAYOUT(offsetof(PathGraph, m_pairs)        == 0x00, "");
+RT_PIN_LAYOUT(offsetof(PathGraph, m_pairCount)    == 0x08, "");
+RT_PIN_LAYOUT(offsetof(PathGraph, m_pairCapacity) == 0x0C, "");
+RT_PIN_LAYOUT(offsetof(PathGraph, m_pendingIdx)   == 0x10, "");
+RT_PIN_LAYOUT(offsetof(PathGraph, _pad14)         == 0x14, "");
+RT_PIN_LAYOUT(offsetof(PathGraph, m_bst)          == 0x18, "");
 // 0x1400171b0 — the PathGraph's members (the +0x18 distance tree, then the +0x00
 // pair array); ~CitizenBehavior runs it before freeing the block (body in
 // Game/gameupdateloop_teardown.cpp).
@@ -496,39 +496,39 @@ public:
     void AddWorker(Profession* profession);                                              // 0x140091130 (Component/citizen_employ_cascade.cpp)
 };
 
-static_assert(sizeof(CitizenBehavior) == 0x1C0, "CitizenBehavior is 0x1C0 (MemAlloc in 0x140096b00)");
-static_assert(alignof(CitizenBehavior) == 8, "CitizenBehavior alignment");
-static_assert(offsetof(CitizenBehavior, storageLocations) == 0x0, "");
-static_assert(offsetof(CitizenBehavior, marketLocations) == 0x10, "");
-static_assert(offsetof(CitizenBehavior, residences) == 0x20, "");
-static_assert(offsetof(CitizenBehavior, tradePosts) == 0x30, "");
-static_assert(offsetof(CitizenBehavior, cemeteries) == 0x40, "");
-static_assert(offsetof(CitizenBehavior, happinessComponents) == 0x50, "");
-static_assert(offsetof(CitizenBehavior, attendanceComponents) == 0x60, "");
-static_assert(offsetof(CitizenBehavior, healers) == 0x70, "");
-static_assert(offsetof(CitizenBehavior, livestock) == 0x80, "");
-static_assert(offsetof(CitizenBehavior, pastures) == 0x90, "");
-static_assert(offsetof(CitizenBehavior, citizens) == 0xA0, "");
-static_assert(offsetof(CitizenBehavior, herds) == 0xB0, "");
-static_assert(offsetof(CitizenBehavior, populations) == 0xC0, "");
-static_assert(offsetof(CitizenBehavior, buildComponents) == 0xD0, "");
-static_assert(offsetof(CitizenBehavior, wells) == 0xE0, "");
-static_assert(offsetof(CitizenBehavior, diseases) == 0xF0, "");
-static_assert(offsetof(CitizenBehavior, workplacesByProfession) == 0x100, "");
-static_assert(offsetof(CitizenBehavior, knownRawMaterials) == 0x110, "");
-static_assert(offsetof(CitizenBehavior, availableFarmTypes) == 0x120, "");
-static_assert(offsetof(CitizenBehavior, waterAccessPairs) == 0x130, "");
-static_assert(offsetof(CitizenBehavior, coarseWaterIndex) == 0x140, "");
-static_assert(offsetof(CitizenBehavior, statHistory) == 0x150, "");
-static_assert(offsetof(CitizenBehavior, entitiesByTemplate) == 0x160, "");
-static_assert(offsetof(CitizenBehavior, professionResources) == 0x170, "");
-static_assert(offsetof(CitizenBehavior, notifyEntries) == 0x180, "");
-static_assert(offsetof(CitizenBehavior, pathGraphTimer) == 0x190, "");
-static_assert(offsetof(CitizenBehavior, statsTimer) == 0x198, "");
-static_assert(offsetof(CitizenBehavior, diseaseRiskTimer) == 0x1A0, "");
-static_assert(offsetof(CitizenBehavior, diseaseRisk) == 0x1A8, "");
-static_assert(offsetof(CitizenBehavior, totalTradeValue) == 0x1AC, "");
-static_assert(offsetof(CitizenBehavior, totalNomadsAccepted) == 0x1B0, "");
-static_assert(offsetof(CitizenBehavior, _pad1B4) == 0x1B4, "");
-static_assert(sizeof(Collection::Array<int32_t>) == 0x10, "+0x140 bucket stride 0x10 (0x140088730)");
-static_assert(offsetof(CitizenBehavior, pathGraph) == 0x1B8, "");
+RT_PIN_SIZE(sizeof(CitizenBehavior), 0x1C0, "CitizenBehavior is 0x1C0 (MemAlloc in 0x140096b00)");
+RT_PIN_LAYOUT(alignof(CitizenBehavior) == 8, "CitizenBehavior alignment");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, storageLocations) == 0x0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, marketLocations) == 0x10, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, residences) == 0x20, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, tradePosts) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, cemeteries) == 0x40, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, happinessComponents) == 0x50, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, attendanceComponents) == 0x60, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, healers) == 0x70, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, livestock) == 0x80, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, pastures) == 0x90, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, citizens) == 0xA0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, herds) == 0xB0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, populations) == 0xC0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, buildComponents) == 0xD0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, wells) == 0xE0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, diseases) == 0xF0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, workplacesByProfession) == 0x100, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, knownRawMaterials) == 0x110, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, availableFarmTypes) == 0x120, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, waterAccessPairs) == 0x130, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, coarseWaterIndex) == 0x140, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, statHistory) == 0x150, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, entitiesByTemplate) == 0x160, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, professionResources) == 0x170, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, notifyEntries) == 0x180, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, pathGraphTimer) == 0x190, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, statsTimer) == 0x198, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, diseaseRiskTimer) == 0x1A0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, diseaseRisk) == 0x1A8, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, totalTradeValue) == 0x1AC, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, totalNomadsAccepted) == 0x1B0, "");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, _pad1B4) == 0x1B4, "");
+RT_PIN_SIZE(sizeof(Collection::Array<int32_t>), 0x10, "+0x140 bucket stride 0x10 (0x140088730)");
+RT_PIN_LAYOUT(offsetof(CitizenBehavior, pathGraph) == 0x1B8, "");

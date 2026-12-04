@@ -67,14 +67,14 @@ public:
                       Collection::ExplicitSpec<&TerrainGeneratorRows::kSpec_TerrainSizeRow>> sizeRows;
 };
 
-static_assert(sizeof(TerrainGenerator) == 0x90, "TerrainGenerator is 0x90");
-static_assert(offsetof(TerrainGenerator, text) == 0x28, "TerrainGenerator::text");
-static_assert(offsetof(TerrainGenerator, _pad31) == 0x31, "TerrainGenerator::_pad31");
-static_assert(alignof(TerrainGenerator) == 8, "qword-aligned");
-static_assert(offsetof(TerrainGenerator, stringTable) == 0x20, "+0x20");
-static_assert(offsetof(TerrainGenerator, exposed) == 0x30, "+0x30");
-static_assert(offsetof(TerrainGenerator, terrainMaterial) == 0x38, "+0x38");
-static_assert(offsetof(TerrainGenerator, waterMaterialA) == 0x50, "+0x50");
-static_assert(offsetof(TerrainGenerator, waterMaterialB) == 0x68, "+0x68");
-static_assert(offsetof(TerrainGenerator, sizeRows) == 0x80, "+0x80");
-static_assert(offsetof(TerrainGenerator, sizeRows) + offsetof(decltype(TerrainGenerator::sizeRows), _size) == 0x88, "+0x88 count");
+RT_PIN_SIZE(sizeof(TerrainGenerator), 0x90, "TerrainGenerator is 0x90");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, text) == 0x28, "TerrainGenerator::text");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, _pad31) == 0x31, "TerrainGenerator::_pad31");
+RT_PIN_LAYOUT(alignof(TerrainGenerator) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, stringTable) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, exposed) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, terrainMaterial) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, waterMaterialA) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, waterMaterialB) == 0x68, "+0x68");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, sizeRows) == 0x80, "+0x80");
+RT_PIN_LAYOUT(offsetof(TerrainGenerator, sizeRows) + offsetof(decltype(TerrainGenerator::sizeRows), _size) == 0x88, "+0x88 count");

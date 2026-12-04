@@ -71,11 +71,11 @@ public:
 // [0x1401c42c0] = HappinessComponent::TypeId(); SendComponentMessage::AbstractImpl delivers
 // it to the slot-15 OnMessage 0x14004a780 above.
 
-static_assert(sizeof(HappinessComponent) == 0x50, "HappinessComponent is 0x50 (create 0x140005ba0)");
-static_assert(offsetof(HappinessComponent, _pad29) == 0x29, "HappinessComponent::_pad29");
-static_assert(alignof(HappinessComponent) == 8, "HappinessComponent alignment");
-static_assert(offsetof(HappinessComponent, _controller) == 0x30,
+RT_PIN_SIZE(sizeof(HappinessComponent), 0x50, "HappinessComponent is 0x50 (create 0x140005ba0)");
+RT_PIN_LAYOUT(offsetof(HappinessComponent, _pad29) == 0x29, "HappinessComponent::_pad29");
+RT_PIN_LAYOUT(alignof(HappinessComponent) == 8, "HappinessComponent alignment");
+RT_PIN_LAYOUT(offsetof(HappinessComponent, _controller) == 0x30,
               "HappinessComponent's controller member at +0x30 (slot 17 0x140005be0: LEA RAX,[RCX+0x30])");
-static_assert(offsetof(HappinessComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x48,
+RT_PIN_LAYOUT(offsetof(HappinessComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x48,
               "controller back-pointer at +0x48 (ctor 0x14004ab60)");
-static_assert(offsetof(HappinessComponent, registered) == 0x28, "HappinessComponent +0x28");
+RT_PIN_LAYOUT(offsetof(HappinessComponent, registered) == 0x28, "HappinessComponent +0x28");

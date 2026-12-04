@@ -39,10 +39,10 @@ struct EventNotifySlot {
     Object::InternalPtr<UI::Element> image;    // +0x08 "notifyImage" (an ImageElement)
     Object::InternalPtr<UI::Element> button;   // +0x10 "notifyButton", element id 1500 + i
 };
-static_assert(sizeof(EventNotifySlot) == 0x18, "EventNotifySlot is 0x18 (the +0xc8 array stride)");
-static_assert(offsetof(EventNotifySlot, group) == 0x0, "EventNotifySlot::group");
-static_assert(offsetof(EventNotifySlot, image) == 0x8, "EventNotifySlot::image");
-static_assert(offsetof(EventNotifySlot, button) == 0x10, "EventNotifySlot::button");
+RT_PIN_SIZE(sizeof(EventNotifySlot), 0x18, "EventNotifySlot is 0x18 (the +0xc8 array stride)");
+RT_PIN_LAYOUT(offsetof(EventNotifySlot, group) == 0x0, "EventNotifySlot::group");
+RT_PIN_LAYOUT(offsetof(EventNotifySlot, image) == 0x8, "EventNotifySlot::image");
+RT_PIN_LAYOUT(offsetof(EventNotifySlot, button) == 0x10, "EventNotifySlot::button");
 
 // One shown notification (0x30): OnUpdate 0x140067c30 builds it on the stack
 // and appends it with Array<T>::SetSize 0x140011750; 0x140011670 removes one.
@@ -53,12 +53,12 @@ struct EventNotifyEntry {
     System::String text;         // +0x20 the event text past its "category:" prefix
     uint32_t       color;        // +0x28 ARGB from the event's severity
 };
-static_assert(offsetof(EventNotifyEntry, timer) == 0x00, "EventNotifyEntry::timer @ +0x00");
-static_assert(offsetof(EventNotifyEntry, eventIndex) == 0x08, "EventNotifyEntry::eventIndex @ +0x08");
-static_assert(offsetof(EventNotifyEntry, icon) == 0x10, "EventNotifyEntry::icon @ +0x10");
-static_assert(offsetof(EventNotifyEntry, text) == 0x20, "EventNotifyEntry::text @ +0x20");
-static_assert(offsetof(EventNotifyEntry, color) == 0x28, "EventNotifyEntry::color @ +0x28");
-static_assert(sizeof(EventNotifyEntry) == 0x30, "EventNotifyEntry is 0x30 (the +0xd8 array stride)");
+RT_PIN_LAYOUT(offsetof(EventNotifyEntry, timer) == 0x00, "EventNotifyEntry::timer @ +0x00");
+RT_PIN_LAYOUT(offsetof(EventNotifyEntry, eventIndex) == 0x08, "EventNotifyEntry::eventIndex @ +0x08");
+RT_PIN_LAYOUT(offsetof(EventNotifyEntry, icon) == 0x10, "EventNotifyEntry::icon @ +0x10");
+RT_PIN_LAYOUT(offsetof(EventNotifyEntry, text) == 0x20, "EventNotifyEntry::text @ +0x20");
+RT_PIN_LAYOUT(offsetof(EventNotifyEntry, color) == 0x28, "EventNotifyEntry::color @ +0x28");
+RT_PIN_SIZE(sizeof(EventNotifyEntry), 0x30, "EventNotifyEntry is 0x30 (the +0xd8 array stride)");
 
 // 0x140011670: removes entries[removeIndex] (eventnotify_remove.cpp). OnUpdate 0x140067c30
 // calls it when a shown notification's timer runs out.
@@ -94,11 +94,11 @@ public:
     Object::InternalPtr<UI::Element> ribbonNotify;         // +0xE8 "ribbonNotify"
 };
 
-static_assert(offsetof(EventNotifyDialog, parentDialog) == 0xB8, "EventNotifyDialog +0xb8");
-static_assert(offsetof(EventNotifyDialog, smoothedY) == 0xC0, "EventNotifyDialog +0xc0");
-static_assert(offsetof(EventNotifyDialog, lastEventIndex) == 0xC4, "EventNotifyDialog +0xc4");
-static_assert(offsetof(EventNotifyDialog, slots) == 0xC8, "EventNotifyDialog +0xc8");
-static_assert(offsetof(EventNotifyDialog, entries) == 0xD8, "EventNotifyDialog +0xd8");
-static_assert(offsetof(EventNotifyDialog, ribbonNotify) == 0xE8, "EventNotifyDialog +0xe8");
-static_assert(sizeof(EventNotifyDialog) == 0xF0, "EventNotifyDialog is 0xf0 (create 0x140011500)");
-static_assert(alignof(EventNotifyDialog) == 8, "EventNotifyDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(EventNotifyDialog, parentDialog) == 0xB8, "EventNotifyDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(EventNotifyDialog, smoothedY) == 0xC0, "EventNotifyDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(EventNotifyDialog, lastEventIndex) == 0xC4, "EventNotifyDialog +0xc4");
+RT_PIN_LAYOUT(offsetof(EventNotifyDialog, slots) == 0xC8, "EventNotifyDialog +0xc8");
+RT_PIN_LAYOUT(offsetof(EventNotifyDialog, entries) == 0xD8, "EventNotifyDialog +0xd8");
+RT_PIN_LAYOUT(offsetof(EventNotifyDialog, ribbonNotify) == 0xE8, "EventNotifyDialog +0xe8");
+RT_PIN_SIZE(sizeof(EventNotifyDialog), 0xF0, "EventNotifyDialog is 0xf0 (create 0x140011500)");
+RT_PIN_LAYOUT(alignof(EventNotifyDialog) == 8, "EventNotifyDialog is qword-aligned");

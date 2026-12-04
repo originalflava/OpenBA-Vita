@@ -77,11 +77,11 @@ public:
     int32_t  modelId;             // +0x16C scene id (ctor -1 = not in scene)
 };
 
-static_assert(sizeof(ModelComponent) == 0x170, "ModelComponent is 0x170 (create 0x1400358d0)");
-static_assert(alignof(ModelComponent) == 8, "ModelComponent alignment");
-static_assert(offsetof(ModelComponent, meshInstance) == 0x28, "");
-static_assert(offsetof(ModelComponent, transform) == 0x148, "");
-static_assert(offsetof(ModelComponent, meshGroup) == 0x164, "ModelComponent::meshGroup @ +0x164 (Serialize short&)");
-static_assert(offsetof(ModelComponent, meshIndex) == 0x166, "ModelComponent::meshIndex @ +0x166 (Serialize short&)");
-static_assert(offsetof(ModelComponent, yaw) == 0x168, "ModelComponent::yaw @ +0x168 (Serialize float&)");
-static_assert(offsetof(ModelComponent, modelId) == 0x16C, "");
+RT_PIN_SIZE(sizeof(ModelComponent), 0x170, "ModelComponent is 0x170 (create 0x1400358d0)");
+RT_PIN_LAYOUT(alignof(ModelComponent) == 8, "ModelComponent alignment");
+RT_PIN_LAYOUT(offsetof(ModelComponent, meshInstance) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(ModelComponent, transform) == 0x148, "");
+RT_PIN_LAYOUT(offsetof(ModelComponent, meshGroup) == 0x164, "ModelComponent::meshGroup @ +0x164 (Serialize short&)");
+RT_PIN_LAYOUT(offsetof(ModelComponent, meshIndex) == 0x166, "ModelComponent::meshIndex @ +0x166 (Serialize short&)");
+RT_PIN_LAYOUT(offsetof(ModelComponent, yaw) == 0x168, "ModelComponent::yaw @ +0x168 (Serialize float&)");
+RT_PIN_LAYOUT(offsetof(ModelComponent, modelId) == 0x16C, "");

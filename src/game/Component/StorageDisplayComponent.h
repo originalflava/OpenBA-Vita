@@ -71,13 +71,13 @@ public:
     PileArray piles;       // +0x28 data, +0x30 count, +0x34 capacity (ctor zeroes all three)
 };
 
-static_assert(sizeof(StorageDisplayComponent::Pile) == 0x128, "pile stride 0x128 (0x14000ca10)");
-static_assert(offsetof(StorageDisplayComponent::Pile, mesh) == 0x0, "Pile::mesh");
-static_assert(offsetof(StorageDisplayComponent::Pile, _pad124) == 0x124, "Pile::_pad124");
-static_assert(offsetof(StorageDisplayComponent::Pile, sceneId) == 0x120, "");
+RT_PIN_SIZE(sizeof(StorageDisplayComponent::Pile), 0x128, "pile stride 0x128 (0x14000ca10)");
+RT_PIN_LAYOUT(offsetof(StorageDisplayComponent::Pile, mesh) == 0x0, "Pile::mesh");
+RT_PIN_LAYOUT(offsetof(StorageDisplayComponent::Pile, _pad124) == 0x124, "Pile::_pad124");
+RT_PIN_LAYOUT(offsetof(StorageDisplayComponent::Pile, sceneId) == 0x120, "");
 
-static_assert(sizeof(StorageDisplayComponent) == 0x38, "StorageDisplayComponent is 0x38 (create 0x14000c770)");
-static_assert(alignof(StorageDisplayComponent) == 8, "StorageDisplayComponent alignment");
-static_assert(offsetof(StorageDisplayComponent, piles) == 0x28, "");
-static_assert(offsetof(StorageDisplayComponent, piles) + offsetof(StorageDisplayComponent::PileArray, _size) == 0x30, "");
-static_assert(offsetof(StorageDisplayComponent, piles) + offsetof(StorageDisplayComponent::PileArray, _capacity) == 0x34, "");
+RT_PIN_SIZE(sizeof(StorageDisplayComponent), 0x38, "StorageDisplayComponent is 0x38 (create 0x14000c770)");
+RT_PIN_LAYOUT(alignof(StorageDisplayComponent) == 8, "StorageDisplayComponent alignment");
+RT_PIN_LAYOUT(offsetof(StorageDisplayComponent, piles) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(StorageDisplayComponent, piles) + offsetof(StorageDisplayComponent::PileArray, _size) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(StorageDisplayComponent, piles) + offsetof(StorageDisplayComponent::PileArray, _capacity) == 0x34, "");

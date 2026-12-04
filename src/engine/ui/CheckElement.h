@@ -109,13 +109,12 @@ public:
     uint8_t _padD9[7];         // +0xd9  written by nothing
 };
 
-static_assert(sizeof(CheckElement) == 0xe0,
-              "UI::CheckElement is 0xe0 bytes (MOV EDX,0xe0 in 0x180048d80)");
-static_assert(offsetof(CheckElement, _padD9) == 0xD9, "CheckElement::_padD9");
-static_assert(alignof(CheckElement) == 8, "UI::CheckElement aligns to 8");
-static_assert(offsetof(CheckElement, _checked) == sizeof(ButtonElement),
+RT_PIN_SIZE(sizeof(CheckElement), 0xe0, "UI::CheckElement is 0xe0 bytes (MOV EDX,0xe0 in 0x180048d80)");
+RT_PIN_LAYOUT(offsetof(CheckElement, _padD9) == 0xD9, "CheckElement::_padD9");
+RT_PIN_LAYOUT(alignof(CheckElement) == 8, "UI::CheckElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(CheckElement, _checked) == sizeof(ButtonElement),
               "CheckElement's byte begins at the end of ButtonElement");
-static_assert(offsetof(CheckElement, _checked) == 0xd8, "");
+RT_PIN_LAYOUT(offsetof(CheckElement, _checked) == 0xd8, "");
 static_assert(std::has_virtual_destructor<CheckElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<CheckElement>::value, "B39 D1: concrete");
 

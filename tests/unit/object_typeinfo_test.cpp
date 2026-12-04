@@ -59,14 +59,14 @@ struct ChainScope {
 // ===========================================================================
 
 UNIT_TEST(basetypeinfo_layout_is_the_retail_record) {
-    static_assert(sizeof(::Object::BaseTypeInfo) == 0x38, "0x38 bytes");
-    static_assert(offsetof(::Object::BaseTypeInfo, typeId)           == 0x00, "");
-    static_assert(offsetof(::Object::BaseTypeInfo, name)             == 0x08, "");
-    static_assert(offsetof(::Object::BaseTypeInfo, parentName)       == 0x10, "");
-    static_assert(offsetof(::Object::BaseTypeInfo, fileExtension)    == 0x18, "");
-    static_assert(offsetof(::Object::BaseTypeInfo, factoryFn)        == 0x20, "");
-    static_assert(offsetof(::Object::BaseTypeInfo, inPlaceFactoryFn) == 0x28, "");
-    static_assert(offsetof(::Object::BaseTypeInfo, next)             == 0x30, "");
+    RT_PIN_SIZE(sizeof(::Object::BaseTypeInfo), 0x38, "0x38 bytes");
+    RT_PIN_LAYOUT(offsetof(::Object::BaseTypeInfo, typeId)           == 0x00, "");
+    RT_PIN_LAYOUT(offsetof(::Object::BaseTypeInfo, name)             == 0x08, "");
+    RT_PIN_LAYOUT(offsetof(::Object::BaseTypeInfo, parentName)       == 0x10, "");
+    RT_PIN_LAYOUT(offsetof(::Object::BaseTypeInfo, fileExtension)    == 0x18, "");
+    RT_PIN_LAYOUT(offsetof(::Object::BaseTypeInfo, factoryFn)        == 0x20, "");
+    RT_PIN_LAYOUT(offsetof(::Object::BaseTypeInfo, inPlaceFactoryFn) == 0x28, "");
+    RT_PIN_LAYOUT(offsetof(::Object::BaseTypeInfo, next)             == 0x30, "");
 
     // It must stay trivially destructible: 300+ of these are file-scope statics.
     // (Not trivially CONSTRUCTIBLE — the five-argument ctor is the
@@ -167,10 +167,10 @@ UNIT_TEST(typename_crc_is_the_utf16_widened_reflected_crc32) {
 // ===========================================================================
 
 UNIT_TEST(factory_layout_is_the_set_header_and_the_node_is_0x50) {
-    static_assert(sizeof(::Object::Factory) == 0x10, "Factory is 0x10, not 8");
-    static_assert(offsetof(::Object::Factory, _types) == 0x00, "Factory IS the Set");
-    static_assert(sizeof(::Object::Factory::TypeSet::Node) == 0x50, "TypeNode 0x50");
-    static_assert(sizeof(::Object::TypeEntry) == 0x30, "the Pair is 0x30");
+    RT_PIN_SIZE(sizeof(::Object::Factory), 0x10, "Factory is 0x10, not 8");
+    RT_PIN_LAYOUT(offsetof(::Object::Factory, _types) == 0x00, "Factory IS the Set");
+    RT_PIN_SIZE(sizeof(::Object::Factory::TypeSet::Node), 0x50, "TypeNode 0x50");
+    RT_PIN_SIZE(sizeof(::Object::TypeEntry), 0x30, "the Pair is 0x30");
 
     ::Object::Factory f;
     CHECK_EQ(f.GetTypes().GetCount(), 0);
@@ -409,7 +409,7 @@ TestLeaf* NewHeapLeaf() { return ::new (std::malloc(sizeof(TestLeaf))) TestLeaf(
 DEFINE_TYPE(TestLeaf, "TestMiddle", "leaf")
 
 UNIT_TEST(base_is_one_vptr_with_three_slots_and_a_virtual_dtor) {
-    static_assert(sizeof(::Object::Base) == 8, "Base is one vtable pointer");
+    RT_PIN_SIZE(sizeof(::Object::Base), 8, "Base is one vtable pointer");
     // B3X W1: Base has a virtual destructor — retail slot 0 is the compiler's
     // pair (D1 at 0, D0 at 1) and retail slots 1, 2 sit at 2, 3. (Test name
     // kept from the retired one-slot rule.)
@@ -524,7 +524,7 @@ UNIT_TEST(type_and_typename_resolve_through_a_three_deep_chain) {
 // ===========================================================================
 // The node the Set builds is the POD's TypeNode, and a TypeEntry is key + pad
 // + TypeRecord: the old PODs still describe the new classes' bytes.
-static_assert(sizeof(::Object::Factory::TypeSet::Node) == sizeof(RtObject::TypeNode),
+RT_PIN_LAYOUT(sizeof(::Object::Factory::TypeSet::Node) == sizeof(RtObject::TypeNode),
               "TypeNode alias");
 static_assert(sizeof(::Object::TypeEntry) ==
                   sizeof(uint32_t) * 2 + sizeof(RtObject::TypeRecord),

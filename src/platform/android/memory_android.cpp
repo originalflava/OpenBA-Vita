@@ -8,6 +8,7 @@
 #include "platform_memory.h"
 
 #include <android/log.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 namespace Platform {
@@ -25,6 +26,17 @@ bool LowMemoryDevice() {
                             low ? "low memory (textures at Half by default)" : "not low memory");
     }
     return low;
+}
+
+// mmap reserves without committing, as on Linux: retail's 512 MB range is retail's.
+uint32_t AllocatorRangeMB(uint32_t retailMB) {
+    return retailMB;
+}
+
+// As memory_posix.cpp: anonymous pages for src/diag/alloc_stats.cpp's tables.
+void* MapDiagnosticPages(size_t bytes) {
+    void* p = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    return p == MAP_FAILED ? nullptr : p;
 }
 
 }  // namespace Memory

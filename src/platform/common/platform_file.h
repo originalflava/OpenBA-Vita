@@ -37,7 +37,7 @@ using PathChar = char16_t;              // D4_RULES C2: flipped from wchar_t by 
 
 struct FileObject;                      // never defined on Windows: the pointer is the HANDLE
 using FileHandle = FileObject*;
-static_assert(sizeof(FileHandle) == 8, "a FileHandle fills IO::FileInfo's 8-byte +0x18 slot");
+RT_PIN_SIZE(sizeof(FileHandle), 8, "a FileHandle fills IO::FileInfo's 8-byte +0x18 slot");
 
 // INVALID_HANDLE_VALUE: all bits set.
 inline FileHandle const kInvalidFileHandle = reinterpret_cast<FileHandle>(~uintptr_t{0});  // CAST-OK: win32
@@ -132,11 +132,11 @@ struct FindData {
     PathChar name[kMaxPath];      // +0x02c cFileName
     PathChar alternateName[14];   // cAlternateFileName
 };
-static_assert(offsetof(FindData, name) == 0x2c, "cFileName follows the eleven dwords");
+RT_PIN_LAYOUT(offsetof(FindData, name) == 0x2c, "cFileName follows the eleven dwords");
 
 struct FindObject;                      // never defined on Windows: the pointer is the HANDLE
 using FindHandle = FindObject*;
-static_assert(sizeof(FindHandle) == 8, "a FindHandle is an 8-byte HANDLE");
+RT_PIN_SIZE(sizeof(FindHandle), 8, "a FindHandle is an 8-byte HANDLE");
 // INVALID_HANDLE_VALUE, FindFirst's failure value (a find handle is never null).
 inline FindHandle const kInvalidFindHandle = reinterpret_cast<FindHandle>(~uintptr_t{0});  // CAST-OK: win32
 

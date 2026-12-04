@@ -53,9 +53,9 @@ public:
     UI::TextElement* textAction; // +0xD0: "textAction" element
 };
 
-static_assert(offsetof(FollowDialog, citizen) == 0xB8, "FollowDialog +0xb8");
-static_assert(offsetof(FollowDialog, citizenUI) == 0xC0, "FollowDialog +0xc0");
-static_assert(offsetof(FollowDialog, textFollow) == 0xC8, "FollowDialog +0xc8");
-static_assert(offsetof(FollowDialog, textAction) == 0xD0, "FollowDialog +0xd0");
-static_assert(sizeof(FollowDialog) == 0xD8, "FollowDialog is 0xd8 (create 0x140011a20)");
-static_assert(alignof(FollowDialog) == 8, "FollowDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(FollowDialog, citizen) == 0xB8, "FollowDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(FollowDialog, citizenUI) == 0xC0, "FollowDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(FollowDialog, textFollow) == 0xC8, "FollowDialog +0xc8");
+RT_PIN_LAYOUT(offsetof(FollowDialog, textAction) == 0xD0, "FollowDialog +0xd0");
+RT_PIN_SIZE(sizeof(FollowDialog), 0xD8, "FollowDialog is 0xd8 (create 0x140011a20)");
+RT_PIN_LAYOUT(alignof(FollowDialog) == 8, "FollowDialog is qword-aligned");

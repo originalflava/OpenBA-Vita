@@ -62,13 +62,13 @@ public:
     uint8_t  _pad6c[4];          // +0x6C: padding
 };
 
-static_assert(sizeof(BuildRoad) == 0x70, "BuildRoad is 0x70 (create 0x140029560 MemAlloc(0x70))");
-static_assert(offsetof(BuildRoad, _pad6c) == 0x6C, "BuildRoad::_pad6c");
-static_assert(alignof(BuildRoad) == 8, "BuildRoad is 8-aligned");
-static_assert(offsetof(BuildRoad, _citizen) == 0x48, "BuildRoad +0x48");
-static_assert(offsetof(BuildRoad, _material) == 0x50, "BuildRoad +0x50");
-static_assert(offsetof(BuildRoad, _roadCell) == 0x58, "BuildRoad +0x58");
-static_assert(offsetof(BuildRoad, _cellType) == 0x5c, "BuildRoad +0x5c");
-static_assert(offsetof(BuildRoad, _prevRoadType) == 0x60, "BuildRoad +0x60");
-static_assert(offsetof(BuildRoad, _prevRoadBlend) == 0x64, "BuildRoad +0x64");
-static_assert(offsetof(BuildRoad, _prevTerrainType) == 0x68, "BuildRoad +0x68");
+RT_PIN_SIZE(sizeof(BuildRoad), 0x70, "BuildRoad is 0x70 (create 0x140029560 MemAlloc(0x70))");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _pad6c) == 0x6C, "BuildRoad::_pad6c");
+RT_PIN_LAYOUT(alignof(BuildRoad) == 8, "BuildRoad is 8-aligned");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _citizen) == 0x48, "BuildRoad +0x48");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _material) == 0x50, "BuildRoad +0x50");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _roadCell) == 0x58, "BuildRoad +0x58");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _cellType) == 0x5c, "BuildRoad +0x5c");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _prevRoadType) == 0x60, "BuildRoad +0x60");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _prevRoadBlend) == 0x64, "BuildRoad +0x64");
+RT_PIN_LAYOUT(offsetof(BuildRoad, _prevTerrainType) == 0x68, "BuildRoad +0x68");

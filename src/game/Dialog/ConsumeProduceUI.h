@@ -39,7 +39,7 @@ public:
     UI::ProgressElement* progressRemaining = nullptr;  // +0x38 "progressRemaining"
 };
 
-static_assert(sizeof(ConsumeProduceUI) == 0x40, "ConsumeProduceUI is 0x40 (create 0x140010ae0 MemAlloc(0x40))");
-static_assert(alignof(ConsumeProduceUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ConsumeProduceUI, comboProduct) == 0x30, "ConsumeProduceUI::comboProduct @ +0x30");
-static_assert(offsetof(ConsumeProduceUI, progressRemaining) == 0x38, "ConsumeProduceUI::progressRemaining @ +0x38");
+RT_PIN_SIZE(sizeof(ConsumeProduceUI), 0x40, "ConsumeProduceUI is 0x40 (create 0x140010ae0 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(ConsumeProduceUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceUI, comboProduct) == 0x30, "ConsumeProduceUI::comboProduct @ +0x30");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceUI, progressRemaining) == 0x38, "ConsumeProduceUI::progressRemaining @ +0x38");

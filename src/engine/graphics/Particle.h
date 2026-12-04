@@ -130,20 +130,20 @@ struct ParticleExtra {
     float _rotRate;              // +0x0c  degrees/sec, random sign
     float _sizeRate;             // +0x10
 };
-static_assert(sizeof(ParticleExtra) == 0x14, "the extra-record stride is 0x14 (kSpec_Rec14)");
-static_assert(offsetof(ParticleExtra, _velX) == 0x0, "ParticleExtra::_velX");
-static_assert(offsetof(ParticleExtra, _velY) == 0x4, "ParticleExtra::_velY");
-static_assert(offsetof(ParticleExtra, _velZ) == 0x8, "ParticleExtra::_velZ");
-static_assert(offsetof(ParticleExtra, _rotRate)  == 0x0c, "ParticleExtra::_rotRate @ +0x0c");
-static_assert(offsetof(ParticleExtra, _sizeRate) == 0x10, "ParticleExtra::_sizeRate @ +0x10");
+RT_PIN_SIZE(sizeof(ParticleExtra), 0x14, "the extra-record stride is 0x14 (kSpec_Rec14)");
+RT_PIN_LAYOUT(offsetof(ParticleExtra, _velX) == 0x0, "ParticleExtra::_velX");
+RT_PIN_LAYOUT(offsetof(ParticleExtra, _velY) == 0x4, "ParticleExtra::_velY");
+RT_PIN_LAYOUT(offsetof(ParticleExtra, _velZ) == 0x8, "ParticleExtra::_velZ");
+RT_PIN_LAYOUT(offsetof(ParticleExtra, _rotRate)  == 0x0c, "ParticleExtra::_rotRate @ +0x0c");
+RT_PIN_LAYOUT(offsetof(ParticleExtra, _sizeRate) == 0x10, "ParticleExtra::_sizeRate @ +0x10");
 
 struct ParticleEmitter {
     Collection::Array<ParticleExtra> _extra;   // +0x00 {_data, _size@0x08, _capacity@0x0c}
     float _rate;                               // +0x10  the spawn-rate accumulator
 };
-static_assert(sizeof(ParticleEmitter) == 0x18, "MemAlloc(0x18, 8) at both build sites");
-static_assert(offsetof(ParticleEmitter, _extra) == 0x0, "ParticleEmitter::_extra");
-static_assert(offsetof(ParticleEmitter, _rate) == 0x10, "ParticleEmitter::_rate @ +0x10");
+RT_PIN_SIZE(sizeof(ParticleEmitter), 0x18, "MemAlloc(0x18, 8) at both build sites");
+RT_PIN_LAYOUT(offsetof(ParticleEmitter, _extra) == 0x0, "ParticleEmitter::_extra");
+RT_PIN_LAYOUT(offsetof(ParticleEmitter, _rate) == 0x10, "ParticleEmitter::_rate @ +0x10");
 
 // ============================================================================
 // The resource object a ParticleInstance references at +0xc0 (see below).
@@ -164,10 +164,10 @@ struct ParticleResource {
     uint8_t                 _pad21[0x17];
     ParticleBoundsRecord**  _boxes;    // +0x38
 };
-static_assert(offsetof(ParticleResource, _pad0) == 0x0, "ParticleResource::_pad0");
-static_assert(offsetof(ParticleResource, _pad21) == 0x21, "ParticleResource::_pad21");
-static_assert(offsetof(ParticleResource, _active) == 0x20, "ParticleResource::_active @ +0x20");
-static_assert(offsetof(ParticleResource, _boxes) == 0x38, "ParticleResource::_boxes @ +0x38");
+RT_PIN_LAYOUT(offsetof(ParticleResource, _pad0) == 0x0, "ParticleResource::_pad0");
+RT_PIN_LAYOUT(offsetof(ParticleResource, _pad21) == 0x21, "ParticleResource::_pad21");
+RT_PIN_LAYOUT(offsetof(ParticleResource, _active) == 0x20, "ParticleResource::_active @ +0x20");
+RT_PIN_LAYOUT(offsetof(ParticleResource, _boxes) == 0x38, "ParticleResource::_boxes @ +0x38");
 
 // ============================================================================
 // Graphics::Geometry — NOT this lane's class (Wave 6 lane D owns
@@ -454,18 +454,17 @@ public:
     Collection::Array<RtGraphics::ParticleBoundsRecord*> _records;   // +0x38 {_data, _size@0x40, _capacity@0x44}
 };
 
-static_assert(sizeof(Particle) == 0x48,
-              "Graphics::Particle is 0x48 bytes (the MOV EDX,0x48 in its own "
+RT_PIN_SIZE(sizeof(Particle), 0x48, "Graphics::Particle is 0x48 bytes (the MOV EDX,0x48 in its own "
               "slot-0 vector deleting destructor 0x180020160)");
-static_assert(offsetof(Particle, _pad21) == 0x21, "Particle::_pad21");
-static_assert(offsetof(Particle, _pad2c) == 0x2C, "Particle::_pad2c");
-static_assert(alignof(Particle) == 8, "qword aligned (the vptr)");
-static_assert(offsetof(Particle, _active)      == 0x20, "Particle::_active @ +0x20 (ctor 0x180103e80)");
-static_assert(offsetof(Particle, _recordCount) == 0x24, "Particle::_recordCount @ +0x24");
-static_assert(offsetof(Particle, _subCount)    == 0x28, "Particle::_subCount @ +0x28");
-static_assert(offsetof(Particle, _material)    == 0x30, "Particle::_material @ +0x30 (Serialize 0x180103f00)");
-static_assert(offsetof(Particle, _records)     == 0x38, "Particle::_records @ +0x38");
-static_assert(offsetof(Particle, _active) == sizeof(Object::External),
+RT_PIN_LAYOUT(offsetof(Particle, _pad21) == 0x21, "Particle::_pad21");
+RT_PIN_LAYOUT(offsetof(Particle, _pad2c) == 0x2C, "Particle::_pad2c");
+RT_PIN_LAYOUT(alignof(Particle) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(Particle, _active)      == 0x20, "Particle::_active @ +0x20 (ctor 0x180103e80)");
+RT_PIN_LAYOUT(offsetof(Particle, _recordCount) == 0x24, "Particle::_recordCount @ +0x24");
+RT_PIN_LAYOUT(offsetof(Particle, _subCount)    == 0x28, "Particle::_subCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(Particle, _material)    == 0x30, "Particle::_material @ +0x30 (Serialize 0x180103f00)");
+RT_PIN_LAYOUT(offsetof(Particle, _records)     == 0x38, "Particle::_records @ +0x38");
+RT_PIN_LAYOUT(offsetof(Particle, _active) == sizeof(Object::External),
               "Particle's own fields begin at the end of the External base: the "
               "ctor inlines External's three zeroed qwords and then writes +0x20");
 
@@ -632,59 +631,58 @@ public:
     Collection::Array<RtGraphics::ParticleEmitter*> _pool;   // +0xf8 {_data, _size@0x100, _capacity@0x104}
 };
 
-static_assert(sizeof(ParticleSystem) == 0x108,
-              "Graphics::ParticleSystem is 0x108 bytes (the MOV EDX,0x108 in its "
+RT_PIN_SIZE(sizeof(ParticleSystem), 0x108, "Graphics::ParticleSystem is 0x108 bytes (the MOV EDX,0x108 in its "
               "own slot-0 vector deleting destructor 0x180020a70)");
-static_assert(offsetof(ParticleSystem, _pad54) == 0x54, "ParticleSystem::_pad54");
-static_assert(offsetof(ParticleSystem, _emitDirY) == 0x64, "ParticleSystem::_emitDirY");
-static_assert(offsetof(ParticleSystem, _emitDirZ) == 0x68, "ParticleSystem::_emitDirZ");
-static_assert(offsetof(ParticleSystem, _spreadY) == 0x70, "ParticleSystem::_spreadY");
-static_assert(offsetof(ParticleSystem, _spreadZ) == 0x74, "ParticleSystem::_spreadZ");
-static_assert(offsetof(ParticleSystem, _angleARange) == 0x80, "ParticleSystem::_angleARange");
-static_assert(offsetof(ParticleSystem, _speedBase) == 0x84, "ParticleSystem::_speedBase");
-static_assert(offsetof(ParticleSystem, _speedRange) == 0x88, "ParticleSystem::_speedRange");
-static_assert(offsetof(ParticleSystem, _accelScale) == 0x8C, "ParticleSystem::_accelScale");
-static_assert(offsetof(ParticleSystem, _damping) == 0x90, "ParticleSystem::_damping");
-static_assert(offsetof(ParticleSystem, _rotBase) == 0x94, "ParticleSystem::_rotBase");
-static_assert(offsetof(ParticleSystem, _rotRange) == 0x98, "ParticleSystem::_rotRange");
-static_assert(offsetof(ParticleSystem, _spinBase) == 0x9C, "ParticleSystem::_spinBase");
-static_assert(offsetof(ParticleSystem, _spinRange) == 0xA0, "ParticleSystem::_spinRange");
-static_assert(offsetof(ParticleSystem, _spinAccel) == 0xA4, "ParticleSystem::_spinAccel");
-static_assert(offsetof(ParticleSystem, _spinDamp) == 0xA8, "ParticleSystem::_spinDamp");
-static_assert(offsetof(ParticleSystem, _lifeBase) == 0xAC, "ParticleSystem::_lifeBase");
-static_assert(offsetof(ParticleSystem, _lifeRange) == 0xB0, "ParticleSystem::_lifeRange");
-static_assert(offsetof(ParticleSystem, _gravY) == 0xBC, "ParticleSystem::_gravY");
-static_assert(offsetof(ParticleSystem, _gravZ) == 0xC0, "ParticleSystem::_gravZ");
-static_assert(offsetof(ParticleSystem, _sizeRange) == 0xC8, "ParticleSystem::_sizeRange");
-static_assert(offsetof(ParticleSystem, _sizeAccel) == 0xCC, "ParticleSystem::_sizeAccel");
-static_assert(offsetof(ParticleSystem, _sizeDamp) == 0xD0, "ParticleSystem::_sizeDamp");
-static_assert(offsetof(ParticleSystem, _colorT1) == 0xD8, "ParticleSystem::_colorT1");
-static_assert(offsetof(ParticleSystem, _pad_e4) == 0xE4, "ParticleSystem::_pad_e4");
-static_assert(alignof(ParticleSystem) == 8, "qword aligned (the vptr)");
-static_assert(offsetof(ParticleSystem, _emissionRate) == sizeof(Particle),
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _pad54) == 0x54, "ParticleSystem::_pad54");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _emitDirY) == 0x64, "ParticleSystem::_emitDirY");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _emitDirZ) == 0x68, "ParticleSystem::_emitDirZ");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spreadY) == 0x70, "ParticleSystem::_spreadY");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spreadZ) == 0x74, "ParticleSystem::_spreadZ");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _angleARange) == 0x80, "ParticleSystem::_angleARange");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _speedBase) == 0x84, "ParticleSystem::_speedBase");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _speedRange) == 0x88, "ParticleSystem::_speedRange");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _accelScale) == 0x8C, "ParticleSystem::_accelScale");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _damping) == 0x90, "ParticleSystem::_damping");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _rotBase) == 0x94, "ParticleSystem::_rotBase");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _rotRange) == 0x98, "ParticleSystem::_rotRange");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spinBase) == 0x9C, "ParticleSystem::_spinBase");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spinRange) == 0xA0, "ParticleSystem::_spinRange");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spinAccel) == 0xA4, "ParticleSystem::_spinAccel");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spinDamp) == 0xA8, "ParticleSystem::_spinDamp");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _lifeBase) == 0xAC, "ParticleSystem::_lifeBase");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _lifeRange) == 0xB0, "ParticleSystem::_lifeRange");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _gravY) == 0xBC, "ParticleSystem::_gravY");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _gravZ) == 0xC0, "ParticleSystem::_gravZ");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _sizeRange) == 0xC8, "ParticleSystem::_sizeRange");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _sizeAccel) == 0xCC, "ParticleSystem::_sizeAccel");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _sizeDamp) == 0xD0, "ParticleSystem::_sizeDamp");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _colorT1) == 0xD8, "ParticleSystem::_colorT1");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _pad_e4) == 0xE4, "ParticleSystem::_pad_e4");
+RT_PIN_LAYOUT(alignof(ParticleSystem) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _emissionRate) == sizeof(Particle),
               "ParticleSystem's own fields begin at the end of the Particle base: "
               "the ctor inlines Particle's stores and then writes +0x48 with no gap");
-static_assert(offsetof(ParticleSystem, _emissionRate)           == 0x48,  "+0x48");
-static_assert(offsetof(ParticleSystem, _emissionAcceleration)    == 0x4c,  "+0x4c");
-static_assert(offsetof(ParticleSystem, _emissionDrag)    == 0x50,  "+0x50");
-static_assert(offsetof(ParticleSystem, _durationTicks) == 0x58,  "+0x58");
-static_assert(offsetof(ParticleSystem, _emitDirX)      == 0x60,  "+0x60");
-static_assert(offsetof(ParticleSystem, _spreadX)       == 0x6c,  "+0x6c");
-static_assert(offsetof(ParticleSystem, _spreadScale)   == 0x78,  "+0x78");
-static_assert(offsetof(ParticleSystem, _angleBRange)   == 0x7c,  "+0x7c");
-static_assert(offsetof(ParticleSystem, _gravScale)     == 0xb4,  "+0xb4");
-static_assert(offsetof(ParticleSystem, _gravX)         == 0xb8,  "+0xb8");
-static_assert(offsetof(ParticleSystem, _sizeBase)      == 0xc4,  "+0xc4");
-static_assert(offsetof(ParticleSystem, _colorT0)       == 0xd4,  "+0xd4");
-static_assert(offsetof(ParticleSystem, _color0)        == 0xdc,  "+0xdc");
-static_assert(offsetof(ParticleSystem, _color1)        == 0xe0,  "+0xe0");
-static_assert(offsetof(ParticleSystem, _fadeInTicks)   == 0xe8,  "+0xe8");
-static_assert(offsetof(ParticleSystem, _fadeOutTicks)  == 0xf0,  "+0xf0");
-static_assert(offsetof(ParticleSystem, _pool)          == 0xf8,  "+0xf8");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _emissionRate)           == 0x48,  "+0x48");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _emissionAcceleration)    == 0x4c,  "+0x4c");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _emissionDrag)    == 0x50,  "+0x50");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _durationTicks) == 0x58,  "+0x58");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _emitDirX)      == 0x60,  "+0x60");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spreadX)       == 0x6c,  "+0x6c");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _spreadScale)   == 0x78,  "+0x78");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _angleBRange)   == 0x7c,  "+0x7c");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _gravScale)     == 0xb4,  "+0xb4");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _gravX)         == 0xb8,  "+0xb8");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _sizeBase)      == 0xc4,  "+0xc4");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _colorT0)       == 0xd4,  "+0xd4");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _color0)        == 0xdc,  "+0xdc");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _color1)        == 0xe0,  "+0xe0");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _fadeInTicks)   == 0xe8,  "+0xe8");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _fadeOutTicks)  == 0xf0,  "+0xf0");
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _pool)          == 0xf8,  "+0xf8");
 // THE FIFTEEN-FLOAT RUN Serialize emits one scalar at a time, +0x7c..+0xb4
 // inclusive. If a field is ever inserted in the middle, this is what fails
 // rather than the stream silently shifting by four bytes.
-static_assert(offsetof(ParticleSystem, _gravScale) - offsetof(ParticleSystem, _angleBRange)
+RT_PIN_LAYOUT(offsetof(ParticleSystem, _gravScale) - offsetof(ParticleSystem, _angleBRange)
                   == 14 * sizeof(float),
               "Serialize's 15 consecutive float scalars run +0x7c..+0xb4");
 

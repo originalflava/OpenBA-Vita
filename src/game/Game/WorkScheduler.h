@@ -46,10 +46,10 @@ struct WorkSchedulerTree {
     uint8_t _pad0C[4];     // +0x0C
 };
 
-static_assert(sizeof(WorkSchedulerTree) == 0x10, "WorkSchedulerTree is 0x10 (the vector ctor's stride)");
-static_assert(offsetof(WorkSchedulerTree, root) == 0x00, "WorkSchedulerTree::root @ +0x00");
-static_assert(offsetof(WorkSchedulerTree, count) == 0x08, "WorkSchedulerTree::count @ +0x08");
-static_assert(offsetof(WorkSchedulerTree, _pad0C) == 0x0C, "WorkSchedulerTree +0x0C");
+RT_PIN_SIZE(sizeof(WorkSchedulerTree), 0x10, "WorkSchedulerTree is 0x10 (the vector ctor's stride)");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerTree, root) == 0x00, "WorkSchedulerTree::root @ +0x00");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerTree, count) == 0x08, "WorkSchedulerTree::count @ +0x08");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerTree, _pad0C) == 0x0C, "WorkSchedulerTree +0x0C");
 
 // The node of the {root, count} tree at WorkScheduler +0x20 / +0x28. Retail: the
 // ctor 0x1400f9180 zeroes +0x20 / +0x28, Serialize 0x1400f9240 does not touch them,
@@ -65,10 +65,10 @@ struct WorkSchedulerNode20 {
     WorkSchedulerNode20* left;               // +0x18 freed first by 0x14000e320
     WorkSchedulerNode20* right;              // +0x20
 };
-static_assert(sizeof(WorkSchedulerNode20) == 0x28, "the links 0x14000e320 walks end at +0x28");
-static_assert(offsetof(WorkSchedulerNode20, unreadElementAndParent) == 0x0, "WorkSchedulerNode20::unreadElementAndParent");
-static_assert(offsetof(WorkSchedulerNode20, left) == 0x18, "WorkSchedulerNode20::left @ +0x18 (0x14000e320)");
-static_assert(offsetof(WorkSchedulerNode20, right) == 0x20, "WorkSchedulerNode20::right @ +0x20 (0x14000e320)");
+RT_PIN_SIZE(sizeof(WorkSchedulerNode20), 0x28, "the links 0x14000e320 walks end at +0x28");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerNode20, unreadElementAndParent) == 0x0, "WorkSchedulerNode20::unreadElementAndParent");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerNode20, left) == 0x18, "WorkSchedulerNode20::left @ +0x18 (0x14000e320)");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerNode20, right) == 0x20, "WorkSchedulerNode20::right @ +0x20 (0x14000e320)");
 
 class WorkScheduler {
 public:
@@ -100,17 +100,17 @@ public:
     uint64_t TryAssignWorkplace(CitizenComponent** citizenRef, int cellId, char flag);   // 0x1400f8620 (Work/work_base_grid.cpp)
 };
 
-static_assert(sizeof(WorkScheduler) == 0x138, "WorkScheduler is 0x138 (Load MemAlloc(0x138, 4))");
-static_assert(offsetof(WorkScheduler, lastWorkId) == 0x00, "WorkScheduler +0x00");
-static_assert(offsetof(WorkScheduler, nextQueueOrder) == 0x04, "WorkScheduler +0x04");
-static_assert(offsetof(WorkScheduler, stepCount) == 0x08, "WorkScheduler::stepCount @ +0x08");
-static_assert(offsetof(WorkScheduler, _pad0C) == 0x0C, "WorkScheduler +0x0C");
-static_assert(offsetof(WorkScheduler, queueOrderTree) == 0x10, "WorkScheduler +0x10");
-static_assert(offsetof(WorkScheduler, unusedTreeRoot) == 0x20, "WorkScheduler +0x20");
-static_assert(offsetof(WorkScheduler, unusedTreeCount) == 0x28, "WorkScheduler +0x28");
-static_assert(offsetof(WorkScheduler, _pad2C) == 0x2C, "WorkScheduler +0x2C");
-static_assert(offsetof(WorkScheduler, trees) == 0x30, "WorkScheduler::trees @ +0x30");
-static_assert(offsetof(WorkScheduler, professionBucketRoot) == 0x120, "WorkScheduler +0x120");
-static_assert(offsetof(WorkScheduler, professionBucketCount) == 0x128, "WorkScheduler +0x128");
-static_assert(offsetof(WorkScheduler, _pad12C) == 0x12C, "WorkScheduler +0x12C");
-static_assert(offsetof(WorkScheduler, time) == 0x130, "WorkScheduler::time @ +0x130");
+RT_PIN_SIZE(sizeof(WorkScheduler), 0x138, "WorkScheduler is 0x138 (Load MemAlloc(0x138, 4))");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, lastWorkId) == 0x00, "WorkScheduler +0x00");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, nextQueueOrder) == 0x04, "WorkScheduler +0x04");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, stepCount) == 0x08, "WorkScheduler::stepCount @ +0x08");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, _pad0C) == 0x0C, "WorkScheduler +0x0C");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, queueOrderTree) == 0x10, "WorkScheduler +0x10");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, unusedTreeRoot) == 0x20, "WorkScheduler +0x20");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, unusedTreeCount) == 0x28, "WorkScheduler +0x28");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, _pad2C) == 0x2C, "WorkScheduler +0x2C");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, trees) == 0x30, "WorkScheduler::trees @ +0x30");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, professionBucketRoot) == 0x120, "WorkScheduler +0x120");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, professionBucketCount) == 0x128, "WorkScheduler +0x128");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, _pad12C) == 0x12C, "WorkScheduler +0x12C");
+RT_PIN_LAYOUT(offsetof(WorkScheduler, time) == 0x130, "WorkScheduler::time @ +0x130");

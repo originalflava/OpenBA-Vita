@@ -35,11 +35,11 @@ struct TradeGoodsCategory {
     System::String spriteName;         // +0x08 TradeUI: the sprite in _resourceSpriteSheet
     System::String textName;           // +0x10 TradeUI: the string in _resourceStringTable
 };
-static_assert(sizeof(TradeGoodsCategory) == 0x18, "TradeGoodsCategory stride 0x18");
-static_assert(offsetof(TradeGoodsCategory, rawMaterialFlags) == 0x0, "TradeGoodsCategory::rawMaterialFlags");
-static_assert(offsetof(TradeGoodsCategory, _pad04) == 0x4, "TradeGoodsCategory::_pad04");
-static_assert(offsetof(TradeGoodsCategory, spriteName) == 0x08, "TradeGoodsCategory +0x08");
-static_assert(offsetof(TradeGoodsCategory, textName) == 0x10, "TradeGoodsCategory +0x10");
+RT_PIN_SIZE(sizeof(TradeGoodsCategory), 0x18, "TradeGoodsCategory stride 0x18");
+RT_PIN_LAYOUT(offsetof(TradeGoodsCategory, rawMaterialFlags) == 0x0, "TradeGoodsCategory::rawMaterialFlags");
+RT_PIN_LAYOUT(offsetof(TradeGoodsCategory, _pad04) == 0x4, "TradeGoodsCategory::_pad04");
+RT_PIN_LAYOUT(offsetof(TradeGoodsCategory, spriteName) == 0x08, "TradeGoodsCategory +0x08");
+RT_PIN_LAYOUT(offsetof(TradeGoodsCategory, textName) == 0x10, "TradeGoodsCategory +0x10");
 
 // +0x48 element (0x48): a merchant. 0x14000f550: ExternalPtr (0x14000bf40, the
 // StringTable door), String, the goods count + ExternalPtr array (0x140001bb0 /
@@ -61,21 +61,21 @@ struct TradeMerchant {
     int32_t                stockRolls;       // +0x40 manifest rolls, divided by the tier's rollDivisor (0x14005b580)
     uint8_t                _pad44[4];        // +0x44
 };
-static_assert(sizeof(TradeMerchant) == 0x48, "TradeMerchant stride 0x48");
-static_assert(offsetof(TradeMerchant, stringTable) == 0x0, "TradeMerchant::stringTable");
-static_assert(offsetof(TradeMerchant, _pad1C) == 0x1C, "TradeMerchant::_pad1C");
-static_assert(offsetof(TradeMerchant, goodsCap) == 0x2C, "TradeMerchant::goodsCap");
-static_assert(offsetof(TradeMerchant, naturalResourceCap) == 0x3C, "TradeMerchant::naturalResourceCap");
-static_assert(offsetof(TradeMerchant, _pad44) == 0x44, "TradeMerchant::_pad44");
-static_assert(offsetof(TradeMerchant, name) == 0x08, "TradeMerchant +0x08");
-static_assert(offsetof(TradeMerchant, sellFlags) == 0x10, "TradeMerchant +0x10");
-static_assert(offsetof(TradeMerchant, fullPriceFlags) == 0x14, "TradeMerchant +0x14");
-static_assert(offsetof(TradeMerchant, discountFlags) == 0x18, "TradeMerchant +0x18");
-static_assert(offsetof(TradeMerchant, goods) == 0x20, "TradeMerchant +0x20");
-static_assert(offsetof(TradeMerchant, goodsCount) == 0x28, "TradeMerchant +0x28");
-static_assert(offsetof(TradeMerchant, naturalResources) == 0x30, "TradeMerchant +0x30");
-static_assert(offsetof(TradeMerchant, naturalResourceCount) == 0x38, "TradeMerchant +0x38");
-static_assert(offsetof(TradeMerchant, stockRolls) == 0x40, "TradeMerchant +0x40");
+RT_PIN_SIZE(sizeof(TradeMerchant), 0x48, "TradeMerchant stride 0x48");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, stringTable) == 0x0, "TradeMerchant::stringTable");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, _pad1C) == 0x1C, "TradeMerchant::_pad1C");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, goodsCap) == 0x2C, "TradeMerchant::goodsCap");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, naturalResourceCap) == 0x3C, "TradeMerchant::naturalResourceCap");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, _pad44) == 0x44, "TradeMerchant::_pad44");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, name) == 0x08, "TradeMerchant +0x08");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, sellFlags) == 0x10, "TradeMerchant +0x10");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, fullPriceFlags) == 0x14, "TradeMerchant +0x14");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, discountFlags) == 0x18, "TradeMerchant +0x18");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, goods) == 0x20, "TradeMerchant +0x20");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, goodsCount) == 0x28, "TradeMerchant +0x28");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, naturalResources) == 0x30, "TradeMerchant +0x30");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, naturalResourceCount) == 0x38, "TradeMerchant +0x38");
+RT_PIN_LAYOUT(offsetof(TradeMerchant, stockRolls) == 0x40, "TradeMerchant +0x40");
 
 // +0x58 element (0x14): a merchant tier, picked by the town's population
 // (0x14005b4f0). Serialize: int, float, float, int, int.
@@ -86,12 +86,12 @@ struct TradeTier {
     int32_t rollDivisor;       // +0x0c divides TradeMerchant::stockRolls
     int32_t stockDivisor;      // +0x10 divides ValueDescription::_stackCount
 };
-static_assert(sizeof(TradeTier) == 0x14, "TradeTier stride 0x14");
-static_assert(offsetof(TradeTier, populationLimit) == 0x0, "TradeTier::populationLimit");
-static_assert(offsetof(TradeTier, delayBase) == 0x04, "TradeTier +0x04");
-static_assert(offsetof(TradeTier, delayTolerance) == 0x08, "TradeTier +0x08");
-static_assert(offsetof(TradeTier, rollDivisor) == 0x0c, "TradeTier +0x0c");
-static_assert(offsetof(TradeTier, stockDivisor) == 0x10, "TradeTier +0x10");
+RT_PIN_SIZE(sizeof(TradeTier), 0x14, "TradeTier stride 0x14");
+RT_PIN_LAYOUT(offsetof(TradeTier, populationLimit) == 0x0, "TradeTier::populationLimit");
+RT_PIN_LAYOUT(offsetof(TradeTier, delayBase) == 0x04, "TradeTier +0x04");
+RT_PIN_LAYOUT(offsetof(TradeTier, delayTolerance) == 0x08, "TradeTier +0x08");
+RT_PIN_LAYOUT(offsetof(TradeTier, rollDivisor) == 0x0c, "TradeTier +0x0c");
+RT_PIN_LAYOUT(offsetof(TradeTier, stockDivisor) == 0x10, "TradeTier +0x10");
 
 class TradeDescription final : public Description {
     DECLARE_EXE_TYPE(TradeDescription)
@@ -124,19 +124,19 @@ public:
     int32_t _sicknessTimeInMonths;                               // +0x6c
 };
 
-static_assert(sizeof(TradeDescription) == 0x70, "TradeDescription is 0x70 (create 0x14000dbd0 MemAlloc(0x70))");
-static_assert(alignof(TradeDescription) == 8, "TradeDescription alignment");
-static_assert(offsetof(TradeDescription, _resourceSpriteSheet) == 0x20, "TradeDescription::_resourceSpriteSheet @ +0x20");
-static_assert(offsetof(TradeDescription, _resourceStringTable) == 0x28, "TradeDescription::_resourceStringTable @ +0x28");
-static_assert(offsetof(TradeDescription, _merchantTemplate) == 0x30, "TradeDescription::_merchantTemplate @ +0x30");
-static_assert(offsetof(TradeDescription, _pairs) == 0x38, "TradeDescription::_pairs @ +0x38");
-static_assert(offsetof(TradeDescription, _pairCount) == 0x40, "TradeDescription::_pairCount @ +0x40");
-static_assert(offsetof(TradeDescription, _pairCap) == 0x44, "TradeDescription::_pairCap @ +0x44");
-static_assert(offsetof(TradeDescription, _merchants) == 0x48, "TradeDescription::_merchants @ +0x48");
-static_assert(offsetof(TradeDescription, _merchantCount) == 0x50, "TradeDescription::_merchantCount @ +0x50");
-static_assert(offsetof(TradeDescription, _merchantCap) == 0x54, "TradeDescription::_merchantCap @ +0x54");
-static_assert(offsetof(TradeDescription, _prices) == 0x58, "TradeDescription::_prices @ +0x58");
-static_assert(offsetof(TradeDescription, _priceCount) == 0x60, "TradeDescription::_priceCount @ +0x60");
-static_assert(offsetof(TradeDescription, _priceCap) == 0x64, "TradeDescription::_priceCap @ +0x64");
-static_assert(offsetof(TradeDescription, _sicknessAmount) == 0x68, "TradeDescription::_sicknessAmount @ +0x68");
-static_assert(offsetof(TradeDescription, _sicknessTimeInMonths) == 0x6c, "TradeDescription::_sicknessTimeInMonths @ +0x6c");
+RT_PIN_SIZE(sizeof(TradeDescription), 0x70, "TradeDescription is 0x70 (create 0x14000dbd0 MemAlloc(0x70))");
+RT_PIN_LAYOUT(alignof(TradeDescription) == 8, "TradeDescription alignment");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _resourceSpriteSheet) == 0x20, "TradeDescription::_resourceSpriteSheet @ +0x20");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _resourceStringTable) == 0x28, "TradeDescription::_resourceStringTable @ +0x28");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _merchantTemplate) == 0x30, "TradeDescription::_merchantTemplate @ +0x30");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _pairs) == 0x38, "TradeDescription::_pairs @ +0x38");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _pairCount) == 0x40, "TradeDescription::_pairCount @ +0x40");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _pairCap) == 0x44, "TradeDescription::_pairCap @ +0x44");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _merchants) == 0x48, "TradeDescription::_merchants @ +0x48");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _merchantCount) == 0x50, "TradeDescription::_merchantCount @ +0x50");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _merchantCap) == 0x54, "TradeDescription::_merchantCap @ +0x54");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _prices) == 0x58, "TradeDescription::_prices @ +0x58");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _priceCount) == 0x60, "TradeDescription::_priceCount @ +0x60");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _priceCap) == 0x64, "TradeDescription::_priceCap @ +0x64");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _sicknessAmount) == 0x68, "TradeDescription::_sicknessAmount @ +0x68");
+RT_PIN_LAYOUT(offsetof(TradeDescription, _sicknessTimeInMonths) == 0x6c, "TradeDescription::_sicknessTimeInMonths @ +0x6c");

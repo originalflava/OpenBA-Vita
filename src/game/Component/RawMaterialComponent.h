@@ -49,9 +49,9 @@ public:
     System::Time age;         // +0x38 time on the ground: Update 0x140129130 adds the frame time and expires the pile past 3600 s (ctor 0)
 };
 
-static_assert(sizeof(RawMaterialComponent) == 0x40, "RawMaterialComponent is 0x40 (create 0x140037270)");
-static_assert(offsetof(RawMaterialComponent, _pad2c) == 0x2C, "RawMaterialComponent::_pad2c");
-static_assert(alignof(RawMaterialComponent) == 8, "RawMaterialComponent alignment");
-static_assert(offsetof(RawMaterialComponent, quantity) == 0x28, "RawMaterialComponent::quantity @ +0x28 (Persist 0x140129364)");
-static_assert(offsetof(RawMaterialComponent, profession) == 0x30, "RawMaterialComponent::profession @ +0x30 (Persist 0x140129395)");
-static_assert(offsetof(RawMaterialComponent, age) == 0x38, "RawMaterialComponent::age @ +0x38 (Update 0x140129144)");
+RT_PIN_SIZE(sizeof(RawMaterialComponent), 0x40, "RawMaterialComponent is 0x40 (create 0x140037270)");
+RT_PIN_LAYOUT(offsetof(RawMaterialComponent, _pad2c) == 0x2C, "RawMaterialComponent::_pad2c");
+RT_PIN_LAYOUT(alignof(RawMaterialComponent) == 8, "RawMaterialComponent alignment");
+RT_PIN_LAYOUT(offsetof(RawMaterialComponent, quantity) == 0x28, "RawMaterialComponent::quantity @ +0x28 (Persist 0x140129364)");
+RT_PIN_LAYOUT(offsetof(RawMaterialComponent, profession) == 0x30, "RawMaterialComponent::profession @ +0x30 (Persist 0x140129395)");
+RT_PIN_LAYOUT(offsetof(RawMaterialComponent, age) == 0x38, "RawMaterialComponent::age @ +0x38 (Update 0x140129144)");

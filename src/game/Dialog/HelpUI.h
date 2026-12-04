@@ -35,9 +35,9 @@ struct HelpHistoryEntry {
     int32_t pageIndex;   // +0x00 index into the help topics ExternalList
     float   scrollY;     // +0x04 the scroll bar's GetCurrentValue()
 };
-static_assert(sizeof(HelpHistoryEntry) == 8, "HelpHistoryEntry is 8 (the +0x68 array stride)");
-static_assert(offsetof(HelpHistoryEntry, pageIndex) == 0x0, "HelpHistoryEntry::pageIndex");
-static_assert(offsetof(HelpHistoryEntry, scrollY) == 0x4, "HelpHistoryEntry::scrollY");
+RT_PIN_SIZE(sizeof(HelpHistoryEntry), 8, "HelpHistoryEntry is 8 (the +0x68 array stride)");
+RT_PIN_LAYOUT(offsetof(HelpHistoryEntry, pageIndex) == 0x0, "HelpHistoryEntry::pageIndex");
+RT_PIN_LAYOUT(offsetof(HelpHistoryEntry, scrollY) == 0x4, "HelpHistoryEntry::scrollY");
 
 class HelpUI final : public UI::DialogController {
     DECLARE_EXE_TYPE(HelpUI)
@@ -75,15 +75,15 @@ public:
     Collection::Array<HelpHistoryEntry> history;   // +0x68
 };
 
-static_assert(sizeof(HelpUI) == 0x78, "HelpUI is 0x78 (create 0x140011ca0 MemAlloc(0x78))");
-static_assert(alignof(HelpUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(HelpUI, scroll) == 0x30, "HelpUI::scroll @ 0x30");
-static_assert(offsetof(HelpUI, document) == 0x38, "HelpUI::document @ 0x38");
-static_assert(offsetof(HelpUI, comboTopics) == 0x40, "HelpUI::comboTopics @ 0x40");
-static_assert(offsetof(HelpUI, buttonBack) == 0x48, "HelpUI::buttonBack @ 0x48");
-static_assert(offsetof(HelpUI, buttonForward) == 0x50, "HelpUI::buttonForward @ 0x50");
-static_assert(offsetof(HelpUI, container) == 0x58, "HelpUI::container @ 0x58");
-static_assert(offsetof(HelpUI, currentPage) == 0x60, "HelpUI::currentPage @ 0x60");
-static_assert(offsetof(HelpUI, historyIndex) == 0x64, "HelpUI::historyIndex @ 0x64");
-static_assert(offsetof(HelpUI, history) == 0x68, "HelpUI::history @ 0x68");
-static_assert(sizeof(Collection::Array<HelpHistoryEntry>) == 0x10, "Array is {data, count, capacity}");
+RT_PIN_SIZE(sizeof(HelpUI), 0x78, "HelpUI is 0x78 (create 0x140011ca0 MemAlloc(0x78))");
+RT_PIN_LAYOUT(alignof(HelpUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(HelpUI, scroll) == 0x30, "HelpUI::scroll @ 0x30");
+RT_PIN_LAYOUT(offsetof(HelpUI, document) == 0x38, "HelpUI::document @ 0x38");
+RT_PIN_LAYOUT(offsetof(HelpUI, comboTopics) == 0x40, "HelpUI::comboTopics @ 0x40");
+RT_PIN_LAYOUT(offsetof(HelpUI, buttonBack) == 0x48, "HelpUI::buttonBack @ 0x48");
+RT_PIN_LAYOUT(offsetof(HelpUI, buttonForward) == 0x50, "HelpUI::buttonForward @ 0x50");
+RT_PIN_LAYOUT(offsetof(HelpUI, container) == 0x58, "HelpUI::container @ 0x58");
+RT_PIN_LAYOUT(offsetof(HelpUI, currentPage) == 0x60, "HelpUI::currentPage @ 0x60");
+RT_PIN_LAYOUT(offsetof(HelpUI, historyIndex) == 0x64, "HelpUI::historyIndex @ 0x64");
+RT_PIN_LAYOUT(offsetof(HelpUI, history) == 0x68, "HelpUI::history @ 0x68");
+RT_PIN_SIZE(sizeof(Collection::Array<HelpHistoryEntry>), 0x10, "Array is {data, count, capacity}");

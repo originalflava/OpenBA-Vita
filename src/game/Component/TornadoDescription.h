@@ -45,10 +45,10 @@ public:
     int32_t _scatterRadius;                     // +0x34 the random single strike, cells (default 2)
 };
 
-static_assert(sizeof(TornadoDescription) == 0x38, "TornadoDescription is 0x38 (create 0x14000d560 MemAlloc(0x38))");
-static_assert(alignof(TornadoDescription) == 8, "TornadoDescription alignment");
-static_assert(offsetof(TornadoDescription, _speed) == 0x20, "TornadoDescription::_speed @ +0x20");
-static_assert(offsetof(TornadoDescription, _minSeparation) == 0x24, "TornadoDescription::_minSeparation @ +0x24");
-static_assert(offsetof(TornadoDescription, _damageInterval) == 0x28, "TornadoDescription::_damageInterval @ +0x28");
-static_assert(offsetof(TornadoDescription, _damageRadius) == 0x30, "TornadoDescription::_damageRadius @ +0x30");
-static_assert(offsetof(TornadoDescription, _scatterRadius) == 0x34, "TornadoDescription::_scatterRadius @ +0x34");
+RT_PIN_SIZE(sizeof(TornadoDescription), 0x38, "TornadoDescription is 0x38 (create 0x14000d560 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(TornadoDescription) == 8, "TornadoDescription alignment");
+RT_PIN_LAYOUT(offsetof(TornadoDescription, _speed) == 0x20, "TornadoDescription::_speed @ +0x20");
+RT_PIN_LAYOUT(offsetof(TornadoDescription, _minSeparation) == 0x24, "TornadoDescription::_minSeparation @ +0x24");
+RT_PIN_LAYOUT(offsetof(TornadoDescription, _damageInterval) == 0x28, "TornadoDescription::_damageInterval @ +0x28");
+RT_PIN_LAYOUT(offsetof(TornadoDescription, _damageRadius) == 0x30, "TornadoDescription::_damageRadius @ +0x30");
+RT_PIN_LAYOUT(offsetof(TornadoDescription, _scatterRadius) == 0x34, "TornadoDescription::_scatterRadius @ +0x34");

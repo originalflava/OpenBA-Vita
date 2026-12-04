@@ -55,12 +55,12 @@ public:
     uint8_t  _pad6C[4];         // +0x6c
 };
 
-static_assert(sizeof(ConsumeProduceComponent) == 0x70, "ConsumeProduceComponent is 0x70 (create 0x140032300)");
-static_assert(offsetof(ConsumeProduceComponent, _pad54) == 0x54, "ConsumeProduceComponent::_pad54");
-static_assert(offsetof(ConsumeProduceComponent, _pad6C) == 0x6C, "ConsumeProduceComponent::_pad6C");
-static_assert(alignof(ConsumeProduceComponent) == 8, "ConsumeProduceComponent alignment");
-static_assert(offsetof(ConsumeProduceComponent, consumeResourceId) == 0x50, "ConsumeProduceComponent +0x50");
-static_assert(offsetof(ConsumeProduceComponent, consumeRates) == 0x58, "ConsumeProduceComponent +0x58");
-static_assert(offsetof(ConsumeProduceComponent, consumeRates) + offsetof(Collection::Array<float>, _size) == 0x60, "ConsumeProduceComponent +0x60");
-static_assert(offsetof(ConsumeProduceComponent, consumeRates) + offsetof(Collection::Array<float>, _capacity) == 0x64, "ConsumeProduceComponent +0x64");
-static_assert(offsetof(ConsumeProduceComponent, consumeState) == 0x68, "ConsumeProduceComponent +0x68");
+RT_PIN_SIZE(sizeof(ConsumeProduceComponent), 0x70, "ConsumeProduceComponent is 0x70 (create 0x140032300)");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceComponent, _pad54) == 0x54, "ConsumeProduceComponent::_pad54");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceComponent, _pad6C) == 0x6C, "ConsumeProduceComponent::_pad6C");
+RT_PIN_LAYOUT(alignof(ConsumeProduceComponent) == 8, "ConsumeProduceComponent alignment");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceComponent, consumeResourceId) == 0x50, "ConsumeProduceComponent +0x50");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceComponent, consumeRates) == 0x58, "ConsumeProduceComponent +0x58");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceComponent, consumeRates) + offsetof(Collection::Array<float>, _size) == 0x60, "ConsumeProduceComponent +0x60");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceComponent, consumeRates) + offsetof(Collection::Array<float>, _capacity) == 0x64, "ConsumeProduceComponent +0x64");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceComponent, consumeState) == 0x68, "ConsumeProduceComponent +0x68");

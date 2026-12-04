@@ -30,10 +30,10 @@ struct WeatherParticle {
     float previousPosition[3];   // +0x0C (the streak's tail)
     float velocity[3];           // +0x18
 };
-static_assert(sizeof(WeatherParticle) == 0x24, "WeatherParticle stride 0x24");
-static_assert(offsetof(WeatherParticle, position) == 0x0, "WeatherParticle::position");
-static_assert(offsetof(WeatherParticle, previousPosition) == 0x0C, "WeatherParticle +0x0C");
-static_assert(offsetof(WeatherParticle, velocity) == 0x18, "WeatherParticle +0x18");
+RT_PIN_SIZE(sizeof(WeatherParticle), 0x24, "WeatherParticle stride 0x24");
+RT_PIN_LAYOUT(offsetof(WeatherParticle, position) == 0x0, "WeatherParticle::position");
+RT_PIN_LAYOUT(offsetof(WeatherParticle, previousPosition) == 0x0C, "WeatherParticle +0x0C");
+RT_PIN_LAYOUT(offsetof(WeatherParticle, velocity) == 0x18, "WeatherParticle +0x18");
 
 class WeatherParticleGeometry final : public Graphics::Geometry {
 public:
@@ -65,9 +65,9 @@ public:
     // `_particles` by hand (still a RawArray).
 };
 
-static_assert(sizeof(WeatherParticleGeometry) == 0xF0, "WeatherParticleGeometry is MemAlloc(0xf0)");
-static_assert(offsetof(WeatherParticleGeometry, _intensity) == 0xC0, "+0xC0");
-static_assert(offsetof(WeatherParticleGeometry, _fadeDirection) == 0xC4, "+0xC4");
-static_assert(offsetof(WeatherParticleGeometry, _descriptor) == 0xC8, "+0xC8");
-static_assert(offsetof(WeatherParticleGeometry, _indices) == 0xD0, "+0xD0");
-static_assert(offsetof(WeatherParticleGeometry, _particles) == 0xE0, "+0xE0");
+RT_PIN_SIZE(sizeof(WeatherParticleGeometry), 0xF0, "WeatherParticleGeometry is MemAlloc(0xf0)");
+RT_PIN_LAYOUT(offsetof(WeatherParticleGeometry, _intensity) == 0xC0, "+0xC0");
+RT_PIN_LAYOUT(offsetof(WeatherParticleGeometry, _fadeDirection) == 0xC4, "+0xC4");
+RT_PIN_LAYOUT(offsetof(WeatherParticleGeometry, _descriptor) == 0xC8, "+0xC8");
+RT_PIN_LAYOUT(offsetof(WeatherParticleGeometry, _indices) == 0xD0, "+0xD0");
+RT_PIN_LAYOUT(offsetof(WeatherParticleGeometry, _particles) == 0xE0, "+0xE0");

@@ -35,12 +35,12 @@ struct MusicListTrack {
     int32_t           minMonth; // +0x10
     int32_t           maxMonth; // +0x14 (new track: 11)
 };
-static_assert(sizeof(MusicListTrack) == 0x18, "stride 0x18 (0x14001c3c0)");
-static_assert(offsetof(MusicListTrack, sound) == 0x0, "MusicListTrack::sound");
-static_assert(offsetof(MusicListTrack, minStatus) == 0x08, "+0x08");
-static_assert(offsetof(MusicListTrack, maxStatus) == 0x0C, "+0x0C");
-static_assert(offsetof(MusicListTrack, minMonth) == 0x10, "+0x10");
-static_assert(offsetof(MusicListTrack, maxMonth) == 0x14, "+0x14");
+RT_PIN_SIZE(sizeof(MusicListTrack), 0x18, "stride 0x18 (0x14001c3c0)");
+RT_PIN_LAYOUT(offsetof(MusicListTrack, sound) == 0x0, "MusicListTrack::sound");
+RT_PIN_LAYOUT(offsetof(MusicListTrack, minStatus) == 0x08, "+0x08");
+RT_PIN_LAYOUT(offsetof(MusicListTrack, maxStatus) == 0x0C, "+0x0C");
+RT_PIN_LAYOUT(offsetof(MusicListTrack, minMonth) == 0x10, "+0x10");
+RT_PIN_LAYOUT(offsetof(MusicListTrack, maxMonth) == 0x14, "+0x14");
 
 class MusicList final : public Object::External {
     DECLARE_EXE_TYPE(MusicList)
@@ -62,5 +62,5 @@ public:
     Collection::Array<MusicListTrack> _entries;   // +0x20
 };
 
-static_assert(sizeof(MusicList) == 0x30, "MusicList is 0x30");
-static_assert(offsetof(MusicList, _entries) == 0x20, "+0x20");
+RT_PIN_SIZE(sizeof(MusicList), 0x30, "MusicList is 0x30");
+RT_PIN_LAYOUT(offsetof(MusicList, _entries) == 0x20, "+0x20");

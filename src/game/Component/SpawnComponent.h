@@ -57,8 +57,8 @@ public:
     TimerList timers;      // +0x28 one Time per spawn entry (count +0x30, capacity +0x34)
 };
 
-static_assert(sizeof(SpawnComponent) == 0x38, "SpawnComponent is 0x38 (create 0x14000c170)");
-static_assert(alignof(SpawnComponent) == 8, "SpawnComponent alignment");
-static_assert(offsetof(SpawnComponent, timers) == 0x28, "");
-static_assert(offsetof(SpawnComponent, timers) + offsetof(SpawnComponent::TimerList, _size) == 0x30, "SpawnComponent +0x30 timer count");
-static_assert(offsetof(SpawnComponent, timers) + offsetof(SpawnComponent::TimerList, _capacity) == 0x34, "SpawnComponent +0x34 timer capacity");
+RT_PIN_SIZE(sizeof(SpawnComponent), 0x38, "SpawnComponent is 0x38 (create 0x14000c170)");
+RT_PIN_LAYOUT(alignof(SpawnComponent) == 8, "SpawnComponent alignment");
+RT_PIN_LAYOUT(offsetof(SpawnComponent, timers) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(SpawnComponent, timers) + offsetof(SpawnComponent::TimerList, _size) == 0x30, "SpawnComponent +0x30 timer count");
+RT_PIN_LAYOUT(offsetof(SpawnComponent, timers) + offsetof(SpawnComponent::TimerList, _capacity) == 0x34, "SpawnComponent +0x34 timer capacity");

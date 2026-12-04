@@ -109,10 +109,10 @@ struct CullRecord {
     int32_t  depth;                   // +0x1c
     uint32_t mask;                    // +0x20  shadowMask<<16 | cullMask
 };
-static_assert(sizeof(CullRecord) == 0x24, "cull record stride is 0x24");
-static_assert(offsetof(CullRecord, halfX) == 0x0c, "record::halfX @ +0x0c");
-static_assert(offsetof(CullRecord, node)  == 0x18, "record::node  @ +0x18");
-static_assert(offsetof(CullRecord, mask)  == 0x20, "record::mask  @ +0x20");
+RT_PIN_SIZE(sizeof(CullRecord), 0x24, "cull record stride is 0x24");
+RT_PIN_LAYOUT(offsetof(CullRecord, halfX) == 0x0c, "record::halfX @ +0x0c");
+RT_PIN_LAYOUT(offsetof(CullRecord, node)  == 0x18, "record::node  @ +0x18");
+RT_PIN_LAYOUT(offsetof(CullRecord, mask)  == 0x20, "record::mask  @ +0x20");
 
 struct CullStack {
     uint8_t    _head00[8];        // +0x0000  never written by Init
@@ -123,11 +123,11 @@ struct CullStack {
     uint8_t    _pad2424[4];       // +0x2424  alignment before the Scene pointer
     const Scene* scene;           // +0x2428
 };
-static_assert(offsetof(CullStack, top)     == 0x0008, "CullStack::top @ +0x08");
-static_assert(offsetof(CullStack, minBias) == 0x000c, "CullStack::minBias @ +0x0c");
-static_assert(offsetof(CullStack, maxBias) == 0x0018, "CullStack::maxBias @ +0x18");
-static_assert(offsetof(CullStack, rec)     == 0x0024, "CullStack::rec @ +0x24");
-static_assert(offsetof(CullStack, scene)   == 0x2428, "CullStack::scene @ +0x2428");
+RT_PIN_LAYOUT(offsetof(CullStack, top)     == 0x0008, "CullStack::top @ +0x08");
+RT_PIN_LAYOUT(offsetof(CullStack, minBias) == 0x000c, "CullStack::minBias @ +0x0c");
+RT_PIN_LAYOUT(offsetof(CullStack, maxBias) == 0x0018, "CullStack::maxBias @ +0x18");
+RT_PIN_LAYOUT(offsetof(CullStack, rec)     == 0x0024, "CullStack::rec @ +0x24");
+RT_PIN_LAYOUT(offsetof(CullStack, scene)   == 0x2428, "CullStack::scene @ +0x2428");
 
 // The array header AddCulledDrawItems builds its visible-object list in. Same
 // {data, size, capacity} triple as Collection::Array; spelled locally because
@@ -137,7 +137,7 @@ struct GeomList {
     int32_t    size;
     int32_t    capacity;
 };
-static_assert(sizeof(GeomList) == 16, "Array<Geometry*> header is 16 bytes");
+RT_PIN_SIZE(sizeof(GeomList), 16, "Array<Geometry*> header is 16 bytes");
 
 // The Volume::Frustum bodies (volume/frustum.cpp, declared in Volume.h), by name:
 // `??DFrustum@Volume@@` 0x1800f9310. `?Contains@Frustum@Volume@@` 0x1800f8e80 is

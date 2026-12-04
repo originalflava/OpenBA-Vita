@@ -52,15 +52,15 @@ public:
     uint8_t _pad34[4];                          // +0x34 never written by the ctor
 };
 
-static_assert(sizeof(ClearAreaDescription) == 0x38, "ClearAreaDescription is 0x38 (create 0x140030f00 MemAlloc(0x38))");
-static_assert(offsetof(ClearAreaDescription, _pad2e) == 0x2E, "ClearAreaDescription::_pad2e");
-static_assert(offsetof(ClearAreaDescription, _pad34) == 0x34, "ClearAreaDescription::_pad34");
-static_assert(alignof(ClearAreaDescription) == 8, "ClearAreaDescription alignment");
-static_assert(offsetof(ClearAreaDescription, _target) == 0x20, "ClearAreaDescription::_target @ +0x20");
-static_assert(offsetof(ClearAreaDescription, _clearTrees) == 0x28, "ClearAreaDescription::_clearTrees @ +0x28");
-static_assert(offsetof(ClearAreaDescription, _clearGround) == 0x29, "ClearAreaDescription::_clearGround @ +0x29");
-static_assert(offsetof(ClearAreaDescription, _clearBuildings) == 0x2a, "ClearAreaDescription::_clearBuildings @ +0x2a");
-static_assert(offsetof(ClearAreaDescription, _priority) == 0x2b, "ClearAreaDescription::_priority @ +0x2b");
-static_assert(offsetof(ClearAreaDescription, _regrowTerrain) == 0x2c, "ClearAreaDescription::_regrowTerrain @ +0x2c");
-static_assert(offsetof(ClearAreaDescription, _instant) == 0x2d, "ClearAreaDescription::_instant @ +0x2d");
-static_assert(offsetof(ClearAreaDescription, _value) == 0x30, "ClearAreaDescription::_value @ +0x30");
+RT_PIN_SIZE(sizeof(ClearAreaDescription), 0x38, "ClearAreaDescription is 0x38 (create 0x140030f00 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _pad2e) == 0x2E, "ClearAreaDescription::_pad2e");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _pad34) == 0x34, "ClearAreaDescription::_pad34");
+RT_PIN_LAYOUT(alignof(ClearAreaDescription) == 8, "ClearAreaDescription alignment");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _target) == 0x20, "ClearAreaDescription::_target @ +0x20");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _clearTrees) == 0x28, "ClearAreaDescription::_clearTrees @ +0x28");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _clearGround) == 0x29, "ClearAreaDescription::_clearGround @ +0x29");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _clearBuildings) == 0x2a, "ClearAreaDescription::_clearBuildings @ +0x2a");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _priority) == 0x2b, "ClearAreaDescription::_priority @ +0x2b");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _regrowTerrain) == 0x2c, "ClearAreaDescription::_regrowTerrain @ +0x2c");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _instant) == 0x2d, "ClearAreaDescription::_instant @ +0x2d");
+RT_PIN_LAYOUT(offsetof(ClearAreaDescription, _value) == 0x30, "ClearAreaDescription::_value @ +0x30");

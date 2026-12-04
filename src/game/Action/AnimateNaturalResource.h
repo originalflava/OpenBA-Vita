@@ -39,9 +39,9 @@ public:
     uint8_t   _pad2D[3];         // +0x2D padding
 };
 
-static_assert(sizeof(AnimateNaturalResource) == 0x30, "AnimateNaturalResource is 0x30 (create 0x140021dc0 MemAlloc)");
-static_assert(offsetof(AnimateNaturalResource, _pad2D) == 0x2D, "AnimateNaturalResource::_pad2D");
-static_assert(alignof(AnimateNaturalResource) == 8, "AnimateNaturalResource is 8-aligned");
-static_assert(offsetof(AnimateNaturalResource, resourceEntity) == 0x20, "AnimateNaturalResource +0x20");
-static_assert(offsetof(AnimateNaturalResource, animIndex) == 0x28, "AnimateNaturalResource +0x28");
-static_assert(offsetof(AnimateNaturalResource, waitForAnim) == 0x2c, "AnimateNaturalResource +0x2c");
+RT_PIN_SIZE(sizeof(AnimateNaturalResource), 0x30, "AnimateNaturalResource is 0x30 (create 0x140021dc0 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(AnimateNaturalResource, _pad2D) == 0x2D, "AnimateNaturalResource::_pad2D");
+RT_PIN_LAYOUT(alignof(AnimateNaturalResource) == 8, "AnimateNaturalResource is 8-aligned");
+RT_PIN_LAYOUT(offsetof(AnimateNaturalResource, resourceEntity) == 0x20, "AnimateNaturalResource +0x20");
+RT_PIN_LAYOUT(offsetof(AnimateNaturalResource, animIndex) == 0x28, "AnimateNaturalResource +0x28");
+RT_PIN_LAYOUT(offsetof(AnimateNaturalResource, waitForAnim) == 0x2c, "AnimateNaturalResource +0x2c");

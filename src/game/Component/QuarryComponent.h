@@ -44,5 +44,5 @@ public:
     void ApplyDepth(float depth);
 };
 
-static_assert(sizeof(QuarryComponent) == 0x28, "QuarryComponent is 0x28 (create 0x14000b3d0)");
-static_assert(alignof(QuarryComponent) == 8, "QuarryComponent alignment");
+RT_PIN_SIZE(sizeof(QuarryComponent), 0x28, "QuarryComponent is 0x28 (create 0x14000b3d0)");
+RT_PIN_LAYOUT(alignof(QuarryComponent) == 8, "QuarryComponent alignment");

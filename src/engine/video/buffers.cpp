@@ -60,9 +60,9 @@ namespace {
 
 // The three offsets buffers_lock.cpp used to hardcode are its field names now;
 // the asserts stay as the layout's statement of the lock's shape.
-static_assert(offsetof(Video::Device, lock) == 0x60, "Device::lock");
-static_assert(offsetof(Video::Device, lockOwnerThreadId) == 0x88, "Device::lockOwnerThreadId");
-static_assert(offsetof(Video::Device, lockRecursionCount) == 0x8C, "Device::lockRecursionCount");
+RT_PIN_LAYOUT(offsetof(Video::Device, lock) == 0x60, "Device::lock");
+RT_PIN_LAYOUT(offsetof(Video::Device, lockOwnerThreadId) == 0x88, "Device::lockOwnerThreadId");
+RT_PIN_LAYOUT(offsetof(Video::Device, lockRecursionCount) == 0x8C, "Device::lockRecursionCount");
 
 // The intrusive circular doubly-linked list every Platform{Construct,Destruct}
 // pair maintains, at the two link fields that class uses (+0x50/+0x58 for
@@ -119,21 +119,21 @@ void ListUnlink(T* self, T*& first, T* T::*next, T* T::*prev) {
 // names the Index/Vertex +0x10 `listPrev` and +0x18 `listNext`; in ListLink's
 // terms +0x10 is `next` and +0x18 `prev`. The offsets are retail's, the names
 // are guesses and are not changed here.)
-static_assert(offsetof(Video::ImageBuffer, _nextSurface) == 0x50, "ImageBuffer list next");
-static_assert(offsetof(Video::ImageBuffer, _prevSurface) == 0x58, "ImageBuffer list prev");
-static_assert(offsetof(Video::IndexBuffer, listPrev) == 0x10, "IndexBuffer list next");
-static_assert(offsetof(Video::IndexBuffer, listNext) == 0x18, "IndexBuffer list prev");
-static_assert(offsetof(Video::VertexBuffer, listPrev) == 0x10, "VertexBuffer list next");
-static_assert(offsetof(Video::VertexBuffer, listNext) == 0x18, "VertexBuffer list prev");
-static_assert(offsetof(Video::RenderBuffer, next) == 0x18, "RenderBuffer list next");
-static_assert(offsetof(Video::RenderBuffer, prev) == 0x20, "RenderBuffer list prev");
+RT_PIN_LAYOUT(offsetof(Video::ImageBuffer, _nextSurface) == 0x50, "ImageBuffer list next");
+RT_PIN_LAYOUT(offsetof(Video::ImageBuffer, _prevSurface) == 0x58, "ImageBuffer list prev");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, listPrev) == 0x10, "IndexBuffer list next");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, listNext) == 0x18, "IndexBuffer list prev");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, listPrev) == 0x10, "VertexBuffer list next");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, listNext) == 0x18, "VertexBuffer list prev");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, next) == 0x18, "RenderBuffer list next");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, prev) == 0x20, "RenderBuffer list prev");
 
 // The companion fields the Platform bodies store to (the four descriptors'
 // `companionOff` before B.4).
-static_assert(offsetof(Video::ImageBuffer, _data)          == 0x60, "ImageBuffer companion");
-static_assert(offsetof(Video::IndexBuffer, platformData)   == 0x08, "IndexBuffer companion");
-static_assert(offsetof(Video::VertexBuffer, platformData)  == 0x08, "VertexBuffer companion");
-static_assert(offsetof(Video::RenderBuffer, platformData)  == 0x28, "RenderBuffer companion");
+RT_PIN_LAYOUT(offsetof(Video::ImageBuffer, _data)          == 0x60, "ImageBuffer companion");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, platformData)   == 0x08, "IndexBuffer companion");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, platformData)  == 0x08, "VertexBuffer companion");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, platformData)  == 0x28, "RenderBuffer companion");
 
 }  // namespace
 

@@ -59,9 +59,9 @@ struct DecalVertexKey {
     GeometryBatchVertex vertex;   // +0x00 compared per column: position (signed shorts), uv (signed shorts), normal (bytes)
     int32_t             index;    // +0x14 the vertex's index in the slot's vertex list (not compared)
 };
-static_assert(sizeof(DecalVertexKey) == 0x18, "DecalVertexKey is the 0x18-byte element (0x14001f850 copies six dwords)");
-static_assert(offsetof(DecalVertexKey, vertex) == 0x00, "DecalVertexKey::vertex @ +0x00");
-static_assert(offsetof(DecalVertexKey, index) == 0x14, "DecalVertexKey::index @ +0x14 (0x1400ace40 reads node+0x14)");
+RT_PIN_SIZE(sizeof(DecalVertexKey), 0x18, "DecalVertexKey is the 0x18-byte element (0x14001f850 copies six dwords)");
+RT_PIN_LAYOUT(offsetof(DecalVertexKey, vertex) == 0x00, "DecalVertexKey::vertex @ +0x00");
+RT_PIN_LAYOUT(offsetof(DecalVertexKey, index) == 0x14, "DecalVertexKey::index @ +0x14 (0x1400ace40 reads node+0x14)");
 struct DecalVertexNode {
     DecalVertexKey   key;       // +0x00
     DecalVertexNode* parent;    // +0x18
@@ -71,12 +71,12 @@ struct DecalVertexNode {
     int16_t          height;    // +0x32
     uint8_t          _pad34[4]; // +0x34
 };
-static_assert(sizeof(DecalVertexNode) == 0x38, "0x14001f850 MemAlloc(0x38)");
-static_assert(offsetof(DecalVertexNode, key) == 0x0, "DecalVertexNode::key");
-static_assert(offsetof(DecalVertexNode, _pad34) == 0x34, "DecalVertexNode::_pad34");
-static_assert(offsetof(DecalVertexNode, parent) == 0x18 && offsetof(DecalVertexNode, left) == 0x20, "DecalVertexNode links");
-static_assert(offsetof(DecalVertexNode, right) == 0x28 && offsetof(DecalVertexNode, balance) == 0x30, "DecalVertexNode links");
-static_assert(offsetof(DecalVertexNode, height) == 0x32, "DecalVertexNode::height @ +0x32");
+RT_PIN_SIZE(sizeof(DecalVertexNode), 0x38, "0x14001f850 MemAlloc(0x38)");
+RT_PIN_LAYOUT(offsetof(DecalVertexNode, key) == 0x0, "DecalVertexNode::key");
+RT_PIN_LAYOUT(offsetof(DecalVertexNode, _pad34) == 0x34, "DecalVertexNode::_pad34");
+RT_PIN_LAYOUT(offsetof(DecalVertexNode, parent) == 0x18 && offsetof(DecalVertexNode, left) == 0x20, "DecalVertexNode links");
+RT_PIN_LAYOUT(offsetof(DecalVertexNode, right) == 0x28 && offsetof(DecalVertexNode, balance) == 0x30, "DecalVertexNode links");
+RT_PIN_LAYOUT(offsetof(DecalVertexNode, height) == 0x32, "DecalVertexNode::height @ +0x32");
 DecalVertexNode** DecalVertexSetInsert(AvlTreeHead<DecalVertexNode>* set, DecalVertexNode** out, const DecalVertexKey* key);  // 0x14001f6b0  // B8: stays free -- already typed on its one node type (AvlTreeHead<DecalVertexNode>); nothing erased
 DecalVertexNode* DecalVertexSetFind(const AvlTreeHead<DecalVertexNode>* set, const GeometryBatchVertex* key);  // 0x14001fc00 (0x1400ace40 passes the corner record itself)  // B8: stays free -- already typed on its one node type (AvlTreeHead<DecalVertexNode>); nothing erased
 
@@ -259,10 +259,10 @@ struct Avl38Node {
     int16_t     height;         // +0x32
     uint8_t     _pad34[4];      // +0x34
 };
-static_assert(sizeof(Avl38Node) == 0x38, "Avl38Node is 0x38");
-static_assert(offsetof(Avl38Node, key) == 0x0, "Avl38Node::key");
-static_assert(offsetof(Avl38Node, _element08) == 0x8, "Avl38Node::_element08");
-static_assert(offsetof(Avl38Node, _pad34) == 0x34, "Avl38Node::_pad34");
-static_assert(offsetof(Avl38Node, parent) == 0x18 && offsetof(Avl38Node, left) == 0x20, "Avl38Node links");
-static_assert(offsetof(Avl38Node, right) == 0x28 && offsetof(Avl38Node, balance) == 0x30, "Avl38Node links");
-static_assert(offsetof(Avl38Node, height) == 0x32, "Avl38Node::height @ +0x32");
+RT_PIN_SIZE(sizeof(Avl38Node), 0x38, "Avl38Node is 0x38");
+RT_PIN_LAYOUT(offsetof(Avl38Node, key) == 0x0, "Avl38Node::key");
+RT_PIN_LAYOUT(offsetof(Avl38Node, _element08) == 0x8, "Avl38Node::_element08");
+RT_PIN_LAYOUT(offsetof(Avl38Node, _pad34) == 0x34, "Avl38Node::_pad34");
+RT_PIN_LAYOUT(offsetof(Avl38Node, parent) == 0x18 && offsetof(Avl38Node, left) == 0x20, "Avl38Node links");
+RT_PIN_LAYOUT(offsetof(Avl38Node, right) == 0x28 && offsetof(Avl38Node, balance) == 0x30, "Avl38Node links");
+RT_PIN_LAYOUT(offsetof(Avl38Node, height) == 0x32, "Avl38Node::height @ +0x32");

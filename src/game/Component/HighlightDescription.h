@@ -30,10 +30,10 @@ struct HighlightGroup {
     int32_t            refCount;      // +0x08
     int32_t            refCapacity;   // +0x0C
 };
-static_assert(sizeof(HighlightGroup) == 0x10, "HighlightGroup stride 0x10");
-static_assert(offsetof(HighlightGroup, refs) == 0x0, "HighlightGroup::refs");
-static_assert(offsetof(HighlightGroup, refCount) == 0x8, "HighlightGroup::refCount");
-static_assert(offsetof(HighlightGroup, refCapacity) == 0xC, "HighlightGroup::refCapacity");
+RT_PIN_SIZE(sizeof(HighlightGroup), 0x10, "HighlightGroup stride 0x10");
+RT_PIN_LAYOUT(offsetof(HighlightGroup, refs) == 0x0, "HighlightGroup::refs");
+RT_PIN_LAYOUT(offsetof(HighlightGroup, refCount) == 0x8, "HighlightGroup::refCount");
+RT_PIN_LAYOUT(offsetof(HighlightGroup, refCapacity) == 0xC, "HighlightGroup::refCapacity");
 
 class HighlightDescription final : public Description {
     DECLARE_EXE_TYPE(HighlightDescription)
@@ -57,10 +57,10 @@ public:
     Graphics::MaterialInstance* _edgeMaterial;          // +0x38 ExternalPtr<Graphics::MaterialInstance> (0x140007140)
 };
 
-static_assert(sizeof(HighlightDescription) == 0x40, "HighlightDescription is 0x40 (create 0x140006ea0 MemAlloc(0x40))");
-static_assert(alignof(HighlightDescription) == 8, "HighlightDescription alignment");
-static_assert(offsetof(HighlightDescription, _groups) == 0x20, "HighlightDescription::_groups @ +0x20");
-static_assert(offsetof(HighlightDescription, _groupCount) == 0x28, "HighlightDescription::_groupCount @ +0x28");
-static_assert(offsetof(HighlightDescription, _groupCap) == 0x2c, "HighlightDescription::_groupCap @ +0x2c");
-static_assert(offsetof(HighlightDescription, _maskMaterial) == 0x30, "HighlightDescription::_maskMaterial @ +0x30");
-static_assert(offsetof(HighlightDescription, _edgeMaterial) == 0x38, "HighlightDescription::_edgeMaterial @ +0x38");
+RT_PIN_SIZE(sizeof(HighlightDescription), 0x40, "HighlightDescription is 0x40 (create 0x140006ea0 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(HighlightDescription) == 8, "HighlightDescription alignment");
+RT_PIN_LAYOUT(offsetof(HighlightDescription, _groups) == 0x20, "HighlightDescription::_groups @ +0x20");
+RT_PIN_LAYOUT(offsetof(HighlightDescription, _groupCount) == 0x28, "HighlightDescription::_groupCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(HighlightDescription, _groupCap) == 0x2c, "HighlightDescription::_groupCap @ +0x2c");
+RT_PIN_LAYOUT(offsetof(HighlightDescription, _maskMaterial) == 0x30, "HighlightDescription::_maskMaterial @ +0x30");
+RT_PIN_LAYOUT(offsetof(HighlightDescription, _edgeMaterial) == 0x38, "HighlightDescription::_edgeMaterial @ +0x38");

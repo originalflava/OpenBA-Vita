@@ -211,29 +211,29 @@ public:
 }  // namespace Video
 
 // ---- layout assertions, after the classes ----------------------------------
-static_assert(sizeof(Video::IndexBuffer) == 0x20, "IndexBuffer must be 0x20 bytes");
-static_assert(offsetof(Video::IndexBuffer, pad05) == 0x5, "IndexBuffer::pad05");
-static_assert(alignof(Video::IndexBuffer) == 8, "IndexBuffer aligns to 8");
+RT_PIN_SIZE(sizeof(Video::IndexBuffer), 0x20, "IndexBuffer must be 0x20 bytes");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, pad05) == 0x5, "IndexBuffer::pad05");
+RT_PIN_LAYOUT(alignof(Video::IndexBuffer) == 8, "IndexBuffer aligns to 8");
 static_assert(std::is_standard_layout<Video::IndexBuffer>::value, "IndexBuffer stays standard-layout");
 static_assert(!std::is_trivially_destructible<Video::IndexBuffer>::value,
               "IndexBuffer's destructor is retail's ??1 (PlatformDestruct); its ctor stays a door");
-static_assert(offsetof(Video::IndexBuffer, size) == 0x00, "size at +0x00");
-static_assert(offsetof(Video::IndexBuffer, dynamic) == 0x04, "dynamic at +0x04");
-static_assert(offsetof(Video::IndexBuffer, platformData) == 0x08, "platformData at +0x08");
-static_assert(offsetof(Video::IndexBuffer, listPrev) == 0x10, "listPrev at +0x10");
-static_assert(offsetof(Video::IndexBuffer, listNext) == 0x18, "listNext at +0x18");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, size) == 0x00, "size at +0x00");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, dynamic) == 0x04, "dynamic at +0x04");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, platformData) == 0x08, "platformData at +0x08");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, listPrev) == 0x10, "listPrev at +0x10");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, listNext) == 0x18, "listNext at +0x18");
 
-static_assert(sizeof(Video::VertexBuffer) == 0x20, "VertexBuffer must be 0x20 bytes");
-static_assert(offsetof(Video::VertexBuffer, pad05) == 0x5, "VertexBuffer::pad05");
-static_assert(alignof(Video::VertexBuffer) == 8, "VertexBuffer aligns to 8");
+RT_PIN_SIZE(sizeof(Video::VertexBuffer), 0x20, "VertexBuffer must be 0x20 bytes");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, pad05) == 0x5, "VertexBuffer::pad05");
+RT_PIN_LAYOUT(alignof(Video::VertexBuffer) == 8, "VertexBuffer aligns to 8");
 static_assert(std::is_standard_layout<Video::VertexBuffer>::value, "VertexBuffer stays standard-layout");
 static_assert(!std::is_trivially_destructible<Video::VertexBuffer>::value,
               "VertexBuffer's destructor is retail's ??1 (PlatformDestruct); its ctor stays a door");
-static_assert(offsetof(Video::VertexBuffer, size) == 0x00, "size at +0x00");
-static_assert(offsetof(Video::VertexBuffer, dynamic) == 0x04, "dynamic at +0x04");
-static_assert(offsetof(Video::VertexBuffer, platformData) == 0x08, "platformData at +0x08");
-static_assert(offsetof(Video::VertexBuffer, listPrev) == 0x10, "listPrev at +0x10");
-static_assert(offsetof(Video::VertexBuffer, listNext) == 0x18, "listNext at +0x18");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, size) == 0x00, "size at +0x00");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, dynamic) == 0x04, "dynamic at +0x04");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, platformData) == 0x08, "platformData at +0x08");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, listPrev) == 0x10, "listPrev at +0x10");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, listNext) == 0x18, "listNext at +0x18");
 
 // ============================================================================
 // The old GLOBAL-SCOPE spelling, now ALIASES of the real classes (B4b-1 —

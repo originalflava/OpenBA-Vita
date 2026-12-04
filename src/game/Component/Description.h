@@ -47,4 +47,4 @@ protected:
     Description() = default;
 };
 
-static_assert(sizeof(Description) == 0x20, "Description adds no bytes to Object::External");
+RT_PIN_SIZE(sizeof(Description), 0x20, "Description adds no bytes to Object::External");

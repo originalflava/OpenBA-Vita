@@ -71,9 +71,9 @@ struct WorkEntityAssignment {
     Object::InternalPtr<CitizenComponent> citizen;   // +0x08
 };
 using WorkEntitySetNode = Collection::Set<WorkEntityAssignment>::Node;
-static_assert(sizeof(WorkCitizenSetNode) == 0x28, "citizen set node: MemAlloc(0x28) in 0x140021b40");
-static_assert(sizeof(WorkEntitySetNode) == 0x30, "entity set node: MemAlloc(0x30) in 0x140029b40");
-static_assert(sizeof(WorkCellSetNode) == 0x30, "cell set node: MemAlloc(0x30)");
+RT_PIN_SIZE(sizeof(WorkCitizenSetNode), 0x28, "citizen set node: MemAlloc(0x28) in 0x140021b40");
+RT_PIN_SIZE(sizeof(WorkEntitySetNode), 0x30, "entity set node: MemAlloc(0x30) in 0x140029b40");
+RT_PIN_SIZE(sizeof(WorkCellSetNode), 0x30, "cell set node: MemAlloc(0x30)");
 
 // The per-spot state of a work with fixed positions: one int32 per spot in
 // FishingWork::spotStates (+0x58) and ConsumeProduce::_spotStates (+0x68). Both arrays stay
@@ -181,16 +181,16 @@ protected:
 public:
 };
 
-static_assert(sizeof(Work) == 0x48, "Work is 0x48 bytes (0x10 Internal + 0x38)");
-static_assert(offsetof(Work, _pad44) == 0x44, "Work::_pad44");
-static_assert(alignof(Work) == 8, "Work is 8-aligned");
-static_assert(offsetof(Work, _entity) == 0x10, "Work +0x10 entity InternalPtr (Persist 0x1400f7400)");
-static_assert(offsetof(Work, _workComponent) == 0x18, "Work +0x18 WorkComponent InternalPtr");
-static_assert(offsetof(Work, _workId) == 0x20, "Work +0x20 work id, -1 (0x1400f72e0)");
-static_assert(offsetof(Work, _queueOrder) == 0x24, "Work +0x24");
-static_assert(offsetof(Work, _cell) == 0x28, "Work +0x28 target cell, -1 (0x1400f72e0)");
-static_assert(offsetof(Work, _lastRejectStep) == 0x2c, "Work +0x2c");
-static_assert(offsetof(Work, _waitTime) == 0x30, "Work +0x30 System::Time (Persist v3)");
-static_assert(offsetof(Work, _waitBaseTime) == 0x38, "Work +0x38 System::Time (Persist v3)");
-static_assert(offsetof(Work, _tooFarCount) == 0x40, "Work +0x40 (Persist v3)");
+RT_PIN_SIZE(sizeof(Work), 0x48, "Work is 0x48 bytes (0x10 Internal + 0x38)");
+RT_PIN_LAYOUT(offsetof(Work, _pad44) == 0x44, "Work::_pad44");
+RT_PIN_LAYOUT(alignof(Work) == 8, "Work is 8-aligned");
+RT_PIN_LAYOUT(offsetof(Work, _entity) == 0x10, "Work +0x10 entity InternalPtr (Persist 0x1400f7400)");
+RT_PIN_LAYOUT(offsetof(Work, _workComponent) == 0x18, "Work +0x18 WorkComponent InternalPtr");
+RT_PIN_LAYOUT(offsetof(Work, _workId) == 0x20, "Work +0x20 work id, -1 (0x1400f72e0)");
+RT_PIN_LAYOUT(offsetof(Work, _queueOrder) == 0x24, "Work +0x24");
+RT_PIN_LAYOUT(offsetof(Work, _cell) == 0x28, "Work +0x28 target cell, -1 (0x1400f72e0)");
+RT_PIN_LAYOUT(offsetof(Work, _lastRejectStep) == 0x2c, "Work +0x2c");
+RT_PIN_LAYOUT(offsetof(Work, _waitTime) == 0x30, "Work +0x30 System::Time (Persist v3)");
+RT_PIN_LAYOUT(offsetof(Work, _waitBaseTime) == 0x38, "Work +0x38 System::Time (Persist v3)");
+RT_PIN_LAYOUT(offsetof(Work, _tooFarCount) == 0x40, "Work +0x40 (Persist v3)");
 

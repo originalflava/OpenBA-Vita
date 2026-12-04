@@ -56,7 +56,7 @@
 // the new tail zero-filled, no destroy): the trait row of MenuSceneParticle. Its
 // default constructor is non-trivial (Vector3's) and implicit, so the row's init is
 // value-initialisation, which zero-fills all 0x14 bytes first.
-static_assert(alignof(MenuSceneParticle) == 4, "0x14001bf10 MemAlloc(.., 4)");
+RT_PIN_LAYOUT(alignof(MenuSceneParticle) == 4, "0x14001bf10 MemAlloc(.., 4)");
 static_assert(std::is_trivially_copyable<MenuSceneParticle>::value, "0x14001bf10 byte copy");
 static_assert(std::is_trivially_destructible<MenuSceneParticle>::value, "0x14001bf10 no destroy");
 static_assert(!std::is_trivially_default_constructible<MenuSceneParticle>::value,

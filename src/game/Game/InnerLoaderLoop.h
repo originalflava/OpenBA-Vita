@@ -41,5 +41,5 @@ public:
     const char* GetResourceFilename() override;                  // [10] 0x140001110 "Game/Global"
 };
 
-static_assert(sizeof(InnerLoaderLoop) == 0x48, "InnerLoaderLoop adds nothing to Engine::LoaderLoop (GameMain MemAlloc(0x48))");
-static_assert(alignof(InnerLoaderLoop) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(InnerLoaderLoop), 0x48, "InnerLoaderLoop adds nothing to Engine::LoaderLoop (GameMain MemAlloc(0x48))");
+RT_PIN_LAYOUT(alignof(InnerLoaderLoop) == 8, "qword-aligned (the vptr)");

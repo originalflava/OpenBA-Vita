@@ -63,10 +63,10 @@ struct ModArrayOf {
     int32_t capacity;   // +0x0c
 };
 using ModArray = ModArrayOf<void>;
-static_assert(sizeof(ModArray) == 0x10, "Collection::Array is 16 bytes");
-static_assert(offsetof(ModArray, size)     == 0x08, "Array::_size @ +0x08");
-static_assert(offsetof(ModArray, capacity) == 0x0c, "Array::_capacity @ +0x0c");
-static_assert(sizeof(ModArrayOf<int32_t>) == sizeof(ModArray), "one header for every T");
+RT_PIN_SIZE(sizeof(ModArray), 0x10, "Collection::Array is 16 bytes");
+RT_PIN_LAYOUT(offsetof(ModArray, size)     == 0x08, "Array::_size @ +0x08");
+RT_PIN_LAYOUT(offsetof(ModArray, capacity) == 0x0c, "Array::_capacity @ +0x0c");
+RT_PIN_LAYOUT(sizeof(ModArrayOf<int32_t>) == sizeof(ModArray), "one header for every T");
 
 // One node of the Filename-keyed set at Mod+0x60. Allocated at 0x180010570
 // (`MOV EDX,0x28` size, `LEA R8D,[RDX-0x20]` align 8) and cloned at 0x1800104f0.
@@ -87,14 +87,14 @@ struct ModSetNode {
     int16_t            height;   // +0x22
     uint32_t           _pad24;   // +0x24
 };
-static_assert(sizeof(ModSetNode) == 0x28, "node alloc at 0x180010570 asks for 0x28");
-static_assert(offsetof(ModSetNode, parent) == 0x08, "0x1800105e8 MOV [RDI+8],RSI");
-static_assert(offsetof(ModSetNode, left)   == 0x10, "0x180010535 MOV [RBX+0x10],RAX");
-static_assert(offsetof(ModSetNode, right)  == 0x18, "0x18001054e MOV [RBX+0x18],RAX");
-static_assert(offsetof(ModSetNode, balance) == 0x20, "0x180027529 MOV [RDX+0x20],CX");
-static_assert(offsetof(ModSetNode, height)  == 0x22, "0x180027525 MOV [RDX+0x22],AX");
-static_assert(offsetof(ModSetNode, key) == 0x0, "ModSetNode::key");
-static_assert(offsetof(ModSetNode, _pad24) == 0x24, "ModSetNode::_pad24");
+RT_PIN_SIZE(sizeof(ModSetNode), 0x28, "node alloc at 0x180010570 asks for 0x28");
+RT_PIN_LAYOUT(offsetof(ModSetNode, parent) == 0x08, "0x1800105e8 MOV [RDI+8],RSI");
+RT_PIN_LAYOUT(offsetof(ModSetNode, left)   == 0x10, "0x180010535 MOV [RBX+0x10],RAX");
+RT_PIN_LAYOUT(offsetof(ModSetNode, right)  == 0x18, "0x18001054e MOV [RBX+0x18],RAX");
+RT_PIN_LAYOUT(offsetof(ModSetNode, balance) == 0x20, "0x180027529 MOV [RDX+0x20],CX");
+RT_PIN_LAYOUT(offsetof(ModSetNode, height)  == 0x22, "0x180027525 MOV [RDX+0x22],AX");
+RT_PIN_LAYOUT(offsetof(ModSetNode, key) == 0x0, "ModSetNode::key");
+RT_PIN_LAYOUT(offsetof(ModSetNode, _pad24) == 0x24, "ModSetNode::_pad24");
 
 // (B.4 acceptance MOD: the `ModSet` header POD is gone; Mod+0x60 is the real
 // `Collection::Set<System::Filename, FilenameICompare>` below. `ModSetNode`
@@ -137,14 +137,14 @@ namespace RtIO {
 // element IS the key, and `align8(sizeof(System::Filename)) == 8` selects
 // `AvlOps<Node, 0x8>` -- modification_refresh.cpp's three bodies.
 using ModFilenameSet = Collection::Set<System::Filename, FilenameICompare>;
-static_assert(sizeof(ModFilenameSet) == 0x10, "CopyCtor zeroes [RSI] and [RSI+8] then strides 0x10");
-static_assert(sizeof(ModFilenameSet::Node) == sizeof(ModSetNode),
+RT_PIN_SIZE(sizeof(ModFilenameSet), 0x10, "CopyCtor zeroes [RSI] and [RSI+8] then strides 0x10");
+RT_PIN_LAYOUT(sizeof(ModFilenameSet::Node) == sizeof(ModSetNode),
               "Set<Filename>::Node is ModSetNode's 0x28 bytes (node alloc 0x180010570)");
-static_assert(offsetof(ModFilenameSet::Node, parent)  == offsetof(ModSetNode, parent),  "parent");
-static_assert(offsetof(ModFilenameSet::Node, left)    == offsetof(ModSetNode, left),    "left");
-static_assert(offsetof(ModFilenameSet::Node, right)   == offsetof(ModSetNode, right),   "right");
-static_assert(offsetof(ModFilenameSet::Node, balance) == offsetof(ModSetNode, balance), "balance @ +0x20");
-static_assert(offsetof(ModFilenameSet::Node, height)  == offsetof(ModSetNode, height),  "height @ +0x22");
+RT_PIN_LAYOUT(offsetof(ModFilenameSet::Node, parent)  == offsetof(ModSetNode, parent),  "parent");
+RT_PIN_LAYOUT(offsetof(ModFilenameSet::Node, left)    == offsetof(ModSetNode, left),    "left");
+RT_PIN_LAYOUT(offsetof(ModFilenameSet::Node, right)   == offsetof(ModSetNode, right),   "right");
+RT_PIN_LAYOUT(offsetof(ModFilenameSet::Node, balance) == offsetof(ModSetNode, balance), "balance @ +0x20");
+RT_PIN_LAYOUT(offsetof(ModFilenameSet::Node, height)  == offsetof(ModSetNode, height),  "height @ +0x22");
 
 // One entry of Modification's mod array: `IO::Modification::Mod`
 // (`?GetModification@` spells it `UMod@12@`).
@@ -195,25 +195,24 @@ struct Mod {
     ModFilenameSet set;     // +0x60 — the package's paths (clone 0x1800104f0, destroy 0x180010470)
     Collection::Array<System::Filename> files;   // +0x70 — op= 0x1800091f0, ~Array 0x1800098d0
 };
-static_assert(sizeof(Mod) == 0x80,
-              "Find() 0x1800aea10: `lVar3 = lVar3 + 0x80` strides the array by this");
-static_assert(offsetof(Mod, name)        == 0x00, "CopyCtor 0x180010208 MOV [RCX],RBP");
-static_assert(offsetof(Mod, author)      == 0x08, "CopyCtor 0x180010219 MOV [RCX+0x8],RBP");
-static_assert(offsetof(Mod, description) == 0x10, "CopyCtor 0x18001022d MOV [RCX+0x10],RBP");
-static_assert(offsetof(Mod, version)     == 0x18, "CopyCtor 0x180010244");
-static_assert(offsetof(Mod, userVersion)     == 0x1c, "CopyCtor 0x18001024a");
-static_assert(offsetof(Mod, order)   == 0x20, "SaveList 0x1800b0654");
-static_assert(offsetof(Mod, iconWidth)     == 0x24, "CopyCtor 0x180010256");
-static_assert(offsetof(Mod, iconHeight)     == 0x28, "CopyCtor 0x18001025c");
-static_assert(offsetof(Mod, crc)     == 0x2c, "CopyCtor 0x180010262");
-static_assert(offsetof(Mod, ints)    == 0x30, "CopyCtor 0x180010265 ADD RCX,0x30");
-static_assert(offsetof(Mod, bytes)   == 0x40, "CopyCtor 0x180010283 LEA RCX,[RBX+0x40]");
-static_assert(offsetof(Mod, enabled) == 0x50, "Enable 0x1800aeabe MOV [RDX+RAX+0x50],R8B");
-static_assert(offsetof(Mod, _pad51)  == 0x51, "never written");
-static_assert(offsetof(Mod, file)    == 0x58,
+RT_PIN_SIZE(sizeof(Mod), 0x80, "Find() 0x1800aea10: `lVar3 = lVar3 + 0x80` strides the array by this");
+RT_PIN_LAYOUT(offsetof(Mod, name)        == 0x00, "CopyCtor 0x180010208 MOV [RCX],RBP");
+RT_PIN_LAYOUT(offsetof(Mod, author)      == 0x08, "CopyCtor 0x180010219 MOV [RCX+0x8],RBP");
+RT_PIN_LAYOUT(offsetof(Mod, description) == 0x10, "CopyCtor 0x18001022d MOV [RCX+0x10],RBP");
+RT_PIN_LAYOUT(offsetof(Mod, version)     == 0x18, "CopyCtor 0x180010244");
+RT_PIN_LAYOUT(offsetof(Mod, userVersion)     == 0x1c, "CopyCtor 0x18001024a");
+RT_PIN_LAYOUT(offsetof(Mod, order)   == 0x20, "SaveList 0x1800b0654");
+RT_PIN_LAYOUT(offsetof(Mod, iconWidth)     == 0x24, "CopyCtor 0x180010256");
+RT_PIN_LAYOUT(offsetof(Mod, iconHeight)     == 0x28, "CopyCtor 0x18001025c");
+RT_PIN_LAYOUT(offsetof(Mod, crc)     == 0x2c, "CopyCtor 0x180010262");
+RT_PIN_LAYOUT(offsetof(Mod, ints)    == 0x30, "CopyCtor 0x180010265 ADD RCX,0x30");
+RT_PIN_LAYOUT(offsetof(Mod, bytes)   == 0x40, "CopyCtor 0x180010283 LEA RCX,[RBX+0x40]");
+RT_PIN_LAYOUT(offsetof(Mod, enabled) == 0x50, "Enable 0x1800aeabe MOV [RDX+RAX+0x50],R8B");
+RT_PIN_LAYOUT(offsetof(Mod, _pad51)  == 0x51, "never written");
+RT_PIN_LAYOUT(offsetof(Mod, file)    == 0x58,
               "Find() 0x1800aea10: `*(char**)(*(this+8) + 0x58 + lVar3)`");
-static_assert(offsetof(Mod, set)     == 0x60, "CopyCtor 0x1800102ae LEA R14,[RDI+0x60]");
-static_assert(offsetof(Mod, files)   == 0x70, "CopyCtor 0x1800102e0 LEA RCX,[RBX+0x70]");
+RT_PIN_LAYOUT(offsetof(Mod, set)     == 0x60, "CopyCtor 0x1800102ae LEA R14,[RDI+0x60]");
+RT_PIN_LAYOUT(offsetof(Mod, files)   == 0x70, "CopyCtor 0x1800102e0 LEA RCX,[RBX+0x70]");
 
 }  // namespace RtIO
 
@@ -233,7 +232,7 @@ namespace RtIO {
 // the one erased core, driven by `kSpec_Mod`.
 using ModList = Collection::Array<Mod, Collection::DefaultAllocator,
                                   Collection::ExplicitSpec<&rtcoll::kSpec_Mod>>;
-static_assert(sizeof(ModList) == 0x10, "Collection::Array is 16 bytes");
+RT_PIN_SIZE(sizeof(ModList), 0x10, "Collection::Array is 16 bytes");
 
 // The reload queue's element in ?SetupFileSystem@Modification@IO@@ —
 // `{uint32 typeId, External*, Filename}`, stride 0x18, built at [RBP-0x71]
@@ -258,11 +257,11 @@ struct ReloadEntry {
     ::Object::External*  external;  // +0x08
     System::Filename     file;      // +0x10
 };
-static_assert(offsetof(ReloadEntry, external) == 0x08, "0x1800af058 MOV [RBP-0x69],R14");
-static_assert(offsetof(ReloadEntry, file)     == 0x10, "0x1800af064 MOV [RBP-0x61],R13");
-static_assert(sizeof(ReloadEntry) == 0x18, "0x180028d2d stride, cap*3*8");
-static_assert(offsetof(ReloadEntry, typeId) == 0x0, "ReloadEntry::typeId");
-static_assert(offsetof(ReloadEntry, _pad04) == 0x4, "ReloadEntry::_pad04");
+RT_PIN_LAYOUT(offsetof(ReloadEntry, external) == 0x08, "0x1800af058 MOV [RBP-0x69],R14");
+RT_PIN_LAYOUT(offsetof(ReloadEntry, file)     == 0x10, "0x1800af064 MOV [RBP-0x61],R13");
+RT_PIN_SIZE(sizeof(ReloadEntry), 0x18, "0x180028d2d stride, cap*3*8");
+RT_PIN_LAYOUT(offsetof(ReloadEntry, typeId) == 0x0, "ReloadEntry::typeId");
+RT_PIN_LAYOUT(offsetof(ReloadEntry, _pad04) == 0x4, "ReloadEntry::_pad04");
 
 // (B.4 Z RT2: the RtIO::Modification POD mirror is gone; IO::Modification below
 // is the one layout.)
@@ -399,13 +398,13 @@ public:
     static void (*_extRemountDone)(Modification& mod, int32_t reloads, int32_t unloads);
 };
 
-static_assert(sizeof(Modification) == 0x28, "ctor 0x1800b04b0 zeroes +0x08..+0x27");
-static_assert(offsetof(Modification, _mods)      == 0x08, "Find()'s `*(longlong*)(this + 8)`, count at +0x10");
-static_assert(offsetof(Modification, _savedMods) == 0x18,
+RT_PIN_SIZE(sizeof(Modification), 0x28, "ctor 0x1800b04b0 zeroes +0x08..+0x27");
+RT_PIN_LAYOUT(offsetof(Modification, _mods)      == 0x08, "Find()'s `*(longlong*)(this + 8)`, count at +0x10");
+RT_PIN_LAYOUT(offsetof(Modification, _savedMods) == 0x18,
               "SaveList 0x1800b0619: ModArrayCopy(this+0x18, this+0x08)");
-static_assert(offsetof(Modification, _dirty) == 0x0, "Modification::_dirty");
-static_assert(offsetof(Modification, _savingSettings) == 0x1, "Modification::_savingSettings");
-static_assert(offsetof(Modification, _pad02) == 0x2, "Modification::_pad02");
+RT_PIN_LAYOUT(offsetof(Modification, _dirty) == 0x0, "Modification::_dirty");
+RT_PIN_LAYOUT(offsetof(Modification, _savingSettings) == 0x1, "Modification::_savingSettings");
+RT_PIN_LAYOUT(offsetof(Modification, _pad02) == 0x2, "Modification::_pad02");
 // The guard, as an assertion so a future `virtual` fails the build rather than
 // the boot: a vptr would push every field eight bytes down under a live
 // singleton five other files read.

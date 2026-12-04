@@ -45,6 +45,6 @@ public:
     UI::SliderElement* slider = nullptr;   // +0x38: the livestock "slider" (InternalBasePtr)
 };
 
-static_assert(sizeof(PastureUI) == 0x40, "PastureUI is 0x40 (create 0x140020e10 MemAlloc(0x40))");
-static_assert(alignof(PastureUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(PastureUI, slider) == 0x38, "slider @ +0x38 (0x1400b5090)");
+RT_PIN_SIZE(sizeof(PastureUI), 0x40, "PastureUI is 0x40 (create 0x140020e10 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(PastureUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(PastureUI, slider) == 0x38, "slider @ +0x38 (0x1400b5090)");

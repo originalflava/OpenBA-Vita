@@ -51,9 +51,9 @@ public:
     StateController _controller;   // +0x28 the embedded controller (D6)
 };
 
-static_assert(sizeof(StorageLocationComponent) == 0x48, "StorageLocationComponent is 0x48 (create 0x140038df0)");
-static_assert(alignof(StorageLocationComponent) == 8, "StorageLocationComponent alignment");
-static_assert(offsetof(StorageLocationComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(StorageLocationComponent), 0x48, "StorageLocationComponent is 0x48 (create 0x140038df0)");
+RT_PIN_LAYOUT(alignof(StorageLocationComponent) == 8, "StorageLocationComponent alignment");
+RT_PIN_LAYOUT(offsetof(StorageLocationComponent, _controller) == 0x28,
               "StorageLocationComponent's controller member at +0x28 (slot 17 0x140004080)");
-static_assert(offsetof(StorageLocationComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(StorageLocationComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14012d3bc)");

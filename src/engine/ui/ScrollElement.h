@@ -136,30 +136,29 @@ public:
     static const bool* _extFixDragClamp;
 };
 
-static_assert(sizeof(ScrollElement) == 0x178,
-              "UI::ScrollElement is 0x178 bytes (MOV EDX,0x178 in its slot-0 "
+RT_PIN_SIZE(sizeof(ScrollElement), 0x178, "UI::ScrollElement is 0x178 bytes (MOV EDX,0x178 in its slot-0 "
               "vector deleting destructor 0x18003adc0)");
-static_assert(offsetof(ScrollElement, _pad151) == 0x151, "ScrollElement::_pad151");
-static_assert(offsetof(ScrollElement, _pad174) == 0x174, "ScrollElement::_pad174");
-static_assert(alignof(ScrollElement) == 8, "UI::ScrollElement aligns to 8");
-static_assert(offsetof(ScrollElement, _trackStart) == sizeof(Element), "");
-static_assert(offsetof(ScrollElement, _trackStart)     == 0xc0,  "");
-static_assert(offsetof(ScrollElement, _trackMiddle)    == 0xd0,  "");
-static_assert(offsetof(ScrollElement, _trackEnd)       == 0xe0,  "");
-static_assert(offsetof(ScrollElement, _thumbStart)     == 0xf0,  "");
-static_assert(offsetof(ScrollElement, _thumbMiddle)    == 0x100, "");
-static_assert(offsetof(ScrollElement, _thumbEnd)       == 0x110, "");
-static_assert(offsetof(ScrollElement, _hotStart)       == 0x120, "");
-static_assert(offsetof(ScrollElement, _hotMiddle)      == 0x130, "");
-static_assert(offsetof(ScrollElement, _hotEnd)         == 0x140, "");
-static_assert(offsetof(ScrollElement, _vertical)       == 0x150, "");
-static_assert(offsetof(ScrollElement, _barColor)       == 0x154, "");
-static_assert(offsetof(ScrollElement, _highlightColor)     == 0x158, "");
-static_assert(offsetof(ScrollElement, _inset)          == 0x15c, "");
-static_assert(offsetof(ScrollElement, _currentValue)   == 0x160, "");
-static_assert(offsetof(ScrollElement, _displayPercent) == 0x164, "");
-static_assert(offsetof(ScrollElement, _maxValue)       == 0x168, "");
-static_assert(offsetof(ScrollElement, _dragAnchor)     == 0x16c, "");
-static_assert(offsetof(ScrollElement, _dragValue)      == 0x170, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _pad151) == 0x151, "ScrollElement::_pad151");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _pad174) == 0x174, "ScrollElement::_pad174");
+RT_PIN_LAYOUT(alignof(ScrollElement) == 8, "UI::ScrollElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _trackStart) == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _trackStart)     == 0xc0,  "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _trackMiddle)    == 0xd0,  "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _trackEnd)       == 0xe0,  "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _thumbStart)     == 0xf0,  "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _thumbMiddle)    == 0x100, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _thumbEnd)       == 0x110, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _hotStart)       == 0x120, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _hotMiddle)      == 0x130, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _hotEnd)         == 0x140, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _vertical)       == 0x150, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _barColor)       == 0x154, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _highlightColor)     == 0x158, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _inset)          == 0x15c, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _currentValue)   == 0x160, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _displayPercent) == 0x164, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _maxValue)       == 0x168, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _dragAnchor)     == 0x16c, "");
+RT_PIN_LAYOUT(offsetof(ScrollElement, _dragValue)      == 0x170, "");
 
 }  // namespace UI

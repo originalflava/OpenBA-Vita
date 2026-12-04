@@ -712,7 +712,7 @@ struct ParticleVertex {
     float         cx, cy;    // +0x28
     float         rot;       // +0x30  radians
 };
-static_assert(sizeof(ParticleVertex) == 0x34, "the particle vertex stride is 0x34");
+RT_PIN_SIZE(sizeof(ParticleVertex), 0x34, "the particle vertex stride is 0x34");
 
 }  // namespace
 

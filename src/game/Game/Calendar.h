@@ -32,8 +32,8 @@ public:
     System::Time yearLength;     // +0x10 ctor Time(DAT_14017225c)
 };
 
-static_assert(sizeof(Calendar) == 0x18, "Calendar is 0x18 (Load MemAlloc(0x18, 8))");
-static_assert(offsetof(Calendar, year) == 0x00, "Calendar::year @ +0x00");
-static_assert(offsetof(Calendar, _pad04) == 0x04, "Calendar +0x04");
-static_assert(offsetof(Calendar, yearTime) == 0x08, "Calendar::yearTime @ +0x08");
-static_assert(offsetof(Calendar, yearLength) == 0x10, "Calendar::yearLength @ +0x10");
+RT_PIN_SIZE(sizeof(Calendar), 0x18, "Calendar is 0x18 (Load MemAlloc(0x18, 8))");
+RT_PIN_LAYOUT(offsetof(Calendar, year) == 0x00, "Calendar::year @ +0x00");
+RT_PIN_LAYOUT(offsetof(Calendar, _pad04) == 0x04, "Calendar +0x04");
+RT_PIN_LAYOUT(offsetof(Calendar, yearTime) == 0x08, "Calendar::yearTime @ +0x08");
+RT_PIN_LAYOUT(offsetof(Calendar, yearLength) == 0x10, "Calendar::yearLength @ +0x10");

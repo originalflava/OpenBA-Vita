@@ -32,10 +32,10 @@ struct TerrainVertex {
     int16_t uv[2];         // +0x08 col / grid * 16384, row / grid * 16384
     uint8_t normal[4];     // +0x0C (n + 1) * 127.5 per component, then 0
 };
-static_assert(sizeof(TerrainVertex) == 0x10, "TerrainVertex stride 0x10");
-static_assert(offsetof(TerrainVertex, position) == 0x0, "TerrainVertex::position");
-static_assert(offsetof(TerrainVertex, uv) == 0x08, "TerrainVertex::uv @ +0x08");
-static_assert(offsetof(TerrainVertex, normal) == 0x0C, "TerrainVertex::normal @ +0x0C");
+RT_PIN_SIZE(sizeof(TerrainVertex), 0x10, "TerrainVertex stride 0x10");
+RT_PIN_LAYOUT(offsetof(TerrainVertex, position) == 0x0, "TerrainVertex::position");
+RT_PIN_LAYOUT(offsetof(TerrainVertex, uv) == 0x08, "TerrainVertex::uv @ +0x08");
+RT_PIN_LAYOUT(offsetof(TerrainVertex, normal) == 0x0C, "TerrainVertex::normal @ +0x0C");
 
 // One batch vertex (stride 0x14): a GeometryBatch's vertices (0x14001fdb0 copies
 // it, 0x14001f9c0 serializes 4 shorts, 4 shorts, 4 bytes).
@@ -44,10 +44,10 @@ struct GeometryBatchVertex {
     int16_t uv[4];         // +0x08
     uint8_t normal[4];     // +0x10
 };
-static_assert(sizeof(GeometryBatchVertex) == 0x14, "GeometryBatchVertex stride 0x14");
-static_assert(offsetof(GeometryBatchVertex, position) == 0x0, "GeometryBatchVertex::position");
-static_assert(offsetof(GeometryBatchVertex, uv) == 0x08, "GeometryBatchVertex::uv @ +0x08");
-static_assert(offsetof(GeometryBatchVertex, normal) == 0x10, "GeometryBatchVertex::normal @ +0x10");
+RT_PIN_SIZE(sizeof(GeometryBatchVertex), 0x14, "GeometryBatchVertex stride 0x14");
+RT_PIN_LAYOUT(offsetof(GeometryBatchVertex, position) == 0x0, "GeometryBatchVertex::position");
+RT_PIN_LAYOUT(offsetof(GeometryBatchVertex, uv) == 0x08, "GeometryBatchVertex::uv @ +0x08");
+RT_PIN_LAYOUT(offsetof(GeometryBatchVertex, normal) == 0x10, "GeometryBatchVertex::normal @ +0x10");
 
 // One mesh batch (stride 0x60): the decals at +0x1F0 (draw mode 0x2000) and the
 // road meshes at +0x200 (mode 0x4000). Serialize 0x14001ffa0.
@@ -94,29 +94,29 @@ struct GeometryBatch {
     bool     alternateKey;                         // +0x5D (version >= 2) decal draw key 3 instead of 1
     uint8_t  _pad5E[2];                            // +0x5E
 };
-static_assert(sizeof(GeometryBatch) == 0x60, "GeometryBatch stride 0x60");
-static_assert(offsetof(GeometryBatch, material) == 0x0, "GeometryBatch::material");
-static_assert(offsetof(GeometryBatch, minY) == 0x30, "GeometryBatch::minY");
-static_assert(offsetof(GeometryBatch, maxX) == 0x34, "GeometryBatch::maxX");
-static_assert(offsetof(GeometryBatch, _pad3D) == 0x3D, "GeometryBatch::_pad3D");
-static_assert(offsetof(GeometryBatch, _pad45) == 0x45, "GeometryBatch::_pad45");
-static_assert(offsetof(GeometryBatch, _pad5E) == 0x5E, "GeometryBatch::_pad5E");
-static_assert(offsetof(GeometryBatch, vertices) == 0x08, "GeometryBatch::vertices @ +0x08");
-static_assert(offsetof(GeometryBatch, indices) == 0x18, "GeometryBatch::indices @ +0x18");
-static_assert(offsetof(GeometryBatch, slot) == 0x28, "GeometryBatch::slot @ +0x28");
-static_assert(offsetof(GeometryBatch, minX) == 0x2C, "GeometryBatch::minX @ +0x2C");
-static_assert(offsetof(GeometryBatch, maxY) == 0x38, "GeometryBatch::maxY @ +0x38");
-static_assert(offsetof(GeometryBatch, alpha) == 0x3C, "GeometryBatch +0x3C");
-static_assert(offsetof(GeometryBatch, rotation) == 0x40, "GeometryBatch +0x40");
-static_assert(offsetof(GeometryBatch, tiled) == 0x44, "GeometryBatch +0x44");
-static_assert(offsetof(GeometryBatch, uvParams) == 0x48, "GeometryBatch +0x48");
-static_assert(offsetof(GeometryBatch, isDecal) == 0x5C, "GeometryBatch +0x5C");
-static_assert(offsetof(GeometryBatch, alternateKey) == 0x5D, "GeometryBatch +0x5D");
-static_assert(offsetof(GeometryBatch, vertices) + offsetof(Collection::Array<GeometryBatchVertex>, _size) == 0x10,
+RT_PIN_SIZE(sizeof(GeometryBatch), 0x60, "GeometryBatch stride 0x60");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, material) == 0x0, "GeometryBatch::material");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, minY) == 0x30, "GeometryBatch::minY");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, maxX) == 0x34, "GeometryBatch::maxX");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, _pad3D) == 0x3D, "GeometryBatch::_pad3D");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, _pad45) == 0x45, "GeometryBatch::_pad45");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, _pad5E) == 0x5E, "GeometryBatch::_pad5E");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, vertices) == 0x08, "GeometryBatch::vertices @ +0x08");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, indices) == 0x18, "GeometryBatch::indices @ +0x18");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, slot) == 0x28, "GeometryBatch::slot @ +0x28");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, minX) == 0x2C, "GeometryBatch::minX @ +0x2C");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, maxY) == 0x38, "GeometryBatch::maxY @ +0x38");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, alpha) == 0x3C, "GeometryBatch +0x3C");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, rotation) == 0x40, "GeometryBatch +0x40");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, tiled) == 0x44, "GeometryBatch +0x44");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, uvParams) == 0x48, "GeometryBatch +0x48");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, isDecal) == 0x5C, "GeometryBatch +0x5C");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, alternateKey) == 0x5D, "GeometryBatch +0x5D");
+RT_PIN_LAYOUT(offsetof(GeometryBatch, vertices) + offsetof(Collection::Array<GeometryBatchVertex>, _size) == 0x10,
               "GeometryBatch::vertices._size @ +0x10 (the road draw's vertex-count test)");
-static_assert(offsetof(GeometryBatch, indices) + offsetof(Collection::Array<uint16_t>, _size) == 0x20,
+RT_PIN_LAYOUT(offsetof(GeometryBatch, indices) + offsetof(Collection::Array<uint16_t>, _size) == 0x20,
               "GeometryBatch::indices._size @ +0x20");
-static_assert(alignof(GeometryBatch) == 8, "MemAlloc(cap * 0x60, 8) (0x14001f2b3)");
+RT_PIN_LAYOUT(alignof(GeometryBatch) == 8, "MemAlloc(cap * 0x60, 8) (0x14001f2b3)");
 
 // The owning arrays' hand-derived row (serialize_struct60b.cpp): assign = the copy
 // constructor 0x14001f5e0, init = the default constructor (0x14001f250's new-element
@@ -128,7 +128,7 @@ extern const rtcoll::ArraySpec kSpec_GeometryBatch;   // exe 0x14001f250 / 0x140
 }
 using GeometryBatchArray = Collection::Array<GeometryBatch, Collection::DefaultAllocator,
                                              Collection::ExplicitSpec<&GeometryBatchRows::kSpec_GeometryBatch>>;
-static_assert(sizeof(GeometryBatchArray) == 0x10, "the Array header {data, size, capacity}");
+RT_PIN_SIZE(sizeof(GeometryBatchArray), 0x10, "the Array header {data, size, capacity}");
 
 // WorldGeometry +0x1E0 (_contourOutlines, Array<Array<Math::Vector2>>): the row of retail SetSize
 // 0x14001f0a0 (serialize_resize_helpers.cpp), used through RawArraySetSize(a, n, row). B8 RT2.
@@ -139,8 +139,8 @@ extern const rtcoll::ArraySpec kSpec_ContourOutline;   // exe 0x14001f0a0
 struct GeometryDrawRange {
     int32_t values[4];
 };
-static_assert(sizeof(GeometryDrawRange) == 0x10, "GeometryDrawRange stride 0x10");
-static_assert(offsetof(GeometryDrawRange, values) == 0x0, "GeometryDrawRange::values");
+RT_PIN_SIZE(sizeof(GeometryDrawRange), 0x10, "GeometryDrawRange stride 0x10");
+RT_PIN_LAYOUT(offsetof(GeometryDrawRange, values) == 0x0, "GeometryDrawRange::values");
 
 namespace IO { class Serializer; }
 

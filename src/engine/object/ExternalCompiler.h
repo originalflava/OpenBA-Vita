@@ -44,7 +44,7 @@ protected:
     ExtensionCompiler() = default;     // 0x1800bca10
     ~ExtensionCompiler() = default;    // 0x1800bcac0
 };
-static_assert(sizeof(ExtensionCompiler) == 8, "ExtensionCompiler is one vtable pointer");
+RT_PIN_SIZE(sizeof(ExtensionCompiler), 8, "ExtensionCompiler is one vtable pointer");
 
 class ExternalCompiler : public Base {
     DECLARE_TYPE(ExternalCompiler)
@@ -57,6 +57,6 @@ protected:
     ExternalCompiler() = default;      // 0x1800bca50
     ~ExternalCompiler() = default;     // 0x1800bca90
 };
-static_assert(sizeof(ExternalCompiler) == 8, "ExternalCompiler is one vtable pointer");
+RT_PIN_SIZE(sizeof(ExternalCompiler), 8, "ExternalCompiler is one vtable pointer");
 
 }  // namespace Object

@@ -50,13 +50,13 @@ public:
     System::String elementName;  // +0x48: UI element path (mode 9); B4 Y GAMEA (H5): String() is the ctor's qword 0 (0x1400dfab1), ~String the dtor's first release (0x14002784b)
 };
 
-static_assert(offsetof(TutorialGoalCount, countMode) == 0x20, "countMode offset");
-static_assert(offsetof(TutorialGoalCount, targetCount) == 0x24, "targetCount offset");
-static_assert(offsetof(TutorialGoalCount, greaterOrEqual) == 0x28, "greaterOrEqual offset");
-static_assert(offsetof(TutorialGoalCount, typeRef) == 0x30, "typeRef offset");
-static_assert(offsetof(TutorialGoalCount, typeRef) + offsetof(NamedExternalRef, generation) == 0x38, "typeRef generation (ctor -1)");
-static_assert(offsetof(TutorialGoalCount, typeRef) + offsetof(NamedExternalRef, resolved) == 0x40, "typeRef resolved External");
-static_assert(offsetof(TutorialGoalCount, elementName) == 0x48, "elementName offset");
-static_assert(sizeof(TutorialGoalCount) == 0x50, "TutorialGoalCount is 0x50 (create 0x1400277b0)");
-static_assert(offsetof(TutorialGoalCount, _pad29) == 0x29, "TutorialGoalCount::_pad29");
-static_assert(alignof(TutorialGoalCount) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, countMode) == 0x20, "countMode offset");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, targetCount) == 0x24, "targetCount offset");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, greaterOrEqual) == 0x28, "greaterOrEqual offset");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, typeRef) == 0x30, "typeRef offset");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, typeRef) + offsetof(NamedExternalRef, generation) == 0x38, "typeRef generation (ctor -1)");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, typeRef) + offsetof(NamedExternalRef, resolved) == 0x40, "typeRef resolved External");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, elementName) == 0x48, "elementName offset");
+RT_PIN_SIZE(sizeof(TutorialGoalCount), 0x50, "TutorialGoalCount is 0x50 (create 0x1400277b0)");
+RT_PIN_LAYOUT(offsetof(TutorialGoalCount, _pad29) == 0x29, "TutorialGoalCount::_pad29");
+RT_PIN_LAYOUT(alignof(TutorialGoalCount) == 8, "qword-aligned");

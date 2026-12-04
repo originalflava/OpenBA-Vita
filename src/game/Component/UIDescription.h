@@ -36,13 +36,13 @@ struct UIDescriptionEntry {
     UI::ElementDescription*     tabButton;  // +0x18 ExternalPtr (0x140027ad0): the tab button (B4 DLG-d: 0x14012e100)
     System::String name;         // +0x20
 };
-static_assert(sizeof(UIDescriptionEntry) == 0x28, "UIDescriptionEntry stride 0x28");
-static_assert(offsetof(UIDescriptionEntry, type) == 0x0, "UIDescriptionEntry::type");
-static_assert(offsetof(UIDescriptionEntry, _pad04) == 0x4, "UIDescriptionEntry::_pad04");
-static_assert(offsetof(UIDescriptionEntry, element) == 0x08, "UIDescriptionEntry +0x08");
-static_assert(offsetof(UIDescriptionEntry, config) == 0x10, "UIDescriptionEntry +0x10");
-static_assert(offsetof(UIDescriptionEntry, tabButton) == 0x18, "UIDescriptionEntry +0x18");
-static_assert(offsetof(UIDescriptionEntry, name) == 0x20, "UIDescriptionEntry +0x20");
+RT_PIN_SIZE(sizeof(UIDescriptionEntry), 0x28, "UIDescriptionEntry stride 0x28");
+RT_PIN_LAYOUT(offsetof(UIDescriptionEntry, type) == 0x0, "UIDescriptionEntry::type");
+RT_PIN_LAYOUT(offsetof(UIDescriptionEntry, _pad04) == 0x4, "UIDescriptionEntry::_pad04");
+RT_PIN_LAYOUT(offsetof(UIDescriptionEntry, element) == 0x08, "UIDescriptionEntry +0x08");
+RT_PIN_LAYOUT(offsetof(UIDescriptionEntry, config) == 0x10, "UIDescriptionEntry +0x10");
+RT_PIN_LAYOUT(offsetof(UIDescriptionEntry, tabButton) == 0x18, "UIDescriptionEntry +0x18");
+RT_PIN_LAYOUT(offsetof(UIDescriptionEntry, name) == 0x20, "UIDescriptionEntry +0x20");
 
 class UIDescription final : public Description {
     DECLARE_EXE_TYPE(UIDescription)
@@ -74,13 +74,13 @@ public:
     void AddControllers(UI::DialogInstance* const* dialog, Object::Base* dataSource) const;
 };
 
-static_assert(sizeof(UIDescription) == 0x48, "UIDescription is 0x48 (create 0x1400395b0 MemAlloc(0x48))");
-static_assert(offsetof(UIDescription, _pad24) == 0x24, "UIDescription::_pad24");
-static_assert(offsetof(UIDescription, _pad44) == 0x44, "UIDescription::_pad44");
-static_assert(alignof(UIDescription) == 8, "UIDescription alignment");
-static_assert(offsetof(UIDescription, _settingsBufferSize) == 0x20, "UIDescription::_settingsBufferSize @ +0x20");
-static_assert(offsetof(UIDescription, _dialog) == 0x28, "UIDescription::_dialog @ +0x28");
-static_assert(offsetof(UIDescription, _entries) == 0x30, "UIDescription::_entries @ +0x30");
-static_assert(offsetof(UIDescription, _entryCount) == 0x38, "UIDescription::_entryCount @ +0x38");
-static_assert(offsetof(UIDescription, _entryCap) == 0x3c, "UIDescription::_entryCap @ +0x3c");
-static_assert(offsetof(UIDescription, _displayPage) == 0x40, "UIDescription::_displayPage @ +0x40");
+RT_PIN_SIZE(sizeof(UIDescription), 0x48, "UIDescription is 0x48 (create 0x1400395b0 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(UIDescription, _pad24) == 0x24, "UIDescription::_pad24");
+RT_PIN_LAYOUT(offsetof(UIDescription, _pad44) == 0x44, "UIDescription::_pad44");
+RT_PIN_LAYOUT(alignof(UIDescription) == 8, "UIDescription alignment");
+RT_PIN_LAYOUT(offsetof(UIDescription, _settingsBufferSize) == 0x20, "UIDescription::_settingsBufferSize @ +0x20");
+RT_PIN_LAYOUT(offsetof(UIDescription, _dialog) == 0x28, "UIDescription::_dialog @ +0x28");
+RT_PIN_LAYOUT(offsetof(UIDescription, _entries) == 0x30, "UIDescription::_entries @ +0x30");
+RT_PIN_LAYOUT(offsetof(UIDescription, _entryCount) == 0x38, "UIDescription::_entryCount @ +0x38");
+RT_PIN_LAYOUT(offsetof(UIDescription, _entryCap) == 0x3c, "UIDescription::_entryCap @ +0x3c");
+RT_PIN_LAYOUT(offsetof(UIDescription, _displayPage) == 0x40, "UIDescription::_displayPage @ +0x40");

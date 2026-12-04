@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x14003a760
 };
 
-static_assert(sizeof(ZoneDescription) == 0x20, "ZoneDescription is 0x20 (create 0x14003a700 MemAlloc(0x20))");
-static_assert(alignof(ZoneDescription) == 8, "ZoneDescription alignment");
+RT_PIN_SIZE(sizeof(ZoneDescription), 0x20, "ZoneDescription is 0x20 (create 0x14003a700 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(ZoneDescription) == 8, "ZoneDescription alignment");

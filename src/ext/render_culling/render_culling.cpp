@@ -74,7 +74,7 @@ void RefreshFrustum(::Graphics::Renderer* renderer) {
     const ::Frustum* camF = ::new (static_cast<void*>(camFrustum)) ::Frustum(camera->GetFrustum());
     // Graphics::Camera keeps its world transform at +0x64; the copy is
     // Math::Transform3's copy ctor, now through the real class's named field.
-    static_assert(offsetof(::Graphics::Camera, _cameraToWorld) == 0x64,
+    RT_PIN_LAYOUT(offsetof(::Graphics::Camera, _cameraToWorld) == 0x64,
                   "Camera::_cameraToWorld @ +0x64 — the offset this read used to spell out");
     Math::Transform3 camXf3 = camera->_cameraToWorld;
     // ??DFrustum@Volume@@QEBA?AV01@AEBVTransform3@Math@@@Z (0x1800f9310), explicit slot.

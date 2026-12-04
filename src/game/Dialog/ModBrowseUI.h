@@ -29,5 +29,5 @@ public:
 
 };
 
-static_assert(sizeof(ModBrowseUI) == 0x30, "ModBrowseUI is 0x30 (create 0x1400126d0 MemAlloc(0x30))");
-static_assert(alignof(ModBrowseUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(ModBrowseUI), 0x30, "ModBrowseUI is 0x30 (create 0x1400126d0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(ModBrowseUI) == 8, "qword-aligned (the vptr)");

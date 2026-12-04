@@ -42,7 +42,7 @@ struct MouseState {
     int32_t z;
     uint8_t buttons[8];
 };
-static_assert(sizeof(MouseState) == 20, "DIMOUSESTATE2: lX, lY, lZ, rgbButtons[8]");
+RT_PIN_SIZE(sizeof(MouseState), 20, "DIMOUSESTATE2: lX, lY, lZ, rgbButtons[8]");
 
 // ---------------------------------------------------------------------------
 // Device lifetime.

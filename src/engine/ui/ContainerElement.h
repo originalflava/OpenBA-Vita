@@ -111,18 +111,17 @@ public:
     uint32_t _padd4;              // +0xd4  written by nothing
 };
 
-static_assert(sizeof(ContainerElement) == 0xd8,
-              "UI::ContainerElement is 0xd8 bytes (MOV EDX,0xd8 in its slot-0 "
+RT_PIN_SIZE(sizeof(ContainerElement), 0xd8, "UI::ContainerElement is 0xd8 bytes (MOV EDX,0xd8 in its slot-0 "
               "vector deleting destructor 0x18003a050)");
-static_assert(offsetof(ContainerElement, _padce) == 0xCE, "ContainerElement::_padce");
-static_assert(offsetof(ContainerElement, _padd4) == 0xD4, "ContainerElement::_padd4");
-static_assert(alignof(ContainerElement) == 8, "UI::ContainerElement aligns to 8");
-static_assert(offsetof(ContainerElement, _requestedWidth) == sizeof(Element), "");
-static_assert(offsetof(ContainerElement, _requestedWidth)    == 0xc0, "");
-static_assert(offsetof(ContainerElement, _requestedHeight)   == 0xc4, "");
-static_assert(offsetof(ContainerElement, _barSize)           == 0xc8, "");
-static_assert(offsetof(ContainerElement, _allowShrinkWidth)  == 0xcc, "");
-static_assert(offsetof(ContainerElement, _allowShrinkHeight) == 0xcd, "");
-static_assert(offsetof(ContainerElement, _wheelImpulse)      == 0xd0, "");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _padce) == 0xCE, "ContainerElement::_padce");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _padd4) == 0xD4, "ContainerElement::_padd4");
+RT_PIN_LAYOUT(alignof(ContainerElement) == 8, "UI::ContainerElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _requestedWidth) == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _requestedWidth)    == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _requestedHeight)   == 0xc4, "");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _barSize)           == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _allowShrinkWidth)  == 0xcc, "");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _allowShrinkHeight) == 0xcd, "");
+RT_PIN_LAYOUT(offsetof(ContainerElement, _wheelImpulse)      == 0xd0, "");
 
 }  // namespace UI

@@ -105,15 +105,14 @@ public:
     int32_t  _extentsCapacity;// +0xd4
 };
 
-static_assert(sizeof(RibbonElement) == 0xd8,
-              "UI::RibbonElement is 0xd8 (MOV EDX,0xd8 in 0x180044ac0)");
-static_assert(offsetof(RibbonElement, _padC2) == 0xC2, "RibbonElement::_padC2");
-static_assert(offsetof(RibbonElement, _extentsCapacity) == 0xD4, "RibbonElement::_extentsCapacity");
-static_assert(alignof(RibbonElement) == 8, "UI::RibbonElement aligns to 8");
-static_assert(offsetof(RibbonElement, _vertical) == sizeof(Element), "");
-static_assert(offsetof(RibbonElement, _uniform)       == 0xc1, "");
-static_assert(offsetof(RibbonElement, _spacing)       == 0xc4, "");
-static_assert(offsetof(RibbonElement, _extentsData)   == 0xc8, "");
-static_assert(offsetof(RibbonElement, _extentsCount)  == 0xd0, "");
+RT_PIN_SIZE(sizeof(RibbonElement), 0xd8, "UI::RibbonElement is 0xd8 (MOV EDX,0xd8 in 0x180044ac0)");
+RT_PIN_LAYOUT(offsetof(RibbonElement, _padC2) == 0xC2, "RibbonElement::_padC2");
+RT_PIN_LAYOUT(offsetof(RibbonElement, _extentsCapacity) == 0xD4, "RibbonElement::_extentsCapacity");
+RT_PIN_LAYOUT(alignof(RibbonElement) == 8, "UI::RibbonElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(RibbonElement, _vertical) == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(RibbonElement, _uniform)       == 0xc1, "");
+RT_PIN_LAYOUT(offsetof(RibbonElement, _spacing)       == 0xc4, "");
+RT_PIN_LAYOUT(offsetof(RibbonElement, _extentsData)   == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(RibbonElement, _extentsCount)  == 0xd0, "");
 
 }  // namespace UI

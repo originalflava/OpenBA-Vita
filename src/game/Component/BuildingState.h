@@ -47,7 +47,7 @@ enum class BuildingState : int8_t {
     OrchardClear        = 20,   // Orchard (0x14)
     Reclear             = 21,   // ClearArea (0x15)
 };
-static_assert(sizeof(BuildingState) == 1, "BuildingState is the StateMachine state byte");
+RT_PIN_SIZE(sizeof(BuildingState), 1, "BuildingState is the StateMachine state byte");
 
 // A building-chain event id: the eventId of TableAddEvent and of Controller::PostEvent
 // (node slot 2, int). Id 0 is the "cancel the current state" event every table that
@@ -68,7 +68,7 @@ enum class BuildingEvent : int32_t {
     MerchantDismissed = 10,   // TradeCtrl_Event0A_Dismissed (tradeui)
     MerchantLost      = 11,   // TradeCtrl_Event0B_MerchantLost
 };
-static_assert(sizeof(BuildingEvent) == 4, "BuildingEvent is the int event id");
+RT_PIN_SIZE(sizeof(BuildingEvent), 4, "BuildingEvent is the int event id");
 
 // ── Conversions. Plain static_casts (an earlier cleanup found a helper on a variable can
 //    change GCC codegen; these are constexpr and used on constants or whole expressions).

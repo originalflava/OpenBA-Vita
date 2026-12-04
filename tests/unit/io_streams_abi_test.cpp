@@ -287,10 +287,10 @@ UNIT_TEST(the_embedded_stream_at_0x68_carries_its_own_vtable) {
 }
 
 UNIT_TEST(the_compressed_classes_are_layout_identical_to_their_PODs) {
-    static_assert(sizeof(IO::CompressedStream) == sizeof(RtIo::CompressedStream), "POD");
-    static_assert(sizeof(IO::CompressedMemoryStream) ==
+    RT_PIN_LAYOUT(sizeof(IO::CompressedStream) == sizeof(RtIo::CompressedStream), "POD");
+    RT_PIN_LAYOUT(sizeof(IO::CompressedMemoryStream) ==
                   sizeof(RtIo::CompressedMemoryStream), "POD");
-    static_assert(sizeof(IO::CompressedFileStream) ==
+    RT_PIN_LAYOUT(sizeof(IO::CompressedFileStream) ==
                   sizeof(RtIo::CompressedFileStream), "POD");
 
     // A field write through the CLASS is visible through the POD at the same
@@ -403,7 +403,7 @@ UNIT_TEST(the_real_VisitorStream_has_exactly_7_slots_and_no_fields) {
     // Close, no PreCommit. It adds no field either, so it is exactly IO::Stream
     // with five overrides — which is what makes it a NULL SINK rather than a
     // stream with a degenerate buffer.
-    static_assert(sizeof(IO::VisitorStream) == sizeof(IO::Stream),
+    RT_PIN_LAYOUT(sizeof(IO::VisitorStream) == sizeof(IO::Stream),
                   "IO::VisitorStream adds no field to IO::Stream");
     static_assert(std::has_virtual_destructor<IO::VisitorStream>::value,
                   "IO::VisitorStream: retail slot 0 is a virtual destructor (B3X W1)");
@@ -413,8 +413,8 @@ UNIT_TEST(the_real_VisitorStream_has_exactly_7_slots_and_no_fields) {
 }
 
 UNIT_TEST(TextFileStream_and_VisitorStream_are_layout_identical_to_their_PODs) {
-    static_assert(sizeof(IO::TextFileStream) == sizeof(RtIo::TextFileStream), "POD");
-    static_assert(sizeof(IO::VisitorStream)  == sizeof(RtIo::VisitorStream),  "POD");
+    RT_PIN_LAYOUT(sizeof(IO::TextFileStream) == sizeof(RtIo::TextFileStream), "POD");
+    RT_PIN_LAYOUT(sizeof(IO::VisitorStream)  == sizeof(RtIo::VisitorStream),  "POD");
 
     // THE NAME/TYPE PAIR IS THE OTHER WAY ROUND FROM THE OBVIOUS READING and it
     // is a coin flip nothing but a body that NAMES one of them settles:

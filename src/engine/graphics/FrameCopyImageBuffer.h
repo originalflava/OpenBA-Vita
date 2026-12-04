@@ -192,12 +192,11 @@ public:
     Video::RenderBuffer* _destTarget;       // +0x80  owned; colour = this
 };
 
-static_assert(sizeof(FrameCopyImageBuffer) == 0x88,
-              "Graphics::FrameCopyImageBuffer is 0x88 bytes (saveload_draw.cpp:451 "
+RT_PIN_SIZE(sizeof(FrameCopyImageBuffer), 0x88, "Graphics::FrameCopyImageBuffer is 0x88 bytes (saveload_draw.cpp:451 "
               "allocates 0x88; ctor 0x1800a3d10 writes nothing past +0x80)");
-static_assert(alignof(FrameCopyImageBuffer) == 8, "qword-aligned");
-static_assert(offsetof(FrameCopyImageBuffer, _backBufferImage) == 0x70, "_backBufferImage @ +0x70");
-static_assert(offsetof(FrameCopyImageBuffer, _sourceTarget)    == 0x78, "_sourceTarget @ +0x78");
-static_assert(offsetof(FrameCopyImageBuffer, _destTarget)      == 0x80, "_destTarget @ +0x80");
+RT_PIN_LAYOUT(alignof(FrameCopyImageBuffer) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(FrameCopyImageBuffer, _backBufferImage) == 0x70, "_backBufferImage @ +0x70");
+RT_PIN_LAYOUT(offsetof(FrameCopyImageBuffer, _sourceTarget)    == 0x78, "_sourceTarget @ +0x78");
+RT_PIN_LAYOUT(offsetof(FrameCopyImageBuffer, _destTarget)      == 0x80, "_destTarget @ +0x80");
 
 }  // namespace Graphics

@@ -45,7 +45,7 @@ public:
     Object::External* Reconstruct() override { return this; }
     void              Destruct() override {}
 };
-static_assert(sizeof(TestCompiled) == 0x20, "the leaf adds no bytes");
+RT_PIN_SIZE(sizeof(TestCompiled), 0x20, "the leaf adds no bytes");
 
 }  // namespace
 
@@ -131,7 +131,7 @@ public:
     Object::External* Reconstruct() override { return this; }
     void              Destruct() override {}
 };
-static_assert(sizeof(TestPlainExternal) == 0x20, "the leaf adds no bytes");
+RT_PIN_SIZE(sizeof(TestPlainExternal), 0x20, "the leaf adds no bytes");
 }  // namespace
 
 UNIT_TEST(b39_obj_external_deletingdtor_both_arms) {
@@ -163,7 +163,7 @@ public:
     DTOR_CHECK_RECORDING_DELETE
     const char* TypeName() const override { return "TestBaseLeaf"; }
 };
-static_assert(sizeof(TestBaseLeaf) == 8, "one vtable pointer");
+RT_PIN_SIZE(sizeof(TestBaseLeaf), 8, "one vtable pointer");
 }  // namespace
 
 UNIT_TEST(b39_obj_base_deletingdtor_both_arms) {

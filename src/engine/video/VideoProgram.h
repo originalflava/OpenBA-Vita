@@ -238,25 +238,23 @@ public:
     VideoProgramData*                  _data;           // +0x40  (B.4 R-VIDEO, H4)
 };
 
-static_assert(sizeof(VideoProgram) == 0x48,
-              "Video::VideoProgram is 0x48 bytes (MOV EDX,0x48 in the slot-0 "
+RT_PIN_SIZE(sizeof(VideoProgram), 0x48, "Video::VideoProgram is 0x48 bytes (MOV EDX,0x48 in the slot-0 "
               "vector deleting dtor 0x18004efb0; CreateNewObject allocates 0x48)");
-static_assert(alignof(VideoProgram) == 8, "Video::VideoProgram is qword-aligned");
-static_assert(offsetof(VideoProgram, _vertexLayout)  == 0x20,
+RT_PIN_LAYOUT(alignof(VideoProgram) == 8, "Video::VideoProgram is qword-aligned");
+RT_PIN_LAYOUT(offsetof(VideoProgram, _vertexLayout)  == 0x20,
               "VideoProgram::_vertexLayout @ +0x20 (?GetVertexLayout@ 0x18004ee10)");
-static_assert(offsetof(VideoProgram, _vertexProgram) == 0x28,
+RT_PIN_LAYOUT(offsetof(VideoProgram, _vertexProgram) == 0x28,
               "VideoProgram::_vertexProgram @ +0x28 (?GetVertexProgram@ 0x18004ee20)");
-static_assert(offsetof(VideoProgram, _pixelProgram)  == 0x30,
+RT_PIN_LAYOUT(offsetof(VideoProgram, _pixelProgram)  == 0x30,
               "VideoProgram::_pixelProgram @ +0x30 (?GetPixelProgram@ 0x18004ee30)");
-static_assert(offsetof(VideoProgram, _renderState)   == 0x38,
+RT_PIN_LAYOUT(offsetof(VideoProgram, _renderState)   == 0x38,
               "VideoProgram::_renderState @ +0x38 (?GetRenderState@ 0x18004ee40)");
-static_assert(offsetof(VideoProgram, _data)          == 0x40,
+RT_PIN_LAYOUT(offsetof(VideoProgram, _data)          == 0x40,
               "VideoProgram::_data @ +0x40 (?GetData@ 0x18004ee50; ctor 0x1800f462f)");
 // The four fields are one pointer each and nothing else — if this ever fails, the
 // ctor's four zero stores and Serialize's four per-field calls no longer describe
 // the same object.
-static_assert(sizeof(Object::ExternalPtr<VertexLayout>) == 8,
-              "ExternalPtr<T> is one pointer");
+RT_PIN_SIZE(sizeof(Object::ExternalPtr<VertexLayout>), 8, "ExternalPtr<T> is one pointer");
 
 }  // namespace Video
 

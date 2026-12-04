@@ -39,9 +39,9 @@ public:
     uint8_t   _pad34[4];         // +0x34 padding
 };
 
-static_assert(sizeof(CreateNaturalResource) == 0x38, "CreateNaturalResource is 0x38 (create 0x1400221d0 MemAlloc)");
-static_assert(offsetof(CreateNaturalResource, _pad34) == 0x34, "CreateNaturalResource::_pad34");
-static_assert(alignof(CreateNaturalResource) == 8, "CreateNaturalResource is 8-aligned");
-static_assert(offsetof(CreateNaturalResource, descEntity) == 0x20, "CreateNaturalResource +0x20");
-static_assert(offsetof(CreateNaturalResource, parentEntity) == 0x28, "CreateNaturalResource +0x28");
-static_assert(offsetof(CreateNaturalResource, cellIndex) == 0x30, "CreateNaturalResource +0x30");
+RT_PIN_SIZE(sizeof(CreateNaturalResource), 0x38, "CreateNaturalResource is 0x38 (create 0x1400221d0 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(CreateNaturalResource, _pad34) == 0x34, "CreateNaturalResource::_pad34");
+RT_PIN_LAYOUT(alignof(CreateNaturalResource) == 8, "CreateNaturalResource is 8-aligned");
+RT_PIN_LAYOUT(offsetof(CreateNaturalResource, descEntity) == 0x20, "CreateNaturalResource +0x20");
+RT_PIN_LAYOUT(offsetof(CreateNaturalResource, parentEntity) == 0x28, "CreateNaturalResource +0x28");
+RT_PIN_LAYOUT(offsetof(CreateNaturalResource, cellIndex) == 0x30, "CreateNaturalResource +0x30");

@@ -62,8 +62,8 @@ struct Box {
     Vector3 min;   // +0x00
     Vector3 max;   // +0x0c
 };
-static_assert(sizeof(struct Box) == 0x18, "Volume::Box must be 0x18 (24) bytes");
-static_assert(offsetof(struct Box, max) == 0x0c, "Volume::Box::max @ +0x0c");
+RT_PIN_SIZE(sizeof(struct Box), 0x18, "Volume::Box must be 0x18 (24) bytes");
+RT_PIN_LAYOUT(offsetof(struct Box, max) == 0x0c, "Volume::Box::max @ +0x0c");
 
 // ============================================================
 // Volume::Rectangle — axis-aligned 2D rectangle.
@@ -74,8 +74,8 @@ struct Rectangle {
     Vector2 min;   // +0x00
     Vector2 max;   // +0x08
 };
-static_assert(sizeof(struct Rectangle) == 0x10, "Volume::Rectangle must be 0x10 (16) bytes");
-static_assert(offsetof(struct Rectangle, max) == 0x08, "Volume::Rectangle::max @ +0x08");
+RT_PIN_SIZE(sizeof(struct Rectangle), 0x10, "Volume::Rectangle must be 0x10 (16) bytes");
+RT_PIN_LAYOUT(offsetof(struct Rectangle, max) == 0x08, "Volume::Rectangle::max @ +0x08");
 
 // ============================================================
 // Volume::Frustum — six clip planes plus a projection-kind flag.
@@ -145,9 +145,9 @@ struct Frustum {
     bool    isOrthographic;  // +0x60
     // +0x61..+0x63: compiler alignment padding, not read by any known caller.
 };
-static_assert(offsetof(Frustum, planes) == 0x0, "Frustum::planes");
-static_assert(sizeof(struct Frustum) == 0x64, "Volume::Frustum must be 0x64 (100) bytes");
-static_assert(offsetof(struct Frustum, isOrthographic) == 0x60, "Volume::Frustum::isOrthographic @ +0x60");
+RT_PIN_LAYOUT(offsetof(Frustum, planes) == 0x0, "Frustum::planes");
+RT_PIN_SIZE(sizeof(struct Frustum), 0x64, "Volume::Frustum must be 0x64 (100) bytes");
+RT_PIN_LAYOUT(offsetof(struct Frustum, isOrthographic) == 0x60, "Volume::Frustum::isOrthographic @ +0x60");
 
 // ==== B3R W0-P0c: Runtime bodies called by name ====
 // Each body below carries its retail address in its trailing comment. It is

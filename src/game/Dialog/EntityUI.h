@@ -53,8 +53,8 @@ public:
     UI::PageElement* pages    = nullptr;   // +0x40 FindElement("pages"); read as PageElement (Get/SetActivePage)
 };
 
-static_assert(sizeof(EntityUI) == 0x48, "EntityUI is 0x48 (create 0x140011270 MemAlloc(0x48))");
-static_assert(alignof(EntityUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(EntityUI, entity) == 0x30, "EntityUI::entity @ +0x30 (0x1400670d0)");
-static_assert(offsetof(EntityUI, checkPin) == 0x38, "EntityUI::checkPin @ +0x38 (0x1400670d0)");
-static_assert(offsetof(EntityUI, pages) == 0x40, "EntityUI::pages @ +0x40 (0x1400670d0)");
+RT_PIN_SIZE(sizeof(EntityUI), 0x48, "EntityUI is 0x48 (create 0x140011270 MemAlloc(0x48))");
+RT_PIN_LAYOUT(alignof(EntityUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(EntityUI, entity) == 0x30, "EntityUI::entity @ +0x30 (0x1400670d0)");
+RT_PIN_LAYOUT(offsetof(EntityUI, checkPin) == 0x38, "EntityUI::checkPin @ +0x38 (0x1400670d0)");
+RT_PIN_LAYOUT(offsetof(EntityUI, pages) == 0x40, "EntityUI::pages @ +0x40 (0x1400670d0)");

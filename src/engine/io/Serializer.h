@@ -95,7 +95,7 @@ namespace io {
 struct Encoding {
     void** vtable;   // +0x00
 };
-static_assert(offsetof(rt::io::Encoding, vtable) == 0x0, "Encoding::vtable");
+RT_PIN_LAYOUT(offsetof(rt::io::Encoding, vtable) == 0x0, "Encoding::vtable");
 
 namespace encoding_vtbl {
     // (this, Serializer*, int version) -> ReaderWriter*   [reading]
@@ -121,11 +121,11 @@ struct ReaderWriter {
     void*   serializer;             // +0x10  the IO::Serializer that owns it
     void*   stream;                 // +0x18  == serializer->stream
 };
-static_assert(offsetof(rt::io::ReaderWriter, vtable) == 0x0, "ReaderWriter::vtable");
-static_assert(offsetof(rt::io::ReaderWriter, _pad09) == 0x9, "ReaderWriter::_pad09");
-static_assert(offsetof(ReaderWriter, allowCustomSerialize) == 0x08, "ReaderWriter+0x08");
-static_assert(offsetof(ReaderWriter, serializer)           == 0x10, "ReaderWriter+0x10");
-static_assert(offsetof(ReaderWriter, stream)               == 0x18, "ReaderWriter+0x18");
+RT_PIN_LAYOUT(offsetof(rt::io::ReaderWriter, vtable) == 0x0, "ReaderWriter::vtable");
+RT_PIN_LAYOUT(offsetof(rt::io::ReaderWriter, _pad09) == 0x9, "ReaderWriter::_pad09");
+RT_PIN_LAYOUT(offsetof(ReaderWriter, allowCustomSerialize) == 0x08, "ReaderWriter+0x08");
+RT_PIN_LAYOUT(offsetof(ReaderWriter, serializer)           == 0x10, "ReaderWriter+0x10");
+RT_PIN_LAYOUT(offsetof(ReaderWriter, stream)               == 0x18, "ReaderWriter+0x18");
 
 // IO::BinaryReader / IO::BinaryWriter — 0x30 bytes (the factory asks the
 // allocator for exactly 0x30, FUN_1800a8120 / FUN_1800a8080).
@@ -141,12 +141,12 @@ struct BinaryCodec {
     int32_t      version; // +0x28
     int32_t      _pad2c;  // +0x2c
 };
-static_assert(offsetof(BinaryCodec, version) == 0x28, "BinaryCodec.version @ 0x28");
-static_assert(sizeof(BinaryCodec) == 0x30, "BinaryCodec is 0x30 bytes (allocator asks for 0x30)");
-static_assert(offsetof(BinaryCodec, base) == 0x0, "BinaryCodec::base");
-static_assert(offsetof(BinaryCodec, lengthField) == 0x20, "BinaryCodec::lengthField");
-static_assert(offsetof(BinaryCodec, recordStart) == 0x24, "BinaryCodec::recordStart");
-static_assert(offsetof(BinaryCodec, _pad2c) == 0x2C, "BinaryCodec::_pad2c");
+RT_PIN_LAYOUT(offsetof(BinaryCodec, version) == 0x28, "BinaryCodec.version @ 0x28");
+RT_PIN_SIZE(sizeof(BinaryCodec), 0x30, "BinaryCodec is 0x30 bytes (allocator asks for 0x30)");
+RT_PIN_LAYOUT(offsetof(BinaryCodec, base) == 0x0, "BinaryCodec::base");
+RT_PIN_LAYOUT(offsetof(BinaryCodec, lengthField) == 0x20, "BinaryCodec::lengthField");
+RT_PIN_LAYOUT(offsetof(BinaryCodec, recordStart) == 0x24, "BinaryCodec::recordStart");
+RT_PIN_LAYOUT(offsetof(BinaryCodec, _pad2c) == 0x2C, "BinaryCodec::_pad2c");
 
 // The THIRD ReaderWriter the engine actually produces is an IO::Visitor (the
 // resource-reference VISIT pass: ExternalFactory::Add re-invokes slot +0x28
@@ -164,10 +164,10 @@ struct VisitorCodec {
     int32_t      version; // +0x20
     int32_t      _pad24;  // +0x24
 };
-static_assert(offsetof(VisitorCodec, version) == 0x20, "VisitorCodec.version @ 0x20");
-static_assert(sizeof(VisitorCodec) == 0x28, "VisitorCodec is 0x28 bytes (allocator asks for 0x28)");
-static_assert(offsetof(VisitorCodec, base) == 0x0, "VisitorCodec::base");
-static_assert(offsetof(VisitorCodec, _pad24) == 0x24, "VisitorCodec::_pad24");
+RT_PIN_LAYOUT(offsetof(VisitorCodec, version) == 0x20, "VisitorCodec.version @ 0x20");
+RT_PIN_SIZE(sizeof(VisitorCodec), 0x28, "VisitorCodec is 0x28 bytes (allocator asks for 0x28)");
+RT_PIN_LAYOUT(offsetof(VisitorCodec, base) == 0x0, "VisitorCodec::base");
+RT_PIN_LAYOUT(offsetof(VisitorCodec, _pad24) == 0x24, "VisitorCodec::_pad24");
 
 // ---------------------------------------------------------------------------
 // ReaderWriter vtable — RETAIL byte offsets.
@@ -240,9 +240,9 @@ struct Stream {
     int32_t   _pad0c;      // +0x0C
     Encoding* encoding;    // +0x10  the encoding POLICY object (see above)
 };
-static_assert(offsetof(Stream, vtable) == 0x0, "Stream::vtable");
-static_assert(offsetof(Stream, direction) == 0x08, "Stream.direction @ 0x08");
-static_assert(offsetof(Stream, encoding)  == 0x10, "Stream.encoding @ 0x10");
+RT_PIN_LAYOUT(offsetof(Stream, vtable) == 0x0, "Stream::vtable");
+RT_PIN_LAYOUT(offsetof(Stream, direction) == 0x08, "Stream.direction @ 0x08");
+RT_PIN_LAYOUT(offsetof(Stream, encoding)  == 0x10, "Stream.encoding @ 0x10");
 
 constexpr int32_t kDirectionReading = 0;
 
@@ -258,9 +258,9 @@ struct Serializer {
     Stream*       stream;        // +0x00
     ReaderWriter* readerWriter;  // +0x08
 };
-static_assert(offsetof(Serializer, stream)       == 0x00, "Serializer.stream @ 0x00");
-static_assert(offsetof(Serializer, readerWriter) == 0x08, "Serializer.readerWriter @ 0x08");
-static_assert(sizeof(Serializer) == 0x10, "Serializer is 0x10 bytes");
+RT_PIN_LAYOUT(offsetof(Serializer, stream)       == 0x00, "Serializer.stream @ 0x00");
+RT_PIN_LAYOUT(offsetof(Serializer, readerWriter) == 0x08, "Serializer.readerWriter @ 0x08");
+RT_PIN_SIZE(sizeof(Serializer), 0x10, "Serializer is 0x10 bytes");
 
 } // namespace io
 } // namespace rt
@@ -426,12 +426,12 @@ public:
 // `rt::io::Encoding` stays (B33 §7: the PODs are trivially destructible aliases
 // until their last user converts) and is cross-asserted against the class here,
 // which is what makes `reinterpret_cast` between the two views honest.
-static_assert(sizeof(Encoding) == 8, "IO::Encoding is one vptr");
-static_assert(sizeof(Encoding) == sizeof(rt::io::Encoding),
+RT_PIN_SIZE(sizeof(Encoding), 8, "IO::Encoding is one vptr");
+RT_PIN_LAYOUT(sizeof(Encoding) == sizeof(rt::io::Encoding),
               "IO::Encoding and the rt::io::Encoding POD must stay interchangeable");
-static_assert(sizeof(BinaryEncoding) == 8, "no Encoding subclass adds a field");
-static_assert(sizeof(TextEncoding) == 8, "no Encoding subclass adds a field");
-static_assert(sizeof(VisitorEncoding) == 8, "no Encoding subclass adds a field");
+RT_PIN_SIZE(sizeof(BinaryEncoding), 8, "no Encoding subclass adds a field");
+RT_PIN_SIZE(sizeof(TextEncoding), 8, "no Encoding subclass adds a field");
+RT_PIN_SIZE(sizeof(VisitorEncoding), 8, "no Encoding subclass adds a field");
 
 // The two factory slots keep retail's byte offsets, +0x18 and +0x20.
 static_assert(rt::io::encoding_vtbl::kCreateReader == 0x18, "Encoding slot 3");
@@ -544,15 +544,15 @@ protected:
     // +0x09..+0x0f are not written. Defined after `Serializer` below.
     explicit ReaderWriter(Serializer& ser);
 };
-static_assert(offsetof(IO::ReaderWriter, _pad09) == 0x9, "ReaderWriter::_pad09");
+RT_PIN_LAYOUT(offsetof(IO::ReaderWriter, _pad09) == 0x9, "ReaderWriter::_pad09");
 
 // ??1ReaderWriter@IO@@UEAA@XZ 0x1800b9150 is a bare base-table stamp, which the
 // compiler does for us: the body of the pure virtual destructor is empty and
 // out of line in src/engine/io/serializer_class.cpp (an inline one became the
 // first COMDAT of some objects and collided with MinGW's `.weak.` alias naming).
 
-static_assert(sizeof(ReaderWriter) == 0x20, "IO::ReaderWriter is 0x20 bytes");
-static_assert(sizeof(ReaderWriter) == sizeof(rt::io::ReaderWriter),
+RT_PIN_SIZE(sizeof(ReaderWriter), 0x20, "IO::ReaderWriter is 0x20 bytes");
+RT_PIN_LAYOUT(sizeof(ReaderWriter) == sizeof(rt::io::ReaderWriter),
               "IO::ReaderWriter and the rt::io::ReaderWriter POD stay interchangeable");
 static_assert(rt::io::rw_vtbl::kDtor == 0x00, "slot 0");
 static_assert(rt::io::rw_vtbl::kSerializeBytes == 0xC8, "slot 25 is the last");
@@ -710,31 +710,31 @@ public:
     int32_t _pad24;    // +0x24
 };
 
-static_assert(sizeof(BinaryReader) == 0x30, "the factory asks MemAlloc for 0x30");
-static_assert(offsetof(BinaryReader, _pad2c) == 0x2C, "BinaryReader::_pad2c");
-static_assert(sizeof(BinaryWriter) == 0x30, "the factory asks MemAlloc for 0x30");
-static_assert(offsetof(BinaryWriter, _pad2c) == 0x2C, "BinaryWriter::_pad2c");
-static_assert(sizeof(Visitor)      == 0x28, "the factory asks MemAlloc for 0x28");
-static_assert(offsetof(Visitor, _pad24) == 0x24, "Visitor::_pad24");
-static_assert(sizeof(BinaryReader) == sizeof(rt::io::BinaryCodec), "POD agrees");
-static_assert(sizeof(BinaryWriter) == sizeof(rt::io::BinaryCodec), "POD agrees");
-static_assert(sizeof(Visitor)      == sizeof(rt::io::VisitorCodec), "POD agrees");
+RT_PIN_SIZE(sizeof(BinaryReader), 0x30, "the factory asks MemAlloc for 0x30");
+RT_PIN_LAYOUT(offsetof(BinaryReader, _pad2c) == 0x2C, "BinaryReader::_pad2c");
+RT_PIN_SIZE(sizeof(BinaryWriter), 0x30, "the factory asks MemAlloc for 0x30");
+RT_PIN_LAYOUT(offsetof(BinaryWriter, _pad2c) == 0x2C, "BinaryWriter::_pad2c");
+RT_PIN_SIZE(sizeof(Visitor), 0x28, "the factory asks MemAlloc for 0x28");
+RT_PIN_LAYOUT(offsetof(Visitor, _pad24) == 0x24, "Visitor::_pad24");
+RT_PIN_LAYOUT(sizeof(BinaryReader) == sizeof(rt::io::BinaryCodec), "POD agrees");
+RT_PIN_LAYOUT(sizeof(BinaryWriter) == sizeof(rt::io::BinaryCodec), "POD agrees");
+RT_PIN_LAYOUT(sizeof(Visitor)      == sizeof(rt::io::VisitorCodec), "POD agrees");
 
 // Every field pinned against the same retail instruction the POD is pinned
 // against. `-Wno-invalid-offsetof` is in BANISHED_CXX_FLAGS and the unit target's
 // compile options (CMakeLists.txt), which is what lets a polymorphic type keep
 // decision 1's layout pins.
-static_assert(offsetof(ReaderWriter, allowCustomSerialize) == 0x08, "ReaderWriter+0x08");
-static_assert(offsetof(ReaderWriter, serializer)           == 0x10, "ReaderWriter+0x10");
-static_assert(offsetof(ReaderWriter, stream)               == 0x18, "ReaderWriter+0x18");
-static_assert(offsetof(BinaryReader, recordLength)  == 0x20, "BinaryReader+0x20");
-static_assert(offsetof(BinaryReader, recordStart)  == 0x24, "BinaryReader+0x24");
-static_assert(offsetof(BinaryReader, version) == 0x28, "0x180023930 MOV EAX,[RCX+0x28]");
-static_assert(offsetof(BinaryWriter, lengthFieldPos)  == 0x20, "BinaryWriter+0x20");
-static_assert(offsetof(BinaryWriter, recordStart)  == 0x24, "BinaryWriter+0x24");
-static_assert(offsetof(BinaryWriter, version) == 0x28, "0x180023ab0 MOV EAX,[RCX+0x28]");
+RT_PIN_LAYOUT(offsetof(ReaderWriter, allowCustomSerialize) == 0x08, "ReaderWriter+0x08");
+RT_PIN_LAYOUT(offsetof(ReaderWriter, serializer)           == 0x10, "ReaderWriter+0x10");
+RT_PIN_LAYOUT(offsetof(ReaderWriter, stream)               == 0x18, "ReaderWriter+0x18");
+RT_PIN_LAYOUT(offsetof(BinaryReader, recordLength)  == 0x20, "BinaryReader+0x20");
+RT_PIN_LAYOUT(offsetof(BinaryReader, recordStart)  == 0x24, "BinaryReader+0x24");
+RT_PIN_LAYOUT(offsetof(BinaryReader, version) == 0x28, "0x180023930 MOV EAX,[RCX+0x28]");
+RT_PIN_LAYOUT(offsetof(BinaryWriter, lengthFieldPos)  == 0x20, "BinaryWriter+0x20");
+RT_PIN_LAYOUT(offsetof(BinaryWriter, recordStart)  == 0x24, "BinaryWriter+0x24");
+RT_PIN_LAYOUT(offsetof(BinaryWriter, version) == 0x28, "0x180023ab0 MOV EAX,[RCX+0x28]");
 // THE TRAP, pinned so it cannot be "tidied" into uniformity with the other two:
-static_assert(offsetof(Visitor, version) == 0x20,
+RT_PIN_LAYOUT(offsetof(Visitor, version) == 0x20,
               "0x18002b670 is MOV EAX,[RCX+0x20] -- Visitor's version is EIGHT "
               "bytes earlier than BinaryReader's and BinaryWriter's");
 
@@ -926,14 +926,14 @@ public:
     ReaderWriter* _readerWriter;  // +0x08
 };
 
-static_assert(sizeof(Serializer) == 0x10, "IO::Serializer is 16 bytes");
-static_assert(sizeof(Serializer) == sizeof(rt::io::Serializer),
+RT_PIN_SIZE(sizeof(Serializer), 0x10, "IO::Serializer is 16 bytes");
+RT_PIN_LAYOUT(sizeof(Serializer) == sizeof(rt::io::Serializer),
               "IO::Serializer and the rt::io::Serializer POD stay interchangeable");
-static_assert(offsetof(Serializer, _stream)       == 0x00, "Serializer.stream @ 0x00");
-static_assert(offsetof(Serializer, _readerWriter) == 0x08, "Serializer.readerWriter @ 0x08");
-static_assert(offsetof(Serializer, _stream) == offsetof(rt::io::Serializer, stream),
+RT_PIN_LAYOUT(offsetof(Serializer, _stream)       == 0x00, "Serializer.stream @ 0x00");
+RT_PIN_LAYOUT(offsetof(Serializer, _readerWriter) == 0x08, "Serializer.readerWriter @ 0x08");
+RT_PIN_LAYOUT(offsetof(Serializer, _stream) == offsetof(rt::io::Serializer, stream),
               "alias stream");
-static_assert(offsetof(Serializer, _readerWriter) == offsetof(rt::io::Serializer, readerWriter),
+RT_PIN_LAYOUT(offsetof(Serializer, _readerWriter) == offsetof(rt::io::Serializer, readerWriter),
               "alias readerWriter");
 // THE GUARD. `offsetof` above is already unconditionally well formed only
 // because this type is standard layout — i.e. because it has no vptr. Said

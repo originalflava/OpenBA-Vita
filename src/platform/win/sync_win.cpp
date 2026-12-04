@@ -10,12 +10,12 @@
 
 #include <windows.h>
 
-static_assert(sizeof(CRITICAL_SECTION) == sizeof(Platform::LockStorage),
+RT_PIN_LAYOUT(sizeof(CRITICAL_SECTION) == sizeof(Platform::LockStorage),
               "a CRITICAL_SECTION fills the 0x28-byte LockStorage exactly (x64)");
-static_assert(alignof(CRITICAL_SECTION) <= alignof(Platform::LockStorage),
+RT_PIN_LAYOUT(alignof(CRITICAL_SECTION) <= alignof(Platform::LockStorage),
               "LockStorage is aligned for a CRITICAL_SECTION");
-static_assert(sizeof(HANDLE) == sizeof(Platform::EventHandle), "an event handle is a HANDLE");
-static_assert(sizeof(INIT_ONCE) == sizeof(Platform::OnceFlag), "a OnceFlag is an INIT_ONCE");
+RT_PIN_LAYOUT(sizeof(HANDLE) == sizeof(Platform::EventHandle), "an event handle is a HANDLE");
+RT_PIN_LAYOUT(sizeof(INIT_ONCE) == sizeof(Platform::OnceFlag), "a OnceFlag is an INIT_ONCE");
 
 namespace Platform {
 

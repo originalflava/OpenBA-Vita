@@ -76,6 +76,6 @@ protected:
     SelectResourceUI() = default;
 };
 
-static_assert(sizeof(SelectResourceUI) == 0x38, "SelectResourceUI adds one qword to DialogController");
-static_assert(alignof(SelectResourceUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(SelectResourceUI, selectResource) == 0x30, "combo @ +0x30 (0x140078be0)");
+RT_PIN_SIZE(sizeof(SelectResourceUI), 0x38, "SelectResourceUI adds one qword to DialogController");
+RT_PIN_LAYOUT(alignof(SelectResourceUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(SelectResourceUI, selectResource) == 0x30, "combo @ +0x30 (0x140078be0)");

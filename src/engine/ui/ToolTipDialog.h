@@ -99,13 +99,12 @@ public:
     int32_t _unreadCopiedTail;   // +0xbc  copied by 0x18004d180, otherwise unread
 };
 
-static_assert(sizeof(ToolTipDialog) == 0xc0,
-              "UI::ToolTipDialog is 0xc0 bytes (deleting dtor 0x18004d270; "
+RT_PIN_SIZE(sizeof(ToolTipDialog), 0xc0, "UI::ToolTipDialog is 0xc0 bytes (deleting dtor 0x18004d270; "
               "BeginToolTip allocates 0xc0)");
-static_assert(alignof(ToolTipDialog) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ToolTipDialog, _unreadCopiedHead) == sizeof(DialogInstance),
+RT_PIN_LAYOUT(alignof(ToolTipDialog) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ToolTipDialog, _unreadCopiedHead) == sizeof(DialogInstance),
               "ToolTipDialog's own fields begin at the end of the DialogInstance base");
-static_assert(offsetof(ToolTipDialog, _unreadCopiedTail) == 0xbc, "_unknownBC @ +0xbc");
+RT_PIN_LAYOUT(offsetof(ToolTipDialog, _unreadCopiedTail) == 0xbc, "_unknownBC @ +0xbc");
 
 }  // namespace UI
 

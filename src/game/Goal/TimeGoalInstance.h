@@ -43,6 +43,6 @@ public:
     System::Time elapsedTime;    // +0x20: accumulated time (Time::Serialize, 0x1400dac30 adds the frame's)
 };
 
-static_assert(offsetof(TimeGoalInstance, elapsedTime) == 0x20, "TimeGoalInstance::elapsedTime offset");
-static_assert(sizeof(TimeGoalInstance) == 0x28, "TimeGoalInstance is 0x28 (create 0x140026670 MemAlloc(0x28))");
-static_assert(alignof(TimeGoalInstance) == 8, "TimeGoalInstance is qword-aligned");
+RT_PIN_LAYOUT(offsetof(TimeGoalInstance, elapsedTime) == 0x20, "TimeGoalInstance::elapsedTime offset");
+RT_PIN_SIZE(sizeof(TimeGoalInstance), 0x28, "TimeGoalInstance is 0x28 (create 0x140026670 MemAlloc(0x28))");
+RT_PIN_LAYOUT(alignof(TimeGoalInstance) == 8, "TimeGoalInstance is qword-aligned");

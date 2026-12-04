@@ -92,16 +92,16 @@ public:
     uint8_t  _pad74[4];          // +0x74: padding
 };
 
-static_assert(offsetof(TutorialSetupDialog, shownPaths) == 0x20, "+0x20");
-static_assert(offsetof(TutorialSetupDialog, dialogNames) == 0x30, "+0x30");
-static_assert(offsetof(TutorialSetupDialog, highlightPath) == 0x40, "+0x40");
-static_assert(offsetof(TutorialSetupDialog, arrowRotation) == 0x48, "+0x48");
-static_assert(offsetof(TutorialSetupDialog, highlightDialog) == 0x50, "+0x50");
-static_assert(offsetof(TutorialSetupDialog, toolbarRef) == 0x58, "+0x58");
-static_assert(offsetof(TutorialSetupDialog, toolbarRef) + offsetof(NamedExternalRef, generation) == 0x60, "+0x60");
-static_assert(offsetof(TutorialSetupDialog, toolbarRef) + offsetof(NamedExternalRef, resolved) == 0x68, "+0x68");
-static_assert(offsetof(TutorialSetupDialog, toolbarIndex) == 0x70, "+0x70");
-static_assert(sizeof(TutorialSetupDialog) == 0x78, "TutorialSetupDialog is 0x78 (create 0x1400285b0)");
-static_assert(offsetof(TutorialSetupDialog, _pad4C) == 0x4C, "TutorialSetupDialog::_pad4C");
-static_assert(offsetof(TutorialSetupDialog, _pad74) == 0x74, "TutorialSetupDialog::_pad74");
-static_assert(alignof(TutorialSetupDialog) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, shownPaths) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, dialogNames) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, highlightPath) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, arrowRotation) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, highlightDialog) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, toolbarRef) == 0x58, "+0x58");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, toolbarRef) + offsetof(NamedExternalRef, generation) == 0x60, "+0x60");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, toolbarRef) + offsetof(NamedExternalRef, resolved) == 0x68, "+0x68");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, toolbarIndex) == 0x70, "+0x70");
+RT_PIN_SIZE(sizeof(TutorialSetupDialog), 0x78, "TutorialSetupDialog is 0x78 (create 0x1400285b0)");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, _pad4C) == 0x4C, "TutorialSetupDialog::_pad4C");
+RT_PIN_LAYOUT(offsetof(TutorialSetupDialog, _pad74) == 0x74, "TutorialSetupDialog::_pad74");
+RT_PIN_LAYOUT(alignof(TutorialSetupDialog) == 8, "qword-aligned");

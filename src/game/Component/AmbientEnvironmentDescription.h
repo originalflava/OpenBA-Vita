@@ -38,14 +38,14 @@ struct AmbientEnvironmentBiome {
     int32_t               weight;        // +0x20
     uint8_t               _pad24[4];     // +0x24
 };
-static_assert(sizeof(AmbientEnvironmentBiome) == 0x28, "AmbientEnvironmentBiome stride 0x28 (0x140002540)");
-static_assert(offsetof(AmbientEnvironmentBiome, terrainMask) == 0x0, "AmbientEnvironmentBiome::terrainMask");
-static_assert(offsetof(AmbientEnvironmentBiome, _pad04) == 0x4, "AmbientEnvironmentBiome::_pad04");
-static_assert(offsetof(AmbientEnvironmentBiome, _pad24) == 0x24, "AmbientEnvironmentBiome::_pad24");
-static_assert(offsetof(AmbientEnvironmentBiome, entityFilter) == 0x08, "AmbientEnvironmentBiome::entityFilter @ +0x08");
-static_assert(offsetof(AmbientEnvironmentBiome, daySound) == 0x10, "AmbientEnvironmentBiome::daySound @ +0x10");
-static_assert(offsetof(AmbientEnvironmentBiome, nightSound) == 0x18, "AmbientEnvironmentBiome::nightSound @ +0x18");
-static_assert(offsetof(AmbientEnvironmentBiome, weight) == 0x20, "AmbientEnvironmentBiome::weight @ +0x20");
+RT_PIN_SIZE(sizeof(AmbientEnvironmentBiome), 0x28, "AmbientEnvironmentBiome stride 0x28 (0x140002540)");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentBiome, terrainMask) == 0x0, "AmbientEnvironmentBiome::terrainMask");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentBiome, _pad04) == 0x4, "AmbientEnvironmentBiome::_pad04");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentBiome, _pad24) == 0x24, "AmbientEnvironmentBiome::_pad24");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentBiome, entityFilter) == 0x08, "AmbientEnvironmentBiome::entityFilter @ +0x08");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentBiome, daySound) == 0x10, "AmbientEnvironmentBiome::daySound @ +0x10");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentBiome, nightSound) == 0x18, "AmbientEnvironmentBiome::nightSound @ +0x18");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentBiome, weight) == 0x20, "AmbientEnvironmentBiome::weight @ +0x20");
 
 class AmbientEnvironmentDescription final : public Description {
     DECLARE_EXE_TYPE(AmbientEnvironmentDescription)
@@ -71,10 +71,10 @@ public:
     float _maxTemp;                                 // +0x34
 };
 
-static_assert(sizeof(AmbientEnvironmentDescription) == 0x38, "AmbientEnvironmentDescription is 0x38 (create 0x140001f40 MemAlloc(0x38))");
-static_assert(alignof(AmbientEnvironmentDescription) == 8, "AmbientEnvironmentDescription alignment");
-static_assert(offsetof(AmbientEnvironmentDescription, _entries) == 0x20, "AmbientEnvironmentDescription::_entries @ +0x20");
-static_assert(offsetof(AmbientEnvironmentDescription, _entries._size) == 0x28, "AmbientEnvironmentDescription entry count @ +0x28");
-static_assert(offsetof(AmbientEnvironmentDescription, _entries._capacity) == 0x2c, "AmbientEnvironmentDescription entry capacity @ +0x2c");
-static_assert(offsetof(AmbientEnvironmentDescription, _minTemp) == 0x30, "AmbientEnvironmentDescription::_minTemp @ +0x30");
-static_assert(offsetof(AmbientEnvironmentDescription, _maxTemp) == 0x34, "AmbientEnvironmentDescription::_maxTemp @ +0x34");
+RT_PIN_SIZE(sizeof(AmbientEnvironmentDescription), 0x38, "AmbientEnvironmentDescription is 0x38 (create 0x140001f40 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(AmbientEnvironmentDescription) == 8, "AmbientEnvironmentDescription alignment");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentDescription, _entries) == 0x20, "AmbientEnvironmentDescription::_entries @ +0x20");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentDescription, _entries._size) == 0x28, "AmbientEnvironmentDescription entry count @ +0x28");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentDescription, _entries._capacity) == 0x2c, "AmbientEnvironmentDescription entry capacity @ +0x2c");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentDescription, _minTemp) == 0x30, "AmbientEnvironmentDescription::_minTemp @ +0x30");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentDescription, _maxTemp) == 0x34, "AmbientEnvironmentDescription::_maxTemp @ +0x34");

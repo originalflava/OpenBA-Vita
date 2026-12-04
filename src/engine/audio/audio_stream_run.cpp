@@ -170,9 +170,9 @@ namespace {
 // ---- the streaming geometry, all from this body ---------------------------
 constexpr int32_t kPacketBytes   = 0x8b6;   // 0x1800a1172 IMUL EDX,EDX,0x8b6
 constexpr int32_t kPacketsPerSlot = 16;     // 0x1800a1178 MOV R15D,0x10
-static_assert(sizeof(Audio::Stream::Block) == 0x8ba0, "0x1800a11c0 IMUL RCX,RCX,0x8ba0");
+RT_PIN_SIZE(sizeof(Audio::Stream::Block), 0x8ba0, "0x1800a11c0 IMUL RCX,RCX,0x8ba0");
 constexpr int     kSlotCount     = 4;       // 0x1800a1380 CMP ECX,0x4
-static_assert(offsetof(Audio::Stream::Block, packets) == 0x40, "0x1800a11d0 ADD RCX,0x40");
+RT_PIN_LAYOUT(offsetof(Audio::Stream::Block, packets) == 0x40, "0x1800a11d0 ADD RCX,0x40");
 constexpr uint32_t kQueueHighWater = 3;     // 0x1800a1275 CMP …,0x3
 
 // ---- Phase D.4 SDL-4 (A5, D4_RULES §3 Q5): the music is decoded HERE, on the

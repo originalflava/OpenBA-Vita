@@ -271,7 +271,7 @@ void UntrackImageBuffer(DeviceData* dd, ::Video::ImageBuffer* imageBuffer) {
 
 // D3D11_SUBRESOURCE_DATA is the 0x10-byte element the original builds; the
 // growable array it builds them in uses the same Array::SetLength shape.
-static_assert(sizeof(D3D11_SUBRESOURCE_DATA) == 0x10, "D3D11_SUBRESOURCE_DATA stride");
+RT_PIN_SIZE(sizeof(D3D11_SUBRESOURCE_DATA), 0x10, "D3D11_SUBRESOURCE_DATA stride");
 
 struct SubresArray {
     D3D11_SUBRESOURCE_DATA* data;

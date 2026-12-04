@@ -110,17 +110,16 @@ public:
     uint32_t _highlightColor;          // +0xc4  ctor -1; -> ScrollElement::_highlightColor
 };
 
-static_assert(sizeof(ScrollDescription) == 0xc8,
-              "UI::ScrollDescription is 0xc8 bytes (MOV EDX,0xc8 in its slot-0 "
+RT_PIN_SIZE(sizeof(ScrollDescription), 0xc8, "UI::ScrollDescription is 0xc8 bytes (MOV EDX,0xc8 in its slot-0 "
               "vector deleting destructor 0x18003a790)");
-static_assert(offsetof(ScrollDescription, _padb9) == 0xB9, "ScrollDescription::_padb9");
-static_assert(alignof(ScrollDescription) == 8, "UI::ScrollDescription aligns to 8");
-static_assert(offsetof(ScrollDescription, _spriteSheet) == sizeof(ElementDescription), "");
-static_assert(offsetof(ScrollDescription, _spriteSheet) == 0x68, "");
-static_assert(offsetof(ScrollDescription, _spriteNames) == 0x70, "");
-static_assert(offsetof(ScrollDescription, _vertical)    == 0xb8, "");
-static_assert(offsetof(ScrollDescription, _inset)       == 0xbc, "");
-static_assert(offsetof(ScrollDescription, _barColor)    == 0xc0, "");
-static_assert(offsetof(ScrollDescription, _highlightColor)   == 0xc4, "");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _padb9) == 0xB9, "ScrollDescription::_padb9");
+RT_PIN_LAYOUT(alignof(ScrollDescription) == 8, "UI::ScrollDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _spriteSheet) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _spriteSheet) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _spriteNames) == 0x70, "");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _vertical)    == 0xb8, "");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _inset)       == 0xbc, "");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _barColor)    == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(ScrollDescription, _highlightColor)   == 0xc4, "");
 
 }  // namespace UI

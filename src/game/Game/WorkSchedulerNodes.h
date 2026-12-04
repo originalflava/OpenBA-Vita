@@ -33,16 +33,16 @@ struct WorkSchedulerIdNode {
     int16_t                     height;    // +0x2A
     uint8_t                     _pad2C[4]; // +0x2C
 };
-static_assert(sizeof(WorkSchedulerIdNode) == 0x30, "MemAlloc(0x30, 8) in 0x14002d060");
-static_assert(offsetof(WorkSchedulerIdNode, key) == 0x00, "WorkSchedulerIdNode::key @ +0x00");
-static_assert(offsetof(WorkSchedulerIdNode, _pad04) == 0x04, "WorkSchedulerIdNode +0x04");
-static_assert(offsetof(WorkSchedulerIdNode, work) == 0x08, "WorkSchedulerIdNode::work @ +0x08");
-static_assert(offsetof(WorkSchedulerIdNode, parent) == 0x10, "WorkSchedulerIdNode::parent @ +0x10");
-static_assert(offsetof(WorkSchedulerIdNode, left) == 0x18, "WorkSchedulerIdNode::left @ +0x18");
-static_assert(offsetof(WorkSchedulerIdNode, right) == 0x20, "WorkSchedulerIdNode::right @ +0x20");
-static_assert(offsetof(WorkSchedulerIdNode, balance) == 0x28, "WorkSchedulerIdNode::balance @ +0x28");
-static_assert(offsetof(WorkSchedulerIdNode, height) == 0x2A, "WorkSchedulerIdNode::height @ +0x2A");
-static_assert(offsetof(WorkSchedulerIdNode, _pad2C) == 0x2C, "WorkSchedulerIdNode +0x2C");
+RT_PIN_SIZE(sizeof(WorkSchedulerIdNode), 0x30, "MemAlloc(0x30, 8) in 0x14002d060");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, key) == 0x00, "WorkSchedulerIdNode::key @ +0x00");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, _pad04) == 0x04, "WorkSchedulerIdNode +0x04");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, work) == 0x08, "WorkSchedulerIdNode::work @ +0x08");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, parent) == 0x10, "WorkSchedulerIdNode::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, left) == 0x18, "WorkSchedulerIdNode::left @ +0x18");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, right) == 0x20, "WorkSchedulerIdNode::right @ +0x20");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, balance) == 0x28, "WorkSchedulerIdNode::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, height) == 0x2A, "WorkSchedulerIdNode::height @ +0x2A");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerIdNode, _pad2C) == 0x2C, "WorkSchedulerIdNode +0x2C");
 
 // The 0x28 node of the +0x10 tree (rebuilt on load from version-2 saves, keyed
 // by the running counter at +0x18) and of the serializer's local dead-id set:
@@ -57,15 +57,15 @@ struct WorkSchedulerCountNode {
     int16_t                 height;    // +0x22
     uint8_t                 _pad24[4]; // +0x24
 };
-static_assert(sizeof(WorkSchedulerCountNode) == 0x28, "MemAlloc(0x28, 8)");
-static_assert(offsetof(WorkSchedulerCountNode, key) == 0x00, "WorkSchedulerCountNode::key @ +0x00");
-static_assert(offsetof(WorkSchedulerCountNode, workId) == 0x04, "WorkSchedulerCountNode::workId @ +0x04");
-static_assert(offsetof(WorkSchedulerCountNode, parent) == 0x08, "WorkSchedulerCountNode::parent @ +0x08");
-static_assert(offsetof(WorkSchedulerCountNode, left) == 0x10, "WorkSchedulerCountNode::left @ +0x10");
-static_assert(offsetof(WorkSchedulerCountNode, right) == 0x18, "WorkSchedulerCountNode::right @ +0x18");
-static_assert(offsetof(WorkSchedulerCountNode, balance) == 0x20, "WorkSchedulerCountNode::balance @ +0x20");
-static_assert(offsetof(WorkSchedulerCountNode, height) == 0x22, "WorkSchedulerCountNode::height @ +0x22");
-static_assert(offsetof(WorkSchedulerCountNode, _pad24) == 0x24, "WorkSchedulerCountNode +0x24");
+RT_PIN_SIZE(sizeof(WorkSchedulerCountNode), 0x28, "MemAlloc(0x28, 8)");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, key) == 0x00, "WorkSchedulerCountNode::key @ +0x00");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, workId) == 0x04, "WorkSchedulerCountNode::workId @ +0x04");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, parent) == 0x08, "WorkSchedulerCountNode::parent @ +0x08");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, left) == 0x10, "WorkSchedulerCountNode::left @ +0x10");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, right) == 0x18, "WorkSchedulerCountNode::right @ +0x18");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, balance) == 0x20, "WorkSchedulerCountNode::balance @ +0x20");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, height) == 0x22, "WorkSchedulerCountNode::height @ +0x22");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerCountNode, _pad24) == 0x24, "WorkSchedulerCountNode +0x24");
 
 // The 0x18-byte element of the +0x120 tree: the key, an ExternalPtr<Profession>
 // (written through 0x140018020, the serializer ProfessionList's four profession
@@ -75,9 +75,9 @@ struct WorkSchedulerBucket {
     Profession*       key;       // +0x00
     WorkSchedulerTree entries;   // +0x08 {root, count}
 };
-static_assert(sizeof(WorkSchedulerBucket) == 0x18, "the record 0x14002d5f0 builds on its stack");
-static_assert(offsetof(WorkSchedulerBucket, key) == 0x00, "WorkSchedulerBucket::key @ +0x00");
-static_assert(offsetof(WorkSchedulerBucket, entries) == 0x08, "WorkSchedulerBucket::entries @ +0x08");
+RT_PIN_SIZE(sizeof(WorkSchedulerBucket), 0x18, "the record 0x14002d5f0 builds on its stack");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucket, key) == 0x00, "WorkSchedulerBucket::key @ +0x00");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucket, entries) == 0x08, "WorkSchedulerBucket::entries @ +0x08");
 
 // The 0x38 node of the +0x120 tree (0x14002ceb0 builds it).
 struct WorkSchedulerBucketNode {
@@ -89,14 +89,14 @@ struct WorkSchedulerBucketNode {
     int16_t                  height;    // +0x32
     uint8_t                  _pad34[4]; // +0x34
 };
-static_assert(sizeof(WorkSchedulerBucketNode) == 0x38, "MemAlloc(0x38, 8) in 0x14002ccf0");
-static_assert(offsetof(WorkSchedulerBucketNode, _pad34) == 0x34, "WorkSchedulerBucketNode::_pad34");
-static_assert(offsetof(WorkSchedulerBucketNode, bucket) == 0x00, "WorkSchedulerBucketNode::bucket @ +0x00");
-static_assert(offsetof(WorkSchedulerBucketNode, parent) == 0x18, "WorkSchedulerBucketNode::parent @ +0x18");
-static_assert(offsetof(WorkSchedulerBucketNode, left) == 0x20, "WorkSchedulerBucketNode::left @ +0x20");
-static_assert(offsetof(WorkSchedulerBucketNode, right) == 0x28, "WorkSchedulerBucketNode::right @ +0x28");
-static_assert(offsetof(WorkSchedulerBucketNode, balance) == 0x30, "WorkSchedulerBucketNode::balance @ +0x30");
-static_assert(offsetof(WorkSchedulerBucketNode, height) == 0x32, "WorkSchedulerBucketNode::height @ +0x32");
+RT_PIN_SIZE(sizeof(WorkSchedulerBucketNode), 0x38, "MemAlloc(0x38, 8) in 0x14002ccf0");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucketNode, _pad34) == 0x34, "WorkSchedulerBucketNode::_pad34");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucketNode, bucket) == 0x00, "WorkSchedulerBucketNode::bucket @ +0x00");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucketNode, parent) == 0x18, "WorkSchedulerBucketNode::parent @ +0x18");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucketNode, left) == 0x20, "WorkSchedulerBucketNode::left @ +0x20");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucketNode, right) == 0x28, "WorkSchedulerBucketNode::right @ +0x28");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucketNode, balance) == 0x30, "WorkSchedulerBucketNode::balance @ +0x30");
+RT_PIN_LAYOUT(offsetof(WorkSchedulerBucketNode, height) == 0x32, "WorkSchedulerBucketNode::height @ +0x32");
 
 // The transient cost-ordered candidate tree the citizen's work walk builds
 // (0x1400f79b0) from one scheduler id tree: its two builders 0x1400f8000 /
@@ -125,16 +125,16 @@ struct WorkCandidateNode {
     int16_t                   height;    // +0x2A
     uint8_t                   _pad2C[4]; // +0x2C never written
 };
-static_assert(sizeof(WorkCandidateNode) == 0x30, "MemAlloc(0x30, 8) in 0x1400f8000 / 0x1400f7c90");
-static_assert(offsetof(WorkCandidateNode, work) == 0x00, "WorkCandidateNode::work @ +0x00");
-static_assert(offsetof(WorkCandidateNode, cost) == 0x08, "WorkCandidateNode::cost @ +0x08");
-static_assert(offsetof(WorkCandidateNode, _pad0C) == 0x0C, "WorkCandidateNode +0x0C");
-static_assert(offsetof(WorkCandidateNode, parent) == 0x10, "WorkCandidateNode::parent @ +0x10");
-static_assert(offsetof(WorkCandidateNode, left) == 0x18, "WorkCandidateNode::left @ +0x18");
-static_assert(offsetof(WorkCandidateNode, right) == 0x20, "WorkCandidateNode::right @ +0x20");
-static_assert(offsetof(WorkCandidateNode, balance) == 0x28, "WorkCandidateNode::balance @ +0x28");
-static_assert(offsetof(WorkCandidateNode, height) == 0x2A, "WorkCandidateNode::height @ +0x2A");
-static_assert(offsetof(WorkCandidateNode, _pad2C) == 0x2C, "WorkCandidateNode +0x2C");
+RT_PIN_SIZE(sizeof(WorkCandidateNode), 0x30, "MemAlloc(0x30, 8) in 0x1400f8000 / 0x1400f7c90");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, work) == 0x00, "WorkCandidateNode::work @ +0x00");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, cost) == 0x08, "WorkCandidateNode::cost @ +0x08");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, _pad0C) == 0x0C, "WorkCandidateNode +0x0C");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, parent) == 0x10, "WorkCandidateNode::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, left) == 0x18, "WorkCandidateNode::left @ +0x18");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, right) == 0x20, "WorkCandidateNode::right @ +0x20");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, balance) == 0x28, "WorkCandidateNode::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, height) == 0x2A, "WorkCandidateNode::height @ +0x2A");
+RT_PIN_LAYOUT(offsetof(WorkCandidateNode, _pad2C) == 0x2C, "WorkCandidateNode +0x2C");
 
 // The candidate tree's {root, count} header: the stack local of 0x1400f79b0
 // (qword [RBP-0x18] = 0, dword [RBP-0x10] = 0 at 0x1400f7a07 / 0x1400f7a0b);
@@ -144,7 +144,7 @@ struct WorkCandidateTree {
     int32_t            count;     // +0x08
     uint8_t            _pad0C[4]; // +0x0C
 };
-static_assert(sizeof(WorkCandidateTree) == 0x10, "the {root, count} local of 0x1400f79b0");
-static_assert(offsetof(WorkCandidateTree, root) == 0x00, "WorkCandidateTree::root @ +0x00");
-static_assert(offsetof(WorkCandidateTree, count) == 0x08, "WorkCandidateTree::count @ +0x08");
-static_assert(offsetof(WorkCandidateTree, _pad0C) == 0x0C, "WorkCandidateTree +0x0C");
+RT_PIN_SIZE(sizeof(WorkCandidateTree), 0x10, "the {root, count} local of 0x1400f79b0");
+RT_PIN_LAYOUT(offsetof(WorkCandidateTree, root) == 0x00, "WorkCandidateTree::root @ +0x00");
+RT_PIN_LAYOUT(offsetof(WorkCandidateTree, count) == 0x08, "WorkCandidateTree::count @ +0x08");
+RT_PIN_LAYOUT(offsetof(WorkCandidateTree, _pad0C) == 0x0C, "WorkCandidateTree +0x0C");

@@ -91,15 +91,15 @@ public:
     StateController _controller;   // +0x48 the embedded controller (D6)
 };
 
-static_assert(sizeof(PastureComponent) == 0x68, "PastureComponent is 0x68 (create 0x140036730)");
-static_assert(alignof(PastureComponent) == 8, "PastureComponent alignment");
-static_assert(offsetof(PastureComponent, livestockType) == 0x28, "PastureComponent +0x28");
-static_assert(offsetof(PastureComponent, animals) == 0x30, "PastureComponent +0x30");
-static_assert(offsetof(PastureComponent, animals) + offsetof(PastureComponent::AnimalList, _size) == 0x38, "PastureComponent +0x38");
-static_assert(offsetof(PastureComponent, animals) + offsetof(PastureComponent::AnimalList, _capacity) == 0x3c, "PastureComponent +0x3c");
-static_assert(offsetof(PastureComponent, capacity) == 0x40, "PastureComponent +0x40");
-static_assert(offsetof(PastureComponent, production) == 0x44, "PastureComponent +0x44 (ctor 0x140128123)");
-static_assert(offsetof(PastureComponent, _controller) == 0x48,
+RT_PIN_SIZE(sizeof(PastureComponent), 0x68, "PastureComponent is 0x68 (create 0x140036730)");
+RT_PIN_LAYOUT(alignof(PastureComponent) == 8, "PastureComponent alignment");
+RT_PIN_LAYOUT(offsetof(PastureComponent, livestockType) == 0x28, "PastureComponent +0x28");
+RT_PIN_LAYOUT(offsetof(PastureComponent, animals) == 0x30, "PastureComponent +0x30");
+RT_PIN_LAYOUT(offsetof(PastureComponent, animals) + offsetof(PastureComponent::AnimalList, _size) == 0x38, "PastureComponent +0x38");
+RT_PIN_LAYOUT(offsetof(PastureComponent, animals) + offsetof(PastureComponent::AnimalList, _capacity) == 0x3c, "PastureComponent +0x3c");
+RT_PIN_LAYOUT(offsetof(PastureComponent, capacity) == 0x40, "PastureComponent +0x40");
+RT_PIN_LAYOUT(offsetof(PastureComponent, production) == 0x44, "PastureComponent +0x44 (ctor 0x140128123)");
+RT_PIN_LAYOUT(offsetof(PastureComponent, _controller) == 0x48,
               "PastureComponent's controller member at +0x48 (slot 17 0x140036770: LEA RAX,[RCX+0x48])");
-static_assert(offsetof(PastureComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x60,
+RT_PIN_LAYOUT(offsetof(PastureComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x60,
               "controller back-pointer at +0x60 (ctor 0x14012814b)");

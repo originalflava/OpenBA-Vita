@@ -25,8 +25,9 @@ inline int32_t CompilerSlotOf(PMF pmf) {
     static_assert(sizeof(PMF) == 2 * sizeof(uintptr_t), "Itanium PMF is two words");
     uintptr_t words[2];
     std::memcpy(words, &pmf, sizeof words);
-#if defined(__aarch64__)
-    // The AArch64 C++ ABI (Apple and Linux alike) puts the virtual discriminator in adj's low bit.
+#if defined(__aarch64__) || defined(__arm__)
+    // The ARM C++ ABIs (AArch64, Apple and Linux alike, and 32-bit ARM's AAPCS) put the virtual
+    // discriminator in adj's low bit: ptr holds the slot's byte offset itself.
     if (words[1] != 1) return -1; // virtual, with zero this-adjustment
     return static_cast<int32_t>(words[0] / sizeof(void*));
 #else

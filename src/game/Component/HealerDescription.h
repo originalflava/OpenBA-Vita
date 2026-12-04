@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x140006550
 };
 
-static_assert(sizeof(HealerDescription) == 0x20, "HealerDescription is 0x20 (create 0x1400064f0 MemAlloc(0x20))");
-static_assert(alignof(HealerDescription) == 8, "HealerDescription alignment");
+RT_PIN_SIZE(sizeof(HealerDescription), 0x20, "HealerDescription is 0x20 (create 0x1400064f0 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(HealerDescription) == 8, "HealerDescription alignment");

@@ -59,12 +59,12 @@ public:
     InteractDescription::NodeArray _createNodes;// +0x48 idem
 };
 
-static_assert(sizeof(InteractDescription) == 0x58, "InteractDescription is 0x58 (create 0x140035200 MemAlloc(0x58))");
-static_assert(alignof(InteractDescription) == 8, "InteractDescription alignment");
-static_assert(offsetof(InteractDescription, _points) == 0x20, "InteractDescription::_points @ +0x20");
-static_assert(sizeof(InteractDescription::Node) == 0x18, "InteractDescription node stride 0x18");
-static_assert(offsetof(InteractDescription::Node, offset) == 0x0, "Node::offset");
-static_assert(offsetof(InteractDescription::Node, direction) == 0x0C, "");
-static_assert(offsetof(InteractDescription, _useNodes) == 0x28, "InteractDescription::_useNodes @ +0x28");
-static_assert(offsetof(InteractDescription, _buildNodes) == 0x38, "InteractDescription::_buildNodes @ +0x38");
-static_assert(offsetof(InteractDescription, _createNodes) == 0x48, "InteractDescription::_createNodes @ +0x48");
+RT_PIN_SIZE(sizeof(InteractDescription), 0x58, "InteractDescription is 0x58 (create 0x140035200 MemAlloc(0x58))");
+RT_PIN_LAYOUT(alignof(InteractDescription) == 8, "InteractDescription alignment");
+RT_PIN_LAYOUT(offsetof(InteractDescription, _points) == 0x20, "InteractDescription::_points @ +0x20");
+RT_PIN_SIZE(sizeof(InteractDescription::Node), 0x18, "InteractDescription node stride 0x18");
+RT_PIN_LAYOUT(offsetof(InteractDescription::Node, offset) == 0x0, "Node::offset");
+RT_PIN_LAYOUT(offsetof(InteractDescription::Node, direction) == 0x0C, "");
+RT_PIN_LAYOUT(offsetof(InteractDescription, _useNodes) == 0x28, "InteractDescription::_useNodes @ +0x28");
+RT_PIN_LAYOUT(offsetof(InteractDescription, _buildNodes) == 0x38, "InteractDescription::_buildNodes @ +0x38");
+RT_PIN_LAYOUT(offsetof(InteractDescription, _createNodes) == 0x48, "InteractDescription::_createNodes @ +0x48");

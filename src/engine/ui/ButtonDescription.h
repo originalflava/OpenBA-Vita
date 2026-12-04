@@ -133,17 +133,16 @@ public:
     uint32_t _pressedColor;              // +0x9c  state-3 colour
 };
 
-static_assert(sizeof(ButtonDescription) == 0xa0,
-              "UI::ButtonDescription is 0xa0 bytes (MOV EDX,0xa0 in 0x1800481a0)");
-static_assert(alignof(ButtonDescription) == 8, "UI::ButtonDescription aligns to 8");
+RT_PIN_SIZE(sizeof(ButtonDescription), 0xa0, "UI::ButtonDescription is 0xa0 bytes (MOV EDX,0xa0 in 0x1800481a0)");
+RT_PIN_LAYOUT(alignof(ButtonDescription) == 8, "UI::ButtonDescription aligns to 8");
 static_assert(std::has_virtual_destructor<ButtonDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ButtonDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(ButtonDescription, _childDesc) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(ButtonDescription, _childDesc) == sizeof(ElementDescription), "");
 // The POD offsets, absolute (RtUI::ButtonDescription is an ALIAS since fragment pass F2).
-static_assert(offsetof(ButtonDescription, _childDesc) == 0x68, "");
-static_assert(offsetof(ButtonDescription, _enabledColor)    == 0x90, "");
-static_assert(offsetof(ButtonDescription, _disabledColor)    == 0x94, "");
-static_assert(offsetof(ButtonDescription, _highlightedColor)    == 0x98, "");
-static_assert(offsetof(ButtonDescription, _pressedColor)    == 0x9c, "");
+RT_PIN_LAYOUT(offsetof(ButtonDescription, _childDesc) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(ButtonDescription, _enabledColor)    == 0x90, "");
+RT_PIN_LAYOUT(offsetof(ButtonDescription, _disabledColor)    == 0x94, "");
+RT_PIN_LAYOUT(offsetof(ButtonDescription, _highlightedColor)    == 0x98, "");
+RT_PIN_LAYOUT(offsetof(ButtonDescription, _pressedColor)    == 0x9c, "");
 
 }  // namespace UI

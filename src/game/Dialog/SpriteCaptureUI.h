@@ -54,15 +54,15 @@ public:
     uint8_t _pad6C[4] = {};        // +0x6C: pad to 0x70
 };
 
-static_assert(sizeof(SpriteCaptureUI) == 0x70, "SpriteCaptureUI is 0x70 (create 0x140013d10 MemAlloc(0x70))");
-static_assert(alignof(SpriteCaptureUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(SpriteCaptureUI, editCapture) == 0x30, "editCapture @ 0x30");
-static_assert(offsetof(SpriteCaptureUI, buttonCapture) == 0x38, "buttonCapture @ 0x38");
-static_assert(offsetof(SpriteCaptureUI, captureBox) == 0x40, "captureBox @ 0x40");
-static_assert(offsetof(SpriteCaptureUI, curX) == 0x48, "curX @ 0x48");
-static_assert(offsetof(SpriteCaptureUI, curY) == 0x4C, "curY @ 0x4C");
-static_assert(offsetof(SpriteCaptureUI, anchorY) == 0x54, "anchorY @ 0x54");
-static_assert(offsetof(SpriteCaptureUI, anchorX) == 0x50, "anchorX @ 0x50");
-static_assert(offsetof(SpriteCaptureUI, dragging) == 0x58, "dragging @ 0x58");
-static_assert(offsetof(SpriteCaptureUI, pendingExternal) == 0x60, "pendingExternal @ 0x60");
-static_assert(offsetof(SpriteCaptureUI, saveFrameCount) == 0x68, "saveFrameCount @ 0x68");
+RT_PIN_SIZE(sizeof(SpriteCaptureUI), 0x70, "SpriteCaptureUI is 0x70 (create 0x140013d10 MemAlloc(0x70))");
+RT_PIN_LAYOUT(alignof(SpriteCaptureUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, editCapture) == 0x30, "editCapture @ 0x30");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, buttonCapture) == 0x38, "buttonCapture @ 0x38");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, captureBox) == 0x40, "captureBox @ 0x40");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, curX) == 0x48, "curX @ 0x48");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, curY) == 0x4C, "curY @ 0x4C");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, anchorY) == 0x54, "anchorY @ 0x54");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, anchorX) == 0x50, "anchorX @ 0x50");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, dragging) == 0x58, "dragging @ 0x58");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, pendingExternal) == 0x60, "pendingExternal @ 0x60");
+RT_PIN_LAYOUT(offsetof(SpriteCaptureUI, saveFrameCount) == 0x68, "saveFrameCount @ 0x68");

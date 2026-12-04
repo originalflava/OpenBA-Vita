@@ -51,16 +51,16 @@ public:
     class ComponentDescription* _created;       // +0x50 ExternalRef: created description (weak; B4 PLAYER H4: the entity template PlacementTool places, 0x1400fd71d)
 };
 
-static_assert(sizeof(CreatePlacedDescription) == 0x58, "CreatePlacedDescription is 0x58 (create 0x140032a60 MemAlloc(0x58))");
-static_assert(offsetof(CreatePlacedDescription, _pad24) == 0x24, "CreatePlacedDescription::_pad24");
-static_assert(offsetof(CreatePlacedDescription, _pad4c) == 0x4C, "CreatePlacedDescription::_pad4c");
-static_assert(alignof(CreatePlacedDescription) == 8, "CreatePlacedDescription alignment");
-static_assert(offsetof(CreatePlacedDescription, _category) == 0x20, "CreatePlacedDescription::_category @ +0x20");
-static_assert(offsetof(CreatePlacedDescription, _name) == 0x28, "CreatePlacedDescription::_name @ +0x28");
-static_assert(offsetof(CreatePlacedDescription, _placeArray) == 0x30, "CreatePlacedDescription::_placeArray @ +0x30");
-static_assert(offsetof(CreatePlacedDescription, _placeArray) + offsetof(Collection::Array<uint32_t>, _size) == 0x38, "CreatePlacedDescription::_placeArray size @ +0x38");
-static_assert(offsetof(CreatePlacedDescription, _placeArray) + offsetof(Collection::Array<uint32_t>, _capacity) == 0x3c, "CreatePlacedDescription::_placeArray capacity @ +0x3c");
-static_assert(offsetof(CreatePlacedDescription, _footprintRotation) == 0x40, "CreatePlacedDescription::_footprintRotation @ +0x40");
-static_assert(offsetof(CreatePlacedDescription, _width) == 0x44, "CreatePlacedDescription::_width @ +0x44");
-static_assert(offsetof(CreatePlacedDescription, _height) == 0x48, "CreatePlacedDescription::_height @ +0x48");
-static_assert(offsetof(CreatePlacedDescription, _created) == 0x50, "CreatePlacedDescription::_created @ +0x50");
+RT_PIN_SIZE(sizeof(CreatePlacedDescription), 0x58, "CreatePlacedDescription is 0x58 (create 0x140032a60 MemAlloc(0x58))");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _pad24) == 0x24, "CreatePlacedDescription::_pad24");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _pad4c) == 0x4C, "CreatePlacedDescription::_pad4c");
+RT_PIN_LAYOUT(alignof(CreatePlacedDescription) == 8, "CreatePlacedDescription alignment");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _category) == 0x20, "CreatePlacedDescription::_category @ +0x20");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _name) == 0x28, "CreatePlacedDescription::_name @ +0x28");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _placeArray) == 0x30, "CreatePlacedDescription::_placeArray @ +0x30");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _placeArray) + offsetof(Collection::Array<uint32_t>, _size) == 0x38, "CreatePlacedDescription::_placeArray size @ +0x38");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _placeArray) + offsetof(Collection::Array<uint32_t>, _capacity) == 0x3c, "CreatePlacedDescription::_placeArray capacity @ +0x3c");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _footprintRotation) == 0x40, "CreatePlacedDescription::_footprintRotation @ +0x40");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _width) == 0x44, "CreatePlacedDescription::_width @ +0x44");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _height) == 0x48, "CreatePlacedDescription::_height @ +0x48");
+RT_PIN_LAYOUT(offsetof(CreatePlacedDescription, _created) == 0x50, "CreatePlacedDescription::_created @ +0x50");

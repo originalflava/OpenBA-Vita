@@ -136,15 +136,14 @@ public:
     Object::Base*   _dataSource;   // +0x28
 };
 
-static_assert(sizeof(DialogController) == 0x30,
-              "UI::DialogController is 0x30 bytes (MOV EDX,0x30 in 0x18003b800; "
+RT_PIN_SIZE(sizeof(DialogController), 0x30, "UI::DialogController is 0x30 bytes (MOV EDX,0x30 in 0x18003b800; "
               "38 Panels.h subclasses start their fields at +0x30)");
-static_assert(alignof(DialogController) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(DialogController, _config)     == 0x10, "_config @ +0x10 (AddController 0x180113422)");
-static_assert(offsetof(DialogController, _dialog)     == 0x18, "_dialog @ +0x18 (AddController 0x18011342a)");
-static_assert(offsetof(DialogController, _container)  == 0x20, "_container @ +0x20 (GetContainer 0x18003b700)");
-static_assert(offsetof(DialogController, _dataSource) == 0x28, "_dataSource @ +0x28 (AddController 0x180113426)");
-static_assert(offsetof(DialogController, _config) == sizeof(Object::Internal),
+RT_PIN_LAYOUT(alignof(DialogController) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(DialogController, _config)     == 0x10, "_config @ +0x10 (AddController 0x180113422)");
+RT_PIN_LAYOUT(offsetof(DialogController, _dialog)     == 0x18, "_dialog @ +0x18 (AddController 0x18011342a)");
+RT_PIN_LAYOUT(offsetof(DialogController, _container)  == 0x20, "_container @ +0x20 (GetContainer 0x18003b700)");
+RT_PIN_LAYOUT(offsetof(DialogController, _dataSource) == 0x28, "_dataSource @ +0x28 (AddController 0x180113426)");
+RT_PIN_LAYOUT(offsetof(DialogController, _config) == sizeof(Object::Internal),
               "DialogController's own fields begin at the end of the Internal base");
 
 }  // namespace UI

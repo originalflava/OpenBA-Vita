@@ -111,7 +111,7 @@ struct ParticleVertex {
     float cx, cy;     // +0x28
     float rot;        // +0x30  radians
 };
-static_assert(sizeof(ParticleVertex) == 0x34, "the particle vertex stride is 0x34");
+RT_PIN_SIZE(sizeof(ParticleVertex), 0x34, "the particle vertex stride is 0x34");
 
 constexpr uint32_t kParticleOneBits      = 0x3F800000u;   // 1.0f, ParticleInstance::Draw's One()
 constexpr uint32_t kParticleDegToRadBits = 0x3C8EFA35u;   // pi/180 as retail's .rdata holds it (DegToRad())

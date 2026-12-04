@@ -32,10 +32,10 @@ struct ConsumeProduceInput {
     int32_t               count;        // +0x08
     int32_t               _pad0c;       // +0x0c
 };
-static_assert(sizeof(ConsumeProduceInput) == 0x10, "ConsumeProduceInput stride 0x10");
-static_assert(offsetof(ConsumeProduceInput, material) == 0x0, "ConsumeProduceInput::material");
-static_assert(offsetof(ConsumeProduceInput, count) == 0x8, "ConsumeProduceInput::count");
-static_assert(offsetof(ConsumeProduceInput, _pad0c) == 0xC, "ConsumeProduceInput::_pad0c");
+RT_PIN_SIZE(sizeof(ConsumeProduceInput), 0x10, "ConsumeProduceInput stride 0x10");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceInput, material) == 0x0, "ConsumeProduceInput::material");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceInput, count) == 0x8, "ConsumeProduceInput::count");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceInput, _pad0c) == 0xC, "ConsumeProduceInput::_pad0c");
 
 // One recipe (0x28 stride; Serialize 0x1400326f0: the input array, the product's
 // ExternalPtr<ComponentDescription>, the uint enum, the name String).
@@ -48,14 +48,14 @@ struct ConsumeProduceRecipe {
     uint32_t              _pad1c;       // +0x1c
     System::String        name;         // +0x20 key into the description's string table
 };
-static_assert(sizeof(ConsumeProduceRecipe) == 0x28, "ConsumeProduceRecipe stride 0x28");
-static_assert(offsetof(ConsumeProduceRecipe, inputs) == 0x0, "ConsumeProduceRecipe::inputs");
-static_assert(offsetof(ConsumeProduceRecipe, inputCount) == 0x8, "ConsumeProduceRecipe::inputCount");
-static_assert(offsetof(ConsumeProduceRecipe, inputCap) == 0xC, "ConsumeProduceRecipe::inputCap");
-static_assert(offsetof(ConsumeProduceRecipe, product) == 0x10, "ConsumeProduceRecipe::product");
-static_assert(offsetof(ConsumeProduceRecipe, materialType) == 0x18, "ConsumeProduceRecipe::materialType");
-static_assert(offsetof(ConsumeProduceRecipe, _pad1c) == 0x1C, "ConsumeProduceRecipe::_pad1c");
-static_assert(offsetof(ConsumeProduceRecipe, name) == 0x20, "ConsumeProduceRecipe::name");
+RT_PIN_SIZE(sizeof(ConsumeProduceRecipe), 0x28, "ConsumeProduceRecipe stride 0x28");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceRecipe, inputs) == 0x0, "ConsumeProduceRecipe::inputs");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceRecipe, inputCount) == 0x8, "ConsumeProduceRecipe::inputCount");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceRecipe, inputCap) == 0xC, "ConsumeProduceRecipe::inputCap");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceRecipe, product) == 0x10, "ConsumeProduceRecipe::product");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceRecipe, materialType) == 0x18, "ConsumeProduceRecipe::materialType");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceRecipe, _pad1c) == 0x1C, "ConsumeProduceRecipe::_pad1c");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceRecipe, name) == 0x20, "ConsumeProduceRecipe::name");
 
 class ConsumeProduceDescription final : public Description {
     DECLARE_EXE_TYPE(ConsumeProduceDescription)
@@ -86,17 +86,17 @@ public:
     uint8_t _pad54[4];                          // +0x54 never written by the ctor
 };
 
-static_assert(sizeof(ConsumeProduceDescription) == 0x58, "ConsumeProduceDescription is 0x58 (create 0x140032360 MemAlloc(0x58))");
-static_assert(offsetof(ConsumeProduceDescription, _pad54) == 0x54, "ConsumeProduceDescription::_pad54");
-static_assert(alignof(ConsumeProduceDescription) == 8, "ConsumeProduceDescription alignment");
-static_assert(offsetof(ConsumeProduceDescription, _stringTable) == 0x20, "ConsumeProduceDescription::_stringTable @ +0x20");
-static_assert(offsetof(ConsumeProduceDescription, _recipes) == 0x28, "ConsumeProduceDescription::_recipes @ +0x28");
-static_assert(offsetof(ConsumeProduceDescription, _recipeCount) == 0x30, "ConsumeProduceDescription::_recipeCount @ +0x30");
-static_assert(offsetof(ConsumeProduceDescription, _recipeCap) == 0x34, "ConsumeProduceDescription::_recipeCap @ +0x34");
-static_assert(offsetof(ConsumeProduceDescription, _messageType) == 0x38, "ConsumeProduceDescription::_messageType @ +0x38");
-static_assert(offsetof(ConsumeProduceDescription, _messageId) == 0x3c, "ConsumeProduceDescription::_messageId @ +0x3c");
-static_assert(offsetof(ConsumeProduceDescription, _workRequired) == 0x40, "ConsumeProduceDescription::_workRequired @ +0x40");
-static_assert(offsetof(ConsumeProduceDescription, _workTime) == 0x44, "ConsumeProduceDescription::_workTime @ +0x44");
-static_assert(offsetof(ConsumeProduceDescription, _maximumProduction) == 0x48, "ConsumeProduceDescription::_maximumProduction @ +0x48");
-static_assert(offsetof(ConsumeProduceDescription, _defaultRecipe) == 0x4c, "ConsumeProduceDescription::_defaultRecipe @ +0x4c");
-static_assert(offsetof(ConsumeProduceDescription, _toolType) == 0x50, "ConsumeProduceDescription::_toolType @ +0x50");
+RT_PIN_SIZE(sizeof(ConsumeProduceDescription), 0x58, "ConsumeProduceDescription is 0x58 (create 0x140032360 MemAlloc(0x58))");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _pad54) == 0x54, "ConsumeProduceDescription::_pad54");
+RT_PIN_LAYOUT(alignof(ConsumeProduceDescription) == 8, "ConsumeProduceDescription alignment");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _stringTable) == 0x20, "ConsumeProduceDescription::_stringTable @ +0x20");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _recipes) == 0x28, "ConsumeProduceDescription::_recipes @ +0x28");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _recipeCount) == 0x30, "ConsumeProduceDescription::_recipeCount @ +0x30");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _recipeCap) == 0x34, "ConsumeProduceDescription::_recipeCap @ +0x34");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _messageType) == 0x38, "ConsumeProduceDescription::_messageType @ +0x38");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _messageId) == 0x3c, "ConsumeProduceDescription::_messageId @ +0x3c");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _workRequired) == 0x40, "ConsumeProduceDescription::_workRequired @ +0x40");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _workTime) == 0x44, "ConsumeProduceDescription::_workTime @ +0x44");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _maximumProduction) == 0x48, "ConsumeProduceDescription::_maximumProduction @ +0x48");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _defaultRecipe) == 0x4c, "ConsumeProduceDescription::_defaultRecipe @ +0x4c");
+RT_PIN_LAYOUT(offsetof(ConsumeProduceDescription, _toolType) == 0x50, "ConsumeProduceDescription::_toolType @ +0x50");

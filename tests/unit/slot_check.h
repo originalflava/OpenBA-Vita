@@ -88,7 +88,7 @@ using PmfClass = std::remove_pointer_t<decltype(ClassOfPmf(std::declval<PMF>()))
 template <class PMF>
 constexpr int32_t RetailSlotOfPmf(int n) {
     using C = PmfClass<PMF>;
-    static_assert(sizeof(C) > 0, "the class must be complete");
+    RT_PIN_LAYOUT(sizeof(C) > 0, "the class must be complete");
     return (std::has_virtual_destructor<C>::value && n == 0) ? -1 : RetailSlot<C>(n);
 }
 

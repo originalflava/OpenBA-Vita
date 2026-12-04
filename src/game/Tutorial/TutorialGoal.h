@@ -43,4 +43,4 @@ protected:
     TutorialGoal() = default;
 };
 
-static_assert(sizeof(TutorialGoal) == 0x20, "TutorialGoal adds no bytes to Object::External");
+RT_PIN_SIZE(sizeof(TutorialGoal), 0x20, "TutorialGoal adds no bytes to Object::External");

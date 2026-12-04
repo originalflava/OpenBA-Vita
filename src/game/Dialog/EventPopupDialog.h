@@ -42,7 +42,7 @@ public:
     int32_t _padBC;                                               // +0xbc
 };
 
-static_assert(offsetof(EventPopupDialog, eventIndex) == 0xb8, "EventPopupDialog +0xb8");
-static_assert(sizeof(EventPopupDialog) == 0xc0, "EventPopupDialog is 0xc0 (create 0x140011920)");
-static_assert(offsetof(EventPopupDialog, _padBC) == 0xBC, "EventPopupDialog::_padBC");
-static_assert(alignof(EventPopupDialog) == 8, "EventPopupDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(EventPopupDialog, eventIndex) == 0xb8, "EventPopupDialog +0xb8");
+RT_PIN_SIZE(sizeof(EventPopupDialog), 0xc0, "EventPopupDialog is 0xc0 (create 0x140011920)");
+RT_PIN_LAYOUT(offsetof(EventPopupDialog, _padBC) == 0xBC, "EventPopupDialog::_padBC");
+RT_PIN_LAYOUT(alignof(EventPopupDialog) == 8, "EventPopupDialog is qword-aligned");

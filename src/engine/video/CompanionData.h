@@ -55,8 +55,8 @@ struct CompanionData {
     void* vtable;  // +0x00  ??_7<Class>@Video@@6B@, stamped by both ctor and dtor
     void* owner;   // +0x08  the Video-side object this platform record belongs to
 };
-static_assert(offsetof(CompanionData, vtable) == 0x00, "CompanionData::vtable at +0x00");
-static_assert(offsetof(CompanionData, owner) == 0x08, "CompanionData::owner at +0x08");
+RT_PIN_LAYOUT(offsetof(CompanionData, vtable) == 0x00, "CompanionData::vtable at +0x00");
+RT_PIN_LAYOUT(offsetof(CompanionData, owner) == 0x08, "CompanionData::owner at +0x08");
 
 // ----------------------------------------------------------------------------
 // Video::ConstantBuffer — MOVED, ENDGAME B.3.5 block D1 (B4b-1 / RULE B5-2).
@@ -264,7 +264,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::Device*
 };
-static_assert(offsetof(DeviceData, _owner) == 0x8, "DeviceData::_owner");
+RT_PIN_LAYOUT(offsetof(DeviceData, _owner) == 0x8, "DeviceData::_owner");
 
 // ---- 20 slots -------------------------------------------------------------
 class ContextData {
@@ -316,7 +316,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::Context*
 };
-static_assert(offsetof(ContextData, _owner) == 0x8, "ContextData::_owner");
+RT_PIN_LAYOUT(offsetof(ContextData, _owner) == 0x8, "ContextData::_owner");
 
 // ---- 7 slots --------------------------------------------------------------
 class ImageBufferData {
@@ -382,7 +382,7 @@ public:
     // static: the layout above is untouched.
     static bool _extPointSampling;
 };
-static_assert(offsetof(ImageBufferData, _owner) == 0x8, "ImageBufferData::_owner");
+RT_PIN_LAYOUT(offsetof(ImageBufferData, _owner) == 0x8, "ImageBufferData::_owner");
 
 // ---- 7 slots --------------------------------------------------------------
 class IndexBufferData {
@@ -435,7 +435,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::IndexBuffer*
 };
-static_assert(offsetof(IndexBufferData, _owner) == 0x8, "IndexBufferData::_owner");
+RT_PIN_LAYOUT(offsetof(IndexBufferData, _owner) == 0x8, "IndexBufferData::_owner");
 
 // ---- 7 slots --------------------------------------------------------------
 class VertexBufferData {
@@ -474,7 +474,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::VertexBuffer*
 };
-static_assert(offsetof(VertexBufferData, _owner) == 0x8, "VertexBufferData::_owner");
+RT_PIN_LAYOUT(offsetof(VertexBufferData, _owner) == 0x8, "VertexBufferData::_owner");
 
 // ---- 4 slots --------------------------------------------------------------
 class ConstantBufferData {
@@ -525,7 +525,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::ConstantBuffer*
 };
-static_assert(offsetof(ConstantBufferData, _owner) == 0x8, "ConstantBufferData::_owner");
+RT_PIN_LAYOUT(offsetof(ConstantBufferData, _owner) == 0x8, "ConstantBufferData::_owner");
 
 // ---- 4 slots --------------------------------------------------------------
 class RenderBufferData {
@@ -557,7 +557,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::RenderBuffer*
 };
-static_assert(offsetof(RenderBufferData, _owner) == 0x8, "RenderBufferData::_owner");
+RT_PIN_LAYOUT(offsetof(RenderBufferData, _owner) == 0x8, "RenderBufferData::_owner");
 
 // ---- 3 slots --------------------------------------------------------------
 class VertexLayoutData {
@@ -588,7 +588,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::VertexLayout*
 };
-static_assert(offsetof(VertexLayoutData, _owner) == 0x8, "VertexLayoutData::_owner");
+RT_PIN_LAYOUT(offsetof(VertexLayoutData, _owner) == 0x8, "VertexLayoutData::_owner");
 
 // ---- 3 slots --------------------------------------------------------------
 class VertexProgramData {
@@ -617,7 +617,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::VertexProgram*
 };
-static_assert(offsetof(VertexProgramData, _owner) == 0x8, "VertexProgramData::_owner");
+RT_PIN_LAYOUT(offsetof(VertexProgramData, _owner) == 0x8, "VertexProgramData::_owner");
 
 // ---- 3 slots --------------------------------------------------------------
 class PixelProgramData {
@@ -646,7 +646,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::PixelProgram*
 };
-static_assert(offsetof(PixelProgramData, _owner) == 0x8, "PixelProgramData::_owner");
+RT_PIN_LAYOUT(offsetof(PixelProgramData, _owner) == 0x8, "PixelProgramData::_owner");
 
 // ---- 3 slots --------------------------------------------------------------
 class RenderStateData {
@@ -676,7 +676,7 @@ public:
 
     Owner* _owner;           // +0x08  Video::RenderState*
 };
-static_assert(offsetof(RenderStateData, _owner) == 0x8, "RenderStateData::_owner");
+RT_PIN_LAYOUT(offsetof(RenderStateData, _owner) == 0x8, "RenderStateData::_owner");
 
 // ---- 3 slots --------------------------------------------------------------
 class VideoProgramData {
@@ -720,15 +720,15 @@ public:
 
     Owner* _owner;           // +0x08  Video::VideoProgram*
 };
-static_assert(offsetof(VideoProgramData, _owner) == 0x8, "VideoProgramData::_owner");
+RT_PIN_LAYOUT(offsetof(VideoProgramData, _owner) == 0x8, "VideoProgramData::_owner");
 
 // The pins, once per class: the size and alignment of the two-pointer object
 // `RtVideo::CompanionData`, the vptr as the first qword and `owner` as the second.
 #define RT_VIDEO_COMPANION_PINS(CLASS)                                          \
-    static_assert(sizeof(CLASS) == sizeof(RtVideo::CompanionData),              \
+    RT_PIN_LAYOUT(sizeof(CLASS) == sizeof(RtVideo::CompanionData),              \
                   #CLASS " is the two-pointer object CompanionData pins");      \
-    static_assert(alignof(CLASS) == alignof(void*), #CLASS " is qword-aligned");\
-    static_assert(offsetof(CLASS, _owner) == 0x08, #CLASS "::_owner at +0x08")
+    RT_PIN_LAYOUT(alignof(CLASS) == alignof(void*), #CLASS " is qword-aligned");\
+    RT_PIN_LAYOUT(offsetof(CLASS, _owner) == 0x08, #CLASS "::_owner at +0x08")
 
 RT_VIDEO_COMPANION_PINS(DeviceData);
 RT_VIDEO_COMPANION_PINS(ContextData);

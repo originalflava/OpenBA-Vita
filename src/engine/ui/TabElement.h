@@ -143,17 +143,16 @@ public:
     uint32_t _pad104;         // +0x104  written by nothing
 };
 
-static_assert(sizeof(TabElement) == 0x108,
-              "UI::TabElement is 0x108 (MOV EDX,0x108 in 0x18004ca90)");
-static_assert(offsetof(TabElement, _pad104) == 0x104, "TabElement::_pad104");
-static_assert(alignof(TabElement) == 8, "UI::TabElement aligns to 8");
-static_assert(offsetof(TabElement, _tabCount)     == sizeof(Element), "");
-static_assert(offsetof(TabElement, _gap)          == 0xc4, "");
-static_assert(offsetof(TabElement, _edgeLeft)     == 0xc8, "");
-static_assert(offsetof(TabElement, _edgeMiddle)   == 0xd8, "");
-static_assert(offsetof(TabElement, _edgeRight)    == 0xe8, "");
-static_assert(offsetof(TabElement, _activeTab)    == TabElementOffsets::kActiveTab, "");
-static_assert(offsetof(TabElement, _tabBarHeight) == 0xfc, "");
-static_assert(offsetof(TabElement, _tabBarWidth)  == 0x100, "");
+RT_PIN_SIZE(sizeof(TabElement), 0x108, "UI::TabElement is 0x108 (MOV EDX,0x108 in 0x18004ca90)");
+RT_PIN_LAYOUT(offsetof(TabElement, _pad104) == 0x104, "TabElement::_pad104");
+RT_PIN_LAYOUT(alignof(TabElement) == 8, "UI::TabElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(TabElement, _tabCount)     == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(TabElement, _gap)          == 0xc4, "");
+RT_PIN_LAYOUT(offsetof(TabElement, _edgeLeft)     == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(TabElement, _edgeMiddle)   == 0xd8, "");
+RT_PIN_LAYOUT(offsetof(TabElement, _edgeRight)    == 0xe8, "");
+RT_PIN_LAYOUT(offsetof(TabElement, _activeTab)    == TabElementOffsets::kActiveTab, "");
+RT_PIN_LAYOUT(offsetof(TabElement, _tabBarHeight) == 0xfc, "");
+RT_PIN_LAYOUT(offsetof(TabElement, _tabBarWidth)  == 0x100, "");
 
 }  // namespace UI

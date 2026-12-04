@@ -92,7 +92,7 @@ constexpr int kSourceText      = UI::DocumentTextElementOffsets::kContentString;
 
 static_assert(kLinks == 0x158 && kSourceText == 0x168,
               "DocumentTextElement.h must still pin the link array and the source string");
-static_assert(kUnderlineSprite == offsetof(UI::DocumentTextElement, _underlineSprite), "");
+RT_PIN_LAYOUT(kUnderlineSprite == offsetof(UI::DocumentTextElement, _underlineSprite), "");
 
 using Item = UI::DocumentTextElement::DocumentItem;
 using Link = UI::DocumentTextElement::Link;
@@ -118,7 +118,7 @@ struct Event {
     int32_t  pad24;
     uint64_t tail;
 };
-static_assert(sizeof(Event) == 0x30, "UI event record stride");
+RT_PIN_SIZE(sizeof(Event), 0x30, "UI event record stride");
 
 // `UI::UserInterface::Play`, INLINED by this body (ButtonElement calls the
 // out-of-line 0x1801223d0 instead). Walk the audio scene's 256 voice slots for

@@ -70,14 +70,14 @@ public:
     uint8_t  _pad73[5];          // +0x73: padding
 };
 
-static_assert(sizeof(ClearArea) == 0x78, "ClearArea is 0x78 (retail create MemAlloc)");
-static_assert(offsetof(ClearArea, _pad73) == 0x73, "ClearArea::_pad73");
-static_assert(alignof(ClearArea) == 8, "ClearArea is 8-aligned");
-static_assert(offsetof(ClearArea, _entities) == 0x48, "ClearArea +0x48");
-static_assert(offsetof(ClearArea, _entities) + offsetof(ClearArea::EntitySet, _count) == 0x50, "ClearArea +0x50");
-static_assert(offsetof(ClearArea, _cells) == 0x58, "ClearArea +0x58");
-static_assert(offsetof(ClearArea, _cells) + offsetof(ClearArea::CellSet, _count) == 0x60, "ClearArea +0x60");
-static_assert(offsetof(ClearArea, _targetFilter) == 0x68, "ClearArea +0x68");
-static_assert(offsetof(ClearArea, _clearTrees) == 0x70, "ClearArea +0x70");
-static_assert(offsetof(ClearArea, _clearGround) == 0x71, "ClearArea +0x71");
-static_assert(offsetof(ClearArea, _clearPiles) == 0x72, "ClearArea +0x72");
+RT_PIN_SIZE(sizeof(ClearArea), 0x78, "ClearArea is 0x78 (retail create MemAlloc)");
+RT_PIN_LAYOUT(offsetof(ClearArea, _pad73) == 0x73, "ClearArea::_pad73");
+RT_PIN_LAYOUT(alignof(ClearArea) == 8, "ClearArea is 8-aligned");
+RT_PIN_LAYOUT(offsetof(ClearArea, _entities) == 0x48, "ClearArea +0x48");
+RT_PIN_LAYOUT(offsetof(ClearArea, _entities) + offsetof(ClearArea::EntitySet, _count) == 0x50, "ClearArea +0x50");
+RT_PIN_LAYOUT(offsetof(ClearArea, _cells) == 0x58, "ClearArea +0x58");
+RT_PIN_LAYOUT(offsetof(ClearArea, _cells) + offsetof(ClearArea::CellSet, _count) == 0x60, "ClearArea +0x60");
+RT_PIN_LAYOUT(offsetof(ClearArea, _targetFilter) == 0x68, "ClearArea +0x68");
+RT_PIN_LAYOUT(offsetof(ClearArea, _clearTrees) == 0x70, "ClearArea +0x70");
+RT_PIN_LAYOUT(offsetof(ClearArea, _clearGround) == 0x71, "ClearArea +0x71");
+RT_PIN_LAYOUT(offsetof(ClearArea, _clearPiles) == 0x72, "ClearArea +0x72");

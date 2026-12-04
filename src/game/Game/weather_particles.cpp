@@ -422,5 +422,5 @@ extern "C" void Reimpl_WeatherArray_Resize(Collection::Array<EnvironmentDescript
     // (stride 0x10, align 8, byte copy, zeroed tail, no destroy) is 0x1400198a0's.
     hdr->SetSize(newCount);
 }
-static_assert(sizeof(EnvironmentDescription::WeatherChoice) == 0x10, "0x1400198a0 stride");
-static_assert(alignof(EnvironmentDescription::WeatherChoice) == 8, "0x1400198a0 align");
+RT_PIN_SIZE(sizeof(EnvironmentDescription::WeatherChoice), 0x10, "0x1400198a0 stride");
+RT_PIN_LAYOUT(alignof(EnvironmentDescription::WeatherChoice) == 8, "0x1400198a0 align");

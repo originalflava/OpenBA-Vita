@@ -40,7 +40,7 @@ public:
     uint8_t _pad24[4];                          // +0x24 never written by the ctor
 };
 
-static_assert(sizeof(PastureDescription) == 0x28, "PastureDescription is 0x28 (create 0x1400367a0 MemAlloc(0x28))");
-static_assert(offsetof(PastureDescription, _pad24) == 0x24, "PastureDescription::_pad24");
-static_assert(alignof(PastureDescription) == 8, "PastureDescription alignment");
-static_assert(offsetof(PastureDescription, _type) == 0x20, "PastureDescription::_type @ +0x20");
+RT_PIN_SIZE(sizeof(PastureDescription), 0x28, "PastureDescription is 0x28 (create 0x1400367a0 MemAlloc(0x28))");
+RT_PIN_LAYOUT(offsetof(PastureDescription, _pad24) == 0x24, "PastureDescription::_pad24");
+RT_PIN_LAYOUT(alignof(PastureDescription) == 8, "PastureDescription alignment");
+RT_PIN_LAYOUT(offsetof(PastureDescription, _type) == 0x20, "PastureDescription::_type @ +0x20");

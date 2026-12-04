@@ -85,19 +85,19 @@ public:
     int32_t  statSubType;        // +0x7c: (default 1)
 };
 
-static_assert(offsetof(StatGoal, statTypeA) == 0x30, "StatGoal::statTypeA offset");
-static_assert(offsetof(StatGoal, statTypeB) == 0x34, "StatGoal::statTypeB offset");
-static_assert(offsetof(StatGoal, comparisonType) == 0x38, "StatGoal::comparisonType offset");
-static_assert(offsetof(StatGoal, fixedValue) == 0x3c, "StatGoal::fixedValue offset");
-static_assert(offsetof(StatGoal, requireOtherGoalsMet) == 0x40, "StatGoal::requireOtherGoalsMet offset");
-static_assert(offsetof(StatGoal, statA) == 0x48, "StatGoal::statA offset");
-static_assert(offsetof(StatGoal, statA) + offsetof(NamedExternalRef, generation) == 0x50, "StatGoal statA generation (ctor 0x1400daad5)");
-static_assert(offsetof(StatGoal, statA) + offsetof(NamedExternalRef, resolved) == 0x58, "StatGoal statA External (ctor 0x1400daadc)");
-static_assert(offsetof(StatGoal, statB) == 0x60, "StatGoal::statB offset");
-static_assert(offsetof(StatGoal, statB) + offsetof(NamedExternalRef, generation) == 0x68, "StatGoal statB generation");
-static_assert(offsetof(StatGoal, statB) + offsetof(NamedExternalRef, resolved) == 0x70, "StatGoal statB External");
-static_assert(offsetof(StatGoal, statFlags) == 0x78, "StatGoal::statFlags offset");
-static_assert(offsetof(StatGoal, statSubType) == 0x7c, "StatGoal::statSubType offset");
-static_assert(sizeof(StatGoal) == 0x80, "StatGoal is 0x80 (create 0x1400264d0 MemAlloc(0x80))");
-static_assert(offsetof(StatGoal, _pad41) == 0x41, "StatGoal::_pad41");
-static_assert(alignof(StatGoal) == 8, "StatGoal is qword-aligned");
+RT_PIN_LAYOUT(offsetof(StatGoal, statTypeA) == 0x30, "StatGoal::statTypeA offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, statTypeB) == 0x34, "StatGoal::statTypeB offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, comparisonType) == 0x38, "StatGoal::comparisonType offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, fixedValue) == 0x3c, "StatGoal::fixedValue offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, requireOtherGoalsMet) == 0x40, "StatGoal::requireOtherGoalsMet offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, statA) == 0x48, "StatGoal::statA offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, statA) + offsetof(NamedExternalRef, generation) == 0x50, "StatGoal statA generation (ctor 0x1400daad5)");
+RT_PIN_LAYOUT(offsetof(StatGoal, statA) + offsetof(NamedExternalRef, resolved) == 0x58, "StatGoal statA External (ctor 0x1400daadc)");
+RT_PIN_LAYOUT(offsetof(StatGoal, statB) == 0x60, "StatGoal::statB offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, statB) + offsetof(NamedExternalRef, generation) == 0x68, "StatGoal statB generation");
+RT_PIN_LAYOUT(offsetof(StatGoal, statB) + offsetof(NamedExternalRef, resolved) == 0x70, "StatGoal statB External");
+RT_PIN_LAYOUT(offsetof(StatGoal, statFlags) == 0x78, "StatGoal::statFlags offset");
+RT_PIN_LAYOUT(offsetof(StatGoal, statSubType) == 0x7c, "StatGoal::statSubType offset");
+RT_PIN_SIZE(sizeof(StatGoal), 0x80, "StatGoal is 0x80 (create 0x1400264d0 MemAlloc(0x80))");
+RT_PIN_LAYOUT(offsetof(StatGoal, _pad41) == 0x41, "StatGoal::_pad41");
+RT_PIN_LAYOUT(alignof(StatGoal) == 8, "StatGoal is qword-aligned");

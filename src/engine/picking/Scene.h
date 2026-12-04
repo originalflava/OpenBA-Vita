@@ -311,52 +311,51 @@ public:
     mutable int32_t            _queryStamp;    // +0x5c
 };
 
-static_assert(sizeof(Scene::Entry) == 0x48, "Picking::Scene::Entry must be 0x48 bytes");
-static_assert(offsetof(Scene::Entry, _queryStamp) == 0x0, "Entry::_queryStamp");
-static_assert(offsetof(Scene::Entry, _cellY) == 0xC, "Entry::_cellY");
-static_assert(offsetof(Scene::Entry, _pad14) == 0x14, "Entry::_pad14");
-static_assert(offsetof(Scene::Entry, _nextFree)   == 0x04, "Entry::_nextFree @ +0x04");
-static_assert(offsetof(Scene::Entry, _cellX)      == 0x08, "Entry::_cellX @ +0x08");
-static_assert(offsetof(Scene::Entry, _cellW)      == 0x10, "Entry::_cellW @ +0x10");
-static_assert(offsetof(Scene::Entry, _cellH)      == 0x12, "Entry::_cellH @ +0x12");
-static_assert(offsetof(Scene::Entry, _mesh)       == 0x18, "Entry::_mesh @ +0x18");
-static_assert(offsetof(Scene::Entry, _transforms) == 0x20, "Entry::_transforms @ +0x20");
-static_assert(offsetof(Scene::Entry, _userData)   == 0x30, "Entry::_userData @ +0x30");
-static_assert(offsetof(Scene::Entry, _userValue)  == 0x38, "Entry::_userValue @ +0x38");
-static_assert(offsetof(Scene::Entry, _userValue2) == 0x3c, "Entry::_userValue2 @ +0x3c");
-static_assert(offsetof(Scene::Entry, _callback)   == 0x40, "Entry::_callback @ +0x40");
-static_assert(sizeof(Scene::Cell) == 0x10, "Picking::Scene::Cell must be 16 bytes");
-static_assert(offsetof(Scene::Cell, _x) == 0x0, "Cell::_x");
-static_assert(offsetof(Scene::Cell, _y) == 0x4, "Cell::_y");
-static_assert(offsetof(Scene::Cell, _nextInBucket) == 0x8, "Cell::_nextInBucket");
-static_assert(offsetof(Scene::Cell, _firstLink) == 0xC, "Cell::_firstLink");
-static_assert(sizeof(Scene::Link) == 8, "Picking::Scene::Link must be 8 bytes");
-static_assert(offsetof(Scene::Link, _entry) == 0x0, "Link::_entry");
-static_assert(offsetof(Scene::Link, _next) == 0x4, "Link::_next");
-static_assert(sizeof(Scene::AddDesc) == 0x30, "Picking AddMesh descriptor must be 0x30 bytes");
-static_assert(offsetof(Scene::AddDesc, _transforms) == 0x8, "AddDesc::_transforms");
-static_assert(offsetof(Scene::AddDesc, _userValue) == 0x20, "AddDesc::_userValue");
-static_assert(offsetof(Scene::AddDesc, _userValue2) == 0x24, "AddDesc::_userValue2");
-static_assert(offsetof(Scene::AddDesc, _userData) == 0x18, "AddDesc::_userData @ +0x18");
-static_assert(offsetof(Scene::AddDesc, _callback) == 0x28, "AddDesc::_callback @ +0x28");
-static_assert(offsetof(Scene::AddDesc, _mesh) + 0x18 == offsetof(Scene::Entry, _mesh),
+RT_PIN_SIZE(sizeof(Scene::Entry), 0x48, "Picking::Scene::Entry must be 0x48 bytes");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _queryStamp) == 0x0, "Entry::_queryStamp");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _cellY) == 0xC, "Entry::_cellY");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _pad14) == 0x14, "Entry::_pad14");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _nextFree)   == 0x04, "Entry::_nextFree @ +0x04");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _cellX)      == 0x08, "Entry::_cellX @ +0x08");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _cellW)      == 0x10, "Entry::_cellW @ +0x10");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _cellH)      == 0x12, "Entry::_cellH @ +0x12");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _mesh)       == 0x18, "Entry::_mesh @ +0x18");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _transforms) == 0x20, "Entry::_transforms @ +0x20");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _userData)   == 0x30, "Entry::_userData @ +0x30");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _userValue)  == 0x38, "Entry::_userValue @ +0x38");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _userValue2) == 0x3c, "Entry::_userValue2 @ +0x3c");
+RT_PIN_LAYOUT(offsetof(Scene::Entry, _callback)   == 0x40, "Entry::_callback @ +0x40");
+RT_PIN_SIZE(sizeof(Scene::Cell), 0x10, "Picking::Scene::Cell must be 16 bytes");
+RT_PIN_LAYOUT(offsetof(Scene::Cell, _x) == 0x0, "Cell::_x");
+RT_PIN_LAYOUT(offsetof(Scene::Cell, _y) == 0x4, "Cell::_y");
+RT_PIN_LAYOUT(offsetof(Scene::Cell, _nextInBucket) == 0x8, "Cell::_nextInBucket");
+RT_PIN_LAYOUT(offsetof(Scene::Cell, _firstLink) == 0xC, "Cell::_firstLink");
+RT_PIN_SIZE(sizeof(Scene::Link), 8, "Picking::Scene::Link must be 8 bytes");
+RT_PIN_LAYOUT(offsetof(Scene::Link, _entry) == 0x0, "Link::_entry");
+RT_PIN_LAYOUT(offsetof(Scene::Link, _next) == 0x4, "Link::_next");
+RT_PIN_SIZE(sizeof(Scene::AddDesc), 0x30, "Picking AddMesh descriptor must be 0x30 bytes");
+RT_PIN_LAYOUT(offsetof(Scene::AddDesc, _transforms) == 0x8, "AddDesc::_transforms");
+RT_PIN_LAYOUT(offsetof(Scene::AddDesc, _userValue) == 0x20, "AddDesc::_userValue");
+RT_PIN_LAYOUT(offsetof(Scene::AddDesc, _userValue2) == 0x24, "AddDesc::_userValue2");
+RT_PIN_LAYOUT(offsetof(Scene::AddDesc, _userData) == 0x18, "AddDesc::_userData @ +0x18");
+RT_PIN_LAYOUT(offsetof(Scene::AddDesc, _callback) == 0x28, "AddDesc::_callback @ +0x28");
+RT_PIN_LAYOUT(offsetof(Scene::AddDesc, _mesh) + 0x18 == offsetof(Scene::Entry, _mesh),
               "AddDesc is Entry's tail from +0x18");
 
-static_assert(sizeof(Scene) == 0x60,
-              "Picking::Scene is 0x60 (96) bytes (exe MemAlloc(0x60,8) at 0x140097093)");
-static_assert(offsetof(Scene, _cellSize) == 0x0, "Scene::_cellSize");
-static_assert(offsetof(Scene, _invCellSize) == 0x4, "Scene::_invCellSize");
-static_assert(offsetof(Scene, _pad2c) == 0x2C, "Scene::_pad2c");
-static_assert(offsetof(Scene, _pad44) == 0x44, "Scene::_pad44");
-static_assert(alignof(Scene) == 8, "Picking::Scene aligns to 8 (the Array data pointers)");
-static_assert(offsetof(Scene, _cellHeads)  == 0x08, "Scene::_cellHeads @ +0x08");
-static_assert(offsetof(Scene, _cells)      == 0x18, "Scene::_cells @ +0x18");
-static_assert(offsetof(Scene, _freeCell)   == 0x28, "Scene::_freeCell @ +0x28");
-static_assert(offsetof(Scene, _links)      == 0x30, "Scene::_links @ +0x30");
-static_assert(offsetof(Scene, _freeLink)   == 0x40, "Scene::_freeLink @ +0x40");
-static_assert(offsetof(Scene, _entries)    == 0x48, "Scene::_entries @ +0x48");
-static_assert(offsetof(Scene, _freeEntry)  == 0x58, "Scene::_freeEntry @ +0x58");
-static_assert(offsetof(Scene, _queryStamp) == 0x5c, "Scene::_queryStamp @ +0x5c");
+RT_PIN_SIZE(sizeof(Scene), 0x60, "Picking::Scene is 0x60 (96) bytes (exe MemAlloc(0x60,8) at 0x140097093)");
+RT_PIN_LAYOUT(offsetof(Scene, _cellSize) == 0x0, "Scene::_cellSize");
+RT_PIN_LAYOUT(offsetof(Scene, _invCellSize) == 0x4, "Scene::_invCellSize");
+RT_PIN_LAYOUT(offsetof(Scene, _pad2c) == 0x2C, "Scene::_pad2c");
+RT_PIN_LAYOUT(offsetof(Scene, _pad44) == 0x44, "Scene::_pad44");
+RT_PIN_LAYOUT(alignof(Scene) == 8, "Picking::Scene aligns to 8 (the Array data pointers)");
+RT_PIN_LAYOUT(offsetof(Scene, _cellHeads)  == 0x08, "Scene::_cellHeads @ +0x08");
+RT_PIN_LAYOUT(offsetof(Scene, _cells)      == 0x18, "Scene::_cells @ +0x18");
+RT_PIN_LAYOUT(offsetof(Scene, _freeCell)   == 0x28, "Scene::_freeCell @ +0x28");
+RT_PIN_LAYOUT(offsetof(Scene, _links)      == 0x30, "Scene::_links @ +0x30");
+RT_PIN_LAYOUT(offsetof(Scene, _freeLink)   == 0x40, "Scene::_freeLink @ +0x40");
+RT_PIN_LAYOUT(offsetof(Scene, _entries)    == 0x48, "Scene::_entries @ +0x48");
+RT_PIN_LAYOUT(offsetof(Scene, _freeEntry)  == 0x58, "Scene::_freeEntry @ +0x58");
+RT_PIN_LAYOUT(offsetof(Scene, _queryStamp) == 0x5c, "Scene::_queryStamp @ +0x5c");
 
 }  // namespace Picking
 

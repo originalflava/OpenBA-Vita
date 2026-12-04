@@ -70,12 +70,12 @@ protected:
 };
 
 
-static_assert(sizeof(DragTool) == 0x38, "DragTool is 0x38 bytes");
-static_assert(offsetof(DragTool, _pad2A) == 0x2A, "DragTool::_pad2A");
-static_assert(alignof(DragTool) == 8, "DragTool is 8-aligned");
-static_assert(sizeof(DragState) == 1, "DragState is the +0x28 byte");
-static_assert(offsetof(DragTool, dragState)   == 0x28, "DragTool +0x28 dragState (word store 0x1400fb8cb)");
-static_assert(offsetof(DragTool, singleClick) == 0x29, "DragTool +0x29 singleClick");
-static_assert(offsetof(DragTool, startCell)   == 0x2c, "DragTool +0x2c startCell (qword -1 at 0x1400fb8cf)");
-static_assert(offsetof(DragTool, endCell)     == 0x30, "DragTool +0x30 endCell");
-static_assert(offsetof(DragTool, lastEndCell) == 0x34, "DragTool +0x34 lastEndCell (dword -1 at 0x1400fb8d7)");
+RT_PIN_SIZE(sizeof(DragTool), 0x38, "DragTool is 0x38 bytes");
+RT_PIN_LAYOUT(offsetof(DragTool, _pad2A) == 0x2A, "DragTool::_pad2A");
+RT_PIN_LAYOUT(alignof(DragTool) == 8, "DragTool is 8-aligned");
+RT_PIN_SIZE(sizeof(DragState), 1, "DragState is the +0x28 byte");
+RT_PIN_LAYOUT(offsetof(DragTool, dragState)   == 0x28, "DragTool +0x28 dragState (word store 0x1400fb8cb)");
+RT_PIN_LAYOUT(offsetof(DragTool, singleClick) == 0x29, "DragTool +0x29 singleClick");
+RT_PIN_LAYOUT(offsetof(DragTool, startCell)   == 0x2c, "DragTool +0x2c startCell (qword -1 at 0x1400fb8cf)");
+RT_PIN_LAYOUT(offsetof(DragTool, endCell)     == 0x30, "DragTool +0x30 endCell");
+RT_PIN_LAYOUT(offsetof(DragTool, lastEndCell) == 0x34, "DragTool +0x34 lastEndCell (dword -1 at 0x1400fb8d7)");

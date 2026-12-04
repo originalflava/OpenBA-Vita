@@ -56,17 +56,17 @@ public:
     NamedExternalRef cameraRef;  // +0x50
 };
 
-static_assert(offsetof(TutorialSetupRestrictPlayer, restrictMinX) == 0x20, "+0x20");
-static_assert(offsetof(TutorialSetupRestrictPlayer, restrictToolFlags) == 0x30, "+0x30");
-static_assert(offsetof(TutorialSetupRestrictPlayer, toolRef) == 0x38, "+0x38");
-static_assert(offsetof(TutorialSetupRestrictPlayer, toolRef) + offsetof(NamedExternalRef, generation) == 0x40, "+0x40");
-static_assert(offsetof(TutorialSetupRestrictPlayer, toolRef) + offsetof(NamedExternalRef, resolved) == 0x48, "+0x48");
-static_assert(offsetof(TutorialSetupRestrictPlayer, cameraRef) == 0x50, "+0x50");
-static_assert(offsetof(TutorialSetupRestrictPlayer, cameraRef) + offsetof(NamedExternalRef, generation) == 0x58, "+0x58");
-static_assert(offsetof(TutorialSetupRestrictPlayer, cameraRef) + offsetof(NamedExternalRef, resolved) == 0x60, "+0x60");
-static_assert(sizeof(TutorialSetupRestrictPlayer) == 0x68, "TutorialSetupRestrictPlayer is 0x68 (create 0x140028b40)");
-static_assert(offsetof(TutorialSetupRestrictPlayer, restrictMinChunkRow) == 0x24, "TutorialSetupRestrictPlayer::restrictMinChunkRow");
-static_assert(offsetof(TutorialSetupRestrictPlayer, restrictMaxX) == 0x28, "TutorialSetupRestrictPlayer::restrictMaxX");
-static_assert(offsetof(TutorialSetupRestrictPlayer, restrictMaxChunkCol) == 0x2C, "TutorialSetupRestrictPlayer::restrictMaxChunkCol");
-static_assert(offsetof(TutorialSetupRestrictPlayer, _pad34) == 0x34, "TutorialSetupRestrictPlayer::_pad34");
-static_assert(alignof(TutorialSetupRestrictPlayer) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, restrictMinX) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, restrictToolFlags) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, toolRef) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, toolRef) + offsetof(NamedExternalRef, generation) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, toolRef) + offsetof(NamedExternalRef, resolved) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, cameraRef) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, cameraRef) + offsetof(NamedExternalRef, generation) == 0x58, "+0x58");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, cameraRef) + offsetof(NamedExternalRef, resolved) == 0x60, "+0x60");
+RT_PIN_SIZE(sizeof(TutorialSetupRestrictPlayer), 0x68, "TutorialSetupRestrictPlayer is 0x68 (create 0x140028b40)");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, restrictMinChunkRow) == 0x24, "TutorialSetupRestrictPlayer::restrictMinChunkRow");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, restrictMaxX) == 0x28, "TutorialSetupRestrictPlayer::restrictMaxX");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, restrictMaxChunkCol) == 0x2C, "TutorialSetupRestrictPlayer::restrictMaxChunkCol");
+RT_PIN_LAYOUT(offsetof(TutorialSetupRestrictPlayer, _pad34) == 0x34, "TutorialSetupRestrictPlayer::_pad34");
+RT_PIN_LAYOUT(alignof(TutorialSetupRestrictPlayer) == 8, "qword-aligned");

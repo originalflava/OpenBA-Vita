@@ -62,17 +62,17 @@ public:
     uint8_t  _pad4C[4];    // +0x4C
 };
 
-static_assert(sizeof(TrackerComponent) == 0x50, "TrackerComponent is 0x50 (create 0x14000d7a0)");
-static_assert(offsetof(TrackerComponent, _pad4C) == 0x4C, "TrackerComponent::_pad4C");
-static_assert(alignof(TrackerComponent) == 8, "TrackerComponent alignment");
-static_assert(sizeof(TrackerComponent::Entry) == 0x10, "tracker entry stride 0x10 (0x14000da70)");
-static_assert(offsetof(TrackerComponent::Entry, _resource) == 0x0, "Entry::_resource");
-static_assert(offsetof(TrackerComponent::Entry, _count) == 0x8, "Entry::_count");
-static_assert(offsetof(TrackerComponent::Entry, _pad0C) == 0xC, "Entry::_pad0C");
-static_assert(offsetof(TrackerComponent, displayed) == 0x28, "");
-static_assert(offsetof(TrackerComponent, displayed._size) == 0x30, "");
-static_assert(offsetof(TrackerComponent, displayed._capacity) == 0x34, "");
-static_assert(offsetof(TrackerComponent, produced) == 0x38, "");
-static_assert(offsetof(TrackerComponent, produced._size) == 0x40, "");
-static_assert(offsetof(TrackerComponent, produced._capacity) == 0x44, "");
-static_assert(offsetof(TrackerComponent, trackerId) == 0x48, "");
+RT_PIN_SIZE(sizeof(TrackerComponent), 0x50, "TrackerComponent is 0x50 (create 0x14000d7a0)");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, _pad4C) == 0x4C, "TrackerComponent::_pad4C");
+RT_PIN_LAYOUT(alignof(TrackerComponent) == 8, "TrackerComponent alignment");
+RT_PIN_SIZE(sizeof(TrackerComponent::Entry), 0x10, "tracker entry stride 0x10 (0x14000da70)");
+RT_PIN_LAYOUT(offsetof(TrackerComponent::Entry, _resource) == 0x0, "Entry::_resource");
+RT_PIN_LAYOUT(offsetof(TrackerComponent::Entry, _count) == 0x8, "Entry::_count");
+RT_PIN_LAYOUT(offsetof(TrackerComponent::Entry, _pad0C) == 0xC, "Entry::_pad0C");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, displayed) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, displayed._size) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, displayed._capacity) == 0x34, "");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, produced) == 0x38, "");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, produced._size) == 0x40, "");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, produced._capacity) == 0x44, "");
+RT_PIN_LAYOUT(offsetof(TrackerComponent, trackerId) == 0x48, "");

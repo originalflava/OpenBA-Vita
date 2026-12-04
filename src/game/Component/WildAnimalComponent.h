@@ -42,6 +42,6 @@ public:
                                                //       0x14012e300: InternalBasePtr + IsDerivedFrom HerdComponent)
 };
 
-static_assert(sizeof(WildAnimalComponent) == 0x30, "WildAnimalComponent is 0x30 (create 0x140039c20)");
-static_assert(alignof(WildAnimalComponent) == 8, "WildAnimalComponent alignment");
-static_assert(offsetof(WildAnimalComponent, herd) == 0x28, "WildAnimalComponent +0x28 (ctor 0x14012e3c0)");
+RT_PIN_SIZE(sizeof(WildAnimalComponent), 0x30, "WildAnimalComponent is 0x30 (create 0x140039c20)");
+RT_PIN_LAYOUT(alignof(WildAnimalComponent) == 8, "WildAnimalComponent alignment");
+RT_PIN_LAYOUT(offsetof(WildAnimalComponent, herd) == 0x28, "WildAnimalComponent +0x28 (ctor 0x14012e3c0)");

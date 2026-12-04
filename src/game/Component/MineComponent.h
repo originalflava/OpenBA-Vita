@@ -34,5 +34,5 @@ public:
     void OnRemove() override;                                     // [7] 0x14004f240 own RET
 };
 
-static_assert(sizeof(MineComponent) == 0x28, "MineComponent is 0x28 (create 0x140008dd0)");
-static_assert(alignof(MineComponent) == 8, "MineComponent alignment");
+RT_PIN_SIZE(sizeof(MineComponent), 0x28, "MineComponent is 0x28 (create 0x140008dd0)");
+RT_PIN_LAYOUT(alignof(MineComponent) == 8, "MineComponent alignment");

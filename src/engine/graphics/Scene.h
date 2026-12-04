@@ -193,13 +193,13 @@ public:
     int32_t   _cell;      // +0x10  cell index; < 0 means the slot is free
     int32_t   _pad14;     // +0x14  DON'T CARE — retail stores uninitialised stack
 };
-static_assert(sizeof(SceneNode) == 0x18, "Graphics::Scene::Node is 0x18 bytes");
-static_assert(offsetof(SceneNode, _object) == 0x0, "SceneNode::_object");
-static_assert(offsetof(SceneNode, _prev) == 0xC, "SceneNode::_prev");
-static_assert(offsetof(SceneNode, _pad14) == 0x14, "SceneNode::_pad14");
-static_assert(alignof(SceneNode) == 8, "the Geometry* at +0x00");
-static_assert(offsetof(SceneNode, _next)  == 0x08, "SceneNode::_next @ +0x08 (FUN_18005f090)");
-static_assert(offsetof(SceneNode, _cell)  == 0x10, "SceneNode::_cell @ +0x10 (Scene::Clean 0x1801023f0)");
+RT_PIN_SIZE(sizeof(SceneNode), 0x18, "Graphics::Scene::Node is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(SceneNode, _object) == 0x0, "SceneNode::_object");
+RT_PIN_LAYOUT(offsetof(SceneNode, _prev) == 0xC, "SceneNode::_prev");
+RT_PIN_LAYOUT(offsetof(SceneNode, _pad14) == 0x14, "SceneNode::_pad14");
+RT_PIN_LAYOUT(alignof(SceneNode) == 8, "the Geometry* at +0x00");
+RT_PIN_LAYOUT(offsetof(SceneNode, _next)  == 0x08, "SceneNode::_next @ +0x08 (FUN_18005f090)");
+RT_PIN_LAYOUT(offsetof(SceneNode, _cell)  == 0x10, "SceneNode::_cell @ +0x10 (Scene::Clean 0x1801023f0)");
 
 // ============================================================
 // Graphics::Scene — 0x78 bytes. A quadtree-style hash grid of `Geometry*` plus a
@@ -239,16 +239,16 @@ public:
     Collection::Array<int32_t>        _levelOffsets;  // +0x40  8 entries, 4^n sums
     Collection::Array<int32_t>        _cellCounts;    // +0x50  0x5555 entries, 0
 };
-static_assert(sizeof(SceneGrid) == 0x60, "the grid is +0x00..+0x5f of Graphics::Scene");
-static_assert(offsetof(SceneGrid, _cellSize) == 0x0, "SceneGrid::_cellSize");
-static_assert(offsetof(SceneGrid, _halfCellX) == 0x4, "SceneGrid::_halfCellX");
-static_assert(offsetof(SceneGrid, _halfCellY) == 0x8, "SceneGrid::_halfCellY");
-static_assert(offsetof(SceneGrid, _levelCount) == 0xC, "SceneGrid::_levelCount");
-static_assert(offsetof(SceneGrid, _nodes) == 0x10, "SceneGrid::_nodes");
-static_assert(offsetof(SceneGrid, _freeIds) == 0x20, "SceneGrid::_freeIds");
-static_assert(offsetof(SceneGrid, _cellHeads) == 0x30, "SceneGrid::_cellHeads");
-static_assert(offsetof(SceneGrid, _levelOffsets) == 0x40, "SceneGrid::_levelOffsets");
-static_assert(offsetof(SceneGrid, _cellCounts) == 0x50, "SceneGrid::_cellCounts");
+RT_PIN_SIZE(sizeof(SceneGrid), 0x60, "the grid is +0x00..+0x5f of Graphics::Scene");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _cellSize) == 0x0, "SceneGrid::_cellSize");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _halfCellX) == 0x4, "SceneGrid::_halfCellX");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _halfCellY) == 0x8, "SceneGrid::_halfCellY");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _levelCount) == 0xC, "SceneGrid::_levelCount");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _nodes) == 0x10, "SceneGrid::_nodes");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _freeIds) == 0x20, "SceneGrid::_freeIds");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _cellHeads) == 0x30, "SceneGrid::_cellHeads");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _levelOffsets) == 0x40, "SceneGrid::_levelOffsets");
+RT_PIN_LAYOUT(offsetof(SceneGrid, _cellCounts) == 0x50, "SceneGrid::_cellCounts");
 
 class Scene {
 public:
@@ -316,9 +316,9 @@ public:
     Collection::LinkedList<Geometry*> _globals;       // +0x60  head/tail/count
 };
 
-static_assert(sizeof(Scene) == 0x78, "Graphics::Scene is 0x78 bytes");
-static_assert(offsetof(Scene, _grid) == 0x0, "Scene::_grid");
-static_assert(alignof(Scene) == 8, "Scene's widest members are pointers");
+RT_PIN_SIZE(sizeof(Scene), 0x78, "Graphics::Scene is 0x78 bytes");
+RT_PIN_LAYOUT(offsetof(Scene, _grid) == 0x0, "Scene::_grid");
+RT_PIN_LAYOUT(alignof(Scene) == 8, "Scene's widest members are pointers");
 // Nothing holds a Scene by value (§13 item 5, closed above), but the Arrays and
 // the LinkedList still own heap, so the destructor must NOT be trivial — that is
 // what `??1Scene@` frees, in retail's order.
@@ -326,13 +326,13 @@ static_assert(!std::is_trivially_destructible_v<Scene>,
               "the five Arrays and the global list are what ??1Scene@ frees");
 
 // And against the retail bodies directly.
-static_assert(offsetof(Scene, _grid._levelCount) == 0x0c, "Scene::_levelCount @ +0x0c (FUN_18005ee30)");
-static_assert(offsetof(Scene, _grid._nodes) == 0x10, "Scene::_nodes @ +0x10 (Scene::Clean 0x1801023f0)");
-static_assert(offsetof(Scene, _grid._freeIds) == 0x20, "Scene::_freeIds @ +0x20 (RemoveObject 0x180102600)");
-static_assert(offsetof(Scene, _grid._cellHeads) == 0x30, "Scene::_cellHeads @ +0x30 (FUN_18005f090)");
-static_assert(offsetof(Scene, _grid._levelOffsets) == 0x40, "Scene::_levelOffsets @ +0x40");
-static_assert(offsetof(Scene, _grid._cellCounts) == 0x50, "Scene::_cellCounts @ +0x50");
-static_assert(offsetof(Scene, _globals)      == 0x60, "Scene::_globals @ +0x60 (AddGlobalObject 0x180102540)");
+RT_PIN_LAYOUT(offsetof(Scene, _grid._levelCount) == 0x0c, "Scene::_levelCount @ +0x0c (FUN_18005ee30)");
+RT_PIN_LAYOUT(offsetof(Scene, _grid._nodes) == 0x10, "Scene::_nodes @ +0x10 (Scene::Clean 0x1801023f0)");
+RT_PIN_LAYOUT(offsetof(Scene, _grid._freeIds) == 0x20, "Scene::_freeIds @ +0x20 (RemoveObject 0x180102600)");
+RT_PIN_LAYOUT(offsetof(Scene, _grid._cellHeads) == 0x30, "Scene::_cellHeads @ +0x30 (FUN_18005f090)");
+RT_PIN_LAYOUT(offsetof(Scene, _grid._levelOffsets) == 0x40, "Scene::_levelOffsets @ +0x40");
+RT_PIN_LAYOUT(offsetof(Scene, _grid._cellCounts) == 0x50, "Scene::_cellCounts @ +0x50");
+RT_PIN_LAYOUT(offsetof(Scene, _globals)      == 0x60, "Scene::_globals @ +0x60 (AddGlobalObject 0x180102540)");
 
 }  // namespace Graphics
 

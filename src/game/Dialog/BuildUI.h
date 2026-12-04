@@ -54,12 +54,12 @@ public:
     UI::TextElement*     textTotal = nullptr;  // +0x48 the header row's "textTotal"
 };
 
-static_assert(sizeof(BuildUI) == 0x50, "BuildUI is 0x50 (create 0x1400209e0 MemAlloc(0x50))");
-static_assert(alignof(BuildUI) == 8, "qword-aligned (the vptr)");
-static_assert(sizeof(BuildUI::StorageRow) == 0x10, "BuildUI::StorageRow stride 0x10");
-static_assert(offsetof(BuildUI::StorageRow, label) == 0x0, "StorageRow::label");
-static_assert(offsetof(BuildUI::StorageRow, total) == 0x08, "BuildUI::StorageRow::total @ +0x08");
-static_assert(offsetof(BuildUI, rows) == 0x30, "BuildUI::rows @ +0x30");
-static_assert(sizeof(Collection::Array<BuildUI::StorageRow>) == 0x10, "Array is {data, count, capacity}");
-static_assert(offsetof(BuildUI, progress) == 0x40, "BuildUI::progress @ +0x40");
-static_assert(offsetof(BuildUI, textTotal) == 0x48, "BuildUI::textTotal @ +0x48");
+RT_PIN_SIZE(sizeof(BuildUI), 0x50, "BuildUI is 0x50 (create 0x1400209e0 MemAlloc(0x50))");
+RT_PIN_LAYOUT(alignof(BuildUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(BuildUI::StorageRow), 0x10, "BuildUI::StorageRow stride 0x10");
+RT_PIN_LAYOUT(offsetof(BuildUI::StorageRow, label) == 0x0, "StorageRow::label");
+RT_PIN_LAYOUT(offsetof(BuildUI::StorageRow, total) == 0x08, "BuildUI::StorageRow::total @ +0x08");
+RT_PIN_LAYOUT(offsetof(BuildUI, rows) == 0x30, "BuildUI::rows @ +0x30");
+RT_PIN_SIZE(sizeof(Collection::Array<BuildUI::StorageRow>), 0x10, "Array is {data, count, capacity}");
+RT_PIN_LAYOUT(offsetof(BuildUI, progress) == 0x40, "BuildUI::progress @ +0x40");
+RT_PIN_LAYOUT(offsetof(BuildUI, textTotal) == 0x48, "BuildUI::textTotal @ +0x48");

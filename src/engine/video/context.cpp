@@ -400,7 +400,7 @@ void Context::Reset() {
     // B.4 (R-VIDEO): each is spelled from the member it starts in.
     std::memset(_pixelConstantStaging.material, 0, 0x40);   // +0x208
     std::memset(static_cast<void*>(_pixelConstantStaging.pixel), 0, 0x50);      // +0x248 (Vector4 rows)
-    static_assert(offsetof(Context, _inverseScale) - offsetof(Context, _viewProjection) == 0xd0,
+    RT_PIN_LAYOUT(offsetof(Context, _inverseScale) - offsetof(Context, _viewProjection) == 0xd0,
                   "Reset's third memset ends where _inverseScale begins");
     std::memset(static_cast<void*>(&_viewProjection), 0, 0xd0);
     _inverseScale = Math::Vector4();

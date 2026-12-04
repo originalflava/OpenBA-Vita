@@ -32,13 +32,13 @@ struct ResidenceUIRow {
     UI::TextElement* textProfession;  // +0x20
     UI::Element*     buttonGoto;      // +0x28 element id 300 + row
 };
-static_assert(sizeof(ResidenceUIRow) == 0x30, "ResidenceUIRow is 0x30");
-static_assert(offsetof(ResidenceUIRow, imageMale) == 0x0, "ResidenceUIRow::imageMale");
-static_assert(offsetof(ResidenceUIRow, imageFemale) == 0x8, "ResidenceUIRow::imageFemale");
-static_assert(offsetof(ResidenceUIRow, textAge) == 0x18, "ResidenceUIRow::textAge");
-static_assert(offsetof(ResidenceUIRow, textName) == 0x10, "ResidenceUIRow +0x10");
-static_assert(offsetof(ResidenceUIRow, textProfession) == 0x20, "ResidenceUIRow +0x20");
-static_assert(offsetof(ResidenceUIRow, buttonGoto) == 0x28, "ResidenceUIRow +0x28");
+RT_PIN_SIZE(sizeof(ResidenceUIRow), 0x30, "ResidenceUIRow is 0x30");
+RT_PIN_LAYOUT(offsetof(ResidenceUIRow, imageMale) == 0x0, "ResidenceUIRow::imageMale");
+RT_PIN_LAYOUT(offsetof(ResidenceUIRow, imageFemale) == 0x8, "ResidenceUIRow::imageFemale");
+RT_PIN_LAYOUT(offsetof(ResidenceUIRow, textAge) == 0x18, "ResidenceUIRow::textAge");
+RT_PIN_LAYOUT(offsetof(ResidenceUIRow, textName) == 0x10, "ResidenceUIRow +0x10");
+RT_PIN_LAYOUT(offsetof(ResidenceUIRow, textProfession) == 0x20, "ResidenceUIRow +0x20");
+RT_PIN_LAYOUT(offsetof(ResidenceUIRow, buttonGoto) == 0x28, "ResidenceUIRow +0x28");
 
 class ResidenceUI final : public UI::DialogController {
     DECLARE_EXE_TYPE(ResidenceUI)
@@ -70,6 +70,6 @@ public:
     Collection::Array<ResidenceUIRow> rows;   // +0x30 data, +0x38 count, +0x3C capacity
 };
 
-static_assert(sizeof(ResidenceUI) == 0x40, "ResidenceUI is 0x40 (create 0x140020f60 MemAlloc(0x40))");
-static_assert(alignof(ResidenceUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ResidenceUI, rows) == 0x30, "ResidenceUI::rows @ +0x30");
+RT_PIN_SIZE(sizeof(ResidenceUI), 0x40, "ResidenceUI is 0x40 (create 0x140020f60 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(ResidenceUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ResidenceUI, rows) == 0x30, "ResidenceUI::rows @ +0x30");

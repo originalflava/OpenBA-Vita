@@ -46,4 +46,4 @@ public:
     virtual Object::External* Construct();                         // [9] 0x14000fd40
 };
 
-static_assert(sizeof(WellDescription) == 0x20, "WellDescription is 0x20 (create 0x14000fce0 MemAlloc(0x20))");
+RT_PIN_SIZE(sizeof(WellDescription), 0x20, "WellDescription is 0x20 (create 0x14000fce0 MemAlloc(0x20))");

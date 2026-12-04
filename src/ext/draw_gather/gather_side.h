@@ -41,7 +41,7 @@ struct SideRecord {
     uint32_t flagsHint;    // Geometry::_materialTypeFlags when last seen
     int32_t  detailHint;   // Geometry::_detailId when last seen
 };
-static_assert(sizeof(SideRecord) == 32, "two records per cache line");
+RT_PIN_SIZE(sizeof(SideRecord), 32, "two records per cache line");
 
 // The per-object test in either order. `hintPass` = the hints say the live
 // flag/detail test passes; then the box tests (from the record) run first.

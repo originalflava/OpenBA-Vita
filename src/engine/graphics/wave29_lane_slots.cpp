@@ -69,7 +69,7 @@ namespace {
 // constant-initialised to identity by its constexpr ctor, before the first
 // Update's fill). Re-confirmed by the 0x1c stride of retail's fill loop.
 struct Transform28 { uint8_t b[0x1c]; };
-static_assert(sizeof(Transform28) == sizeof(Math::Transform), "Math::Transform is 28 bytes");
+RT_PIN_LAYOUT(sizeof(Transform28) == sizeof(Math::Transform), "Math::Transform is 28 bytes");
 
 uint64_t g_miUpdate = 0;         // ?Update@MeshInstance@ entries
 uint64_t g_miUpdateInit = 0;     // ... times THIS process ran the lazy init
@@ -105,7 +105,7 @@ uint64_t g_miSSIDskip = 0;       // ... early-outs on the non-negative flag
 // no lazy statics).
 uint32_t    g_updateInitGuard = 0;           // retail 0x1801ff30c
 Transform28 g_identityTable[48] = {};        // retail 0x1801ff310 .. 0x1801ff850
-static_assert(sizeof(g_identityTable) == 1344, "0x540 bytes, the mint row's size");
+RT_PIN_SIZE(sizeof(g_identityTable), 1344, "0x540 bytes, the mint row's size");
 uint32_t*    UpdateInitGuard() { return &g_updateInitGuard; }
 // The one view of the raw storage as the Transforms it holds (above).
 Math::Transform* IdentityTable() { return reinterpret_cast<Math::Transform*>(g_identityTable); }   // the table's storage is raw bytes so it zero-initialises as retail's .data does (a Math::Transform array is constant-initialised to identity); the one view as the Transforms  // CAST-OK: static_init

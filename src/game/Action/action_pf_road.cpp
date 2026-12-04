@@ -66,17 +66,17 @@ struct RoadVertexScratch {
     uint8_t  normalW;        // +0x0F 0
     uint8_t  _pad10[4];      // +0x10
 };
-static_assert(sizeof(RoadVertexScratch) == 0x14, "caa0 vertex is 0x14");
-static_assert(offsetof(RoadVertexScratch, aoU) == 0x08, "RoadVertexScratch::aoU @ +0x08");
-static_assert(offsetof(RoadVertexScratch, normal) == 0x0C, "RoadVertexScratch::normal @ +0x0C");
-static_assert(offsetof(RoadVertexScratch, normalW) == 0x0F, "RoadVertexScratch::normalW @ +0x0F");
+RT_PIN_SIZE(sizeof(RoadVertexScratch), 0x14, "caa0 vertex is 0x14");
+RT_PIN_LAYOUT(offsetof(RoadVertexScratch, aoU) == 0x08, "RoadVertexScratch::aoU @ +0x08");
+RT_PIN_LAYOUT(offsetof(RoadVertexScratch, normal) == 0x0C, "RoadVertexScratch::normal @ +0x0C");
+RT_PIN_LAYOUT(offsetof(RoadVertexScratch, normalW) == 0x0F, "RoadVertexScratch::normalW @ +0x0F");
 
 // The road-mesh vertex (0x14 bytes), as cc10 scatters it and f370 pushes it, is
 // Game/WorldGeometryElements.h's GeometryBatchVertex: retail's serializer 0x14001f9c0
 // reads +0x00..+0x0E as two short[4] (signed: blend +0x06, the mask-atlas corner
 // +0x0C / +0x0E) and +0x10 as uchar[4]; cc10 (0x1400acc10) and f370 only copy the
 // fields (MOVZX / MOV word, byte), so no read's value depends on the signedness.
-static_assert(alignof(GeometryBatchVertex) == 2, "GeometryBatchVertex align (MemAlloc(.., 2))");
+RT_PIN_LAYOUT(alignof(GeometryBatchVertex) == 2, "GeometryBatchVertex align (MemAlloc(.., 2))");
 static_assert(std::is_trivially_copyable<GeometryBatchVertex>::value, "GeometryBatchVertex byteCopy");
 static_assert(std::is_trivially_destructible<GeometryBatchVertex>::value, "GeometryBatchVertex destroy-free");
 static_assert(std::is_trivially_default_constructible<GeometryBatchVertex>::value,

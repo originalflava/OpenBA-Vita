@@ -46,13 +46,13 @@ public:
     class ComponentDescription* _allowAndRemove;       // +0x38 ExternalRef: created-resource description (weak; B4 PLAYER H4: the entity template DragPlacementTool / FencedTool place)
 };
 
-static_assert(sizeof(CreateDragDescription) == 0x40, "CreateDragDescription is 0x40 (create 0x140032970 MemAlloc(0x40))");
-static_assert(offsetof(CreateDragDescription, _pad25) == 0x25, "CreateDragDescription::_pad25");
-static_assert(alignof(CreateDragDescription) == 8, "CreateDragDescription alignment");
-static_assert(offsetof(CreateDragDescription, _placeBits) == 0x20, "CreateDragDescription::_placeBits @ +0x20");
-static_assert(offsetof(CreateDragDescription, _ignoreZones) == 0x24, "CreateDragDescription::_ignoreZones @ +0x24");
-static_assert(offsetof(CreateDragDescription, _maxWidth) == 0x28, "CreateDragDescription::_maxWidth @ +0x28");
-static_assert(offsetof(CreateDragDescription, _maxHeight) == 0x2c, "CreateDragDescription::_maxHeight @ +0x2c");
-static_assert(offsetof(CreateDragDescription, _minWidth) == 0x30, "CreateDragDescription::_minWidth @ +0x30");
-static_assert(offsetof(CreateDragDescription, _minHeight) == 0x34, "CreateDragDescription::_minHeight @ +0x34");
-static_assert(offsetof(CreateDragDescription, _allowAndRemove) == 0x38, "CreateDragDescription::_allowAndRemove @ +0x38");
+RT_PIN_SIZE(sizeof(CreateDragDescription), 0x40, "CreateDragDescription is 0x40 (create 0x140032970 MemAlloc(0x40))");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _pad25) == 0x25, "CreateDragDescription::_pad25");
+RT_PIN_LAYOUT(alignof(CreateDragDescription) == 8, "CreateDragDescription alignment");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _placeBits) == 0x20, "CreateDragDescription::_placeBits @ +0x20");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _ignoreZones) == 0x24, "CreateDragDescription::_ignoreZones @ +0x24");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _maxWidth) == 0x28, "CreateDragDescription::_maxWidth @ +0x28");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _maxHeight) == 0x2c, "CreateDragDescription::_maxHeight @ +0x2c");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _minWidth) == 0x30, "CreateDragDescription::_minWidth @ +0x30");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _minHeight) == 0x34, "CreateDragDescription::_minHeight @ +0x34");
+RT_PIN_LAYOUT(offsetof(CreateDragDescription, _allowAndRemove) == 0x38, "CreateDragDescription::_allowAndRemove @ +0x38");

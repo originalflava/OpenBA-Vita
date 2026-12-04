@@ -255,18 +255,17 @@ public:
     Video::RenderBuffer* _renderBuffer;  // +0x100
 };
 
-static_assert(sizeof(SunLight) == 0x108,
-              "Graphics::SunLight is 0x108 bytes (both exe call sites MemAlloc "
+RT_PIN_SIZE(sizeof(SunLight), 0x108, "Graphics::SunLight is 0x108 bytes (both exe call sites MemAlloc "
               "exactly 0x108, and the deleting dtor 0x180064620 agrees)");
-static_assert(alignof(SunLight) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(alignof(SunLight) == 8, "qword aligned (the vptr)");
 
 
-static_assert(offsetof(SunLight, _direction)    == 0xC0,  "SunLight::_direction @ +0xC0 (??0 0x1801081f0; .z = -1.0f @ +0xC8)");
-static_assert(offsetof(SunLight, _sun)          == 0xCC,  "SunLight::_sun @ +0xCC (Set arg 2)");
-static_assert(offsetof(SunLight, _ambient)      == 0xDC,  "SunLight::_ambient @ +0xDC (Set arg 3; .w @ +0xE8)");
-static_assert(offsetof(SunLight, _padEC)       == 0xEC,  "SunLight::+0xEC is never written by any of the three bodies");
-static_assert(offsetof(SunLight, _colourTarget) == 0xF0,  "SunLight::_colourTarget @ +0xF0 (Usage 0 = render target)");
-static_assert(offsetof(SunLight, _depthTarget)  == 0xF8,  "SunLight::_depthTarget @ +0xF8 (Usage 1 = depth)");
-static_assert(offsetof(SunLight, _renderBuffer) == 0x100, "SunLight::_renderBuffer @ +0x100");
+RT_PIN_LAYOUT(offsetof(SunLight, _direction)    == 0xC0,  "SunLight::_direction @ +0xC0 (??0 0x1801081f0; .z = -1.0f @ +0xC8)");
+RT_PIN_LAYOUT(offsetof(SunLight, _sun)          == 0xCC,  "SunLight::_sun @ +0xCC (Set arg 2)");
+RT_PIN_LAYOUT(offsetof(SunLight, _ambient)      == 0xDC,  "SunLight::_ambient @ +0xDC (Set arg 3; .w @ +0xE8)");
+RT_PIN_LAYOUT(offsetof(SunLight, _padEC)       == 0xEC,  "SunLight::+0xEC is never written by any of the three bodies");
+RT_PIN_LAYOUT(offsetof(SunLight, _colourTarget) == 0xF0,  "SunLight::_colourTarget @ +0xF0 (Usage 0 = render target)");
+RT_PIN_LAYOUT(offsetof(SunLight, _depthTarget)  == 0xF8,  "SunLight::_depthTarget @ +0xF8 (Usage 1 = depth)");
+RT_PIN_LAYOUT(offsetof(SunLight, _renderBuffer) == 0x100, "SunLight::_renderBuffer @ +0x100");
 
 }  // namespace Graphics

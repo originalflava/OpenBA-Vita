@@ -54,12 +54,12 @@ public:
     uint8_t  _padCC[4];        // +0xCC
 };
 
-static_assert(offsetof(AutoSaveDialog, savingImage) == 0xB8, "AutoSaveDialog +0xb8");
-static_assert(offsetof(AutoSaveDialog, animatedImage) == 0xC0, "AutoSaveDialog +0xc0");
-static_assert(offsetof(AutoSaveDialog, angle) == 0xC8, "AutoSaveDialog +0xc8");
-static_assert(sizeof(AutoSaveDialog) == 0xD0, "AutoSaveDialog is 0xd0 (create 0x1400106c0)");
-static_assert(offsetof(AutoSaveDialog, _padCC) == 0xCC, "AutoSaveDialog::_padCC");
-static_assert(alignof(AutoSaveDialog) == 8, "AutoSaveDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(AutoSaveDialog, savingImage) == 0xB8, "AutoSaveDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(AutoSaveDialog, animatedImage) == 0xC0, "AutoSaveDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(AutoSaveDialog, angle) == 0xC8, "AutoSaveDialog +0xc8");
+RT_PIN_SIZE(sizeof(AutoSaveDialog), 0xD0, "AutoSaveDialog is 0xd0 (create 0x1400106c0)");
+RT_PIN_LAYOUT(offsetof(AutoSaveDialog, _padCC) == 0xCC, "AutoSaveDialog::_padCC");
+RT_PIN_LAYOUT(alignof(AutoSaveDialog) == 8, "AutoSaveDialog is qword-aligned");
 
 // Slot 4's body (0x14005e120 / 0x14005e110, autosavedialog.cpp), called by name from optionsdialog.cpp.
 void AutoSaveDialog_Slot4(AutoSaveDialog* self);

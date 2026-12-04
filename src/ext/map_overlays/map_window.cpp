@@ -128,7 +128,7 @@ constexpr TabSpec kTabs[kViewCount] = {
 constexpr const char* kLandKeys[] = {
     "MapOverlaysLandOpen", "MapOverlaysLandClearing", "MapOverlaysLandUnbuildable",
 };
-static_assert(sizeof(kLandKeys) / sizeof(kLandKeys[0]) == static_cast<size_t>(LandClass::Count) - 1, "");
+RT_PIN_LAYOUT(sizeof(kLandKeys) / sizeof(kLandKeys[0]) == static_cast<size_t>(LandClass::Count) - 1, "");
 
 // The Traffic view's filter buttons, in TrafficFilter order: caption and tooltip keys.
 constexpr int kTripCount = static_cast<int>(TrafficFilter::Count);
@@ -156,9 +156,9 @@ constexpr const char* kNaturalKeys[] = {
     "MapOverlaysNaturalTrees", "MapOverlaysNaturalStone", "MapOverlaysNaturalIron",
     "MapOverlaysNaturalWildlife", "MapOverlaysNaturalFish",
 };
-static_assert(sizeof(kServiceKeys) / sizeof(kServiceKeys[0]) == static_cast<size_t>(ServiceKind::Count), "");
-static_assert(sizeof(kCitizenKeys) / sizeof(kCitizenKeys[0]) == static_cast<size_t>(CitizenMeasure::Count), "");
-static_assert(sizeof(kNaturalKeys) / sizeof(kNaturalKeys[0]) == static_cast<size_t>(NaturalKind::Count), "");
+RT_PIN_LAYOUT(sizeof(kServiceKeys) / sizeof(kServiceKeys[0]) == static_cast<size_t>(ServiceKind::Count), "");
+RT_PIN_LAYOUT(sizeof(kCitizenKeys) / sizeof(kCitizenKeys[0]) == static_cast<size_t>(CitizenMeasure::Count), "");
+RT_PIN_LAYOUT(sizeof(kNaturalKeys) / sizeof(kNaturalKeys[0]) == static_cast<size_t>(NaturalKind::Count), "");
 
 // What the window remembers per view while the game runs (a new town starts from the defaults).
 struct ViewMemory {

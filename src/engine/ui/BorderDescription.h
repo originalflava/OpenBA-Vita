@@ -100,13 +100,12 @@ public:
     System::String _spriteName[9]; // +0x70 .. +0xb0  @ 0x18010fe7d .. 0x18010feff; dtor releases [8]..[0]
 };
 
-static_assert(sizeof(BorderDescription) == 0xb8,
-              "UI::BorderDescription is 0xb8 bytes (MOV EDX,0xb8 in 0x180040ff0)");
-static_assert(alignof(BorderDescription) == 8, "UI::BorderDescription aligns to 8");
+RT_PIN_SIZE(sizeof(BorderDescription), 0xb8, "UI::BorderDescription is 0xb8 bytes (MOV EDX,0xb8 in 0x180040ff0)");
+RT_PIN_LAYOUT(alignof(BorderDescription) == 8, "UI::BorderDescription aligns to 8");
 static_assert(std::has_virtual_destructor<BorderDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<BorderDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(BorderDescription, _spriteSheet) == sizeof(ElementDescription), "");
-static_assert(offsetof(BorderDescription, _spriteSheet) == 0x68, "");
-static_assert(offsetof(BorderDescription, _spriteName)  == 0x70, "");
+RT_PIN_LAYOUT(offsetof(BorderDescription, _spriteSheet) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(BorderDescription, _spriteSheet) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(BorderDescription, _spriteName)  == 0x70, "");
 
 }  // namespace UI

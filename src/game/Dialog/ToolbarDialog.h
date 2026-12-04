@@ -71,16 +71,16 @@ public:
     Collection::Array<int32_t> speedValues;          // +0xF8: the game speeds {1, 2, 5, 10, ...}
 };
 
-static_assert(offsetof(ToolbarDialog, radioElement) == 0xB8, "ToolbarDialog +0xb8");
-static_assert(offsetof(ToolbarDialog, buttonElements) == 0xC0, "ToolbarDialog +0xc0");
-static_assert(offsetof(ToolbarDialog, toolbarItems) == 0xD0, "ToolbarDialog +0xd0");
-static_assert(offsetof(ToolbarDialog, toolbarGroup) == 0xE0, "ToolbarDialog +0xe0");
-static_assert(offsetof(ToolbarDialog, subDialog) == 0xE8, "ToolbarDialog +0xe8");
-static_assert(offsetof(ToolbarDialog, openSubIndex) == 0xF0, "ToolbarDialog +0xf0");
-static_assert(offsetof(ToolbarDialog, currentSpeedIndex) == 0xF4, "ToolbarDialog +0xf4");
-static_assert(offsetof(ToolbarDialog, speedValues) == 0xF8, "ToolbarDialog +0xf8");
-static_assert(sizeof(ToolbarDialog) == 0x108, "ToolbarDialog is 0x108 (create 0x140021710)");
-static_assert(alignof(ToolbarDialog) == 8, "ToolbarDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, radioElement) == 0xB8, "ToolbarDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, buttonElements) == 0xC0, "ToolbarDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, toolbarItems) == 0xD0, "ToolbarDialog +0xd0");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, toolbarGroup) == 0xE0, "ToolbarDialog +0xe0");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, subDialog) == 0xE8, "ToolbarDialog +0xe8");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, openSubIndex) == 0xF0, "ToolbarDialog +0xf0");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, currentSpeedIndex) == 0xF4, "ToolbarDialog +0xf4");
+RT_PIN_LAYOUT(offsetof(ToolbarDialog, speedValues) == 0xF8, "ToolbarDialog +0xf8");
+RT_PIN_SIZE(sizeof(ToolbarDialog), 0x108, "ToolbarDialog is 0x108 (create 0x140021710)");
+RT_PIN_LAYOUT(alignof(ToolbarDialog) == 8, "ToolbarDialog is qword-aligned");
 
 // How many entities the town has built from `tmpl` (a toolbar item's template): the count the toolbar's own
 // buttons test against a ToolbarDescription's limit. 0 for a template the town has none of.

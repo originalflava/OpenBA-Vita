@@ -386,8 +386,8 @@ bool SortPlainImpl(RendererDrawItem* data, int32_t count, const Key* keys,
 // (high half), q[6] = _animationInstanceId (low half) | _pad34 (high half); the other five
 // qwords hold no pad byte.
 static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "the pad masks assume little-endian qwords");
-static_assert(sizeof(RendererDrawItem) == 7 * 8, "seven qwords");
-static_assert(offsetof(RendererDrawItem, _maxInstances) == 0x20 && offsetof(RendererDrawItem, _pad24) == 0x24 &&
+RT_PIN_LAYOUT(sizeof(RendererDrawItem) == 7 * 8, "seven qwords");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _maxInstances) == 0x20 && offsetof(RendererDrawItem, _pad24) == 0x24 &&
               offsetof(RendererDrawItem, _animationInstanceId) == 0x30 && offsetof(RendererDrawItem, _pad34) == 0x34,
               "the pads are the high halves of qwords 4 and 6");
 constexpr uint64_t kLowHalf = 0x00000000FFFFFFFFull;

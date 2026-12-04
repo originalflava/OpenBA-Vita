@@ -172,23 +172,23 @@ public:
     int32_t                trackedCount;   // +0x68
     int32_t                trackedCapacity;// +0x6c
 };
-static_assert(sizeof(DeviceData) == 0x70, "DeviceData size (MemAlloc 0x70 @ 0x1800011a0)");
-static_assert(offsetof(DeviceData, _owner) == 0x8, "DeviceData::_owner (the base's)");
-static_assert(offsetof(DeviceData, dxgiFactory) == 0x10, "DeviceData::dxgiFactory");
-static_assert(offsetof(DeviceData, pad41) == 0x41, "DeviceData::pad41");
-static_assert(offsetof(DeviceData, cursorHotspotY) == 0x5C, "DeviceData::cursorHotspotY");
-static_assert(offsetof(DeviceData, swapChain)       == 0x18, "DeviceData::swapChain");
-static_assert(offsetof(DeviceData, d3dDevice)       == 0x20, "DeviceData::d3dDevice");
-static_assert(offsetof(DeviceData, d3dContext)      == 0x28, "DeviceData::d3dContext");
-static_assert(offsetof(DeviceData, depthBuffer)     == 0x30, "DeviceData::depthBuffer");
-static_assert(offsetof(DeviceData, colorBuffer)     == 0x38, "DeviceData::colorBuffer");
-static_assert(offsetof(DeviceData, wasFullscreen)   == 0x40, "DeviceData::wasFullscreen");
-static_assert(offsetof(DeviceData, cursor)          == 0x48, "DeviceData::cursor");
-static_assert(offsetof(DeviceData, cursorImage)     == 0x50, "DeviceData::cursorImage");
-static_assert(offsetof(DeviceData, cursorHotspotX)  == 0x58, "DeviceData::cursorHotspotX");
-static_assert(offsetof(DeviceData, trackedImages)   == 0x60, "DeviceData::trackedImages");
-static_assert(offsetof(DeviceData, trackedCount)    == 0x68, "DeviceData::trackedCount");
-static_assert(offsetof(DeviceData, trackedCapacity) == 0x6c, "DeviceData::trackedCapacity");
+RT_PIN_SIZE(sizeof(DeviceData), 0x70, "DeviceData size (MemAlloc 0x70 @ 0x1800011a0)");
+RT_PIN_LAYOUT(offsetof(DeviceData, _owner) == 0x8, "DeviceData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(DeviceData, dxgiFactory) == 0x10, "DeviceData::dxgiFactory");
+RT_PIN_LAYOUT(offsetof(DeviceData, pad41) == 0x41, "DeviceData::pad41");
+RT_PIN_LAYOUT(offsetof(DeviceData, cursorHotspotY) == 0x5C, "DeviceData::cursorHotspotY");
+RT_PIN_LAYOUT(offsetof(DeviceData, swapChain)       == 0x18, "DeviceData::swapChain");
+RT_PIN_LAYOUT(offsetof(DeviceData, d3dDevice)       == 0x20, "DeviceData::d3dDevice");
+RT_PIN_LAYOUT(offsetof(DeviceData, d3dContext)      == 0x28, "DeviceData::d3dContext");
+RT_PIN_LAYOUT(offsetof(DeviceData, depthBuffer)     == 0x30, "DeviceData::depthBuffer");
+RT_PIN_LAYOUT(offsetof(DeviceData, colorBuffer)     == 0x38, "DeviceData::colorBuffer");
+RT_PIN_LAYOUT(offsetof(DeviceData, wasFullscreen)   == 0x40, "DeviceData::wasFullscreen");
+RT_PIN_LAYOUT(offsetof(DeviceData, cursor)          == 0x48, "DeviceData::cursor");
+RT_PIN_LAYOUT(offsetof(DeviceData, cursorImage)     == 0x50, "DeviceData::cursorImage");
+RT_PIN_LAYOUT(offsetof(DeviceData, cursorHotspotX)  == 0x58, "DeviceData::cursorHotspotX");
+RT_PIN_LAYOUT(offsetof(DeviceData, trackedImages)   == 0x60, "DeviceData::trackedImages");
+RT_PIN_LAYOUT(offsetof(DeviceData, trackedCount)    == 0x68, "DeviceData::trackedCount");
+RT_PIN_LAYOUT(offsetof(DeviceData, trackedCapacity) == 0x6c, "DeviceData::trackedCapacity");
 
 // (B5 DEV-A: the `DeviceDataSlot` index enum that stood here had no reader and
 // its numbers stopped naming compiler slots with the flip; the retail address of
@@ -280,11 +280,11 @@ private:
     // Slots 15, 17 and 19's identical topology filter.
     void ApplyPrimitiveType(int primitiveType);
 };
-static_assert(sizeof(ContextData) == 0x20, "MemAlloc 0x20 @ 0x180005650");
-static_assert(offsetof(ContextData, _owner)     == 0x08, "ContextData::_owner (the base's)");
-static_assert(offsetof(ContextData, topology)   == 0x10, "ContextData::topology");
-static_assert(offsetof(ContextData, pad14)      == 0x14, "ContextData::pad14");
-static_assert(offsetof(ContextData, d3dContext) == 0x18, "ContextData::d3dContext");
+RT_PIN_SIZE(sizeof(ContextData), 0x20, "MemAlloc 0x20 @ 0x180005650");
+RT_PIN_LAYOUT(offsetof(ContextData, _owner)     == 0x08, "ContextData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(ContextData, topology)   == 0x10, "ContextData::topology");
+RT_PIN_LAYOUT(offsetof(ContextData, pad14)      == 0x14, "ContextData::pad14");
+RT_PIN_LAYOUT(offsetof(ContextData, d3dContext) == 0x18, "ContextData::d3dContext");
 
 // ContextData vtable slot indices (0x1800186f0, 20 slots).
 //
@@ -359,13 +359,13 @@ private:
     // MaxLOD by the top levels the texture was created without; 0 = retail's sampler.
     void CreateSamplerState(int droppedLevels = 0);
 };
-static_assert(sizeof(ImageBufferData) == 0x38, "MemAlloc 0x38 @ 0x1800056c0");
-static_assert(offsetof(ImageBufferData, _owner) == 0x08, "ImageBufferData::_owner (the base's)");
-static_assert(offsetof(ImageBufferData, sampler)            == 0x10, "ImageBufferData::sampler");
-static_assert(offsetof(ImageBufferData, texture)            == 0x18, "ImageBufferData::texture");
-static_assert(offsetof(ImageBufferData, renderTargetView)   == 0x20, "ImageBufferData::renderTargetView");
-static_assert(offsetof(ImageBufferData, depthStencilView)   == 0x28, "ImageBufferData::depthStencilView");
-static_assert(offsetof(ImageBufferData, shaderResourceView) == 0x30, "ImageBufferData::shaderResourceView");
+RT_PIN_SIZE(sizeof(ImageBufferData), 0x38, "MemAlloc 0x38 @ 0x1800056c0");
+RT_PIN_LAYOUT(offsetof(ImageBufferData, _owner) == 0x08, "ImageBufferData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(ImageBufferData, sampler)            == 0x10, "ImageBufferData::sampler");
+RT_PIN_LAYOUT(offsetof(ImageBufferData, texture)            == 0x18, "ImageBufferData::texture");
+RT_PIN_LAYOUT(offsetof(ImageBufferData, renderTargetView)   == 0x20, "ImageBufferData::renderTargetView");
+RT_PIN_LAYOUT(offsetof(ImageBufferData, depthStencilView)   == 0x28, "ImageBufferData::depthStencilView");
+RT_PIN_LAYOUT(offsetof(ImageBufferData, shaderResourceView) == 0x30, "ImageBufferData::shaderResourceView");
 
 // ImageBufferData vtable slot indices (0x180018790, 7 slots) — recovered by
 // lane L3. Names describe what the code does; the Runtime-side Video::ImageBufferData
@@ -410,13 +410,13 @@ public:
     int32_t        bufferCount;    // +0x20
     int32_t        bufferCapacity; // +0x24
 };
-static_assert(sizeof(ConstantBufferData) == 0x28, "MemAlloc 0x28 @ 0x180005730");
-static_assert(offsetof(ConstantBufferData, _owner) == 0x8, "ConstantBufferData::_owner (the base's)");
-static_assert(offsetof(ConstantBufferData, pad14) == 0x14, "ConstantBufferData::pad14");
-static_assert(offsetof(ConstantBufferData, activeIndex)    == 0x10, "ConstantBufferData::activeIndex");
-static_assert(offsetof(ConstantBufferData, buffers)        == 0x18, "ConstantBufferData::buffers");
-static_assert(offsetof(ConstantBufferData, bufferCount)    == 0x20, "ConstantBufferData::bufferCount");
-static_assert(offsetof(ConstantBufferData, bufferCapacity) == 0x24, "ConstantBufferData::bufferCapacity");
+RT_PIN_SIZE(sizeof(ConstantBufferData), 0x28, "MemAlloc 0x28 @ 0x180005730");
+RT_PIN_LAYOUT(offsetof(ConstantBufferData, _owner) == 0x8, "ConstantBufferData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(ConstantBufferData, pad14) == 0x14, "ConstantBufferData::pad14");
+RT_PIN_LAYOUT(offsetof(ConstantBufferData, activeIndex)    == 0x10, "ConstantBufferData::activeIndex");
+RT_PIN_LAYOUT(offsetof(ConstantBufferData, buffers)        == 0x18, "ConstantBufferData::buffers");
+RT_PIN_LAYOUT(offsetof(ConstantBufferData, bufferCount)    == 0x20, "ConstantBufferData::bufferCount");
+RT_PIN_LAYOUT(offsetof(ConstantBufferData, bufferCapacity) == 0x24, "ConstantBufferData::bufferCapacity");
 
 // 0x20, vtable 0x1800187c8 (7 slots), factory 0x1800057a0
 //
@@ -464,12 +464,12 @@ public:
     uint8_t       locked;      // +0x1c  (factory writes a byte here, not a dword)
     uint8_t       pad1d[3];
 };
-static_assert(sizeof(IndexBufferData) == 0x20, "MemAlloc 0x20 @ 0x1800057a0");
-static_assert(offsetof(IndexBufferData, _owner) == 0x8, "IndexBufferData::_owner (the base's)");
-static_assert(offsetof(IndexBufferData, pad1d) == 0x1D, "IndexBufferData::pad1d");
-static_assert(offsetof(IndexBufferData, buffer)      == 0x10, "IndexBufferData::buffer");
-static_assert(offsetof(IndexBufferData, writeCursor) == 0x18, "IndexBufferData::writeCursor");
-static_assert(offsetof(IndexBufferData, locked)      == 0x1c, "IndexBufferData::locked");
+RT_PIN_SIZE(sizeof(IndexBufferData), 0x20, "MemAlloc 0x20 @ 0x1800057a0");
+RT_PIN_LAYOUT(offsetof(IndexBufferData, _owner) == 0x8, "IndexBufferData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(IndexBufferData, pad1d) == 0x1D, "IndexBufferData::pad1d");
+RT_PIN_LAYOUT(offsetof(IndexBufferData, buffer)      == 0x10, "IndexBufferData::buffer");
+RT_PIN_LAYOUT(offsetof(IndexBufferData, writeCursor) == 0x18, "IndexBufferData::writeCursor");
+RT_PIN_LAYOUT(offsetof(IndexBufferData, locked)      == 0x1c, "IndexBufferData::locked");
 
 // 0x20, vtable 0x180018830 (7 slots), factory 0x180005810
 // Same shape as IndexBufferData, and slots 3/4 are literally the same code.
@@ -504,12 +504,12 @@ public:
     uint8_t       locked;      // +0x1c
     uint8_t       pad1d[3];
 };
-static_assert(sizeof(VertexBufferData) == 0x20, "MemAlloc 0x20 @ 0x180005810");
-static_assert(offsetof(VertexBufferData, _owner) == 0x8, "VertexBufferData::_owner (the base's)");
-static_assert(offsetof(VertexBufferData, pad1d) == 0x1D, "VertexBufferData::pad1d");
-static_assert(offsetof(VertexBufferData, buffer)      == 0x10, "VertexBufferData::buffer");
-static_assert(offsetof(VertexBufferData, writeCursor) == 0x18, "VertexBufferData::writeCursor");
-static_assert(offsetof(VertexBufferData, locked)      == 0x1c, "VertexBufferData::locked");
+RT_PIN_SIZE(sizeof(VertexBufferData), 0x20, "MemAlloc 0x20 @ 0x180005810");
+RT_PIN_LAYOUT(offsetof(VertexBufferData, _owner) == 0x8, "VertexBufferData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(VertexBufferData, pad1d) == 0x1D, "VertexBufferData::pad1d");
+RT_PIN_LAYOUT(offsetof(VertexBufferData, buffer)      == 0x10, "VertexBufferData::buffer");
+RT_PIN_LAYOUT(offsetof(VertexBufferData, writeCursor) == 0x18, "VertexBufferData::writeCursor");
+RT_PIN_LAYOUT(offsetof(VertexBufferData, locked)      == 0x1c, "VertexBufferData::locked");
 
 // Slots 3 (0x180003290, Lock) and 4 (0x180003340, Unlock) are the SAME two
 // addresses in both vtables — the shipped DLL has exactly one copy of the code
@@ -519,13 +519,13 @@ static_assert(offsetof(VertexBufferData, locked)      == 0x1c, "VertexBufferData
 // the two companion types). These asserts are what keeps that one body honest:
 // if a future edit moves a field in one class and not the other, the build
 // breaks here instead of the two members silently diverging from retail's one.
-static_assert(sizeof(VertexBufferData) == sizeof(IndexBufferData),
+RT_PIN_LAYOUT(sizeof(VertexBufferData) == sizeof(IndexBufferData),
               "VertexBufferData/IndexBufferData must stay layout-identical (shared slots 3/4)");
-static_assert(offsetof(VertexBufferData, buffer) == offsetof(IndexBufferData, buffer),
+RT_PIN_LAYOUT(offsetof(VertexBufferData, buffer) == offsetof(IndexBufferData, buffer),
               "shared slot 3/4: buffer offset must match");
-static_assert(offsetof(VertexBufferData, writeCursor) == offsetof(IndexBufferData, writeCursor),
+RT_PIN_LAYOUT(offsetof(VertexBufferData, writeCursor) == offsetof(IndexBufferData, writeCursor),
               "shared slot 3/4: writeCursor offset must match");
-static_assert(offsetof(VertexBufferData, locked) == offsetof(IndexBufferData, locked),
+RT_PIN_LAYOUT(offsetof(VertexBufferData, locked) == offsetof(IndexBufferData, locked),
               "shared slot 3/4: locked offset must match");
 
 // 0x18, vtable 0x180018878 (3 slots), factory 0x180005880
@@ -562,9 +562,9 @@ public:
 
     ID3D11InputLayout* inputLayout;  // +0x10  built with the "TEXCOORD" semantic string
 };
-static_assert(sizeof(VertexLayoutData) == 0x18, "MemAlloc 0x18 @ 0x180005880");
-static_assert(offsetof(VertexLayoutData, _owner) == 0x08, "VertexLayoutData::_owner (the base's)");
-static_assert(offsetof(VertexLayoutData, inputLayout) == 0x10, "VertexLayoutData::inputLayout");
+RT_PIN_SIZE(sizeof(VertexLayoutData), 0x18, "MemAlloc 0x18 @ 0x180005880");
+RT_PIN_LAYOUT(offsetof(VertexLayoutData, _owner) == 0x08, "VertexLayoutData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(VertexLayoutData, inputLayout) == 0x10, "VertexLayoutData::inputLayout");
 
 // 0x30, vtable 0x180018890 (3 slots), factory 0x1800058f0
 //
@@ -605,10 +605,10 @@ public:
 
     ID3D11VertexShader* variants[4];  // +0x10  one per shader permutation
 };
-static_assert(sizeof(VertexProgramData) == 0x30, "MemAlloc 0x30 @ 0x1800058f0");
-static_assert(offsetof(VertexProgramData, _owner) == 0x08, "VertexProgramData::_owner (the base's)");
-static_assert(offsetof(VertexProgramData, variants) == 0x10, "VertexProgramData::variants");
-static_assert(sizeof(VertexProgramData::variants) == 0x20, "4 shader permutations");
+RT_PIN_SIZE(sizeof(VertexProgramData), 0x30, "MemAlloc 0x30 @ 0x1800058f0");
+RT_PIN_LAYOUT(offsetof(VertexProgramData, _owner) == 0x08, "VertexProgramData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(VertexProgramData, variants) == 0x10, "VertexProgramData::variants");
+RT_PIN_SIZE(sizeof(VertexProgramData::variants), 0x20, "4 shader permutations");
 
 // 0x30, vtable 0x180018800 (3 slots), factory 0x180005960
 //
@@ -639,10 +639,10 @@ public:
 
     ID3D11PixelShader* variants[4];   // +0x10  one per shader permutation
 };
-static_assert(sizeof(PixelProgramData) == 0x30, "MemAlloc 0x30 @ 0x180005960");
-static_assert(offsetof(PixelProgramData, _owner) == 0x08, "PixelProgramData::_owner (the base's)");
-static_assert(offsetof(PixelProgramData, variants) == 0x10, "PixelProgramData::variants");
-static_assert(sizeof(PixelProgramData::variants) == 0x20, "4 shader permutations");
+RT_PIN_SIZE(sizeof(PixelProgramData), 0x30, "MemAlloc 0x30 @ 0x180005960");
+RT_PIN_LAYOUT(offsetof(PixelProgramData, _owner) == 0x08, "PixelProgramData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(PixelProgramData, variants) == 0x10, "PixelProgramData::variants");
+RT_PIN_SIZE(sizeof(PixelProgramData::variants), 0x20, "4 shader permutations");
 
 // 0x28, vtable 0x180018818 (3 slots), factory 0x1800059d0
 //
@@ -683,11 +683,11 @@ public:
     ID3D11DepthStencilState* depthStencilState; // +0x18
     ID3D11RasterizerState*   rasterizerState;   // +0x20
 };
-static_assert(sizeof(RenderStateData) == 0x28, "MemAlloc 0x28 @ 0x1800059d0");
-static_assert(offsetof(RenderStateData, _owner) == 0x08, "RenderStateData::_owner (the base's)");
-static_assert(offsetof(RenderStateData, blendState)        == 0x10, "RenderStateData::blendState");
-static_assert(offsetof(RenderStateData, depthStencilState) == 0x18, "RenderStateData::depthStencilState");
-static_assert(offsetof(RenderStateData, rasterizerState)   == 0x20, "RenderStateData::rasterizerState");
+RT_PIN_SIZE(sizeof(RenderStateData), 0x28, "MemAlloc 0x28 @ 0x1800059d0");
+RT_PIN_LAYOUT(offsetof(RenderStateData, _owner) == 0x08, "RenderStateData::_owner (the base's)");
+RT_PIN_LAYOUT(offsetof(RenderStateData, blendState)        == 0x10, "RenderStateData::blendState");
+RT_PIN_LAYOUT(offsetof(RenderStateData, depthStencilState) == 0x18, "RenderStateData::depthStencilState");
+RT_PIN_LAYOUT(offsetof(RenderStateData, rasterizerState)   == 0x20, "RenderStateData::rasterizerState");
 
 // RenderStateData vtable slot indices (vtable 0x180018818).
 // Roles confirmed from the Runtime side, not inferred:
@@ -723,8 +723,8 @@ public:
     bool Slot1() override;                               // [1] 0x180001060  `mov al,1; ret` — shared with RenderBufferData[1], DeviceData[7]
     void Bind(void* context, int detail) override;       // [2] 0x180001190  `ret` — shared with DeviceData[4]
 };
-static_assert(sizeof(VideoProgramData) == 0x10, "MemAlloc 0x10 @ 0x180005a40");
-static_assert(offsetof(VideoProgramData, _owner) == 0x08, "VideoProgramData::_owner (the base's)");
+RT_PIN_SIZE(sizeof(VideoProgramData), 0x10, "MemAlloc 0x10 @ 0x180005a40");
+RT_PIN_LAYOUT(offsetof(VideoProgramData, _owner) == 0x08, "VideoProgramData::_owner (the base's)");
 
 // 0x10, vtable 0x180018588 (4 slots), factory 0x180005aa0 — no private fields.
 //
@@ -763,8 +763,8 @@ public:
     void Bind(void* context) override;                                 // [2] 0x180001070  OMSetRenderTargets
     void Resolve(void* context, ::Video::RenderBuffer* other, bool flag) override;   // [3] 0x1800010e0  ResolveSubresource
 };
-static_assert(sizeof(RenderBufferData) == 0x10, "MemAlloc 0x10 @ 0x180005aa0");
-static_assert(offsetof(RenderBufferData, _owner) == 0x08, "RenderBufferData::_owner (the base's)");
+RT_PIN_SIZE(sizeof(RenderBufferData), 0x10, "MemAlloc 0x10 @ 0x180005aa0");
+RT_PIN_LAYOUT(offsetof(RenderBufferData, _owner) == 0x08, "RenderBufferData::_owner (the base's)");
 
 // Retail's vtable slot counts (walked from .rdata 0x180018580-0x180018c60 on
 // 2026-07-24: DeviceData 20, ContextData 20, ImageBufferData 7, Index / Vertex /

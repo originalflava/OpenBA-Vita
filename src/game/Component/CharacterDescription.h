@@ -50,16 +50,16 @@ public:
     float _minHeight;                                 // +0x44
 };
 
-static_assert(sizeof(CharacterDescription) == 0x48, "CharacterDescription is 0x48 (create 0x14002f9c0 MemAlloc(0x48))");
-static_assert(offsetof(CharacterDescription, _pad3d) == 0x3D, "CharacterDescription::_pad3d");
-static_assert(alignof(CharacterDescription) == 8, "CharacterDescription alignment");
-static_assert(offsetof(CharacterDescription, _radius) == 0x20, "CharacterDescription::_radius @ +0x20");
-static_assert(offsetof(CharacterDescription, _headingOffset) == 0x24, "CharacterDescription::_headingOffset @ +0x24");
-static_assert(offsetof(CharacterDescription, _turnFilter) == 0x28, "CharacterDescription::_turnFilter @ +0x28");
-static_assert(offsetof(CharacterDescription, _defaultAnimationBlendTime) == 0x2c, "CharacterDescription::_defaultAnimationBlendTime @ +0x2c");
-static_assert(offsetof(CharacterDescription, _slowSpeed) == 0x30, "CharacterDescription::_slowSpeed @ +0x30");
-static_assert(offsetof(CharacterDescription, _fastSpeed) == 0x34, "CharacterDescription::_fastSpeed @ +0x34");
-static_assert(offsetof(CharacterDescription, _fastestSpeed) == 0x38, "CharacterDescription::_fastestSpeed @ +0x38");
-static_assert(offsetof(CharacterDescription, _forceHeight) == 0x3c, "CharacterDescription::_forceHeight @ +0x3c");
-static_assert(offsetof(CharacterDescription, _height) == 0x40, "CharacterDescription::_height @ +0x40");
-static_assert(offsetof(CharacterDescription, _minHeight) == 0x44, "CharacterDescription::_minHeight @ +0x44");
+RT_PIN_SIZE(sizeof(CharacterDescription), 0x48, "CharacterDescription is 0x48 (create 0x14002f9c0 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _pad3d) == 0x3D, "CharacterDescription::_pad3d");
+RT_PIN_LAYOUT(alignof(CharacterDescription) == 8, "CharacterDescription alignment");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _radius) == 0x20, "CharacterDescription::_radius @ +0x20");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _headingOffset) == 0x24, "CharacterDescription::_headingOffset @ +0x24");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _turnFilter) == 0x28, "CharacterDescription::_turnFilter @ +0x28");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _defaultAnimationBlendTime) == 0x2c, "CharacterDescription::_defaultAnimationBlendTime @ +0x2c");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _slowSpeed) == 0x30, "CharacterDescription::_slowSpeed @ +0x30");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _fastSpeed) == 0x34, "CharacterDescription::_fastSpeed @ +0x34");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _fastestSpeed) == 0x38, "CharacterDescription::_fastestSpeed @ +0x38");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _forceHeight) == 0x3c, "CharacterDescription::_forceHeight @ +0x3c");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _height) == 0x40, "CharacterDescription::_height @ +0x40");
+RT_PIN_LAYOUT(offsetof(CharacterDescription, _minHeight) == 0x44, "CharacterDescription::_minHeight @ +0x44");

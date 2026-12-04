@@ -39,7 +39,7 @@ struct ShoreParams {
     float edgeScale   = 0.33f;      // the wander's cells per world unit
     float opacity     = 0.85f;      // the whole overlay's opacity (0 = retail's look)
 };
-static_assert(sizeof(ShoreParams) == 64, "ShoreParams is the shader's four float4s");
+RT_PIN_SIZE(sizeof(ShoreParams), 64, "ShoreParams is the shader's four float4s");
 
 // Fancy's shore strip (shore_strip.hlsl): the bank side of the waterline. Heights are in WORLD units
 // above the waterline (the strip carries the terrain's own height, not the frame alpha).
@@ -63,7 +63,7 @@ struct StripParams {
     float lineDrop     = 0.123f;    // the foam's line below the true waterline: where the water visibly starts
     float unused[3]    = {0.0f, 0.0f, 0.0f};
 };
-static_assert(sizeof(StripParams) == 64, "StripParams is the shader's four float4s");
+RT_PIN_SIZE(sizeof(StripParams), 64, "StripParams is the shader's four float4s");
 
 // Fancy's contact foam (shore_contact.hlsl): foam where the water meets a model. Distances in world
 // units. The defaults are the user's set from the debug overlay (2026-11-01).
@@ -86,7 +86,7 @@ struct ContactParams {
     // mc3: unused
     float unused[4]    = {0.0f, 0.0f, 0.0f, 0.0f};
 };
-static_assert(sizeof(ContactParams) == 64, "ContactParams is the shader's four float4s");
+RT_PIN_SIZE(sizeof(ContactParams), 64, "ContactParams is the shader's four float4s");
 
 // The set the pass draws with: the defaults above, or (debug flavour with the tweak overlay) the
 // overlay's live set.

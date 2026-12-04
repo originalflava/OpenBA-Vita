@@ -15,7 +15,7 @@ struct StateCandidate {
     int32_t priority;   // +0x04 sort key (descending)
     int32_t unused;     // +0x08 always 0
 };
-static_assert(sizeof(StateCandidate) == 0xc, "StateCandidate is 12 bytes");
-static_assert(offsetof(StateCandidate, id) == 0x0, "");
-static_assert(offsetof(StateCandidate, priority) == 0x4, "");
-static_assert(offsetof(StateCandidate, unused) == 0x8, "");
+RT_PIN_SIZE(sizeof(StateCandidate), 0xc, "StateCandidate is 12 bytes");
+RT_PIN_LAYOUT(offsetof(StateCandidate, id) == 0x0, "");
+RT_PIN_LAYOUT(offsetof(StateCandidate, priority) == 0x4, "");
+RT_PIN_LAYOUT(offsetof(StateCandidate, unused) == 0x8, "");

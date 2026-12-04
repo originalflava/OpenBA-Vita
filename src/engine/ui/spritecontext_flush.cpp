@@ -128,10 +128,10 @@ struct FlushVertex {
     float    u, v;
     float    cu, cv;
 };
-static_assert(sizeof(FlushVertex) == 0x20, "the dynamic vertex is 32 bytes");
-static_assert(offsetof(FlushVertex, color) == 0x0c, "color at +0x0c");
-static_assert(offsetof(FlushVertex, u)     == 0x10, "sheet u at +0x10");
-static_assert(offsetof(FlushVertex, cu)    == 0x18, "corner u at +0x18");
+RT_PIN_SIZE(sizeof(FlushVertex), 0x20, "the dynamic vertex is 32 bytes");
+RT_PIN_LAYOUT(offsetof(FlushVertex, color) == 0x0c, "color at +0x0c");
+RT_PIN_LAYOUT(offsetof(FlushVertex, u)     == 0x10, "sheet u at +0x10");
+RT_PIN_LAYOUT(offsetof(FlushVertex, cu)    == 0x18, "corner u at +0x18");
 
 // ---------------------------------------------------------------------------
 // Math::Transform2 — a 2x2 linear part plus a translation, row-vector

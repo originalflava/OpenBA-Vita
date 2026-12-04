@@ -54,7 +54,7 @@ struct P24 { uint64_t k; uint64_t b, c;           bool operator<(const P24& o) c
 struct P48 { uint64_t k; uint64_t pad[5];         bool operator<(const P48& o) const { return k < o.k; } };
 struct G32 { uint64_t k; uint64_t pad[3];         bool operator<(const G32& o) const { return k < o.k; } };  // no ported body
 
-static_assert(sizeof(P8) == 8 && sizeof(P16) == 0x10 && sizeof(P24) == 0x18 && sizeof(P48) == 0x30 &&
+RT_PIN_LAYOUT(sizeof(P8) == 8 && sizeof(P16) == 0x10 && sizeof(P24) == 0x18 && sizeof(P48) == 0x30 &&
               sizeof(G32) == 0x20, "one element type per width");
 
 struct Counting {

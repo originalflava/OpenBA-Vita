@@ -111,23 +111,23 @@ public:
     int QueryPath(int start, int goal, int passableTypes, int32_t* path, int maxNodes);   // 0x1400a6e30 (Action/keystone_a_zone.cpp)
 };
 
-static_assert(sizeof(PathfinderThread) == 0x1f8, "PathfinderThread is MemAlloc(0x1f8)");
-static_assert(offsetof(PathfinderThread, _pad5D) == 0x5D, "PathfinderThread::_pad5D");
-static_assert(offsetof(PathfinderThread, _pad74) == 0x74, "PathfinderThread::_pad74");
-static_assert(offsetof(PathfinderThread, _pad1F7) == 0x1F7, "PathfinderThread::_pad1F7");
-static_assert(offsetof(PathfinderThread, lock) == 0x30, "PathfinderThread::lock @ +0x30");
-static_assert(offsetof(PathfinderThread, nextToken) == 0x58, "PathfinderThread::nextToken @ +0x58");
-static_assert(offsetof(PathfinderThread, runInline) == 0x5C, "PathfinderThread::runInline @ +0x5C");
-static_assert(offsetof(PathfinderThread, queueTail) == 0x60, "PathfinderThread::queueTail @ +0x60");
-static_assert(offsetof(PathfinderThread, queueHead) == 0x68, "PathfinderThread::queueHead @ +0x68");
-static_assert(offsetof(PathfinderThread, queueCount) == 0x70, "PathfinderThread::queueCount @ +0x70");
-static_assert(offsetof(PathfinderThread, grid) == 0x78, "PathfinderThread::grid @ +0x78");
-static_assert(offsetof(PathfinderThread, results) == 0x160, "PathfinderThread::results @ +0x160");
-static_assert(offsetof(PathfinderThread, stagedStepCost) == 0x170, "PathfinderThread::stagedStepCost @ +0x170");
-static_assert(offsetof(PathfinderThread, stagedPassableTypes) == 0x1F0, "PathfinderThread::stagedPassableTypes @ +0x1F0");
-static_assert(offsetof(PathfinderThread, stagedDiagonal) == 0x1F4, "PathfinderThread::stagedDiagonal @ +0x1F4");
-static_assert(offsetof(PathfinderThread, stagedManhattan) == 0x1F5, "PathfinderThread::stagedManhattan @ +0x1F5");
-static_assert(offsetof(PathfinderThread, stagedRespectBlocked) == 0x1F6, "PathfinderThread::stagedRespectBlocked @ +0x1F6");
+RT_PIN_SIZE(sizeof(PathfinderThread), 0x1f8, "PathfinderThread is MemAlloc(0x1f8)");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, _pad5D) == 0x5D, "PathfinderThread::_pad5D");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, _pad74) == 0x74, "PathfinderThread::_pad74");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, _pad1F7) == 0x1F7, "PathfinderThread::_pad1F7");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, lock) == 0x30, "PathfinderThread::lock @ +0x30");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, nextToken) == 0x58, "PathfinderThread::nextToken @ +0x58");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, runInline) == 0x5C, "PathfinderThread::runInline @ +0x5C");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, queueTail) == 0x60, "PathfinderThread::queueTail @ +0x60");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, queueHead) == 0x68, "PathfinderThread::queueHead @ +0x68");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, queueCount) == 0x70, "PathfinderThread::queueCount @ +0x70");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, grid) == 0x78, "PathfinderThread::grid @ +0x78");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, results) == 0x160, "PathfinderThread::results @ +0x160");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, stagedStepCost) == 0x170, "PathfinderThread::stagedStepCost @ +0x170");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, stagedPassableTypes) == 0x1F0, "PathfinderThread::stagedPassableTypes @ +0x1F0");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, stagedDiagonal) == 0x1F4, "PathfinderThread::stagedDiagonal @ +0x1F4");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, stagedManhattan) == 0x1F5, "PathfinderThread::stagedManhattan @ +0x1F5");
+RT_PIN_LAYOUT(offsetof(PathfinderThread, stagedRespectBlocked) == 0x1F6, "PathfinderThread::stagedRespectBlocked @ +0x1F6");
 // B6 row 50: `lock` is the one member with a ctor and a dtor (retail's).
 static_assert(!std::is_trivially_default_constructible<System::CriticalSection>::value &&
               !std::is_trivially_destructible<System::CriticalSection>::value,

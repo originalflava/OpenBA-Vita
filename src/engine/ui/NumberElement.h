@@ -214,19 +214,19 @@ public:
     uint8_t  _padE1[7];      // +0xe1  tail padding
 };
 
-static_assert(sizeof(NumberElement) == 0xe8, "UI::NumberElement is 0xe8");
-static_assert(offsetof(NumberElement, _padCC) == 0xCC, "NumberElement::_padCC");
-static_assert(offsetof(NumberElement, _padE1) == 0xE1, "NumberElement::_padE1");
-static_assert(alignof(NumberElement) == 8, "UI::NumberElement aligns to 8");
+RT_PIN_SIZE(sizeof(NumberElement), 0xe8, "UI::NumberElement is 0xe8");
+RT_PIN_LAYOUT(offsetof(NumberElement, _padCC) == 0xCC, "NumberElement::_padCC");
+RT_PIN_LAYOUT(offsetof(NumberElement, _padE1) == 0xE1, "NumberElement::_padE1");
+RT_PIN_LAYOUT(alignof(NumberElement) == 8, "UI::NumberElement aligns to 8");
 static_assert(std::has_virtual_destructor<NumberElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<NumberElement>::value, "B39 D1: concrete");
-static_assert(offsetof(NumberElement, _font) == sizeof(Element),
+RT_PIN_LAYOUT(offsetof(NumberElement, _font) == sizeof(Element),
               "NumberElement's own fields begin at the end of Element");
-static_assert(offsetof(NumberElement, _font)       == 0xc0, "");
-static_assert(offsetof(NumberElement, _mode)       == 0xc8, "");
-static_assert(offsetof(NumberElement, _cachedText) == 0xd0, "");
-static_assert(offsetof(NumberElement, _intValue)   == 0xd8, "");
-static_assert(offsetof(NumberElement, _floatValue) == 0xdc, "");
-static_assert(offsetof(NumberElement, _showSign)   == 0xe0, "");
+RT_PIN_LAYOUT(offsetof(NumberElement, _font)       == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(NumberElement, _mode)       == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(NumberElement, _cachedText) == 0xd0, "");
+RT_PIN_LAYOUT(offsetof(NumberElement, _intValue)   == 0xd8, "");
+RT_PIN_LAYOUT(offsetof(NumberElement, _floatValue) == 0xdc, "");
+RT_PIN_LAYOUT(offsetof(NumberElement, _showSign)   == 0xe0, "");
 
 }  // namespace UI

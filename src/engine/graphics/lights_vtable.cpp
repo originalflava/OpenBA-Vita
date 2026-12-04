@@ -191,7 +191,7 @@ void BiasMatrixB(Math::Matrix& b) {
 // (Context.h).
 // ---------------------------------------------------------------------------
 constexpr size_t kLightStagingShadowMatrix = 0x1e78 - 0x1dd8;   // Context+0x1e78
-static_assert(offsetof(Video::Context::LightStaging, shadowMatrix) == kLightStagingShadowMatrix,
+RT_PIN_LAYOUT(offsetof(Video::Context::LightStaging, shadowMatrix) == kLightStagingShadowMatrix,
               "Context::LightStaging::shadowMatrix is Context+0x1e78");
 
 void WriteShadowMatrix(Video::Context& context, const Math::Matrix& projection,

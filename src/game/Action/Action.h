@@ -90,11 +90,11 @@ protected:
     Action() : Object::Internal(), _next(), _status(false) {}
 };
 
-static_assert(sizeof(Action) == 0x20, "Action is 0x20 bytes (0x10 Internal + 0x10)");
-static_assert(offsetof(Action, _pad19) == 0x19, "Action::_pad19");
-static_assert(alignof(Action) == 8, "Action is 8-aligned");
-static_assert(offsetof(Action, _next) == 0x10, "Action +0x10 next IBP (0x1400013ee)");
-static_assert(offsetof(Action, _status) == 0x18, "Action +0x18 status byte (0x1400013f6)");
+RT_PIN_SIZE(sizeof(Action), 0x20, "Action is 0x20 bytes (0x10 Internal + 0x10)");
+RT_PIN_LAYOUT(offsetof(Action, _pad19) == 0x19, "Action::_pad19");
+RT_PIN_LAYOUT(alignof(Action) == 8, "Action is 8-aligned");
+RT_PIN_LAYOUT(offsetof(Action, _next) == 0x10, "Action +0x10 next IBP (0x1400013ee)");
+RT_PIN_LAYOUT(offsetof(Action, _status) == 0x18, "Action +0x18 status byte (0x1400013f6)");
 
 // ActionStack (B.4 ACT-a): the 0x20-byte action list a CharacterComponent embeds at
 // +0x48 (its ctor takes the sub-object's address, the dtor releases it through
@@ -135,13 +135,13 @@ struct ActionStack {
     uint8_t  _pad1C[4];                       // +0x1C
 };
 
-static_assert(sizeof(ActionStack) == 0x20, "ActionStack: CharacterComponent +0x48..+0x67");
-static_assert(offsetof(ActionStack, _pad1C) == 0x1C, "ActionStack::_pad1C");
-static_assert(offsetof(ActionStack, actions)    == 0x00, "ActionStack::actions @ +0x00");
-static_assert(offsetof(ActionStack, actions) + offsetof(ActionStack::ActionList, _size)     == 0x08, "ActionStack count @ +0x08");
-static_assert(offsetof(ActionStack, actions) + offsetof(ActionStack::ActionList, _capacity) == 0x0C, "ActionStack capacity @ +0x0C");
-static_assert(offsetof(ActionStack, completionAction) == 0x10, "ActionStack +0x10");
-static_assert(offsetof(ActionStack, current)    == 0x18, "ActionStack::current @ +0x18");
+RT_PIN_SIZE(sizeof(ActionStack), 0x20, "ActionStack: CharacterComponent +0x48..+0x67");
+RT_PIN_LAYOUT(offsetof(ActionStack, _pad1C) == 0x1C, "ActionStack::_pad1C");
+RT_PIN_LAYOUT(offsetof(ActionStack, actions)    == 0x00, "ActionStack::actions @ +0x00");
+RT_PIN_LAYOUT(offsetof(ActionStack, actions) + offsetof(ActionStack::ActionList, _size)     == 0x08, "ActionStack count @ +0x08");
+RT_PIN_LAYOUT(offsetof(ActionStack, actions) + offsetof(ActionStack::ActionList, _capacity) == 0x0C, "ActionStack capacity @ +0x0C");
+RT_PIN_LAYOUT(offsetof(ActionStack, completionAction) == 0x10, "ActionStack +0x10");
+RT_PIN_LAYOUT(offsetof(ActionStack, current)    == 0x18, "ActionStack::current @ +0x18");
 
 void ActionStackWalkClear(ActionStack* stack, ::Object::InternalPtr<Action>* cursor);   // 0x1400c4f10 (action_pf_ctors.cpp)
 void ActionStackPush(ActionStack* stack, const ::Object::InternalPtr<Action>* action);  // 0x1400c54e0 (action_pf_ctors.cpp)

@@ -129,16 +129,15 @@ public:
     Collection::Array<ElementDescription*> _children;   // +0x68 .. +0x77 (B4 H4: element typed)
 };
 
-static_assert(sizeof(GroupDescription) == 0x78,
-              "sizeof(UI::GroupDescription) == 0x78 (MOV EDX,0x78 at 0x180046b0f)");
-static_assert(alignof(GroupDescription) == 8, "UI::GroupDescription aligns to 8");
+RT_PIN_SIZE(sizeof(GroupDescription), 0x78, "sizeof(UI::GroupDescription) == 0x78 (MOV EDX,0x78 at 0x180046b0f)");
+RT_PIN_LAYOUT(alignof(GroupDescription) == 8, "UI::GroupDescription aligns to 8");
 static_assert(std::has_virtual_destructor<GroupDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<GroupDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(GroupDescription, _children) == sizeof(ElementDescription),
+RT_PIN_LAYOUT(offsetof(GroupDescription, _children) == sizeof(ElementDescription),
               "GroupDescription's own field begins at the end of ElementDescription");
-static_assert(offsetof(GroupDescription, _children) == 0x68,
+RT_PIN_LAYOUT(offsetof(GroupDescription, _children) == 0x68,
               "GroupDescription::_children @ +0x68 (ADD RCX,0x68 at 0x180117c20)");
-static_assert(offsetof(GroupDescription, _children) + offsetof(Collection::Array<void*>, _size) == 0x70,
+RT_PIN_LAYOUT(offsetof(GroupDescription, _children) + offsetof(Collection::Array<void*>, _size) == 0x70,
               "GroupDescription::_children._size @ +0x70 (CMP [RSI+0x70] at 0x180117e61)");
 
 }  // namespace UI

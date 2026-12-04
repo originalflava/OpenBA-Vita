@@ -44,8 +44,8 @@ public:
     float _maxDepth;                            // +0x2c the depth at maximum production
 };
 
-static_assert(sizeof(QuarryDescription) == 0x30, "QuarryDescription is 0x30 (create 0x14000b430 MemAlloc(0x30))");
-static_assert(alignof(QuarryDescription) == 8, "QuarryDescription alignment");
-static_assert(offsetof(QuarryDescription, _floorMesh) == 0x20, "QuarryDescription::_floorMesh @ +0x20");
-static_assert(offsetof(QuarryDescription, _initialDepth) == 0x28, "QuarryDescription::_initialDepth @ +0x28");
-static_assert(offsetof(QuarryDescription, _maxDepth) == 0x2c, "QuarryDescription::_maxDepth @ +0x2c");
+RT_PIN_SIZE(sizeof(QuarryDescription), 0x30, "QuarryDescription is 0x30 (create 0x14000b430 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(QuarryDescription) == 8, "QuarryDescription alignment");
+RT_PIN_LAYOUT(offsetof(QuarryDescription, _floorMesh) == 0x20, "QuarryDescription::_floorMesh @ +0x20");
+RT_PIN_LAYOUT(offsetof(QuarryDescription, _initialDepth) == 0x28, "QuarryDescription::_initialDepth @ +0x28");
+RT_PIN_LAYOUT(offsetof(QuarryDescription, _maxDepth) == 0x2c, "QuarryDescription::_maxDepth @ +0x2c");

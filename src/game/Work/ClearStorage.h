@@ -72,9 +72,9 @@ public:
     CitizenSet _citizens;                  // +0x58
 };
 
-static_assert(sizeof(ClearStorage) == 0x68, "ClearStorage is 0x68 (retail create MemAlloc)");
-static_assert(alignof(ClearStorage) == 8, "ClearStorage is 8-aligned");
-static_assert(offsetof(ClearStorage, _unreadArray) == 0x48, "ClearStorage +0x48");
-static_assert(offsetof(ClearStorage, _unreadArray) + offsetof(Collection::Array<uint8_t>, _size) == 0x50, "ClearStorage +0x50");
-static_assert(offsetof(ClearStorage, _citizens) == 0x58, "ClearStorage +0x58");
-static_assert(offsetof(ClearStorage, _citizens) + offsetof(ClearStorage::CitizenSet, _count) == 0x60, "ClearStorage +0x60");
+RT_PIN_SIZE(sizeof(ClearStorage), 0x68, "ClearStorage is 0x68 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(ClearStorage) == 8, "ClearStorage is 8-aligned");
+RT_PIN_LAYOUT(offsetof(ClearStorage, _unreadArray) == 0x48, "ClearStorage +0x48");
+RT_PIN_LAYOUT(offsetof(ClearStorage, _unreadArray) + offsetof(Collection::Array<uint8_t>, _size) == 0x50, "ClearStorage +0x50");
+RT_PIN_LAYOUT(offsetof(ClearStorage, _citizens) == 0x58, "ClearStorage +0x58");
+RT_PIN_LAYOUT(offsetof(ClearStorage, _citizens) + offsetof(ClearStorage::CitizenSet, _count) == 0x60, "ClearStorage +0x60");

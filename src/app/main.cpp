@@ -54,10 +54,10 @@
 #include <windows.h>
 #include <dbghelp.h>
 #else
-// Phase D.4 LINUX-1: dladdr for the active vtable's module (DumpVideoState). The swap-chain
-// probes stay Windows-only (docs/runtime_port/phase_d/plans/RENDER.md C.5), so no Windows or
-// DXGI header is read here.
-#include <dlfcn.h>
+// Phase D.4 LINUX-1: dladdr for the active vtable's module (DumpVideoState), now
+// Platform::Module::FileOf. The swap-chain probes stay Windows-only
+// (docs/runtime_port/phase_d/plans/RENDER.md C.5), so no Windows or DXGI header is read here.
+#include "platform_module.h"
 #include <string>
 #endif
 // Phase D.4 SDL B0.2. SDL_MAIN_HANDLED: our WinMain stays the entry point. With it defined,
@@ -488,10 +488,10 @@ static void DumpVideoState() {
             }
 #else
             // dladdr names the object holding the vtable: the exe, or a shared library.
-            Dl_info owner;
-            if (dladdr(vtbl, &owner) != 0 && owner.dli_fname != nullptr) {
-                const char* nm = strrchr(owner.dli_fname, '/');
-                nm = nm ? nm + 1 : owner.dli_fname;
+            const char* ownerFile = Platform::Module::FileOf(vtbl);
+            if (ownerFile != nullptr) {
+                const char* nm = strrchr(ownerFile, '/');
+                nm = nm ? nm + 1 : ownerFile;
                 printf("[VideoProbe]   active vtable lives in: %s\n", nm);
                 const char* expected = "OpenBA";
                 if (std::strcmp(nm, expected) != 0) {

@@ -84,12 +84,12 @@ protected:
     ResourceProduceComponent();
 };
 
-static_assert(sizeof(ResourceProduceComponent) == 0x50, "ResourceProduceComponent is 0x50 (Market/Herbalist add nothing)");
-static_assert(offsetof(ResourceProduceComponent, _pad49) == 0x49, "ResourceProduceComponent::_pad49");
-static_assert(alignof(ResourceProduceComponent) == 8, "ResourceProduceComponent alignment");
-static_assert(offsetof(ResourceProduceComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(ResourceProduceComponent), 0x50, "ResourceProduceComponent is 0x50 (Market/Herbalist add nothing)");
+RT_PIN_LAYOUT(offsetof(ResourceProduceComponent, _pad49) == 0x49, "ResourceProduceComponent::_pad49");
+RT_PIN_LAYOUT(alignof(ResourceProduceComponent) == 8, "ResourceProduceComponent alignment");
+RT_PIN_LAYOUT(offsetof(ResourceProduceComponent, _controller) == 0x28,
               "RP controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(ResourceProduceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(ResourceProduceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "RP controller back-pointer at +0x40 (ctor 0x14012b427)");
-static_assert(offsetof(ResourceProduceComponent, produceFlag) == 0x48, "RP +0x48 (ctor 0x14012b42b)");
+RT_PIN_LAYOUT(offsetof(ResourceProduceComponent, produceFlag) == 0x48, "RP +0x48 (ctor 0x14012b42b)");
 

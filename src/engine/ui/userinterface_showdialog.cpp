@@ -115,7 +115,7 @@ namespace {
 
 // The one retail sizeof the whole class rests on: `MOV EDX,0x128` before the
 // nested UI's Allocate (0x18011fd10).
-static_assert(sizeof(UI::UserInterface) == 0x128, "the nested UI's Allocate size");
+RT_PIN_SIZE(sizeof(UI::UserInterface), 0x128, "the nested UI's Allocate size");
 
 // MainLoop's `_postDraw` (+0x80) / `_postUpdate` (+0x90) element.
 // One element type per array (B.4 wave X): `F` is the array's function type.

@@ -52,11 +52,11 @@ public:
     Collection::Array<int32_t>       tileRecord;   // +0x38 retyped map cell indices (count +0x40, capacity +0x44)
 };
 
-static_assert(sizeof(TerraformComponent) == 0x48, "TerraformComponent is 0x48 (create 0x14000cc90)");
-static_assert(alignof(TerraformComponent) == 8, "TerraformComponent alignment");
-static_assert(offsetof(TerraformComponent, heightRecord) == 0x28, "");
-static_assert(offsetof(TerraformComponent, heightRecord) + offsetof(Collection::Array<Math::Vector3>, _size) == 0x30, "");
-static_assert(offsetof(TerraformComponent, heightRecord) + offsetof(Collection::Array<Math::Vector3>, _capacity) == 0x34, "");
-static_assert(offsetof(TerraformComponent, tileRecord) == 0x38, "");
-static_assert(offsetof(TerraformComponent, tileRecord) + offsetof(Collection::Array<int32_t>, _size) == 0x40, "");
-static_assert(offsetof(TerraformComponent, tileRecord) + offsetof(Collection::Array<int32_t>, _capacity) == 0x44, "");
+RT_PIN_SIZE(sizeof(TerraformComponent), 0x48, "TerraformComponent is 0x48 (create 0x14000cc90)");
+RT_PIN_LAYOUT(alignof(TerraformComponent) == 8, "TerraformComponent alignment");
+RT_PIN_LAYOUT(offsetof(TerraformComponent, heightRecord) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(TerraformComponent, heightRecord) + offsetof(Collection::Array<Math::Vector3>, _size) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(TerraformComponent, heightRecord) + offsetof(Collection::Array<Math::Vector3>, _capacity) == 0x34, "");
+RT_PIN_LAYOUT(offsetof(TerraformComponent, tileRecord) == 0x38, "");
+RT_PIN_LAYOUT(offsetof(TerraformComponent, tileRecord) + offsetof(Collection::Array<int32_t>, _size) == 0x40, "");
+RT_PIN_LAYOUT(offsetof(TerraformComponent, tileRecord) + offsetof(Collection::Array<int32_t>, _capacity) == 0x44, "");

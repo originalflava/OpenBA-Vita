@@ -48,14 +48,14 @@ public:
     UI::Element* buttonRebuild = nullptr;             // +0x70 "buttonRebuild" (id 0x1772)
 };
 
-static_assert(sizeof(DestroyUI) == 0x78, "DestroyUI is 0x78 (create 0x140011130 MemAlloc(0x78))");
-static_assert(alignof(DestroyUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(DestroyUI, progressRemove) == 0x30, "DestroyUI::progressRemove @ +0x30");
-static_assert(offsetof(DestroyUI, progressDestruct) == 0x38, "DestroyUI::progressDestruct @ +0x38");
-static_assert(offsetof(DestroyUI, textRemove) == 0x40, "DestroyUI::textRemove @ +0x40");
-static_assert(offsetof(DestroyUI, textUpgrade) == 0x48, "DestroyUI::textUpgrade @ +0x48");
-static_assert(offsetof(DestroyUI, textDamage) == 0x50, "DestroyUI::textDamage @ +0x50");
-static_assert(offsetof(DestroyUI, textFixing) == 0x58, "DestroyUI::textFixing @ +0x58");
-static_assert(offsetof(DestroyUI, buttonReclaim) == 0x60, "DestroyUI::buttonReclaim @ +0x60");
-static_assert(offsetof(DestroyUI, buttonDestroy) == 0x68, "DestroyUI::buttonDestroy @ +0x68");
-static_assert(offsetof(DestroyUI, buttonRebuild) == 0x70, "DestroyUI::buttonRebuild @ +0x70");
+RT_PIN_SIZE(sizeof(DestroyUI), 0x78, "DestroyUI is 0x78 (create 0x140011130 MemAlloc(0x78))");
+RT_PIN_LAYOUT(alignof(DestroyUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(DestroyUI, progressRemove) == 0x30, "DestroyUI::progressRemove @ +0x30");
+RT_PIN_LAYOUT(offsetof(DestroyUI, progressDestruct) == 0x38, "DestroyUI::progressDestruct @ +0x38");
+RT_PIN_LAYOUT(offsetof(DestroyUI, textRemove) == 0x40, "DestroyUI::textRemove @ +0x40");
+RT_PIN_LAYOUT(offsetof(DestroyUI, textUpgrade) == 0x48, "DestroyUI::textUpgrade @ +0x48");
+RT_PIN_LAYOUT(offsetof(DestroyUI, textDamage) == 0x50, "DestroyUI::textDamage @ +0x50");
+RT_PIN_LAYOUT(offsetof(DestroyUI, textFixing) == 0x58, "DestroyUI::textFixing @ +0x58");
+RT_PIN_LAYOUT(offsetof(DestroyUI, buttonReclaim) == 0x60, "DestroyUI::buttonReclaim @ +0x60");
+RT_PIN_LAYOUT(offsetof(DestroyUI, buttonDestroy) == 0x68, "DestroyUI::buttonDestroy @ +0x68");
+RT_PIN_LAYOUT(offsetof(DestroyUI, buttonRebuild) == 0x70, "DestroyUI::buttonRebuild @ +0x70");

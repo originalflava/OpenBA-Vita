@@ -64,11 +64,11 @@ public:
     uint8_t         _pad4C[4];     // +0x4c
 };
 
-static_assert(sizeof(ClearAreaComponent) == 0x50, "ClearAreaComponent is 0x50 (create 0x140030ea0)");
-static_assert(offsetof(ClearAreaComponent, _pad4C) == 0x4C, "ClearAreaComponent::_pad4C");
-static_assert(alignof(ClearAreaComponent) == 8, "ClearAreaComponent alignment");
-static_assert(offsetof(ClearAreaComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(ClearAreaComponent), 0x50, "ClearAreaComponent is 0x50 (create 0x140030ea0)");
+RT_PIN_LAYOUT(offsetof(ClearAreaComponent, _pad4C) == 0x4C, "ClearAreaComponent::_pad4C");
+RT_PIN_LAYOUT(alignof(ClearAreaComponent) == 8, "ClearAreaComponent alignment");
+RT_PIN_LAYOUT(offsetof(ClearAreaComponent, _controller) == 0x28,
               "ClearAreaComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(ClearAreaComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(ClearAreaComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x140117fa0)");
-static_assert(offsetof(ClearAreaComponent, clearState) == 0x48, "ClearAreaComponent +0x48");
+RT_PIN_LAYOUT(offsetof(ClearAreaComponent, clearState) == 0x48, "ClearAreaComponent +0x48");

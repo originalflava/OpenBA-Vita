@@ -58,15 +58,15 @@ public:
     int32_t _pad44;                               // +0x44 zeroed by the tree's ctor, never serialized
 };
 
-static_assert(sizeof(DiseaseDescription) == 0x48, "DiseaseDescription is 0x48 (create 0x140004e10 MemAlloc(0x48))");
-static_assert(alignof(DiseaseDescription) == 8, "DiseaseDescription alignment");
-static_assert(offsetof(DiseaseDescription, firstMonth) == 0x20, "DiseaseDescription::firstMonth @ +0x20");
-static_assert(offsetof(DiseaseDescription, lastMonth) == 0x24, "DiseaseDescription::lastMonth @ +0x24");
-static_assert(offsetof(DiseaseDescription, yearsIfChanged) == 0x28, "DiseaseDescription::yearsIfChanged @ +0x28");
-static_assert(offsetof(DiseaseDescription, yearsIfSame) == 0x2c, "DiseaseDescription::yearsIfSame @ +0x2c");
-static_assert(offsetof(DiseaseDescription, rollMonths) == 0x30, "DiseaseDescription::rollMonths @ +0x30");
-static_assert(offsetof(DiseaseDescription, killMonths) == 0x34, "DiseaseDescription::killMonths @ +0x34");
-static_assert(offsetof(DiseaseDescription, spreadMonths) == 0x38, "DiseaseDescription::spreadMonths @ +0x38");
-static_assert(offsetof(DiseaseDescription, durationMonths) == 0x3c, "DiseaseDescription::durationMonths @ +0x3c");
-static_assert(offsetof(DiseaseDescription, spreadRadius) == 0x40, "DiseaseDescription::spreadRadius @ +0x40");
-static_assert(offsetof(DiseaseDescription, _pad44) == 0x44, "DiseaseDescription::_pad44 @ +0x44");
+RT_PIN_SIZE(sizeof(DiseaseDescription), 0x48, "DiseaseDescription is 0x48 (create 0x140004e10 MemAlloc(0x48))");
+RT_PIN_LAYOUT(alignof(DiseaseDescription) == 8, "DiseaseDescription alignment");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, firstMonth) == 0x20, "DiseaseDescription::firstMonth @ +0x20");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, lastMonth) == 0x24, "DiseaseDescription::lastMonth @ +0x24");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, yearsIfChanged) == 0x28, "DiseaseDescription::yearsIfChanged @ +0x28");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, yearsIfSame) == 0x2c, "DiseaseDescription::yearsIfSame @ +0x2c");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, rollMonths) == 0x30, "DiseaseDescription::rollMonths @ +0x30");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, killMonths) == 0x34, "DiseaseDescription::killMonths @ +0x34");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, spreadMonths) == 0x38, "DiseaseDescription::spreadMonths @ +0x38");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, durationMonths) == 0x3c, "DiseaseDescription::durationMonths @ +0x3c");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, spreadRadius) == 0x40, "DiseaseDescription::spreadRadius @ +0x40");
+RT_PIN_LAYOUT(offsetof(DiseaseDescription, _pad44) == 0x44, "DiseaseDescription::_pad44 @ +0x44");

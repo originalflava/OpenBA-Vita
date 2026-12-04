@@ -32,5 +32,5 @@ public:
     ::Object::InternalPtr<Work>* CreateWork(::Object::InternalPtr<Work>* out) override;                    // [18] 0x14004b160
 };
 
-static_assert(sizeof(HerbalistComponent) == 0x50, "HerbalistComponent is 0x50 (create 0x140006b40)");
-static_assert(alignof(HerbalistComponent) == 8, "HerbalistComponent alignment");
+RT_PIN_SIZE(sizeof(HerbalistComponent), 0x50, "HerbalistComponent is 0x50 (create 0x140006b40)");
+RT_PIN_LAYOUT(alignof(HerbalistComponent) == 8, "HerbalistComponent alignment");

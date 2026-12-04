@@ -164,20 +164,19 @@ public:
                                         //        ctor 0; Update stores the new dialog
 };
 
-static_assert(sizeof(ComboElement) == 0x128,
-              "UI::ComboElement is 0x128 bytes (MOV EDX,0x128 in 0x180075390)");
-static_assert(offsetof(ComboElement, _pad11c) == 0x11C, "ComboElement::_pad11c");
-static_assert(alignof(ComboElement) == 8, "UI::ComboElement aligns to 8");
+RT_PIN_SIZE(sizeof(ComboElement), 0x128, "UI::ComboElement is 0x128 bytes (MOV EDX,0x128 in 0x180075390)");
+RT_PIN_LAYOUT(offsetof(ComboElement, _pad11c) == 0x11C, "ComboElement::_pad11c");
+RT_PIN_LAYOUT(alignof(ComboElement) == 8, "UI::ComboElement aligns to 8");
 static_assert(std::has_virtual_destructor<ComboElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ComboElement>::value, "B39 D1: concrete");
-static_assert(offsetof(ComboElement, _listDesc)    == sizeof(ButtonElement),
+RT_PIN_LAYOUT(offsetof(ComboElement, _listDesc)    == sizeof(ButtonElement),
               "ComboElement's own fields begin at the end of ButtonElement");
-static_assert(offsetof(ComboElement, _listDesc)    == 0xD8,  "");
-static_assert(offsetof(ComboElement, _itemDesc)    == 0xE0,  "");
-static_assert(offsetof(ComboElement, _strings)     == 0xE8,  "ComboElement::_strings @ +0xE8");
-static_assert(offsetof(ComboElement, _sprites)     == 0xF8,  "ComboElement::_sprites @ +0xF8");
-static_assert(offsetof(ComboElement, _userData)    == 0x108, "ComboElement::_userData @ +0x108");
-static_assert(offsetof(ComboElement, _currentItem) == 0x118, "ComboElement::_currentItem @ +0x118");
-static_assert(offsetof(ComboElement, _openDialog)  == 0x120, "ComboElement::_openDialog @ +0x120");
+RT_PIN_LAYOUT(offsetof(ComboElement, _listDesc)    == 0xD8,  "");
+RT_PIN_LAYOUT(offsetof(ComboElement, _itemDesc)    == 0xE0,  "");
+RT_PIN_LAYOUT(offsetof(ComboElement, _strings)     == 0xE8,  "ComboElement::_strings @ +0xE8");
+RT_PIN_LAYOUT(offsetof(ComboElement, _sprites)     == 0xF8,  "ComboElement::_sprites @ +0xF8");
+RT_PIN_LAYOUT(offsetof(ComboElement, _userData)    == 0x108, "ComboElement::_userData @ +0x108");
+RT_PIN_LAYOUT(offsetof(ComboElement, _currentItem) == 0x118, "ComboElement::_currentItem @ +0x118");
+RT_PIN_LAYOUT(offsetof(ComboElement, _openDialog)  == 0x120, "ComboElement::_openDialog @ +0x120");
 
 } // namespace UI

@@ -35,6 +35,6 @@ public:
     Object::InternalPtr<ComponentEntity> _animal;   // +0x20 the animal entity
 };
 
-static_assert(sizeof(RemoveAnimal) == 0x28, "RemoveAnimal is 0x28 (create 0x140022e70 MemAlloc)");
-static_assert(alignof(RemoveAnimal) == 8, "RemoveAnimal is 8-aligned");
-static_assert(offsetof(RemoveAnimal, _animal) == 0x20, "RemoveAnimal +0x20");
+RT_PIN_SIZE(sizeof(RemoveAnimal), 0x28, "RemoveAnimal is 0x28 (create 0x140022e70 MemAlloc)");
+RT_PIN_LAYOUT(alignof(RemoveAnimal) == 8, "RemoveAnimal is 8-aligned");
+RT_PIN_LAYOUT(offsetof(RemoveAnimal, _animal) == 0x20, "RemoveAnimal +0x20");

@@ -40,7 +40,7 @@ public:
     uint32_t _type;                             // +0x24 enum (serialized through the uint door)
 };
 
-static_assert(sizeof(HuntDescription) == 0x28, "HuntDescription is 0x28 (create 0x140034f90 MemAlloc(0x28))");
-static_assert(alignof(HuntDescription) == 8, "HuntDescription alignment");
-static_assert(offsetof(HuntDescription, _killTimeInMonths) == 0x20, "HuntDescription::_killTimeInMonths @ +0x20");
-static_assert(offsetof(HuntDescription, _type) == 0x24, "HuntDescription::_type @ +0x24");
+RT_PIN_SIZE(sizeof(HuntDescription), 0x28, "HuntDescription is 0x28 (create 0x140034f90 MemAlloc(0x28))");
+RT_PIN_LAYOUT(alignof(HuntDescription) == 8, "HuntDescription alignment");
+RT_PIN_LAYOUT(offsetof(HuntDescription, _killTimeInMonths) == 0x20, "HuntDescription::_killTimeInMonths @ +0x20");
+RT_PIN_LAYOUT(offsetof(HuntDescription, _type) == 0x24, "HuntDescription::_type @ +0x24");

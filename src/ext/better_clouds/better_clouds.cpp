@@ -264,7 +264,7 @@ void AfterSetup(const Graphics::MaterialInstance& instance, Video::Context& cont
     if (noise == nullptr) return;
     {
         const std::lock_guard<std::mutex> lock(g_constMutex);
-        static_assert(sizeof(g_const) == sizeof(context._pixelConstantStaging.material), "four float4s");
+        RT_PIN_LAYOUT(sizeof(g_const) == sizeof(context._pixelConstantStaging.material), "four float4s");
         std::memcpy(context._pixelConstantStaging.material, g_const, sizeof(g_const));
     }
     context._dirty |= RtVideo::kDirtyMaterialConstants;   // the material constants

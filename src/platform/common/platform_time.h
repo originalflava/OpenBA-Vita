@@ -54,8 +54,8 @@ bool WaitTimerSleep(WaitTimerHandle t, int64_t relative100ns);
 inline void CpuRelax() {
 #if defined(__x86_64__) || defined(__i386__)
     __builtin_ia32_pause();
-#elif defined(__aarch64__)
-    __asm__ __volatile__("yield");
+#elif defined(__aarch64__) || (defined(__arm__) && defined(__ARM_ARCH) && __ARM_ARCH >= 7)
+    __asm__ __volatile__("yield");   // ARMv7-A has the hint too (the Vita's Cortex-A9)
 #endif
 }
 

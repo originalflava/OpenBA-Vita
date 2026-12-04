@@ -269,14 +269,14 @@ UNIT_TEST(LinkedListClearFreesEveryNodeOnce) {
 UNIT_TEST(LinkedListLayoutIsRetails) {
     // The layout the whole port rests on, restated where a failure names this
     // family rather than a header nobody reads.
-    static_assert(sizeof(List) == 0x18, "LinkedList is 0x18 bytes");
-    static_assert(sizeof(List::Node) == 0x18, "Node(T=8) is 0x18 bytes");
-    static_assert(sizeof(List::Iterator) == 0x08, "Iterator is one pointer");
-    static_assert(offsetof(List, _head) == 0x00, "_head @ +0x00");
-    static_assert(offsetof(List, _tail) == 0x08, "_tail @ +0x08");
-    static_assert(offsetof(List, _count) == 0x10, "_count @ +0x10");
-    static_assert(offsetof(List::Node, prev) == 0x08, "Node::prev @ +0x08");
-    static_assert(offsetof(List::Node, next) == 0x10, "Node::next @ +0x10");
+    RT_PIN_SIZE(sizeof(List), 0x18, "LinkedList is 0x18 bytes");
+    RT_PIN_SIZE(sizeof(List::Node), 0x18, "Node(T=8) is 0x18 bytes");
+    RT_PIN_SIZE(sizeof(List::Iterator), 0x08, "Iterator is one pointer");
+    RT_PIN_LAYOUT(offsetof(List, _head) == 0x00, "_head @ +0x00");
+    RT_PIN_LAYOUT(offsetof(List, _tail) == 0x08, "_tail @ +0x08");
+    RT_PIN_LAYOUT(offsetof(List, _count) == 0x10, "_count @ +0x10");
+    RT_PIN_LAYOUT(offsetof(List::Node, prev) == 0x08, "Node::prev @ +0x08");
+    RT_PIN_LAYOUT(offsetof(List::Node, next) == 0x10, "Node::next @ +0x10");
     // Value-init must still zero: adding a user-provided default ctor would
     // silently break every `Foo f = {};` in the three embedders (B31_RULES
     // class rule 5).

@@ -35,6 +35,6 @@ public:
     UI::ProgressElement* progress = nullptr;  // +0x30 FindElementType(ProgressElement) (0x14005dd40)
 };
 
-static_assert(sizeof(AttendanceUI) == 0x38, "AttendanceUI is 0x38 (create 0x1400104b0 MemAlloc(0x38))");
-static_assert(alignof(AttendanceUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(AttendanceUI, progress) == 0x30, "AttendanceUI::progress @ +0x30 (0x14005dd40)");
+RT_PIN_SIZE(sizeof(AttendanceUI), 0x38, "AttendanceUI is 0x38 (create 0x1400104b0 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(AttendanceUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(AttendanceUI, progress) == 0x30, "AttendanceUI::progress @ +0x30 (0x14005dd40)");

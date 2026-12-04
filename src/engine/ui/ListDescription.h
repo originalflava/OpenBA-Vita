@@ -107,15 +107,14 @@ public:
     uint32_t _selectColor;        // +0x8c  ctor 0xffffffff -> ListElement::_selectColor (+0xd4)
 };
 
-static_assert(sizeof(ListDescription) == 0x90,
-              "UI::ListDescription is 0x90 bytes (MOV EDX,0x90 in its slot-0 "
+RT_PIN_SIZE(sizeof(ListDescription), 0x90, "UI::ListDescription is 0x90 bytes (MOV EDX,0x90 in its slot-0 "
               "vector deleting destructor 0x180044ed0)");
-static_assert(alignof(ListDescription) == 8, "UI::ListDescription aligns to 8");
-static_assert(offsetof(ListDescription, _partDescs) == sizeof(ElementDescription), "");
-static_assert(offsetof(ListDescription, _partDescs)   == 0x68, "");
-static_assert(offsetof(ListDescription, _spriteSheet) == 0x78, "");
-static_assert(offsetof(ListDescription, _spriteName)  == 0x80, "");
-static_assert(offsetof(ListDescription, _hoverColor)  == 0x88, "");
-static_assert(offsetof(ListDescription, _selectColor) == 0x8c, "");
+RT_PIN_LAYOUT(alignof(ListDescription) == 8, "UI::ListDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(ListDescription, _partDescs) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(ListDescription, _partDescs)   == 0x68, "");
+RT_PIN_LAYOUT(offsetof(ListDescription, _spriteSheet) == 0x78, "");
+RT_PIN_LAYOUT(offsetof(ListDescription, _spriteName)  == 0x80, "");
+RT_PIN_LAYOUT(offsetof(ListDescription, _hoverColor)  == 0x88, "");
+RT_PIN_LAYOUT(offsetof(ListDescription, _selectColor) == 0x8c, "");
 
 }  // namespace UI

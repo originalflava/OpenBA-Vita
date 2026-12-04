@@ -38,6 +38,13 @@ constexpr uint32_t kWorkerStack = 0x40000;
 
 thread_local bool tl_inParallel = false;   // inside a job (worker) or inside a call (caller)
 
+#if defined(__arm__) && defined(__ARM_FP)
+// 32-bit ARM (VFPv3, the PS Vita's Cortex-A9): FPSCR's control bits -- the trap enables (8-12, 15),
+// the rounding mode (22-23), flush-to-zero (24), default NaN (25) and half-precision format (26).
+// The worker keeps its own condition and cumulative-exception flags.
+constexpr uint32_t kFpscrControl = 0x07C09F00u;
+#endif
+
 inline uint32_t ReadFpState() {
 #ifdef PARALLEL_HAVE_MXCSR
     return _mm_getcsr();
@@ -45,6 +52,10 @@ inline uint32_t ReadFpState() {
     uint64_t fpcr;
     __asm__ volatile("mrs %0, fpcr" : "=r"(fpcr));
     return static_cast<uint32_t>(fpcr);
+#elif defined(__arm__) && defined(__ARM_FP)
+    uint32_t fpscr;
+    __asm__ volatile("vmrs %0, fpscr" : "=r"(fpscr));
+    return fpscr & kFpscrControl;
 #else
     return 0;
 #endif
@@ -56,6 +67,11 @@ inline void WriteFpState(uint32_t csr) {
 #elif defined(__aarch64__)
     const uint64_t fpcr = csr;
     __asm__ volatile("msr fpcr, %0" : : "r"(fpcr));
+#elif defined(__arm__) && defined(__ARM_FP)
+    uint32_t fpscr;
+    __asm__ volatile("vmrs %0, fpscr" : "=r"(fpscr));
+    fpscr = (fpscr & ~kFpscrControl) | (csr & kFpscrControl);
+    __asm__ volatile("vmsr fpscr, %0" : : "r"(fpscr));
 #else
     (void)csr;
 #endif

@@ -74,14 +74,14 @@ struct Binding {
     uint8_t     inputId[2];   // +0x12 — deviceInput[slot]
     uint8_t     _pad14[4];    // +0x14..+0x17 — never written by RegisterInput; garbage
 };
-static_assert(sizeof(Binding) == 0x18, "Binding must be 0x18 (Collection::Set element)");
-static_assert(offsetof(Binding, id) == 0x0, "Binding::id");
-static_assert(offsetof(Binding, exclusive) == 0x1, "Binding::exclusive");
-static_assert(offsetof(Binding, _pad02) == 0x2, "Binding::_pad02");
-static_assert(offsetof(Binding, _pad14) == 0x14, "Binding::_pad14");
-static_assert(offsetof(Binding, description) == 0x08, "Binding.description @ +0x08");
-static_assert(offsetof(Binding, device)      == 0x10, "Binding.device @ +0x10");
-static_assert(offsetof(Binding, inputId)     == 0x12, "Binding.inputId @ +0x12");
+RT_PIN_SIZE(sizeof(Binding), 0x18, "Binding must be 0x18 (Collection::Set element)");
+RT_PIN_LAYOUT(offsetof(Binding, id) == 0x0, "Binding::id");
+RT_PIN_LAYOUT(offsetof(Binding, exclusive) == 0x1, "Binding::exclusive");
+RT_PIN_LAYOUT(offsetof(Binding, _pad02) == 0x2, "Binding::_pad02");
+RT_PIN_LAYOUT(offsetof(Binding, _pad14) == 0x14, "Binding::_pad14");
+RT_PIN_LAYOUT(offsetof(Binding, description) == 0x08, "Binding.description @ +0x08");
+RT_PIN_LAYOUT(offsetof(Binding, device)      == 0x10, "Binding.device @ +0x10");
+RT_PIN_LAYOUT(offsetof(Binding, inputId)     == 0x12, "Binding.inputId @ +0x12");
 static_assert(std::is_trivial<Binding>::value, "Binding has no ctor (see above)");
 
 // `Collection::Set<Binding>::Node` — align8(0x18)+0x00 == +0x18, matching
@@ -97,14 +97,14 @@ struct BindingNode {
     int16_t      height;    // +0x32
     uint32_t     _padTail;  // +0x34
 };
-static_assert(sizeof(BindingNode) == 0x38, "BindingNode must be 0x38 (0x180023060 allocates 0x38)");
-static_assert(offsetof(BindingNode, element) == 0x0, "BindingNode::element");
-static_assert(offsetof(BindingNode, _padTail) == 0x34, "BindingNode::_padTail");
-static_assert(offsetof(BindingNode, parent)  == 0x18, "BindingNode.parent @ +0x18");
-static_assert(offsetof(BindingNode, left)    == 0x20, "BindingNode.left @ +0x20");
-static_assert(offsetof(BindingNode, right)   == 0x28, "BindingNode.right @ +0x28");
-static_assert(offsetof(BindingNode, balance) == 0x30, "BindingNode.balance @ +0x30");
-static_assert(offsetof(BindingNode, height)  == 0x32, "BindingNode.height @ +0x32");
+RT_PIN_SIZE(sizeof(BindingNode), 0x38, "BindingNode must be 0x38 (0x180023060 allocates 0x38)");
+RT_PIN_LAYOUT(offsetof(BindingNode, element) == 0x0, "BindingNode::element");
+RT_PIN_LAYOUT(offsetof(BindingNode, _padTail) == 0x34, "BindingNode::_padTail");
+RT_PIN_LAYOUT(offsetof(BindingNode, parent)  == 0x18, "BindingNode.parent @ +0x18");
+RT_PIN_LAYOUT(offsetof(BindingNode, left)    == 0x20, "BindingNode.left @ +0x20");
+RT_PIN_LAYOUT(offsetof(BindingNode, right)   == 0x28, "BindingNode.right @ +0x28");
+RT_PIN_LAYOUT(offsetof(BindingNode, balance) == 0x30, "BindingNode.balance @ +0x30");
+RT_PIN_LAYOUT(offsetof(BindingNode, height)  == 0x32, "BindingNode.height @ +0x32");
 static_assert(std::is_trivial<BindingNode>::value, "BindingNode has no ctor (see above)");
 
 // ============================================================================
@@ -175,15 +175,14 @@ public:
     int32_t      _pad14;          // +0x14 — never read by any ported fn
 };
 static_assert(!std::is_polymorphic<KeyMap>::value, "Input::KeyMap has no vtable");
-static_assert(offsetof(KeyMap, _suspendCount) == 0x00, "KeyMap._suspendCount @ +0x00");
-static_assert(offsetof(KeyMap, _root)         == 0x08, "KeyMap._root @ +0x08");
-static_assert(offsetof(KeyMap, _count)        == 0x10, "KeyMap._count @ +0x10");
-static_assert(alignof(KeyMap) == 8, "qword-aligned (the root pointer)");
+RT_PIN_LAYOUT(offsetof(KeyMap, _suspendCount) == 0x00, "KeyMap._suspendCount @ +0x00");
+RT_PIN_LAYOUT(offsetof(KeyMap, _root)         == 0x08, "KeyMap._root @ +0x08");
+RT_PIN_LAYOUT(offsetof(KeyMap, _count)        == 0x10, "KeyMap._count @ +0x10");
+RT_PIN_LAYOUT(alignof(KeyMap) == 8, "qword-aligned (the root pointer)");
 // B37_RULES sec. 2.3: `MemAlloc(0x18, 4)` in Configuration::Startup 0x1800e0d76.
-static_assert(sizeof(KeyMap) == 0x18,
-              "Input::KeyMap is 0x18 bytes -- Configuration::Startup 0x1800e0d76 allocates 0x18");
-static_assert(offsetof(KeyMap, _pad04) == 0x4, "KeyMap::_pad04");
-static_assert(offsetof(KeyMap, _pad14) == 0x14, "KeyMap::_pad14");
+RT_PIN_SIZE(sizeof(KeyMap), 0x18, "Input::KeyMap is 0x18 bytes -- Configuration::Startup 0x1800e0d76 allocates 0x18");
+RT_PIN_LAYOUT(offsetof(KeyMap, _pad04) == 0x4, "KeyMap::_pad04");
+RT_PIN_LAYOUT(offsetof(KeyMap, _pad14) == 0x14, "KeyMap::_pad14");
 
 // ============================================================================
 // Input::Configuration — 3 bools behind an owned KeyMap pointer. 0x10 bytes,
@@ -234,15 +233,14 @@ public:
     uint8_t  _pad0b[5];        // +0x0B..+0x0F — the ctor's last store is byte +0x0a
 };
 static_assert(!std::is_polymorphic<Configuration>::value, "Input::Configuration has no vtable");
-static_assert(offsetof(Configuration, _keyMap)        == 0x00, "Configuration._keyMap @ +0x00");
-static_assert(offsetof(Configuration, _mouseClipping) == 0x08, "Configuration._mouseClipping @ +0x08");
-static_assert(offsetof(Configuration, _legacy)        == 0x09, "Configuration._legacy @ +0x09");
-static_assert(offsetof(Configuration, _mouseDisplay)  == 0x0A, "Configuration._mouseDisplay @ +0x0A");
-static_assert(alignof(Configuration) == 8, "qword-aligned (the KeyMap pointer)");
+RT_PIN_LAYOUT(offsetof(Configuration, _keyMap)        == 0x00, "Configuration._keyMap @ +0x00");
+RT_PIN_LAYOUT(offsetof(Configuration, _mouseClipping) == 0x08, "Configuration._mouseClipping @ +0x08");
+RT_PIN_LAYOUT(offsetof(Configuration, _legacy)        == 0x09, "Configuration._legacy @ +0x09");
+RT_PIN_LAYOUT(offsetof(Configuration, _mouseDisplay)  == 0x0A, "Configuration._mouseDisplay @ +0x0A");
+RT_PIN_LAYOUT(alignof(Configuration) == 8, "qword-aligned (the KeyMap pointer)");
 // B37_RULES sec. 2.3: `MemAlloc(0x10)` at Engine::Startup 0x1800dbd51.
-static_assert(sizeof(Configuration) == 0x10,
-              "Input::Configuration is 0x10 bytes -- Engine::Startup 0x1800dbd51 allocates 0x10");
-static_assert(offsetof(Configuration, _pad0b) == 0xB, "Configuration::_pad0b");
+RT_PIN_SIZE(sizeof(Configuration), 0x10, "Input::Configuration is 0x10 bytes -- Engine::Startup 0x1800dbd51 allocates 0x10");
+RT_PIN_LAYOUT(offsetof(Configuration, _pad0b) == 0xB, "Configuration::_pad0b");
 
 
 // The erased Set<E24> core's two views of a KeyMap's tree (input.cpp): the
@@ -290,18 +288,18 @@ constexpr int kLastCursorYOffset   = 0x11FC;
 // allocation, so it now IS sizeof(Input::Device).
 constexpr int kDeviceMappedSize    = 0x1200;
 
-static_assert(kJoystickStride == (int)sizeof(State) * kJoystickInputCount, "joystick stride");
-static_assert(kKeyboardOffset      == (int)offsetof(::Input::Device, _keyboard),       "alias");
-static_assert(kMouseOffset         == (int)offsetof(::Input::Device, _mouse),          "alias");
-static_assert(kMouseClippingOffset == (int)offsetof(::Input::Device, _mouseClipping),  "alias");
-static_assert(kDirectInputOffset   == (int)offsetof(::Input::Device, _directInput),    "alias");
-static_assert(kKeyboardComOffset   == (int)offsetof(::Input::Device, _keyboardDevice), "alias");
-static_assert(kMouseComOffset      == (int)offsetof(::Input::Device, _mouseDevice),    "alias");
-static_assert(kHasFocusOffset      == (int)offsetof(::Input::Device, _hasFocus),       "alias");
-static_assert(kWheelAccumOffset    == (int)offsetof(::Input::Device, _wheelAccum),     "alias");
-static_assert(kLastCursorXOffset   == (int)offsetof(::Input::Device, _lastCursorX),    "alias");
-static_assert(kLastCursorYOffset   == (int)offsetof(::Input::Device, _lastCursorY),    "alias");
-static_assert(kDeviceMappedSize    == (int)sizeof(::Input::Device),                    "alias");
+RT_PIN_LAYOUT(kJoystickStride == (int)sizeof(State) * kJoystickInputCount, "joystick stride");
+RT_PIN_LAYOUT(kKeyboardOffset      == (int)offsetof(::Input::Device, _keyboard),       "alias");
+RT_PIN_LAYOUT(kMouseOffset         == (int)offsetof(::Input::Device, _mouse),          "alias");
+RT_PIN_LAYOUT(kMouseClippingOffset == (int)offsetof(::Input::Device, _mouseClipping),  "alias");
+RT_PIN_LAYOUT(kDirectInputOffset   == (int)offsetof(::Input::Device, _directInput),    "alias");
+RT_PIN_LAYOUT(kKeyboardComOffset   == (int)offsetof(::Input::Device, _keyboardDevice), "alias");
+RT_PIN_LAYOUT(kMouseComOffset      == (int)offsetof(::Input::Device, _mouseDevice),    "alias");
+RT_PIN_LAYOUT(kHasFocusOffset      == (int)offsetof(::Input::Device, _hasFocus),       "alias");
+RT_PIN_LAYOUT(kWheelAccumOffset    == (int)offsetof(::Input::Device, _wheelAccum),     "alias");
+RT_PIN_LAYOUT(kLastCursorXOffset   == (int)offsetof(::Input::Device, _lastCursorX),    "alias");
+RT_PIN_LAYOUT(kLastCursorYOffset   == (int)offsetof(::Input::Device, _lastCursorY),    "alias");
+RT_PIN_LAYOUT(kDeviceMappedSize    == (int)sizeof(::Input::Device),                    "alias");
 
 }  // namespace RtInput
 

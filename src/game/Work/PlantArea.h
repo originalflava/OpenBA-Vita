@@ -68,11 +68,11 @@ public:
                                       //        the crop the field plants
 };
 
-static_assert(sizeof(PlantArea) == 0x70, "PlantArea is 0x70 (retail create MemAlloc)");
-static_assert(alignof(PlantArea) == 8, "PlantArea is 8-aligned");
-static_assert(offsetof(PlantArea, _cells) == 0x48, "PlantArea +0x48");
-static_assert(offsetof(PlantArea, _cells) + offsetof(PlantArea::CellSet, _count) == 0x50, "PlantArea +0x50");
-static_assert(offsetof(PlantArea, _unplantedCells) == 0x58, "PlantArea +0x58");
-static_assert(offsetof(PlantArea, _unplantedCells) + offsetof(PlantArea::SlotFlags, _size) == 0x60, "PlantArea +0x60");
-static_assert(offsetof(PlantArea, _unplantedCells) + offsetof(PlantArea::SlotFlags, _capacity) == 0x64, "PlantArea +0x64");
-static_assert(offsetof(PlantArea, _crop) == 0x68, "PlantArea +0x68");
+RT_PIN_SIZE(sizeof(PlantArea), 0x70, "PlantArea is 0x70 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(PlantArea) == 8, "PlantArea is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PlantArea, _cells) == 0x48, "PlantArea +0x48");
+RT_PIN_LAYOUT(offsetof(PlantArea, _cells) + offsetof(PlantArea::CellSet, _count) == 0x50, "PlantArea +0x50");
+RT_PIN_LAYOUT(offsetof(PlantArea, _unplantedCells) == 0x58, "PlantArea +0x58");
+RT_PIN_LAYOUT(offsetof(PlantArea, _unplantedCells) + offsetof(PlantArea::SlotFlags, _size) == 0x60, "PlantArea +0x60");
+RT_PIN_LAYOUT(offsetof(PlantArea, _unplantedCells) + offsetof(PlantArea::SlotFlags, _capacity) == 0x64, "PlantArea +0x64");
+RT_PIN_LAYOUT(offsetof(PlantArea, _crop) == 0x68, "PlantArea +0x68");

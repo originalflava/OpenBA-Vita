@@ -121,10 +121,10 @@ namespace {
 // buffers `next` / `prev`, so Buffers.h's `listNext` is ListLink's `prev`.
 // The list is circular, so both directions terminate; the OFFSET is retail's.
 // ---------------------------------------------------------------------------
-static_assert(offsetof(Video::ImageBuffer, _prevSurface) == 0x58, "ImageBuffer walker link");
-static_assert(offsetof(Video::IndexBuffer, listNext) == 0x18, "IndexBuffer walker link");
-static_assert(offsetof(Video::VertexBuffer, listNext) == 0x18, "VertexBuffer walker link");
-static_assert(offsetof(Video::RenderBuffer, prev) == 0x20, "RenderBuffer walker link");
+RT_PIN_LAYOUT(offsetof(Video::ImageBuffer, _prevSurface) == 0x58, "ImageBuffer walker link");
+RT_PIN_LAYOUT(offsetof(Video::IndexBuffer, listNext) == 0x18, "IndexBuffer walker link");
+RT_PIN_LAYOUT(offsetof(Video::VertexBuffer, listNext) == 0x18, "VertexBuffer walker link");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, prev) == 0x20, "RenderBuffer walker link");
 
 // The one shape all four ReleaseDynamic walkers share for a single element:
 // destroy the companion through its deleting destructor (vtable slot 0, flag 1)

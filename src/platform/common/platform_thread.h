@@ -20,7 +20,7 @@ namespace Platform {
 
 struct ThreadObject;                    // never defined on Windows: the pointer is the HANDLE
 using ThreadHandle = ThreadObject*;
-static_assert(sizeof(ThreadHandle) == 8, "a ThreadHandle fills a retail 8-byte HANDLE slot");
+RT_PIN_SIZE(sizeof(ThreadHandle), 8, "a ThreadHandle fills a retail 8-byte HANDLE slot");
 
 // The entry signature _beginthreadex takes (`__stdcall` is a no-op on x64).
 using ThreadEntry = unsigned int (*)(void*);

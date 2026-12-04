@@ -65,11 +65,11 @@ public:
     float    growthScale;  // +0x4C the harvest threshold (Startup; retail ctor 1.0f)
 };
 
-static_assert(sizeof(GrowthComponent) == 0x50, "GrowthComponent is 0x50 (create 0x140034b10)");
-static_assert(alignof(GrowthComponent) == 8, "GrowthComponent alignment");
-static_assert(offsetof(GrowthComponent, resource)    == 0x28, "");
-static_assert(offsetof(GrowthComponent, model)       == 0x30, "");
-static_assert(offsetof(GrowthComponent, config)      == 0x38, "");
-static_assert(offsetof(GrowthComponent, spawnTimer)  == 0x40, "");
-static_assert(offsetof(GrowthComponent, displayScale) == 0x48, "");
-static_assert(offsetof(GrowthComponent, growthScale) == 0x4C, "");
+RT_PIN_SIZE(sizeof(GrowthComponent), 0x50, "GrowthComponent is 0x50 (create 0x140034b10)");
+RT_PIN_LAYOUT(alignof(GrowthComponent) == 8, "GrowthComponent alignment");
+RT_PIN_LAYOUT(offsetof(GrowthComponent, resource)    == 0x28, "");
+RT_PIN_LAYOUT(offsetof(GrowthComponent, model)       == 0x30, "");
+RT_PIN_LAYOUT(offsetof(GrowthComponent, config)      == 0x38, "");
+RT_PIN_LAYOUT(offsetof(GrowthComponent, spawnTimer)  == 0x40, "");
+RT_PIN_LAYOUT(offsetof(GrowthComponent, displayScale) == 0x48, "");
+RT_PIN_LAYOUT(offsetof(GrowthComponent, growthScale) == 0x4C, "");

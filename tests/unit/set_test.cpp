@@ -163,21 +163,21 @@ UNIT_TEST(set_layout_is_unchanged) {
     using S16 = TestSet<Pair16>;
     using S24 = TestSet<E24>;
 
-    static_assert(sizeof(S8) == 0x10, "Set is {root, count} + 4 bytes of slack");
-    static_assert(offsetof(S8, _root)  == 0x00, "Set::_root @ +0x00");
-    static_assert(offsetof(S8, _count) == 0x08, "Set::_count @ +0x08");
+    RT_PIN_SIZE(sizeof(S8), 0x10, "Set is {root, count} + 4 bytes of slack");
+    RT_PIN_LAYOUT(offsetof(S8, _root)  == 0x00, "Set::_root @ +0x00");
+    RT_PIN_LAYOUT(offsetof(S8, _count) == 0x08, "Set::_count @ +0x08");
 
-    static_assert(sizeof(S8::Node)  == 0x28, "Set::Node(T=8) is 0x28");
-    static_assert(sizeof(S16::Node) == 0x30, "Set::Node(T=0x10) is 0x30");
-    static_assert(sizeof(S24::Node) == 0x38, "Set::Node(T=0x18) is 0x38");
+    RT_PIN_SIZE(sizeof(S8::Node), 0x28, "Set::Node(T=8) is 0x28");
+    RT_PIN_SIZE(sizeof(S16::Node), 0x30, "Set::Node(T=0x10) is 0x30");
+    RT_PIN_SIZE(sizeof(S24::Node), 0x38, "Set::Node(T=0x18) is 0x38");
 
-    static_assert(offsetof(S8::Node,  parent) == 0x08, "T=8 parent @ +0x08");
-    static_assert(offsetof(S16::Node, parent) == 0x10, "T=0x10 parent @ +0x10");
-    static_assert(offsetof(S24::Node, parent) == 0x18, "T=0x18 parent @ +0x18");
-    static_assert(offsetof(S16::Node, left)    == 0x18, "T=0x10 left @ +0x18");
-    static_assert(offsetof(S16::Node, right)   == 0x20, "T=0x10 right @ +0x20");
-    static_assert(offsetof(S16::Node, balance) == 0x28, "T=0x10 balance @ +0x28");
-    static_assert(offsetof(S16::Node, height)  == 0x2a, "T=0x10 height @ +0x2a");
+    RT_PIN_LAYOUT(offsetof(S8::Node,  parent) == 0x08, "T=8 parent @ +0x08");
+    RT_PIN_LAYOUT(offsetof(S16::Node, parent) == 0x10, "T=0x10 parent @ +0x10");
+    RT_PIN_LAYOUT(offsetof(S24::Node, parent) == 0x18, "T=0x18 parent @ +0x18");
+    RT_PIN_LAYOUT(offsetof(S16::Node, left)    == 0x18, "T=0x10 left @ +0x18");
+    RT_PIN_LAYOUT(offsetof(S16::Node, right)   == 0x20, "T=0x10 right @ +0x20");
+    RT_PIN_LAYOUT(offsetof(S16::Node, balance) == 0x28, "T=0x10 balance @ +0x28");
+    RT_PIN_LAYOUT(offsetof(S16::Node, height)  == 0x2a, "T=0x10 height @ +0x2a");
 
     CHECK(sizeof(typename S8::Iterator) == 8);   // one node pointer, nothing else
 }

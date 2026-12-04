@@ -19,9 +19,9 @@ struct RatingGroup {
     Collection::Array<UI::Element*> whole;   // +0x00
     Collection::Array<UI::Element*> half;    // +0x10
 };
-static_assert(sizeof(RatingGroup) == 0x20, "rating group 0x20 (0x1400811c0)");
-static_assert(offsetof(RatingGroup, whole) == 0x0, "RatingGroup::whole");
-static_assert(offsetof(RatingGroup, half) == 0x10, "RatingGroup::half @ +0x10 (0x1400811cc)");
+RT_PIN_SIZE(sizeof(RatingGroup), 0x20, "rating group 0x20 (0x1400811c0)");
+RT_PIN_LAYOUT(offsetof(RatingGroup, whole) == 0x0, "RatingGroup::whole");
+RT_PIN_LAYOUT(offsetof(RatingGroup, half) == 0x10, "RatingGroup::half @ +0x10 (0x1400811cc)");
 
 void TownHall_GroupRatingInit(RatingGroup* group, UI::Element* const* groupElem);  // 0x14006abf0
 void TownHall_GroupRatingUpdate(RatingGroup* group, float value, float maxValue);  // 0x14006aed0

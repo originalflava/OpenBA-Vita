@@ -63,6 +63,6 @@ public:
 };
 
 
-static_assert(sizeof(RemovalTool) == 0x40, "RemovalTool is 0x40 (create 0x14002e7a0 MemAlloc(0x40))");
-static_assert(alignof(RemovalTool) == 8, "RemovalTool is 8-aligned");
-static_assert(offsetof(RemovalTool, removalDesc) == 0x38, "RemovalTool +0x38 (ctor 0x140104d18)");
+RT_PIN_SIZE(sizeof(RemovalTool), 0x40, "RemovalTool is 0x40 (create 0x14002e7a0 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(RemovalTool) == 8, "RemovalTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(RemovalTool, removalDesc) == 0x38, "RemovalTool +0x38 (ctor 0x140104d18)");

@@ -108,17 +108,17 @@ struct AnimationLayer {
 
     uint8_t _pad31[7];   // +0x31  no reader in Update
 };
-static_assert(sizeof(AnimationLayer) == 0x38, "Graphics AnimationLayer stride is 0x38");
-static_assert(offsetof(AnimationLayer, group) == 0x0, "AnimationLayer::group");
-static_assert(offsetof(AnimationLayer, _pad14) == 0x14, "AnimationLayer::_pad14");
-static_assert(offsetof(AnimationLayer, _pad31) == 0x31, "AnimationLayer::_pad31");
-static_assert(offsetof(AnimationLayer, clipIndex)     == 0x08, "AnimationLayer::clipIndex @ +0x08");
-static_assert(offsetof(AnimationLayer, handle)        == 0x0c, "AnimationLayer::handle @ +0x0c");
-static_assert(offsetof(AnimationLayer, speed)         == 0x10, "AnimationLayer::speed @ +0x10");
-static_assert(offsetof(AnimationLayer, time)          == 0x18, "AnimationLayer::time @ +0x18");
-static_assert(offsetof(AnimationLayer, fadeLength)    == 0x20, "AnimationLayer::fadeLength @ +0x20");
-static_assert(offsetof(AnimationLayer, fadeRemaining) == 0x28, "AnimationLayer::fadeRemaining @ +0x28");
-static_assert(offsetof(AnimationLayer, restarted)     == 0x30, "AnimationLayer::restarted @ +0x30");
+RT_PIN_SIZE(sizeof(AnimationLayer), 0x38, "Graphics AnimationLayer stride is 0x38");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, group) == 0x0, "AnimationLayer::group");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, _pad14) == 0x14, "AnimationLayer::_pad14");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, _pad31) == 0x31, "AnimationLayer::_pad31");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, clipIndex)     == 0x08, "AnimationLayer::clipIndex @ +0x08");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, handle)        == 0x0c, "AnimationLayer::handle @ +0x0c");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, speed)         == 0x10, "AnimationLayer::speed @ +0x10");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, time)          == 0x18, "AnimationLayer::time @ +0x18");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, fadeLength)    == 0x20, "AnimationLayer::fadeLength @ +0x20");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, fadeRemaining) == 0x28, "AnimationLayer::fadeRemaining @ +0x28");
+RT_PIN_LAYOUT(offsetof(AnimationLayer, restarted)     == 0x30, "AnimationLayer::restarted @ +0x30");
 
 // ============================================================================
 // One animation clip, stride 0x70 (`IMUL RBP,RBP,0x70` at 0x1800fdcf4).
@@ -168,25 +168,24 @@ struct AnimationClipPrefix {
     //        `layer.time` with a SIGNED 64-bit CMP at 0x1800fdd8a).
     int64_t  duration;
 };
-static_assert(offsetof(AnimationClipPrefix, eventCount) == 0x08, "clip::eventCount @ +0x08");
-static_assert(offsetof(AnimationClipPrefix, frameFirst) == 0x30, "clip::frameFirst @ +0x30");
-static_assert(offsetof(AnimationClipPrefix, frameLast)  == 0x34, "clip::frameLast @ +0x34");
-static_assert(offsetof(AnimationClipPrefix, looping)    == 0x3c, "clip::looping @ +0x3c");
-static_assert(offsetof(AnimationClipPrefix, loopFrame)  == 0x40, "clip::loopFrame @ +0x40");
-static_assert(offsetof(AnimationClipPrefix, loopScale)  == 0x48, "clip::loopScale @ +0x48");
-static_assert(offsetof(AnimationClipPrefix, frameCount) == 0x50, "clip::frameCount @ +0x50");
-static_assert(offsetof(AnimationClipPrefix, duration)   == 0x58, "clip::duration @ +0x58");
-static_assert(sizeof(AnimationClipPrefix) == 0x60,
-              "the PREFIX of an animation clip Update reads ends at +0x60; the "
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, eventCount) == 0x08, "clip::eventCount @ +0x08");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, frameFirst) == 0x30, "clip::frameFirst @ +0x30");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, frameLast)  == 0x34, "clip::frameLast @ +0x34");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, looping)    == 0x3c, "clip::looping @ +0x3c");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, loopFrame)  == 0x40, "clip::loopFrame @ +0x40");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, loopScale)  == 0x48, "clip::loopScale @ +0x48");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, frameCount) == 0x50, "clip::frameCount @ +0x50");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, duration)   == 0x58, "clip::duration @ +0x58");
+RT_PIN_SIZE(sizeof(AnimationClipPrefix), 0x60, "the PREFIX of an animation clip Update reads ends at +0x60; the "
               "record itself is 0x70 and this struct deliberately covers only "
               "the part that has a named reader");
-static_assert(offsetof(AnimationClipPrefix, events) == 0x0, "AnimationClipPrefix::events");
-static_assert(offsetof(AnimationClipPrefix, eventCapacityAndNames) == 0xC, "AnimationClipPrefix::eventCapacityAndNames");
-static_assert(offsetof(AnimationClipPrefix, rate) == 0x38, "AnimationClipPrefix::rate");
-static_assert(offsetof(AnimationClipPrefix, _pad3d) == 0x3D, "AnimationClipPrefix::_pad3d");
-static_assert(offsetof(AnimationClipPrefix, frameRate) == 0x44, "AnimationClipPrefix::frameRate");
-static_assert(offsetof(AnimationClipPrefix, boneCount) == 0x4C, "AnimationClipPrefix::boneCount");
-static_assert(offsetof(AnimationClipPrefix, _pad54) == 0x54, "AnimationClipPrefix::_pad54");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, events) == 0x0, "AnimationClipPrefix::events");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, eventCapacityAndNames) == 0xC, "AnimationClipPrefix::eventCapacityAndNames");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, rate) == 0x38, "AnimationClipPrefix::rate");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, _pad3d) == 0x3D, "AnimationClipPrefix::_pad3d");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, frameRate) == 0x44, "AnimationClipPrefix::frameRate");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, boneCount) == 0x4C, "AnimationClipPrefix::boneCount");
+RT_PIN_LAYOUT(offsetof(AnimationClipPrefix, _pad54) == 0x54, "AnimationClipPrefix::_pad54");
 
 // ============================================================================
 // Graphics::AnimationState — 0x48 bytes.
@@ -427,18 +426,16 @@ public:
                                          Collection::ExplicitSpec<&rtcoll::gfxanim::kSpec_AnimLayer>>;
     LayerArray _layers;                  // +0x08  stride 0x38
 };
-static_assert(sizeof(AnimationState) == 0x18,
-              "Graphics::AnimationState is 0x18 bytes -- its ctor 0x1800fdaf0 "
+RT_PIN_SIZE(sizeof(AnimationState), 0x18, "Graphics::AnimationState is 0x18 bytes -- its ctor 0x1800fdaf0 "
               "writes +0x00 / +0x08 / +0x10 and its dtor 0x1800fe380 frees +0x08");
-static_assert(offsetof(AnimationState, _pad01) == 0x1, "AnimationState::_pad01");
-static_assert(alignof(AnimationState) == 8, "Graphics::AnimationState aligns to 8");
-static_assert(sizeof(AnimationState::Layer) == 0x38,
-              "Graphics::AnimationState::Layer stride is 0x38");
-static_assert(offsetof(AnimationState::Layer, _group) == 0x0, "Layer::_group");
-static_assert(offsetof(AnimationState::Layer, _pad14) == 0x14, "Layer::_pad14");
-static_assert(offsetof(AnimationState::Layer, _pad31) == 0x31, "Layer::_pad31");
-static_assert(offsetof(AnimationState, _instanced)  == 0x00, "AnimationState::_instanced @ +0x00");
-static_assert(offsetof(AnimationState, _layers)     == 0x08, "AnimationState::_layers @ +0x08");
+RT_PIN_LAYOUT(offsetof(AnimationState, _pad01) == 0x1, "AnimationState::_pad01");
+RT_PIN_LAYOUT(alignof(AnimationState) == 8, "Graphics::AnimationState aligns to 8");
+RT_PIN_SIZE(sizeof(AnimationState::Layer), 0x38, "Graphics::AnimationState::Layer stride is 0x38");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _group) == 0x0, "Layer::_group");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _pad14) == 0x14, "Layer::_pad14");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _pad31) == 0x31, "Layer::_pad31");
+RT_PIN_LAYOUT(offsetof(AnimationState, _instanced)  == 0x00, "AnimationState::_instanced @ +0x00");
+RT_PIN_LAYOUT(offsetof(AnimationState, _layers)     == 0x08, "AnimationState::_layers @ +0x08");
 
 // B.4 Z MIRROR2 GFX: `Array<InterpolatedState<Math::Transform>>` on retail's
 // row (kSpec_InterpTransform: stride 0x38, alignment 4, no destroy step) --
@@ -481,24 +478,23 @@ struct InstancedAnimationState {
     Collection::Array<Math::Transform> _pose;   // +0x28  stride 0x1c
     InterpTransformArray _nodes;         // +0x38  stride 0x38
 };
-static_assert(sizeof(InstancedAnimationState) == 0x48,
-              "the AnimationManager's per-frame record is 0x48 bytes -- the stride "
+RT_PIN_SIZE(sizeof(InstancedAnimationState), 0x48, "the AnimationManager's per-frame record is 0x48 bytes -- the stride "
               "AnimationManager::Update walks and the record kD_InnerArr3_48 destroys");
-static_assert(offsetof(InstancedAnimationState, _pad24) == 0x24, "InstancedAnimationState::_pad24");
-static_assert(alignof(InstancedAnimationState) == 8, "aligns to 8");
-static_assert(offsetof(InstancedAnimationState, _state)      == 0x00, "_state @ +0x00");
-static_assert(offsetof(InstancedAnimationState, _rootOffset) == 0x18, "_rootOffset @ +0x18");
-static_assert(offsetof(InstancedAnimationState, _pose)       == 0x28, "_pose @ +0x28");
-static_assert(offsetof(InstancedAnimationState, _nodes)      == 0x38, "_nodes @ +0x38");
-static_assert(offsetof(AnimationState::Layer, _clipIndex)     == 0x08, "Layer::_clipIndex @ +0x08");
-static_assert(offsetof(AnimationState::Layer, _handle)        == 0x0c, "Layer::_handle @ +0x0c");
-static_assert(offsetof(AnimationState::Layer, _speed)         == 0x10, "Layer::_speed @ +0x10");
-static_assert(offsetof(AnimationState::Layer, _time)          == 0x18, "Layer::_time @ +0x18");
-static_assert(offsetof(AnimationState::Layer, _fadeLength)    == 0x20, "Layer::_fadeLength @ +0x20");
-static_assert(offsetof(AnimationState::Layer, _fadeRemaining) == 0x28, "Layer::_fadeRemaining @ +0x28");
-static_assert(offsetof(AnimationState::Layer, _restarted)     == 0x30, "Layer::_restarted @ +0x30");
+RT_PIN_LAYOUT(offsetof(InstancedAnimationState, _pad24) == 0x24, "InstancedAnimationState::_pad24");
+RT_PIN_LAYOUT(alignof(InstancedAnimationState) == 8, "aligns to 8");
+RT_PIN_LAYOUT(offsetof(InstancedAnimationState, _state)      == 0x00, "_state @ +0x00");
+RT_PIN_LAYOUT(offsetof(InstancedAnimationState, _rootOffset) == 0x18, "_rootOffset @ +0x18");
+RT_PIN_LAYOUT(offsetof(InstancedAnimationState, _pose)       == 0x28, "_pose @ +0x28");
+RT_PIN_LAYOUT(offsetof(InstancedAnimationState, _nodes)      == 0x38, "_nodes @ +0x38");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _clipIndex)     == 0x08, "Layer::_clipIndex @ +0x08");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _handle)        == 0x0c, "Layer::_handle @ +0x0c");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _speed)         == 0x10, "Layer::_speed @ +0x10");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _time)          == 0x18, "Layer::_time @ +0x18");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _fadeLength)    == 0x20, "Layer::_fadeLength @ +0x20");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _fadeRemaining) == 0x28, "Layer::_fadeRemaining @ +0x28");
+RT_PIN_LAYOUT(offsetof(AnimationState::Layer, _restarted)     == 0x30, "Layer::_restarted @ +0x30");
 // The record and the PODs describe the same bytes.
-static_assert(sizeof(AnimationState::Layer) == sizeof(RtGraphics::AnimationLayer), "alias Layer");
+RT_PIN_LAYOUT(sizeof(AnimationState::Layer) == sizeof(RtGraphics::AnimationLayer), "alias Layer");
 static_assert(!std::is_polymorphic<AnimationState>::value,
               "Graphics::AnimationState must never acquire a vtable: retail exports "
               "no ??_7AnimationState@Graphics@@6B@ and its ctor/dtor are QEAA");

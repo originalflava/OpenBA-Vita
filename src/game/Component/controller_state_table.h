@@ -108,20 +108,20 @@ struct StateEntry {        // 0xf8 bytes
 #pragma pack(pop)
 // The layout does not depend on Owner (every handler is one pointer); asserted on
 // the base class.
-static_assert(sizeof(TransEntry<::Component>) == 0x10, "TransEntry must be 0x10");
-static_assert(offsetof(TransEntry<::Component>, handler) == 0x08, "transition handler at +0x08");
-static_assert(sizeof(EventEntry<::Component>) == 0x10, "EventEntry must be 0x10");
-static_assert(offsetof(EventEntry<::Component>, handler) == 0x08, "event handler at +0x08");
-static_assert(sizeof(StateEntry<::Component>) == 0xf8, "StateEntry must be 0xf8");
-static_assert(offsetof(StateEntry<::Component>, id) == 0x00, "id must sit at +0x00");
-static_assert(offsetof(StateEntry<::Component>, enterHandler) == 0x08, "enter at +0x08");
-static_assert(offsetof(StateEntry<::Component>, trans30Handler) == 0x10, "trans30 at +0x10");
-static_assert(offsetof(StateEntry<::Component>, trans38Handler) == 0x18, "trans38 at +0x18");
-static_assert(offsetof(StateEntry<::Component>, updateHandler) == 0x20, "update at +0x20");
-static_assert(offsetof(StateEntry<::Component>, transitions) == 0x28, "transitions must sit at +0x28");
-static_assert(offsetof(StateEntry<::Component>, transitionCount) == 0xa8, "transitionCount must sit at +0xa8");
-static_assert(offsetof(StateEntry<::Component>, events) == 0xb0, "events must sit at +0xb0");
-static_assert(offsetof(StateEntry<::Component>, eventCount) == 0xf0, "eventCount must sit at +0xf0");
+RT_PIN_SIZE(sizeof(TransEntry<::Component>), 0x10, "TransEntry must be 0x10");
+RT_PIN_LAYOUT(offsetof(TransEntry<::Component>, handler) == 0x08, "transition handler at +0x08");
+RT_PIN_SIZE(sizeof(EventEntry<::Component>), 0x10, "EventEntry must be 0x10");
+RT_PIN_LAYOUT(offsetof(EventEntry<::Component>, handler) == 0x08, "event handler at +0x08");
+RT_PIN_SIZE(sizeof(StateEntry<::Component>), 0xf8, "StateEntry must be 0xf8");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, id) == 0x00, "id must sit at +0x00");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, enterHandler) == 0x08, "enter at +0x08");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, trans30Handler) == 0x10, "trans30 at +0x10");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, trans38Handler) == 0x18, "trans38 at +0x18");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, updateHandler) == 0x20, "update at +0x20");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, transitions) == 0x28, "transitions must sit at +0x28");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, transitionCount) == 0xa8, "transitionCount must sit at +0xa8");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, events) == 0xb0, "events must sit at +0xb0");
+RT_PIN_LAYOUT(offsetof(StateEntry<::Component>, eventCount) == 0xf0, "eventCount must sit at +0xf0");
 
 template <class Owner>
 struct StateTable {

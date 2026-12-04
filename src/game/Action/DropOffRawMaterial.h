@@ -53,11 +53,11 @@ public:
     Object::InternalPtr<ComponentEntity>  _destination;   // +0x38 the destination entity (Persist checks ComponentEntity)
 };
 
-static_assert(sizeof(DropOffRawMaterial) == 0x40, "DropOffRawMaterial is 0x40 (create 0x140022600 MemAlloc)");
-static_assert(offsetof(DropOffRawMaterial, _pad21) == 0x21, "DropOffRawMaterial::_pad21");
-static_assert(alignof(DropOffRawMaterial) == 8, "DropOffRawMaterial is 8-aligned");
-static_assert(offsetof(DropOffRawMaterial, _searchOtherStorage) == 0x20, "DropOffRawMaterial +0x20");
-static_assert(offsetof(DropOffRawMaterial, _maxCount) == 0x24, "DropOffRawMaterial +0x24");
-static_assert(offsetof(DropOffRawMaterial, _material) == 0x28, "DropOffRawMaterial +0x28");
-static_assert(offsetof(DropOffRawMaterial, _citizen) == 0x30, "DropOffRawMaterial +0x30");
-static_assert(offsetof(DropOffRawMaterial, _destination) == 0x38, "DropOffRawMaterial +0x38");
+RT_PIN_SIZE(sizeof(DropOffRawMaterial), 0x40, "DropOffRawMaterial is 0x40 (create 0x140022600 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(DropOffRawMaterial, _pad21) == 0x21, "DropOffRawMaterial::_pad21");
+RT_PIN_LAYOUT(alignof(DropOffRawMaterial) == 8, "DropOffRawMaterial is 8-aligned");
+RT_PIN_LAYOUT(offsetof(DropOffRawMaterial, _searchOtherStorage) == 0x20, "DropOffRawMaterial +0x20");
+RT_PIN_LAYOUT(offsetof(DropOffRawMaterial, _maxCount) == 0x24, "DropOffRawMaterial +0x24");
+RT_PIN_LAYOUT(offsetof(DropOffRawMaterial, _material) == 0x28, "DropOffRawMaterial +0x28");
+RT_PIN_LAYOUT(offsetof(DropOffRawMaterial, _citizen) == 0x30, "DropOffRawMaterial +0x30");
+RT_PIN_LAYOUT(offsetof(DropOffRawMaterial, _destination) == 0x38, "DropOffRawMaterial +0x38");

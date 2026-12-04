@@ -107,8 +107,8 @@ void TownHall_GroupRatingUpdate(TownHallUI::RatingGroup* group, float value, flo
 namespace {
 
 using ProfRow = TownHallUI::ProfessionRow;
-static_assert(sizeof(ProfRow) == 0x40, "profession row stride 0x40");
-static_assert(offsetof(ProfRow, entities) == 0x30, "");
+RT_PIN_SIZE(sizeof(ProfRow), 0x40, "profession row stride 0x40");
+RT_PIN_LAYOUT(offsetof(ProfRow, entities) == 0x30, "");
 
 // 0x140015dd0: the row copy into the new (unconstructed) slot.
 void ProfRow_Copy(ProfRow* dst, const ProfRow* src) {

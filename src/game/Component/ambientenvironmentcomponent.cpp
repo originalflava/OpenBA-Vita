@@ -265,7 +265,7 @@ uint64_t HashHist(const int* hist, int count) {   // FNV-1a over the counts
 
 }  // namespace
 
-static_assert(sizeof(MapCell) == CellStamp::kCellStride, "CellStamp's stride is the MapCell record");
+RT_PIN_LAYOUT(sizeof(MapCell) == CellStamp::kCellStride, "CellStamp's stride is the MapCell record");
 
 // [0] 0x140002170: retail's dtor does no own work. AMBMEMO drops the entry so a new
 // component at this address starts cold.

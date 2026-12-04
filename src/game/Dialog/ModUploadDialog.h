@@ -33,5 +33,5 @@ public:
     ~ModUploadDialog() override = default;                         // [0] 0x140012840
 };
 
-static_assert(sizeof(ModUploadDialog) == 0xB8, "ModUploadDialog is 0xb8 (create 0x140012bc0)");
-static_assert(alignof(ModUploadDialog) == 8, "ModUploadDialog is qword-aligned");
+RT_PIN_SIZE(sizeof(ModUploadDialog), 0xB8, "ModUploadDialog is 0xb8 (create 0x140012bc0)");
+RT_PIN_LAYOUT(alignof(ModUploadDialog) == 8, "ModUploadDialog is qword-aligned");

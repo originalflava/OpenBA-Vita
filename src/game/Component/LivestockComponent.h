@@ -49,7 +49,7 @@ public:
     System::Time      productionTimer;  // +0x30
 };
 
-static_assert(sizeof(LivestockComponent) == 0x38, "LivestockComponent is 0x38 (create 0x140035480)");
-static_assert(alignof(LivestockComponent) == 8, "LivestockComponent alignment");
-static_assert(offsetof(LivestockComponent, pasture) == 0x28, "");
-static_assert(offsetof(LivestockComponent, productionTimer) == 0x30, "");
+RT_PIN_SIZE(sizeof(LivestockComponent), 0x38, "LivestockComponent is 0x38 (create 0x140035480)");
+RT_PIN_LAYOUT(alignof(LivestockComponent) == 8, "LivestockComponent alignment");
+RT_PIN_LAYOUT(offsetof(LivestockComponent, pasture) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(LivestockComponent, productionTimer) == 0x30, "");

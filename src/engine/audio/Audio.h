@@ -281,51 +281,51 @@ public:
     uint8_t  _pad35[3];               // +0x35..+0x37
 };
 
-static_assert(sizeof(Scene::Channel) == 0x70, "Audio::Scene::Channel must be 0x70 bytes");
-static_assert(offsetof(Scene::Channel, _pad0c) == 0xC, "Channel::_pad0c");
-static_assert(offsetof(Scene::Channel, _pad6d) == 0x6D, "Channel::_pad6d");
-static_assert(offsetof(Scene::Channel, soundEffectRef)  == 0x00, "Channel::soundEffectRef @ +0x00");
-static_assert(offsetof(Scene::Channel, soundType)       == 0x08, "Channel::soundType @ +0x08");
-static_assert(offsetof(Scene::Channel, startTime)       == 0x10, "Channel::startTime @ +0x10");
-static_assert(offsetof(Scene::Channel, volume)          == 0x18, "Channel::volume @ +0x18");
-static_assert(offsetof(Scene::Channel, sampleVolume)    == 0x1c, "Channel::sampleVolume @ +0x1c");
-static_assert(offsetof(Scene::Channel, platformChannel) == 0x20, "Channel::platformChannel @ +0x20");
-static_assert(offsetof(Scene::Channel, channelFlags)    == 0x60, "Channel::channelFlags @ +0x60");
-static_assert(offsetof(Scene::Channel, handleTag)       == 0x68, "Channel::handleTag @ +0x68");
-static_assert(offsetof(Scene::Channel, started)         == 0x6c, "Channel::started @ +0x6c");
+RT_PIN_SIZE(sizeof(Scene::Channel), 0x70, "Audio::Scene::Channel must be 0x70 bytes");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, _pad0c) == 0xC, "Channel::_pad0c");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, _pad6d) == 0x6D, "Channel::_pad6d");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, soundEffectRef)  == 0x00, "Channel::soundEffectRef @ +0x00");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, soundType)       == 0x08, "Channel::soundType @ +0x08");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, startTime)       == 0x10, "Channel::startTime @ +0x10");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, volume)          == 0x18, "Channel::volume @ +0x18");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, sampleVolume)    == 0x1c, "Channel::sampleVolume @ +0x1c");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, platformChannel) == 0x20, "Channel::platformChannel @ +0x20");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, channelFlags)    == 0x60, "Channel::channelFlags @ +0x60");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, handleTag)       == 0x68, "Channel::handleTag @ +0x68");
+RT_PIN_LAYOUT(offsetof(Scene::Channel, started)         == 0x6c, "Channel::started @ +0x6c");
 
-static_assert(sizeof(Scene::EmitterInstance) == 0x10, "EmitterInstance must be 16 bytes");
+RT_PIN_SIZE(sizeof(Scene::EmitterInstance), 0x10, "EmitterInstance must be 16 bytes");
 // BATCH 8b: the four offsets, pinned by the inner-array serialize
 // (0x180051e00, src/engine/audio/audio_effectslot_serialize.cpp), which emits
 // `kArrayFloat(n=3, &e[0])` then `kScalarFloat(&e[0]+0xc)` and strides 0x10.
 // The widths are not inferred from the field types: each comes from the
 // ReaderWriter vtable slot the body picks (Serializer.h `rw_vtbl`).
-static_assert(offsetof(Scene::EmitterInstance, position) == 0x00, "0x180051e5a MOV R8,RBX (kArrayFloat n=3)");
-static_assert(offsetof(Scene::EmitterInstance, volume)   == 0x0c, "0x180051e6b LEA RDX,[RBX+0xc]");
+RT_PIN_LAYOUT(offsetof(Scene::EmitterInstance, position) == 0x00, "0x180051e5a MOV R8,RBX (kArrayFloat n=3)");
+RT_PIN_LAYOUT(offsetof(Scene::EmitterInstance, volume)   == 0x0c, "0x180051e6b LEA RDX,[RBX+0xc]");
 
-static_assert(sizeof(Scene::AttenutedEffect) == 0x40, "Audio::Scene::AttenutedEffect must be 0x40 bytes");
-static_assert(offsetof(Scene::AttenutedEffect, _pad2c) == 0x2C, "AttenutedEffect::_pad2c");
-static_assert(offsetof(Scene::AttenutedEffect, pos)            == 0x00, "pos @ +0x00");
-static_assert(offsetof(Scene::AttenutedEffect, soundType)      == 0x0c, "soundType @ +0x0c");
-static_assert(offsetof(Scene::AttenutedEffect, soundEffectRef) == 0x10, "soundEffectRef @ +0x10");
-static_assert(offsetof(Scene::AttenutedEffect, startTime)      == 0x18, "startTime @ +0x18");
-static_assert(offsetof(Scene::AttenutedEffect, channelHandle)  == 0x20, "channelHandle @ +0x20");
-static_assert(offsetof(Scene::AttenutedEffect, idTag)          == 0x24, "idTag @ +0x24");
-static_assert(offsetof(Scene::AttenutedEffect, baseVolume)     == 0x28, "baseVolume @ +0x28");
-static_assert(offsetof(Scene::AttenutedEffect, positions)      == 0x30, "positions @ +0x30");
+RT_PIN_SIZE(sizeof(Scene::AttenutedEffect), 0x40, "Audio::Scene::AttenutedEffect must be 0x40 bytes");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, _pad2c) == 0x2C, "AttenutedEffect::_pad2c");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, pos)            == 0x00, "pos @ +0x00");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, soundType)      == 0x0c, "soundType @ +0x0c");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, soundEffectRef) == 0x10, "soundEffectRef @ +0x10");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, startTime)      == 0x18, "startTime @ +0x18");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, channelHandle)  == 0x20, "channelHandle @ +0x20");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, idTag)          == 0x24, "idTag @ +0x24");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, baseVolume)     == 0x28, "baseVolume @ +0x28");
+RT_PIN_LAYOUT(offsetof(Scene::AttenutedEffect, positions)      == 0x30, "positions @ +0x30");
 
-static_assert(sizeof(Scene::SoundType) == 4, "`W4SoundType` is a 4-byte enum in a register");
-static_assert(sizeof(Scene) == 0x38, "Audio::Scene must be 0x38 bytes (exe MemAlloc(0x38,8) 0x14009706a)");
-static_assert(offsetof(Scene, _pad0c) == 0xC, "Scene::_pad0c");
-static_assert(offsetof(Scene, _pad35) == 0x35, "Scene::_pad35");
-static_assert(alignof(Scene) == 8, "Audio::Scene aligns to 8");
+RT_PIN_SIZE(sizeof(Scene::SoundType), 4, "`W4SoundType` is a 4-byte enum in a register");
+RT_PIN_SIZE(sizeof(Scene), 0x38, "Audio::Scene must be 0x38 bytes (exe MemAlloc(0x38,8) 0x14009706a)");
+RT_PIN_LAYOUT(offsetof(Scene, _pad0c) == 0xC, "Scene::_pad0c");
+RT_PIN_LAYOUT(offsetof(Scene, _pad35) == 0x35, "Scene::_pad35");
+RT_PIN_LAYOUT(alignof(Scene) == 8, "Audio::Scene aligns to 8");
 static_assert(!std::is_polymorphic<Scene>::value, "Audio::Scene has no vtable");
 static_assert(!std::is_trivially_copyable<Scene>::value, "B7-8: retail's copy ctor is deep");
-static_assert(offsetof(Scene, time)           == 0x00, "Scene::time @ +0x00");
-static_assert(offsetof(Scene, playGeneration) == 0x08, "Scene::playGeneration @ +0x08");
-static_assert(offsetof(Scene, channels)       == 0x10, "Scene::channels @ +0x10");
-static_assert(offsetof(Scene, effects)        == 0x20, "Scene::effects @ +0x20");
-static_assert(offsetof(Scene, paused)         == 0x30, "Scene::paused @ +0x30");
+RT_PIN_LAYOUT(offsetof(Scene, time)           == 0x00, "Scene::time @ +0x00");
+RT_PIN_LAYOUT(offsetof(Scene, playGeneration) == 0x08, "Scene::playGeneration @ +0x08");
+RT_PIN_LAYOUT(offsetof(Scene, channels)       == 0x10, "Scene::channels @ +0x10");
+RT_PIN_LAYOUT(offsetof(Scene, effects)        == 0x20, "Scene::effects @ +0x20");
+RT_PIN_LAYOUT(offsetof(Scene, paused)         == 0x30, "Scene::paused @ +0x30");
 
 // ============================================================================
 // Audio::Configuration — 4 persisted volume sliders, 0x10 bytes, NON-polymorphic.
@@ -368,13 +368,13 @@ public:
     int32_t ambientVolume;  // +0x08
     int32_t effectVolume;   // +0x0c
 };
-static_assert(sizeof(Configuration) == 0x10, "Audio::Configuration must be 0x10 bytes (MemAlloc 0x1800dbd00)");
-static_assert(alignof(Configuration) == 4, "Audio::Configuration aligns to 4");
+RT_PIN_SIZE(sizeof(Configuration), 0x10, "Audio::Configuration must be 0x10 bytes (MemAlloc 0x1800dbd00)");
+RT_PIN_LAYOUT(alignof(Configuration) == 4, "Audio::Configuration aligns to 4");
 static_assert(!std::is_polymorphic<Configuration>::value, "Audio::Configuration has no vtable");
-static_assert(offsetof(Configuration, uiVolume)      == 0x00, "GetUIVolume 0x18000d4a0: MOV EAX,[RCX]");
-static_assert(offsetof(Configuration, musicVolume)   == 0x04, "GetMusicVolume: MOV EAX,[RCX+0x4]");
-static_assert(offsetof(Configuration, ambientVolume) == 0x08, "GetAmbientVolume: MOV EAX,[RCX+0x8]");
-static_assert(offsetof(Configuration, effectVolume)  == 0x0c, "GetEffectVolume: MOV EAX,[RCX+0xc]");
+RT_PIN_LAYOUT(offsetof(Configuration, uiVolume)      == 0x00, "GetUIVolume 0x18000d4a0: MOV EAX,[RCX]");
+RT_PIN_LAYOUT(offsetof(Configuration, musicVolume)   == 0x04, "GetMusicVolume: MOV EAX,[RCX+0x4]");
+RT_PIN_LAYOUT(offsetof(Configuration, ambientVolume) == 0x08, "GetAmbientVolume: MOV EAX,[RCX+0x8]");
+RT_PIN_LAYOUT(offsetof(Configuration, effectVolume)  == 0x0c, "GetEffectVolume: MOV EAX,[RCX+0xc]");
 
 }  // namespace Audio
 

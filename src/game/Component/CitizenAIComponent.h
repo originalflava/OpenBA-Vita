@@ -37,10 +37,10 @@ struct StateCandidateList {
     int32_t count;          // +0x08
     int32_t capacity;       // +0x0C
 };
-static_assert(sizeof(StateCandidateList) == 0x10, "StateCandidateList is {ptr, int, int}");
-static_assert(offsetof(StateCandidateList, data) == 0x0, "");
-static_assert(offsetof(StateCandidateList, count) == 0x8, "");
-static_assert(offsetof(StateCandidateList, capacity) == 0xc, "");
+RT_PIN_SIZE(sizeof(StateCandidateList), 0x10, "StateCandidateList is {ptr, int, int}");
+RT_PIN_LAYOUT(offsetof(StateCandidateList, data) == 0x0, "");
+RT_PIN_LAYOUT(offsetof(StateCandidateList, count) == 0x8, "");
+RT_PIN_LAYOUT(offsetof(StateCandidateList, capacity) == 0xc, "");
 
 // The decision states (CitizenAIComponent::state / queuedState, StateCandidate::id, the
 // timers[] index). Values are retail's: ValidateAndEnterState 0x14010f1f0 switches on them
@@ -65,7 +65,7 @@ enum class CitizenAIState : int32_t {
     EatUrgent     = 14,    // the Eat handler at priority 7 (hunger above desc _fcc); save version 5
     WarmUrgent    = 15,    // the Warm handler at priority 7 (coldness above desc _fec); save version 5
 };
-static_assert(sizeof(CitizenAIState) == 4, "CitizenAIState is stored as an int32_t");
+RT_PIN_SIZE(sizeof(CitizenAIState), 4, "CitizenAIState is stored as an int32_t");
 
 class CitizenAIComponent final : public Component {
     DECLARE_EXE_TYPE(CitizenAIComponent)
@@ -135,16 +135,16 @@ public:
 // its slot-15 OnMessage 0x14010f340 (an immediate AI re-decision). The arms read
 // CitizenAIComponent::TypeId(), the class's registered id, as retail reads the cell.
 
-static_assert(sizeof(CitizenAIComponent) == 0xD0, "CitizenAIComponent is 0xd0 (create 0x14002fb20)");
-static_assert(alignof(CitizenAIComponent) == 8, "CitizenAIComponent alignment");
-static_assert(offsetof(CitizenAIComponent, state)         == 0x28, "");
-static_assert(offsetof(CitizenAIComponent, queuedState)   == 0x2C, "");
-static_assert(sizeof(CitizenAIComponent::state) == 4, "state is an int32_t");
-static_assert(sizeof(CitizenAIComponent::queuedState) == 4, "queuedState is an int32_t");
-static_assert(offsetof(CitizenAIComponent, seekingFood)   == 0x30, "");
-static_assert(offsetof(CitizenAIComponent, seekingWarmth) == 0x31, "");
-static_assert(offsetof(CitizenAIComponent, _pad32)        == 0x32, "");
-static_assert(offsetof(CitizenAIComponent, citizen)       == 0x38, "");
-static_assert(offsetof(CitizenAIComponent, timers)        == 0x40, "");
-static_assert(offsetof(CitizenAIComponent, leisureTimer)  == 0xC0, "");
-static_assert(offsetof(CitizenAIComponent, carryingTimer)        == 0xC8, "");
+RT_PIN_SIZE(sizeof(CitizenAIComponent), 0xD0, "CitizenAIComponent is 0xd0 (create 0x14002fb20)");
+RT_PIN_LAYOUT(alignof(CitizenAIComponent) == 8, "CitizenAIComponent alignment");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, state)         == 0x28, "");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, queuedState)   == 0x2C, "");
+RT_PIN_SIZE(sizeof(CitizenAIComponent::state), 4, "state is an int32_t");
+RT_PIN_SIZE(sizeof(CitizenAIComponent::queuedState), 4, "queuedState is an int32_t");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, seekingFood)   == 0x30, "");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, seekingWarmth) == 0x31, "");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, _pad32)        == 0x32, "");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, citizen)       == 0x38, "");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, timers)        == 0x40, "");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, leisureTimer)  == 0xC0, "");
+RT_PIN_LAYOUT(offsetof(CitizenAIComponent, carryingTimer)        == 0xC8, "");

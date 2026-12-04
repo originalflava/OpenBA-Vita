@@ -40,6 +40,6 @@ public:
 
 };
 
-static_assert(sizeof(CitizenAIDescription) == 0x20, "CitizenAIDescription is 0x20 (create 0x14002fb80 MemAlloc(0x20))");
-static_assert(alignof(CitizenAIDescription) == 8, "CitizenAIDescription alignment");
+RT_PIN_SIZE(sizeof(CitizenAIDescription), 0x20, "CitizenAIDescription is 0x20 (create 0x14002fb80 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(CitizenAIDescription) == 8, "CitizenAIDescription alignment");
 

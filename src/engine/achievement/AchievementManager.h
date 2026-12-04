@@ -126,14 +126,14 @@ public:
     System::String                       _spriteName;    // +0x40  GetSpriteName  0x1800013a0
     GoalArray                            _goals;         // +0x48  GetGoalList    0x180001460
 };
-static_assert(sizeof(Achievement) == 0x58, "Achievement::Achievement is 0x58 bytes (slot 0 MOV EDX,0x58; ctor's last store +0x50)");
-static_assert(alignof(Achievement) == 8, "Achievement::Achievement aligns to 8");
-static_assert(offsetof(Achievement, _stringTable) == 0x20, "Achievement::_stringTable @ +0x20");
-static_assert(offsetof(Achievement, _title)       == 0x28, "Achievement::_title @ +0x28");
-static_assert(offsetof(Achievement, _description) == 0x30, "Achievement::_description @ +0x30");
-static_assert(offsetof(Achievement, _spriteSheet) == 0x38, "Achievement::_spriteSheet @ +0x38");
-static_assert(offsetof(Achievement, _spriteName)  == 0x40, "Achievement::_spriteName @ +0x40");
-static_assert(offsetof(Achievement, _goals)       == 0x48, "Achievement::_goals @ +0x48 (Serialize reads its count at +0x50)");
+RT_PIN_SIZE(sizeof(Achievement), 0x58, "Achievement::Achievement is 0x58 bytes (slot 0 MOV EDX,0x58; ctor's last store +0x50)");
+RT_PIN_LAYOUT(alignof(Achievement) == 8, "Achievement::Achievement aligns to 8");
+RT_PIN_LAYOUT(offsetof(Achievement, _stringTable) == 0x20, "Achievement::_stringTable @ +0x20");
+RT_PIN_LAYOUT(offsetof(Achievement, _title)       == 0x28, "Achievement::_title @ +0x28");
+RT_PIN_LAYOUT(offsetof(Achievement, _description) == 0x30, "Achievement::_description @ +0x30");
+RT_PIN_LAYOUT(offsetof(Achievement, _spriteSheet) == 0x38, "Achievement::_spriteSheet @ +0x38");
+RT_PIN_LAYOUT(offsetof(Achievement, _spriteName)  == 0x40, "Achievement::_spriteName @ +0x40");
+RT_PIN_LAYOUT(offsetof(Achievement, _goals)       == 0x48, "Achievement::_goals @ +0x48 (Serialize reads its count at +0x50)");
 
 // ============================================================================
 // Achievement::AchievementInstance — an Object::Internal subclass, 0x28 bytes.
@@ -209,11 +209,10 @@ public:
     GoalList                         _goalList;      // +0x10 .. +0x1f  held BY VALUE (B7-8)
     Object::ExternalPtr<Achievement> _achievement;   // +0x20
 };
-static_assert(sizeof(AchievementInstance) == 0x28,
-              "AchievementInstance is 0x28 bytes (slot 0 MOV EDX,0x28; CreateInstance allocates 0x28)");
-static_assert(alignof(AchievementInstance) == 8, "AchievementInstance aligns to 8");
-static_assert(offsetof(AchievementInstance, _goalList)    == 0x10, "AchievementInstance::_goalList @ +0x10 (GetGoalList 0x180001960)");
-static_assert(offsetof(AchievementInstance, _achievement) == 0x20, "AchievementInstance::_achievement @ +0x20 (SetAchievement 0x18009e440)");
+RT_PIN_SIZE(sizeof(AchievementInstance), 0x28, "AchievementInstance is 0x28 bytes (slot 0 MOV EDX,0x28; CreateInstance allocates 0x28)");
+RT_PIN_LAYOUT(alignof(AchievementInstance) == 8, "AchievementInstance aligns to 8");
+RT_PIN_LAYOUT(offsetof(AchievementInstance, _goalList)    == 0x10, "AchievementInstance::_goalList @ +0x10 (GetGoalList 0x180001960)");
+RT_PIN_LAYOUT(offsetof(AchievementInstance, _achievement) == 0x20, "AchievementInstance::_achievement @ +0x20 (SetAchievement 0x18009e440)");
 
 // ============================================================================
 // Achievement::AchievementManager — 0x48 bytes, a process singleton.
@@ -313,16 +312,15 @@ public:
     int32_t               _lastAchievementUpdate;  // +0x40 `_lastAchievementUpdate`
     int32_t               _pad44;                  // +0x44 never read or written
 };
-static_assert(sizeof(AchievementManager) == 0x48,
-              "AchievementManager is 0x48 bytes (Engine::Startup MemAlloc(0x48) at 0x1800dbe42)");
-static_assert(offsetof(AchievementManager, _pad44) == 0x44, "AchievementManager::_pad44");
-static_assert(alignof(AchievementManager) == 8, "AchievementManager aligns to 8");
-static_assert(offsetof(AchievementManager, _achievements)          == 0x00, "_achievements @ +0x00");
-static_assert(offsetof(AchievementManager, _completed)             == 0x08, "_completed @ +0x08");
-static_assert(offsetof(AchievementManager, _instances)             == 0x18, "_instances @ +0x18");
-static_assert(offsetof(AchievementManager, _eventHandler)          == 0x28, "_eventHandler @ +0x28");
-static_assert(offsetof(AchievementManager, _updateTimes)           == 0x30, "_updateTimes @ +0x30");
-static_assert(offsetof(AchievementManager, _lastAchievementUpdate) == 0x40, "_lastAchievementUpdate @ +0x40");
+RT_PIN_SIZE(sizeof(AchievementManager), 0x48, "AchievementManager is 0x48 bytes (Engine::Startup MemAlloc(0x48) at 0x1800dbe42)");
+RT_PIN_LAYOUT(offsetof(AchievementManager, _pad44) == 0x44, "AchievementManager::_pad44");
+RT_PIN_LAYOUT(alignof(AchievementManager) == 8, "AchievementManager aligns to 8");
+RT_PIN_LAYOUT(offsetof(AchievementManager, _achievements)          == 0x00, "_achievements @ +0x00");
+RT_PIN_LAYOUT(offsetof(AchievementManager, _completed)             == 0x08, "_completed @ +0x08");
+RT_PIN_LAYOUT(offsetof(AchievementManager, _instances)             == 0x18, "_instances @ +0x18");
+RT_PIN_LAYOUT(offsetof(AchievementManager, _eventHandler)          == 0x28, "_eventHandler @ +0x28");
+RT_PIN_LAYOUT(offsetof(AchievementManager, _updateTimes)           == 0x30, "_updateTimes @ +0x30");
+RT_PIN_LAYOUT(offsetof(AchievementManager, _lastAchievementUpdate) == 0x40, "_lastAchievementUpdate @ +0x40");
 static_assert(!std::is_polymorphic<AchievementManager>::value, "no vtable (ctor 0x18009eb00)");
 static_assert(sizeof(bool) == 1, "_completed is one byte per achievement");
 

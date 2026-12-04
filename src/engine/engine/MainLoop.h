@@ -151,11 +151,11 @@ struct VideoResourceEntry {
     ::Object::External*  _object;   // +0x08
     ::System::Filename   _path;     // +0x10  refcounted
 };
-static_assert(sizeof(VideoResourceEntry) == 0x18, "VideoResourceEntry is 0x18 bytes");
-static_assert(offsetof(VideoResourceEntry, _pad04) == 0x4, "VideoResourceEntry::_pad04");
-static_assert(offsetof(VideoResourceEntry, _typeId) == 0x00, "VideoResourceEntry::_typeId");
-static_assert(offsetof(VideoResourceEntry, _object) == 0x08, "VideoResourceEntry::_object");
-static_assert(offsetof(VideoResourceEntry, _path)   == 0x10, "VideoResourceEntry::_path");
+RT_PIN_SIZE(sizeof(VideoResourceEntry), 0x18, "VideoResourceEntry is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(VideoResourceEntry, _pad04) == 0x4, "VideoResourceEntry::_pad04");
+RT_PIN_LAYOUT(offsetof(VideoResourceEntry, _typeId) == 0x00, "VideoResourceEntry::_typeId");
+RT_PIN_LAYOUT(offsetof(VideoResourceEntry, _object) == 0x08, "VideoResourceEntry::_object");
+RT_PIN_LAYOUT(offsetof(VideoResourceEntry, _path)   == 0x10, "VideoResourceEntry::_path");
 
 // One entry of _postUpdate / _postDraw. Both AddPostUpdate (0x1800dcf60) and
 // AddPostDraw (0x1800dd040) build the element from RDX and R8 in a 16-byte
@@ -171,8 +171,8 @@ struct MainLoopCallback {
     Func  _func;      // +0x00
     void* _context;   // +0x08  passed back as the callback's userData argument
 };
-static_assert(sizeof(MainLoopCallback<void (*)()>) == 0x10, "MainLoopCallback is 0x10 bytes");
-static_assert(offsetof(MainLoopCallback<void (*)()>, _context) == 0x08, "MainLoopCallback::_context");
+RT_PIN_SIZE(sizeof(MainLoopCallback<void (*)()>), 0x10, "MainLoopCallback is 0x10 bytes");
+RT_PIN_LAYOUT(offsetof(MainLoopCallback<void (*)()>, _context) == 0x08, "MainLoopCallback::_context");
 
 }  // namespace RtEngine
 
@@ -346,29 +346,29 @@ public:
     Collection::Array<PostUpdateCallback> _postUpdate;  // +0x90
 };
 
-static_assert(sizeof(MainLoop) == 0xa0, "MainLoop is 0xa0 bytes (exe MemAlloc(0xa0,8) 0x140041f77)");
-static_assert(offsetof(MainLoop, _pad1a) == 0x1A, "MainLoop::_pad1a");
-static_assert(alignof(MainLoop) == 8, "qword-aligned");
+RT_PIN_SIZE(sizeof(MainLoop), 0xa0, "MainLoop is 0xa0 bytes (exe MemAlloc(0xa0,8) 0x140041f77)");
+RT_PIN_LAYOUT(offsetof(MainLoop, _pad1a) == 0x1A, "MainLoop::_pad1a");
+RT_PIN_LAYOUT(alignof(MainLoop) == 8, "qword-aligned");
 static_assert(!std::is_polymorphic<MainLoop>::value,
               "Engine::MainLoop has no vtable: the ctor's first store is a zero");
-static_assert(offsetof(MainLoop, _videoResources)  == 0x00, "MainLoop::_videoResources");
-static_assert(offsetof(MainLoop, _context)         == 0x10, "MainLoop::_context");
-static_assert(offsetof(MainLoop, _contextDirty)    == 0x18, "MainLoop::_contextDirty");
-static_assert(offsetof(MainLoop, _quit)            == 0x19, "MainLoop::_quit");
-static_assert(offsetof(MainLoop, _currentLoop)     == 0x20, "MainLoop::_currentLoop");
-static_assert(offsetof(MainLoop, _nextLoop)        == 0x28, "MainLoop::_nextLoop");
-static_assert(offsetof(MainLoop, _startTicks)      == 0x30, "MainLoop::_startTicks");
-static_assert(offsetof(MainLoop, _accumulator)     == 0x38, "MainLoop::_accumulator");
-static_assert(offsetof(MainLoop, _totalTime)       == 0x40, "MainLoop::_totalTime");
-static_assert(offsetof(MainLoop, _deltaTime)       == 0x48, "MainLoop::_deltaTime");
-static_assert(offsetof(MainLoop, _maxAccumulator)  == 0x50, "MainLoop::_maxAccumulator");
-static_assert(offsetof(MainLoop, _frameTime)       == 0x58, "MainLoop::_frameTime");
-static_assert(offsetof(MainLoop, _frameStartTicks) == 0x60, "MainLoop::_frameStartTicks");
-static_assert(offsetof(MainLoop, _frameUpdateTime) == 0x68, "MainLoop::_frameUpdateTime");
-static_assert(offsetof(MainLoop, _frameEndTicks)   == 0x70, "MainLoop::_frameEndTicks");
-static_assert(offsetof(MainLoop, _engine)          == 0x78, "MainLoop::_engine");
-static_assert(offsetof(MainLoop, _postDraw)        == 0x80, "MainLoop::_postDraw");
-static_assert(offsetof(MainLoop, _postUpdate)      == 0x90, "MainLoop::_postUpdate");
+RT_PIN_LAYOUT(offsetof(MainLoop, _videoResources)  == 0x00, "MainLoop::_videoResources");
+RT_PIN_LAYOUT(offsetof(MainLoop, _context)         == 0x10, "MainLoop::_context");
+RT_PIN_LAYOUT(offsetof(MainLoop, _contextDirty)    == 0x18, "MainLoop::_contextDirty");
+RT_PIN_LAYOUT(offsetof(MainLoop, _quit)            == 0x19, "MainLoop::_quit");
+RT_PIN_LAYOUT(offsetof(MainLoop, _currentLoop)     == 0x20, "MainLoop::_currentLoop");
+RT_PIN_LAYOUT(offsetof(MainLoop, _nextLoop)        == 0x28, "MainLoop::_nextLoop");
+RT_PIN_LAYOUT(offsetof(MainLoop, _startTicks)      == 0x30, "MainLoop::_startTicks");
+RT_PIN_LAYOUT(offsetof(MainLoop, _accumulator)     == 0x38, "MainLoop::_accumulator");
+RT_PIN_LAYOUT(offsetof(MainLoop, _totalTime)       == 0x40, "MainLoop::_totalTime");
+RT_PIN_LAYOUT(offsetof(MainLoop, _deltaTime)       == 0x48, "MainLoop::_deltaTime");
+RT_PIN_LAYOUT(offsetof(MainLoop, _maxAccumulator)  == 0x50, "MainLoop::_maxAccumulator");
+RT_PIN_LAYOUT(offsetof(MainLoop, _frameTime)       == 0x58, "MainLoop::_frameTime");
+RT_PIN_LAYOUT(offsetof(MainLoop, _frameStartTicks) == 0x60, "MainLoop::_frameStartTicks");
+RT_PIN_LAYOUT(offsetof(MainLoop, _frameUpdateTime) == 0x68, "MainLoop::_frameUpdateTime");
+RT_PIN_LAYOUT(offsetof(MainLoop, _frameEndTicks)   == 0x70, "MainLoop::_frameEndTicks");
+RT_PIN_LAYOUT(offsetof(MainLoop, _engine)          == 0x78, "MainLoop::_engine");
+RT_PIN_LAYOUT(offsetof(MainLoop, _postDraw)        == 0x80, "MainLoop::_postDraw");
+RT_PIN_LAYOUT(offsetof(MainLoop, _postUpdate)      == 0x90, "MainLoop::_postUpdate");
 
 }  // namespace Engine
 

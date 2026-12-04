@@ -53,7 +53,7 @@ namespace rtcoll { extern const ArraySpec kSpec_PtrZero; }   // 0x180008d60
 // reads the bare pointer: 0x1400c38e0), held as ComponentEntity*.
 using IBPArray = Collection::Array<ComponentEntity*, Collection::DefaultAllocator,
                                    Collection::ExplicitSpec<&rtcoll::kSpec_PtrZero>>;
-static_assert(sizeof(IBPArray) == 0x10, "IBPArray must be 0x10 bytes");
+RT_PIN_SIZE(sizeof(IBPArray), 0x10, "IBPArray must be 0x10 bytes");
 
 // EntityTree — retail's Set<InternalPtr<ComponentEntity>>: {root qword, count
 // dword} (ctor 0x1400c3fe5 / 0x1400c3fe8), nodes of 0x28 bytes inserted by the
@@ -61,20 +61,20 @@ static_assert(sizeof(IBPArray) == 0x10, "IBPArray must be 0x10 bytes");
 // dtor (0x1400c3ed6: both subtrees through 0x140014c30, the root's MemFree,
 // then root = 0 and the dword count = 0).
 using EntityTree = Collection::Set<ComponentEntity*>;
-static_assert(sizeof(EntityTree) == 0x10, "EntityTree must be 0x10 bytes");
+RT_PIN_SIZE(sizeof(EntityTree), 0x10, "EntityTree must be 0x10 bytes");
 
 // EntityTreeNode — the AVL node of EntityTree
 // Layout: +0x00 = entity IBP (the key: retail compares it unsigned, 0x1400c38e0),
 // +0x08 = parent, +0x10 = left, +0x18 = right, +0x20 = balance, +0x22 = height
 using EntityTreeNode = EntityTree::Node;
-static_assert(sizeof(EntityTreeNode) == 0x28, "EntityTreeNode must be 0x28 bytes");
-static_assert(offsetof(EntityTreeNode, element) == 0x00, "EntityTreeNode::element at +0x00");
-static_assert(offsetof(EntityTreeNode, parent) == 0x08, "EntityTreeNode::parent at +0x08");
-static_assert(offsetof(EntityTreeNode, left) == 0x10, "EntityTreeNode::left at +0x10");
-static_assert(offsetof(EntityTreeNode, right) == 0x18, "EntityTreeNode::right at +0x18");
-static_assert(offsetof(EntityTreeNode, balance) == 0x20, "EntityTreeNode::balance at +0x20");
-static_assert(offsetof(EntityTreeNode, height) == 0x22, "EntityTreeNode::height at +0x22");
-static_assert(offsetof(EntityTreeNode, _padTail) == 0x24, "EntityTreeNode::_padTail at +0x24");
+RT_PIN_SIZE(sizeof(EntityTreeNode), 0x28, "EntityTreeNode must be 0x28 bytes");
+RT_PIN_LAYOUT(offsetof(EntityTreeNode, element) == 0x00, "EntityTreeNode::element at +0x00");
+RT_PIN_LAYOUT(offsetof(EntityTreeNode, parent) == 0x08, "EntityTreeNode::parent at +0x08");
+RT_PIN_LAYOUT(offsetof(EntityTreeNode, left) == 0x10, "EntityTreeNode::left at +0x10");
+RT_PIN_LAYOUT(offsetof(EntityTreeNode, right) == 0x18, "EntityTreeNode::right at +0x18");
+RT_PIN_LAYOUT(offsetof(EntityTreeNode, balance) == 0x20, "EntityTreeNode::balance at +0x20");
+RT_PIN_LAYOUT(offsetof(EntityTreeNode, height) == 0x22, "EntityTreeNode::height at +0x22");
+RT_PIN_LAYOUT(offsetof(EntityTreeNode, _padTail) == 0x24, "EntityTreeNode::_padTail at +0x24");
 
 // UpdateBucket — one of 5 round-robin update buckets: a Collection::Array of
 // entity IBPs (retail constructs the five with the vector-ctor iterator
@@ -86,7 +86,7 @@ static_assert(offsetof(EntityTreeNode, _padTail) == 0x24, "EntityTreeNode::_padT
 // same kSpec_PtrZero (stride 8, align 8, qword copy, zeroed tail).
 using UpdateBucket = Collection::Array<Object::InternalPtr<ComponentEntity>, Collection::DefaultAllocator,
                                        Collection::ExplicitSpec<&rtcoll::kSpec_PtrZero>>;
-static_assert(sizeof(UpdateBucket) == 0x10, "UpdateBucket must be 0x10 bytes");
+RT_PIN_SIZE(sizeof(UpdateBucket), 0x10, "UpdateBucket must be 0x10 bytes");
 
 // MasterEntityArray — the +0x08 master array: retail's Array<InternalPtr<ComponentEntity>>.
 // The serializer 0x1400c44a0 resizes it through 0x1400032e0 (0x1400c4569) and then, per
@@ -96,7 +96,7 @@ static_assert(sizeof(UpdateBucket) == 0x10, "UpdateBucket must be 0x10 bytes");
 // ~Array in the dtor): only the element's C++ type changes.
 using MasterEntityArray = Collection::Array<Object::InternalPtr<ComponentEntity>, Collection::DefaultAllocator,
                                             Collection::ExplicitSpec<&rtcoll::kSpec_PtrZero>>;
-static_assert(sizeof(MasterEntityArray) == 0x10, "MasterEntityArray must be 0x10 bytes");
+RT_PIN_SIZE(sizeof(MasterEntityArray), 0x10, "MasterEntityArray must be 0x10 bytes");
 
 // EntityList — main entity management structure
 // Size: 0xE8 bytes (GameUpdateLoop::Load 0x140096b00: MemAlloc(0xe8, 4) + ctor 0x1400c3f90)
@@ -156,19 +156,19 @@ private:
     // NEXT frame's Update (the tree's one-frame removal deferral; see the body).
     void DrainRemovals();
 };
-static_assert(offsetof(EntityList, accumulatedTime) == 0x00, "EntityList::accumulatedTime at +0x00");
-static_assert(offsetof(EntityList, masterArray) == 0x08, "EntityList::masterArray at +0x08");
-static_assert(offsetof(EntityList, buckets) == 0x18, "EntityList::buckets at +0x18");
-static_assert(offsetof(EntityList, updateTree) == 0x68, "EntityList::updateTree at +0x68");
-static_assert(offsetof(EntityList, postUpdateTree) == 0x78, "EntityList::postUpdateTree at +0x78");
-static_assert(offsetof(EntityList, stagingUpdate) == 0x88, "EntityList::stagingUpdate at +0x88");
-static_assert(offsetof(EntityList, stagingPostUpdate) == 0x98, "EntityList::stagingPostUpdate at +0x98");
-static_assert(offsetof(EntityList, processCount) == 0xA8, "EntityList::processCount at +0xA8");
-static_assert(offsetof(EntityList, cursor) == 0xBC, "EntityList::cursor at +0xBC");
-static_assert(offsetof(EntityList, removalList) == 0xD0, "EntityList::removalList at +0xD0");
-static_assert(offsetof(EntityList, shuttingDown) == 0xE0, "EntityList::shuttingDown at +0xE0");
-static_assert(offsetof(EntityList, _padE1) == 0xE1, "EntityList::_padE1 at +0xE1");
-static_assert(sizeof(EntityList) == 0xE8, "EntityList is 0xE8 bytes (MemAlloc(0xe8) in 0x140096b00)");
+RT_PIN_LAYOUT(offsetof(EntityList, accumulatedTime) == 0x00, "EntityList::accumulatedTime at +0x00");
+RT_PIN_LAYOUT(offsetof(EntityList, masterArray) == 0x08, "EntityList::masterArray at +0x08");
+RT_PIN_LAYOUT(offsetof(EntityList, buckets) == 0x18, "EntityList::buckets at +0x18");
+RT_PIN_LAYOUT(offsetof(EntityList, updateTree) == 0x68, "EntityList::updateTree at +0x68");
+RT_PIN_LAYOUT(offsetof(EntityList, postUpdateTree) == 0x78, "EntityList::postUpdateTree at +0x78");
+RT_PIN_LAYOUT(offsetof(EntityList, stagingUpdate) == 0x88, "EntityList::stagingUpdate at +0x88");
+RT_PIN_LAYOUT(offsetof(EntityList, stagingPostUpdate) == 0x98, "EntityList::stagingPostUpdate at +0x98");
+RT_PIN_LAYOUT(offsetof(EntityList, processCount) == 0xA8, "EntityList::processCount at +0xA8");
+RT_PIN_LAYOUT(offsetof(EntityList, cursor) == 0xBC, "EntityList::cursor at +0xBC");
+RT_PIN_LAYOUT(offsetof(EntityList, removalList) == 0xD0, "EntityList::removalList at +0xD0");
+RT_PIN_LAYOUT(offsetof(EntityList, shuttingDown) == 0xE0, "EntityList::shuttingDown at +0xE0");
+RT_PIN_LAYOUT(offsetof(EntityList, _padE1) == 0xE1, "EntityList::_padE1 at +0xE1");
+RT_PIN_SIZE(sizeof(EntityList), 0xE8, "EntityList is 0xE8 bytes (MemAlloc(0xe8) in 0x140096b00)");
 
 // [PerfX WALKCACHE] (entitylist.cpp, Entity/tick_list.h): mark the entity's slot-8
 // tick list stale. Called by ComponentEntity::RefreshEntityFlags, which every

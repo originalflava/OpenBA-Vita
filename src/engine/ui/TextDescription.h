@@ -145,21 +145,20 @@ public:
     int32_t      _maxWidth;           // +0x8c  kScalarInt, ctor -1, conditional
 };
 
-static_assert(sizeof(TextDescription) == 0x90,
-              "UI::TextDescription is 0x90 (MOV EDX,0x90 in 0x180041e30)");
-static_assert(offsetof(TextDescription, _pad86) == 0x86, "TextDescription::_pad86");
-static_assert(alignof(TextDescription) == 8, "UI::TextDescription aligns to 8");
+RT_PIN_SIZE(sizeof(TextDescription), 0x90, "UI::TextDescription is 0x90 (MOV EDX,0x90 in 0x180041e30)");
+RT_PIN_LAYOUT(offsetof(TextDescription, _pad86) == 0x86, "TextDescription::_pad86");
+RT_PIN_LAYOUT(alignof(TextDescription) == 8, "UI::TextDescription aligns to 8");
 static_assert(std::has_virtual_destructor<TextDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<TextDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(TextDescription, _font) == sizeof(ElementDescription),
+RT_PIN_LAYOUT(offsetof(TextDescription, _font) == sizeof(ElementDescription),
               "TextDescription's own fields begin at the end of ElementDescription");
-static_assert(offsetof(TextDescription, _font)         == 0x68, "");
-static_assert(offsetof(TextDescription, _stringTable2) == 0x70, "");
-static_assert(offsetof(TextDescription, _name)         == 0x78, "");
-static_assert(offsetof(TextDescription, _justify)          == 0x80, "");
-static_assert(offsetof(TextDescription, _dropShadow)          == 0x84, "");
-static_assert(offsetof(TextDescription, _wordWrap)          == 0x85, "");
-static_assert(offsetof(TextDescription, _wordWrapSize)   == 0x88, "");
-static_assert(offsetof(TextDescription, _maxWidth)          == 0x8c, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _font)         == 0x68, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _stringTable2) == 0x70, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _name)         == 0x78, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _justify)          == 0x80, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _dropShadow)          == 0x84, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _wordWrap)          == 0x85, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _wordWrapSize)   == 0x88, "");
+RT_PIN_LAYOUT(offsetof(TextDescription, _maxWidth)          == 0x8c, "");
 
 }  // namespace UI

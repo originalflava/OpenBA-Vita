@@ -32,5 +32,5 @@ public:
     ::Object::InternalPtr<Work>* CreateWork(::Object::InternalPtr<Work>* out) override;                    // [18] 0x14004ea40
 };
 
-static_assert(sizeof(MarketComponent) == 0x50, "MarketComponent is 0x50 (create 0x140008220)");
-static_assert(alignof(MarketComponent) == 8, "MarketComponent alignment");
+RT_PIN_SIZE(sizeof(MarketComponent), 0x50, "MarketComponent is 0x50 (create 0x140008220)");
+RT_PIN_LAYOUT(alignof(MarketComponent) == 8, "MarketComponent alignment");

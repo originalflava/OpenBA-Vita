@@ -42,6 +42,6 @@ public:
     UI::ButtonElement* button = nullptr;   // +0x30
 };
 
-static_assert(sizeof(UpgradeUI) == 0x38, "UpgradeUI is 0x38 (create 0x140016b30 MemAlloc(0x38))");
-static_assert(alignof(UpgradeUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(UpgradeUI, button) == 0x30, "button +0x30 (0x140086d90)");
+RT_PIN_SIZE(sizeof(UpgradeUI), 0x38, "UpgradeUI is 0x38 (create 0x140016b30 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(UpgradeUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(UpgradeUI, button) == 0x30, "button +0x30 (0x140086d90)");

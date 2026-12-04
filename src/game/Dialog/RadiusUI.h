@@ -38,6 +38,6 @@ public:
     uint8_t _pad34[4] = {};        // +0x34: gap
 };
 
-static_assert(sizeof(RadiusUI) == 0x38, "RadiusUI is 0x38 (create 0x140013590 MemAlloc(0x38))");
-static_assert(alignof(RadiusUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(RadiusUI, highlightIndex) == 0x30, "highlightIndex @ 0x30");
+RT_PIN_SIZE(sizeof(RadiusUI), 0x38, "RadiusUI is 0x38 (create 0x140013590 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(RadiusUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(RadiusUI, highlightIndex) == 0x30, "highlightIndex @ 0x30");

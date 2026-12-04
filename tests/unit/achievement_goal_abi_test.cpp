@@ -160,7 +160,7 @@ static_assert(std::is_same<decltype(&AchievementInstance::SetAchievement),
 static_assert(std::is_same<decltype(&AchievementManager::SetAchievements),
                            void (AchievementManager::*)(Object::ExternalPtr<Object::ExternalList>)>::value,
               "B7-5: ExternalPtr by value is a BARE register (MOV [RCX],RDX)");
-static_assert(std::is_trivially_copyable<Object::ExternalPtr<AchClass>>::value &&
+RT_PIN_LAYOUT(std::is_trivially_copyable<Object::ExternalPtr<AchClass>>::value &&
               sizeof(Object::ExternalPtr<AchClass>) == 8,
               "an 8-byte trivially copyable class travels in one register");
 

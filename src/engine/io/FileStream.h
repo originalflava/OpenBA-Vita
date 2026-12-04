@@ -135,8 +135,8 @@ struct FileStream {
     char*            filename;   // +0x18  System::String, refcounted
     RtIO::FileInfo   file;       // +0x20
 };
-static_assert(offsetof(RtIo::FileStream, base) == 0x0, "FileStream::base");
-static_assert(offsetof(FileStream, filename) == 0x18,
+RT_PIN_LAYOUT(offsetof(RtIo::FileStream, base) == 0x0, "FileStream::base");
+RT_PIN_LAYOUT(offsetof(FileStream, filename) == 0x18,
               "FileStream.filename @ 0x18 (~FileStream 0x1800aaad4 releases it)");
 // VERIFIED BY AN INDEPENDENT ROUTE, not merely asserted. Ghidra's decompiler on
 // ?Write@FileStream@IO@@UEAA_NHPEBX@Z (0x1800aab90) -- a body that has nothing to
@@ -150,19 +150,18 @@ static_assert(offsetof(FileStream, filename) == 0x18,
 // ?SaveText@External@Object@@ (0x1800bb9d0) reaches the same two fields from a
 // frame pointer of rsp-0x37, so every offset in its epilogue is odd and none of
 // it could have been copied from either of the other two bodies.
-static_assert(offsetof(FileStream, file)     == 0x20,
+RT_PIN_LAYOUT(offsetof(FileStream, file)     == 0x20,
               "FileStream.file @ 0x20 (~FileStream passes this+0x20 to CloseFile; "
               "confirmed independently by ?Write@FileStream's +0x38/+0x2c pair "
               "and again by ?SaveText@External's epilogue)");
-static_assert(offsetof(FileStream, file) + offsetof(RtIO::FileInfo, cursor) == 0x2c,
+RT_PIN_LAYOUT(offsetof(FileStream, file) + offsetof(RtIO::FileInfo, cursor) == 0x2c,
               "?Write@FileStream 0x1800aabb8: `ADD dword [RCX+0x2c],EAX`; and "
               "?GetCurrentPos@FileStream 0x1800aac50 is `MOV EAX,[RCX+0x2c]; RET`");
-static_assert(offsetof(FileStream, file) + offsetof(RtIO::FileInfo, size) == 0x28,
+RT_PIN_LAYOUT(offsetof(FileStream, file) + offsetof(RtIO::FileInfo, size) == 0x28,
               "?GetSize@FileStream 0x1800aac60: `MOV EAX,dword ptr [RCX+0x28]; RET`");
-static_assert(offsetof(FileStream, file) + offsetof(RtIO::FileInfo, winHandle) == 0x38,
+RT_PIN_LAYOUT(offsetof(FileStream, file) + offsetof(RtIO::FileInfo, winHandle) == 0x38,
               "?Write@FileStream 0x1800aaba0: `MOV RCX,[RCX+0x38]` into WriteFile");
-static_assert(sizeof(FileStream) == 0x50,
-              "sizeof(IO::FileStream) == 0x50 (eh_vector_dtor stride at 0x180023d80)");
+RT_PIN_SIZE(sizeof(FileStream), 0x50, "sizeof(IO::FileStream) == 0x50 (eh_vector_dtor stride at 0x180023d80)");
 
 // ============================================================
 // IO::BinaryFileStream — 0x50 bytes. A FileStream and NOTHING ELSE.
@@ -191,9 +190,8 @@ static_assert(sizeof(FileStream) == 0x50,
 struct BinaryFileStream {
     FileStream base;  // +0x00 — and that is the whole class
 };
-static_assert(offsetof(RtIo::BinaryFileStream, base) == 0x0, "BinaryFileStream::base");
-static_assert(sizeof(BinaryFileStream) == 0x50,
-              "sizeof(IO::BinaryFileStream) == 0x50 (eh_vector_dtor stride 0x180023d80)");
+RT_PIN_LAYOUT(offsetof(RtIo::BinaryFileStream, base) == 0x0, "BinaryFileStream::base");
+RT_PIN_SIZE(sizeof(BinaryFileStream), 0x50, "sizeof(IO::BinaryFileStream) == 0x50 (eh_vector_dtor stride 0x180023d80)");
 
 // ============================================================
 // IO::CompressedFileStream — 0xb8 bytes.
@@ -245,11 +243,10 @@ struct CompressedFileStream {
     CompressedStream base;  // +0x00
     BinaryFileStream file;  // +0x68
 };
-static_assert(offsetof(RtIo::CompressedFileStream, base) == 0x0, "CompressedFileStream::base");
-static_assert(offsetof(CompressedFileStream, file) == 0x68,
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedFileStream, base) == 0x0, "CompressedFileStream::base");
+RT_PIN_LAYOUT(offsetof(CompressedFileStream, file) == 0x68,
               "CompressedFileStream.file @ 0x68 (ctor 0x1800a93c8: LEA RCX,[RBX+0x68])");
-static_assert(sizeof(CompressedFileStream) == 0xb8,
-              "sizeof(IO::CompressedFileStream) == 0xb8 (eh_vector_dtor stride 0x180024100)");
+RT_PIN_SIZE(sizeof(CompressedFileStream), 0xb8, "sizeof(IO::CompressedFileStream) == 0xb8 (eh_vector_dtor stride 0x180024100)");
 
 // ============================================================
 // IO::TextFileStream — 0x80 bytes. A FileStream that writes/parses text.
@@ -339,21 +336,20 @@ struct TextFileStream {
     void*      buffer;           // +0x70  owned, bare MemFree
     void*      bufferSizeAndCursor;           // +0x78  zeroed by the ctor, never freed
 };
-static_assert(offsetof(RtIo::TextFileStream, base) == 0x0, "TextFileStream::base");
-static_assert(offsetof(RtIo::TextFileStream, _pad54) == 0x54, "TextFileStream::_pad54");
-static_assert(offsetof(TextFileStream, objectVersion)   == 0x50,
+RT_PIN_LAYOUT(offsetof(RtIo::TextFileStream, base) == 0x0, "TextFileStream::base");
+RT_PIN_LAYOUT(offsetof(RtIo::TextFileStream, _pad54) == 0x54, "TextFileStream::_pad54");
+RT_PIN_LAYOUT(offsetof(TextFileStream, objectVersion)   == 0x50,
               "??0TextFileStream 0x1800ba55d writes +0x50 = 0; SetObject writes the version there");
-static_assert(offsetof(TextFileStream, objectName)      == 0x58,
+RT_PIN_LAYOUT(offsetof(TextFileStream, objectName)      == 0x58,
               "?GetObjectName@TextFileStream 0x1800ba270: `LEA RAX,[RCX+0x58]`");
-static_assert(offsetof(TextFileStream, objectType)      == 0x60,
+RT_PIN_LAYOUT(offsetof(TextFileStream, objectType)      == 0x60,
               "?GetObjectType@TextFileStream 0x1800ba260: `LEA RAX,[RCX+0x60]`");
-static_assert(offsetof(TextFileStream, requestedFormat) == 0x68, "ctor: `MOV dword [RCX+0x68],6`");
-static_assert(offsetof(TextFileStream, activeEncoding)  == 0x6c,
+RT_PIN_LAYOUT(offsetof(TextFileStream, requestedFormat) == 0x68, "ctor: `MOV dword [RCX+0x68],6`");
+RT_PIN_LAYOUT(offsetof(TextFileStream, activeEncoding)  == 0x6c,
               "ctor: `MOV dword [RCX+0x6c],6`; SaveText branches on THIS one for the BOM");
-static_assert(offsetof(TextFileStream, buffer)          == 0x70,
+RT_PIN_LAYOUT(offsetof(TextFileStream, buffer)          == 0x70,
               "~TextFileStream frees +0x70 with a bare MemFree, not the String idiom");
-static_assert(sizeof(TextFileStream) == 0x80,
-              "sizeof(IO::TextFileStream) == 0x80 (eh_vector_dtor stride 0x18002ba90)");
+RT_PIN_SIZE(sizeof(TextFileStream), 0x80, "sizeof(IO::TextFileStream) == 0x80 (eh_vector_dtor stride 0x18002ba90)");
 
 // ============================================================
 // IO::VisitorStream — 0x18 bytes. A Stream and NOTHING ELSE.
@@ -403,9 +399,8 @@ static_assert(sizeof(TextFileStream) == 0x80,
 struct VisitorStream {
     Stream base;  // +0x00 — and that is the whole class
 };
-static_assert(offsetof(RtIo::VisitorStream, base) == 0x0, "VisitorStream::base");
-static_assert(sizeof(VisitorStream) == 0x18,
-              "sizeof(IO::VisitorStream) == 0x18 (eh_vector_dtor stride 0x18002bf80)");
+RT_PIN_LAYOUT(offsetof(RtIo::VisitorStream, base) == 0x0, "VisitorStream::base");
+RT_PIN_SIZE(sizeof(VisitorStream), 0x18, "sizeof(IO::VisitorStream) == 0x18 (eh_vector_dtor stride 0x18002bf80)");
 
 // FileStream's slot 7 is Open, NOT Close (the MemoryStream / CompressedStream
 // branch puts Close there). B3X W0: callers name `IO::FileStream::Open`; the
@@ -498,18 +493,17 @@ public:
     RtIO::FileInfo _file;       // +0x20  0x30 bytes; ctor 1800a8243..68, dtor 1800aaaf0 (0x18000c180)
 };
 
-static_assert(sizeof(FileStream) == 0x50,
-              "sizeof(IO::FileStream) == 0x50 (eh_vector_dtor stride 0x180023d80)");
-static_assert(offsetof(FileStream, _filename) == 0x18,
+RT_PIN_SIZE(sizeof(FileStream), 0x50, "sizeof(IO::FileStream) == 0x50 (eh_vector_dtor stride 0x180023d80)");
+RT_PIN_LAYOUT(offsetof(FileStream, _filename) == 0x18,
               "~FileStream 0x1800aaad4 releases +0x18");
-static_assert(offsetof(FileStream, _file) == 0x20,
+RT_PIN_LAYOUT(offsetof(FileStream, _file) == 0x20,
               "~FileStream passes this+0x20 to CloseFile; ?Write@FileStream's "
               "+0x38/+0x2c pair and ?SaveText@External's epilogue agree");
-static_assert(offsetof(FileStream, _file) + offsetof(RtIO::FileInfo, cursor) == 0x2c,
+RT_PIN_LAYOUT(offsetof(FileStream, _file) + offsetof(RtIO::FileInfo, cursor) == 0x2c,
               "?GetCurrentPos@FileStream 0x1800aac50: `MOV EAX,[RCX+0x2c]; RET`");
-static_assert(offsetof(FileStream, _file) + offsetof(RtIO::FileInfo, size) == 0x28,
+RT_PIN_LAYOUT(offsetof(FileStream, _file) + offsetof(RtIO::FileInfo, size) == 0x28,
               "?GetSize@FileStream 0x1800aac60: `MOV EAX,[RCX+0x28]; RET`");
-static_assert(offsetof(FileStream, _file) + offsetof(RtIO::FileInfo, winHandle) == 0x38,
+RT_PIN_LAYOUT(offsetof(FileStream, _file) + offsetof(RtIO::FileInfo, winHandle) == 0x38,
               "?Write@FileStream 0x1800aaba0: `MOV RCX,[RCX+0x38]` into WriteFile");
 
 // ---------------------------------------------------------------------------
@@ -558,19 +552,18 @@ protected:
     friend class CompressedFileStream;
 };
 
-static_assert(sizeof(BinaryFileStream) == 0x50,
-              "IO::BinaryFileStream adds no field: same 0x50 as IO::FileStream");
-static_assert(sizeof(BinaryFileStream) == sizeof(FileStream),
+RT_PIN_SIZE(sizeof(BinaryFileStream), 0x50, "IO::BinaryFileStream adds no field: same 0x50 as IO::FileStream");
+RT_PIN_LAYOUT(sizeof(BinaryFileStream) == sizeof(FileStream),
               "the class exists to swap slot 0, not to add state");
 
 // ---- the duplicate-POD cross-asserts (B34_RULES section 1.5.3) -------------
-static_assert(sizeof(FileStream) == sizeof(RtIo::FileStream),
+RT_PIN_LAYOUT(sizeof(FileStream) == sizeof(RtIo::FileStream),
               "IO::FileStream and the RtIo::FileStream POD stay interchangeable");
-static_assert(sizeof(BinaryFileStream) == sizeof(RtIo::BinaryFileStream),
+RT_PIN_LAYOUT(sizeof(BinaryFileStream) == sizeof(RtIo::BinaryFileStream),
               "IO::BinaryFileStream and its POD stay interchangeable");
-static_assert(offsetof(FileStream, _filename) ==
+RT_PIN_LAYOUT(offsetof(FileStream, _filename) ==
                   offsetof(RtIo::FileStream, filename), "alias filename");
-static_assert(offsetof(FileStream, _file) ==
+RT_PIN_LAYOUT(offsetof(FileStream, _file) ==
                   offsetof(RtIo::FileStream, file), "alias file");
 // B.4 Z LAST IO: the RtIo POD view holds a FileInfo, which has real special
 // members now; the view is never built or destroyed by value (grepped), so
@@ -671,28 +664,27 @@ public:
     int32_t _bufSize;          // +0x78  bytes in _buffer — see the banner
     int32_t _bufCursor;        // +0x7c  position IN _buffer
 };
-static_assert(offsetof(IO::TextFileStream, _pad54) == 0x54, "TextFileStream::_pad54");
+RT_PIN_LAYOUT(offsetof(IO::TextFileStream, _pad54) == 0x54, "TextFileStream::_pad54");
 
-static_assert(sizeof(TextFileStream) == 0x80,
-              "sizeof(IO::TextFileStream) == 0x80 (eh_vector_dtor stride 0x18002ba90)");
-static_assert(offsetof(TextFileStream, _objectVersion)  == 0x50,
+RT_PIN_SIZE(sizeof(TextFileStream), 0x80, "sizeof(IO::TextFileStream) == 0x80 (eh_vector_dtor stride 0x18002ba90)");
+RT_PIN_LAYOUT(offsetof(TextFileStream, _objectVersion)  == 0x50,
               "?GetObjectVersion@TextFileStream 0x1800ba250: `MOV EAX,[RCX+0x50]`");
-static_assert(offsetof(TextFileStream, _objectName)     == 0x58,
+RT_PIN_LAYOUT(offsetof(TextFileStream, _objectName)     == 0x58,
               "?GetObjectName@TextFileStream 0x1800ba270: `LEA RAX,[RCX+0x58]`");
-static_assert(offsetof(TextFileStream, _objectType)     == 0x60,
+RT_PIN_LAYOUT(offsetof(TextFileStream, _objectType)     == 0x60,
               "?GetObjectType@TextFileStream 0x1800ba260: `LEA RAX,[RCX+0x60]`");
-static_assert(offsetof(TextFileStream, _requestedFormat) == 0x68,
+RT_PIN_LAYOUT(offsetof(TextFileStream, _requestedFormat) == 0x68,
               "?Create@TextFileStream 0x1800ba949: `MOV [RCX+0x68],R8D`");
-static_assert(offsetof(TextFileStream, _activeEncoding)  == 0x6c,
+RT_PIN_LAYOUT(offsetof(TextFileStream, _activeEncoding)  == 0x6c,
               "?Create@TextFileStream 0x1800ba94d: `MOV [RCX+0x6c],R9D`; "
               "?SaveText@External branches on THIS one for the BOM");
-static_assert(offsetof(TextFileStream, _buffer)   == 0x70,
+RT_PIN_LAYOUT(offsetof(TextFileStream, _buffer)   == 0x70,
               "the discriminator four bodies branch on; ~TextFileStream frees it "
               "with a bare MemFree, not the String idiom");
-static_assert(offsetof(TextFileStream, _bufSize)   == 0x78,
+RT_PIN_LAYOUT(offsetof(TextFileStream, _bufSize)   == 0x78,
               "?GetSize@TextFileStream 0x1800ba8e7: `MOV EAX,[RCX+0x78]` in the "
               "buffer arm, against FileInfo::size in the file arm");
-static_assert(offsetof(TextFileStream, _bufCursor) == 0x7c,
+RT_PIN_LAYOUT(offsetof(TextFileStream, _bufCursor) == 0x7c,
               "?GetCurrentPos@TextFileStream 0x1800bac37: `MOV EAX,[RCX+0x7c]`");
 
 // ---------------------------------------------------------------------------
@@ -756,40 +748,39 @@ public:
     // which spans exactly vptr / direction / encoding.
 };
 
-static_assert(sizeof(VisitorStream) == 0x18,
-              "sizeof(IO::VisitorStream) == 0x18 (eh_vector_dtor stride 0x18002bf80)");
-static_assert(sizeof(VisitorStream) == sizeof(Stream),
+RT_PIN_SIZE(sizeof(VisitorStream), 0x18, "sizeof(IO::VisitorStream) == 0x18 (eh_vector_dtor stride 0x18002bf80)");
+RT_PIN_LAYOUT(sizeof(VisitorStream) == sizeof(Stream),
               "IO::VisitorStream adds no field to IO::Stream");
 
 // ---- the duplicate-POD cross-asserts, TextFileStream and VisitorStream -----
-static_assert(sizeof(TextFileStream) == sizeof(RtIo::TextFileStream),
+RT_PIN_LAYOUT(sizeof(TextFileStream) == sizeof(RtIo::TextFileStream),
               "IO::TextFileStream and its POD stay interchangeable");
-static_assert(offsetof(TextFileStream, _objectVersion) ==
+RT_PIN_LAYOUT(offsetof(TextFileStream, _objectVersion) ==
                   offsetof(RtIo::TextFileStream, objectVersion), "alias objectVersion");
-static_assert(offsetof(TextFileStream, _objectName) ==
+RT_PIN_LAYOUT(offsetof(TextFileStream, _objectName) ==
                   offsetof(RtIo::TextFileStream, objectName), "alias objectName");
-static_assert(offsetof(TextFileStream, _objectType) ==
+RT_PIN_LAYOUT(offsetof(TextFileStream, _objectType) ==
                   offsetof(RtIo::TextFileStream, objectType), "alias objectType");
-static_assert(offsetof(TextFileStream, _requestedFormat) ==
+RT_PIN_LAYOUT(offsetof(TextFileStream, _requestedFormat) ==
                   offsetof(RtIo::TextFileStream, requestedFormat), "alias requestedFormat");
-static_assert(offsetof(TextFileStream, _activeEncoding) ==
+RT_PIN_LAYOUT(offsetof(TextFileStream, _activeEncoding) ==
                   offsetof(RtIo::TextFileStream, activeEncoding), "alias activeEncoding");
-static_assert(offsetof(TextFileStream, _buffer) ==
+RT_PIN_LAYOUT(offsetof(TextFileStream, _buffer) ==
                   offsetof(RtIo::TextFileStream, buffer), "alias buffer");
 // The one place the class says MORE than the POD: the POD's single `void*
 // bufferSizeAndCursor` covers the class's `_bufSize` + `_bufCursor` pair. Same eight bytes,
 // and the pin is that the pair STARTS where the POD's field does.
-static_assert(offsetof(TextFileStream, _bufSize) ==
+RT_PIN_LAYOUT(offsetof(TextFileStream, _bufSize) ==
                   offsetof(RtIo::TextFileStream, bufferSizeAndCursor),
               "the class's int32 pair starts at the POD's _unk78");
-static_assert(sizeof(RtIo::TextFileStream::bufferSizeAndCursor) ==
+RT_PIN_LAYOUT(sizeof(RtIo::TextFileStream::bufferSizeAndCursor) ==
                   sizeof(TextFileStream::_bufSize) + sizeof(TextFileStream::_bufCursor),
               "two int32s cover exactly the POD's one pointer-sized field");
 // B.4 Z LAST IO: the RtIo POD view holds a FileInfo, which has real special
 // members now; the view is never built or destroyed by value (grepped), so
 // its old "trivially destructible" pin is gone.
 
-static_assert(sizeof(VisitorStream) == sizeof(RtIo::VisitorStream),
+RT_PIN_LAYOUT(sizeof(VisitorStream) == sizeof(RtIo::VisitorStream),
               "IO::VisitorStream and its POD stay interchangeable");
 static_assert(std::is_trivially_destructible<RtIo::VisitorStream>::value,
               "the POD must stay trivially destructible while both views are live");
@@ -843,14 +834,13 @@ public:
     BinaryFileStream _file;    // +0x68 — a MEMBER, not a second base
 };
 
-static_assert(offsetof(CompressedFileStream, _file) == 0x68,
+RT_PIN_LAYOUT(offsetof(CompressedFileStream, _file) == 0x68,
               "ctor 0x1800a93c8: `LEA RCX,[RBX+0x68]` before the BinaryFileStream ctor");
-static_assert(sizeof(CompressedFileStream) == 0xb8,
-              "0xb8 is the eh_vector_dtor element stride at 0x180024100");
+RT_PIN_SIZE(sizeof(CompressedFileStream), 0xb8, "0xb8 is the eh_vector_dtor element stride at 0x180024100");
 
-static_assert(sizeof(CompressedFileStream) == sizeof(RtIo::CompressedFileStream),
+RT_PIN_LAYOUT(sizeof(CompressedFileStream) == sizeof(RtIo::CompressedFileStream),
               "IO::CompressedFileStream and its POD stay interchangeable");
-static_assert(offsetof(CompressedFileStream, _file) ==
+RT_PIN_LAYOUT(offsetof(CompressedFileStream, _file) ==
                   offsetof(RtIo::CompressedFileStream, file), "alias member");
 // B.4 Z LAST IO: the RtIo POD view holds a FileInfo, which has real special
 // members now; the view is never built or destroyed by value (grepped), so

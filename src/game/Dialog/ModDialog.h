@@ -52,18 +52,18 @@ struct ModDialogEntry {
     Graphics::MaterialInstance* material;                 // +0x48 owned
     UI::SpriteSheet*            spriteSheet;              // +0x50 owned
 };
-static_assert(offsetof(ModDialogEntry, textModName) == 0x00, "ModDialogEntry::textModName @ +0x00");
-static_assert(offsetof(ModDialogEntry, textModAuthor) == 0x08, "ModDialogEntry::textModAuthor @ +0x08");
-static_assert(offsetof(ModDialogEntry, textModVersion) == 0x10, "ModDialogEntry::textModVersion @ +0x10");
-static_assert(offsetof(ModDialogEntry, textModDescription) == 0x18, "ModDialogEntry::textModDescription @ +0x18");
-static_assert(offsetof(ModDialogEntry, imageConflict) == 0x20, "ModDialogEntry::imageConflict @ +0x20");
-static_assert(offsetof(ModDialogEntry, checkLoaded) == 0x28, "ModDialogEntry::checkLoaded @ +0x28");
-static_assert(offsetof(ModDialogEntry, rowBorder) == 0x30, "ModDialogEntry::rowBorder @ +0x30");
-static_assert(offsetof(ModDialogEntry, imageIcon) == 0x38, "ModDialogEntry::imageIcon @ +0x38");
-static_assert(offsetof(ModDialogEntry, imageBuffer) == 0x40, "ModDialogEntry::imageBuffer @ +0x40");
-static_assert(offsetof(ModDialogEntry, material) == 0x48, "ModDialogEntry::material @ +0x48");
-static_assert(offsetof(ModDialogEntry, spriteSheet) == 0x50, "ModDialogEntry::spriteSheet @ +0x50");
-static_assert(sizeof(ModDialogEntry) == 0x58, "ModDialogEntry is 0x58 (the +0xb8 array stride)");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, textModName) == 0x00, "ModDialogEntry::textModName @ +0x00");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, textModAuthor) == 0x08, "ModDialogEntry::textModAuthor @ +0x08");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, textModVersion) == 0x10, "ModDialogEntry::textModVersion @ +0x10");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, textModDescription) == 0x18, "ModDialogEntry::textModDescription @ +0x18");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, imageConflict) == 0x20, "ModDialogEntry::imageConflict @ +0x20");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, checkLoaded) == 0x28, "ModDialogEntry::checkLoaded @ +0x28");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, rowBorder) == 0x30, "ModDialogEntry::rowBorder @ +0x30");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, imageIcon) == 0x38, "ModDialogEntry::imageIcon @ +0x38");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, imageBuffer) == 0x40, "ModDialogEntry::imageBuffer @ +0x40");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, material) == 0x48, "ModDialogEntry::material @ +0x48");
+RT_PIN_LAYOUT(offsetof(ModDialogEntry, spriteSheet) == 0x50, "ModDialogEntry::spriteSheet @ +0x50");
+RT_PIN_SIZE(sizeof(ModDialogEntry), 0x58, "ModDialogEntry is 0x58 (the +0xb8 array stride)");
 
 class ModDialog final : public UI::DialogInstance {
     DECLARE_EXE_TYPE(ModDialog)
@@ -103,8 +103,8 @@ public:
 // MainMenuDialog OpenMod 0x1400b2ea0 plus the harness hooks. No retail address.
 void ModDialog_OpenFromMainMenu(MainMenuDialog* mainMenu);
 
-static_assert(offsetof(ModDialog, entries) == 0xB8, "ModDialog +0xb8");
-static_assert(offsetof(ModDialog, tableMods) == 0xC8, "ModDialog +0xc8");
-static_assert(offsetof(ModDialog, parentMenu) == 0xD0, "ModDialog +0xd0");
-static_assert(sizeof(ModDialog) == 0xD8, "ModDialog is 0xd8 (create 0x140012900)");
-static_assert(alignof(ModDialog) == 8, "ModDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(ModDialog, entries) == 0xB8, "ModDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(ModDialog, tableMods) == 0xC8, "ModDialog +0xc8");
+RT_PIN_LAYOUT(offsetof(ModDialog, parentMenu) == 0xD0, "ModDialog +0xd0");
+RT_PIN_SIZE(sizeof(ModDialog), 0xD8, "ModDialog is 0xd8 (create 0x140012900)");
+RT_PIN_LAYOUT(alignof(ModDialog) == 8, "ModDialog is qword-aligned");

@@ -222,32 +222,32 @@ public:
     PlatformChannel  _platformChannels[64];  // +0xa98
 };
 
-static_assert(sizeof(Device::AudioChannel) == 0x28, "Audio::Device::AudioChannel is 0x28");
-static_assert(offsetof(Device::AudioChannel, flags) == 0x0, "AudioChannel::flags");
-static_assert(offsetof(Device::AudioChannel, _pad04) == 0x4, "AudioChannel::_pad04");
-static_assert(offsetof(Device::AudioChannel, _pad1c) == 0x1C, "AudioChannel::_pad1c");
-static_assert(offsetof(Device::AudioChannel, source)     == 0x08, "AudioChannel::source @ +0x08");
-static_assert(offsetof(Device::AudioChannel, userData)   == 0x10, "AudioChannel::userData @ +0x10");
-static_assert(offsetof(Device::AudioChannel, userValue)  == 0x18, "AudioChannel::userValue @ +0x18");
-static_assert(offsetof(Device::AudioChannel, onComplete) == 0x20, "AudioChannel::onComplete @ +0x20");
-static_assert(sizeof(Device::PlatformChannel) == 0x20, "Audio::Device::PlatformChannel is 0x20");
-static_assert(offsetof(Device::PlatformChannel, voice)       == 0x08, "PlatformChannel::voice @ +0x08");
-static_assert(offsetof(Device::PlatformChannel, channel)     == 0x10, "PlatformChannel::channel @ +0x10");
-static_assert(offsetof(Device::PlatformChannel, bufferEvent) == 0x18, "PlatformChannel::bufferEvent @ +0x18");
+RT_PIN_SIZE(sizeof(Device::AudioChannel), 0x28, "Audio::Device::AudioChannel is 0x28");
+RT_PIN_LAYOUT(offsetof(Device::AudioChannel, flags) == 0x0, "AudioChannel::flags");
+RT_PIN_LAYOUT(offsetof(Device::AudioChannel, _pad04) == 0x4, "AudioChannel::_pad04");
+RT_PIN_LAYOUT(offsetof(Device::AudioChannel, _pad1c) == 0x1C, "AudioChannel::_pad1c");
+RT_PIN_LAYOUT(offsetof(Device::AudioChannel, source)     == 0x08, "AudioChannel::source @ +0x08");
+RT_PIN_LAYOUT(offsetof(Device::AudioChannel, userData)   == 0x10, "AudioChannel::userData @ +0x10");
+RT_PIN_LAYOUT(offsetof(Device::AudioChannel, userValue)  == 0x18, "AudioChannel::userValue @ +0x18");
+RT_PIN_LAYOUT(offsetof(Device::AudioChannel, onComplete) == 0x20, "AudioChannel::onComplete @ +0x20");
+RT_PIN_SIZE(sizeof(Device::PlatformChannel), 0x20, "Audio::Device::PlatformChannel is 0x20");
+RT_PIN_LAYOUT(offsetof(Device::PlatformChannel, voice)       == 0x08, "PlatformChannel::voice @ +0x08");
+RT_PIN_LAYOUT(offsetof(Device::PlatformChannel, channel)     == 0x10, "PlatformChannel::channel @ +0x10");
+RT_PIN_LAYOUT(offsetof(Device::PlatformChannel, bufferEvent) == 0x18, "PlatformChannel::bufferEvent @ +0x18");
 
-static_assert(sizeof(Device) == 0x1298, "Audio::Device is 0x1298 (MemAlloc at 0x1800dbdd4)");
-static_assert(offsetof(Device, _channels) == 0x0, "Device::_channels");
-static_assert(alignof(Device) == 8, "Audio::Device aligns to 8");
+RT_PIN_SIZE(sizeof(Device), 0x1298, "Audio::Device is 0x1298 (MemAlloc at 0x1800dbdd4)");
+RT_PIN_LAYOUT(offsetof(Device, _channels) == 0x0, "Device::_channels");
+RT_PIN_LAYOUT(alignof(Device) == 8, "Audio::Device aligns to 8");
 static_assert(!std::is_polymorphic<Device>::value, "Audio::Device has no vtable");
-static_assert(offsetof(Device, _stream)           == 0xa00, "ctor: LEA RCX,[RBX+0xa00]; CALL ??0Stream");
-static_assert(offsetof(Device, _xaudio2)          == 0xa88, "PlatformStartup: LEA RDI,[RCX+0xa88]");
-static_assert(offsetof(Device, _masteringVoice)   == 0xa90, "PlatformStartup: LEA RSI,[RBX+0xa90]");
-static_assert(offsetof(Device, _platformChannels) == 0xa98, "ctor loop 2: LEA RAX,[RBX+0xa98]");
-static_assert(offsetof(Device, _stream) + offsetof(Audio::Stream, _lock) == 0xa50,
+RT_PIN_LAYOUT(offsetof(Device, _stream)           == 0xa00, "ctor: LEA RCX,[RBX+0xa00]; CALL ??0Stream");
+RT_PIN_LAYOUT(offsetof(Device, _xaudio2)          == 0xa88, "PlatformStartup: LEA RDI,[RCX+0xa88]");
+RT_PIN_LAYOUT(offsetof(Device, _masteringVoice)   == 0xa90, "PlatformStartup: LEA RSI,[RBX+0xa90]");
+RT_PIN_LAYOUT(offsetof(Device, _platformChannels) == 0xa98, "ctor loop 2: LEA RAX,[RBX+0xa98]");
+RT_PIN_LAYOUT(offsetof(Device, _stream) + offsetof(Audio::Stream, _lock) == 0xa50,
               "FreeChannelPlatform's CRITICAL_SECTION at Device+0xa50 IS the Stream's lock");
-static_assert(offsetof(Device, _stream) + offsetof(Audio::Stream, _wakeEvent) == 0xa40,
+RT_PIN_LAYOUT(offsetof(Device, _stream) + offsetof(Audio::Stream, _wakeEvent) == 0xa40,
               "StopPlatform's SetEvent([Device+0xa40]) IS the Stream's wake event");
-static_assert(offsetof(Device, _stream) + offsetof(Audio::Stream, _stopping) == 0xa80,
+RT_PIN_LAYOUT(offsetof(Device, _stream) + offsetof(Audio::Stream, _stopping) == 0xa80,
               "StopPlatform's byte [Device+0xa80] IS the Stream's stop flag");
 
 }  // namespace Audio

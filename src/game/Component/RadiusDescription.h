@@ -44,8 +44,8 @@ public:
     uint8_t _pad2c[4];                          // +0x2c never written by the ctor
 };
 
-static_assert(sizeof(RadiusDescription) == 0x30, "RadiusDescription is 0x30 (create 0x14000b9e0 MemAlloc(0x30))");
-static_assert(offsetof(RadiusDescription, _pad2c) == 0x2C, "RadiusDescription::_pad2c");
-static_assert(alignof(RadiusDescription) == 8, "RadiusDescription alignment");
-static_assert(offsetof(RadiusDescription, _material) == 0x20, "RadiusDescription::_material @ +0x20");
-static_assert(offsetof(RadiusDescription, _radius) == 0x28, "RadiusDescription::_radius @ +0x28");
+RT_PIN_SIZE(sizeof(RadiusDescription), 0x30, "RadiusDescription is 0x30 (create 0x14000b9e0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(offsetof(RadiusDescription, _pad2c) == 0x2C, "RadiusDescription::_pad2c");
+RT_PIN_LAYOUT(alignof(RadiusDescription) == 8, "RadiusDescription alignment");
+RT_PIN_LAYOUT(offsetof(RadiusDescription, _material) == 0x20, "RadiusDescription::_material @ +0x20");
+RT_PIN_LAYOUT(offsetof(RadiusDescription, _radius) == 0x28, "RadiusDescription::_radius @ +0x28");

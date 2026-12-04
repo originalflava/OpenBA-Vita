@@ -146,7 +146,7 @@ struct ModInfoArray {
     int32_t  size;       // +0x08
     int32_t  capacity;   // +0x0c
 };
-static_assert(sizeof(ModInfoArray) == 0x10, "Collection::Array header is 16 bytes");
+RT_PIN_SIZE(sizeof(ModInfoArray), 0x10, "Collection::Array header is 16 bytes");
 
 // ---------------------------------------------------------------------------
 // 0x1800341e0 — release every element's two Strings over [data, data+count).

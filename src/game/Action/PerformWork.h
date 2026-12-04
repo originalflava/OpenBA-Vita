@@ -46,13 +46,13 @@ public:
     int32_t   toolType;           // +0x44 -1 sentinel
 };
 
-static_assert(sizeof(PerformWork) == 0x48, "PerformWork is 0x48 (create 0x140022b90 MemAlloc)");
-static_assert(offsetof(PerformWork, _pad41) == 0x41, "PerformWork::_pad41");
-static_assert(alignof(PerformWork) == 8, "PerformWork is 8-aligned");
-static_assert(offsetof(PerformWork, workTarget) == 0x20, "PerformWork +0x20");
-static_assert(offsetof(PerformWork, facingYaw) == 0x28, "PerformWork +0x28");
-static_assert(offsetof(PerformWork, animationId) == 0x2c, "PerformWork +0x2c");
-static_assert(offsetof(PerformWork, requiredTime) == 0x30, "PerformWork +0x30");
-static_assert(offsetof(PerformWork, elapsedTime) == 0x38, "PerformWork +0x38");
-static_assert(offsetof(PerformWork, useTool) == 0x40, "PerformWork +0x40");
-static_assert(offsetof(PerformWork, toolType) == 0x44, "PerformWork +0x44");
+RT_PIN_SIZE(sizeof(PerformWork), 0x48, "PerformWork is 0x48 (create 0x140022b90 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(PerformWork, _pad41) == 0x41, "PerformWork::_pad41");
+RT_PIN_LAYOUT(alignof(PerformWork) == 8, "PerformWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PerformWork, workTarget) == 0x20, "PerformWork +0x20");
+RT_PIN_LAYOUT(offsetof(PerformWork, facingYaw) == 0x28, "PerformWork +0x28");
+RT_PIN_LAYOUT(offsetof(PerformWork, animationId) == 0x2c, "PerformWork +0x2c");
+RT_PIN_LAYOUT(offsetof(PerformWork, requiredTime) == 0x30, "PerformWork +0x30");
+RT_PIN_LAYOUT(offsetof(PerformWork, elapsedTime) == 0x38, "PerformWork +0x38");
+RT_PIN_LAYOUT(offsetof(PerformWork, useTool) == 0x40, "PerformWork +0x40");
+RT_PIN_LAYOUT(offsetof(PerformWork, toolType) == 0x44, "PerformWork +0x44");

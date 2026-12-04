@@ -49,16 +49,16 @@ public:
     int32_t _pad4c;                               // +0x4c zeroed, never serialized
 };
 
-static_assert(sizeof(FireDescription) == 0x50, "FireDescription is 0x50 (create 0x140005640 MemAlloc(0x50))");
-static_assert(alignof(FireDescription) == 8, "FireDescription alignment");
-static_assert(offsetof(FireDescription, burnBase) == 0x20, "FireDescription::burnBase @ +0x20");
-static_assert(offsetof(FireDescription, burnScale) == 0x24, "FireDescription::burnScale @ +0x24");
-static_assert(offsetof(FireDescription, particleEmitter) == 0x28, "FireDescription::particleEmitter @ +0x28");
-static_assert(offsetof(FireDescription, audioEmitter) == 0x2c, "FireDescription::audioEmitter @ +0x2c");
-static_assert(offsetof(FireDescription, spreadInterval) == 0x30, "FireDescription::spreadInterval @ +0x30");
-static_assert(offsetof(FireDescription, spreadChance) == 0x34, "FireDescription::spreadChance @ +0x34");
-static_assert(offsetof(FireDescription, dangerRadius) == 0x38, "FireDescription::dangerRadius @ +0x38");
-static_assert(offsetof(FireDescription, bucketsToOut) == 0x3c, "FireDescription::bucketsToOut @ +0x3c");
-static_assert(offsetof(FireDescription, maxFirefighters) == 0x40, "FireDescription::maxFirefighters @ +0x40");
-static_assert(offsetof(FireDescription, igniteChance) == 0x44, "FireDescription::igniteChance @ +0x44");
-static_assert(offsetof(FireDescription, _pad4c) == 0x4c, "FireDescription::_pad4c @ +0x4c");
+RT_PIN_SIZE(sizeof(FireDescription), 0x50, "FireDescription is 0x50 (create 0x140005640 MemAlloc(0x50))");
+RT_PIN_LAYOUT(alignof(FireDescription) == 8, "FireDescription alignment");
+RT_PIN_LAYOUT(offsetof(FireDescription, burnBase) == 0x20, "FireDescription::burnBase @ +0x20");
+RT_PIN_LAYOUT(offsetof(FireDescription, burnScale) == 0x24, "FireDescription::burnScale @ +0x24");
+RT_PIN_LAYOUT(offsetof(FireDescription, particleEmitter) == 0x28, "FireDescription::particleEmitter @ +0x28");
+RT_PIN_LAYOUT(offsetof(FireDescription, audioEmitter) == 0x2c, "FireDescription::audioEmitter @ +0x2c");
+RT_PIN_LAYOUT(offsetof(FireDescription, spreadInterval) == 0x30, "FireDescription::spreadInterval @ +0x30");
+RT_PIN_LAYOUT(offsetof(FireDescription, spreadChance) == 0x34, "FireDescription::spreadChance @ +0x34");
+RT_PIN_LAYOUT(offsetof(FireDescription, dangerRadius) == 0x38, "FireDescription::dangerRadius @ +0x38");
+RT_PIN_LAYOUT(offsetof(FireDescription, bucketsToOut) == 0x3c, "FireDescription::bucketsToOut @ +0x3c");
+RT_PIN_LAYOUT(offsetof(FireDescription, maxFirefighters) == 0x40, "FireDescription::maxFirefighters @ +0x40");
+RT_PIN_LAYOUT(offsetof(FireDescription, igniteChance) == 0x44, "FireDescription::igniteChance @ +0x44");
+RT_PIN_LAYOUT(offsetof(FireDescription, _pad4c) == 0x4c, "FireDescription::_pad4c @ +0x4c");

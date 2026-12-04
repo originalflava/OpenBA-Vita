@@ -46,11 +46,11 @@ public:
     uint8_t _pad34[4];                          // +0x34 never written by the ctor
 };
 
-static_assert(sizeof(StatusIconDescription) == 0x38, "StatusIconDescription is 0x38 (create 0x140038920 MemAlloc(0x38))");
-static_assert(offsetof(StatusIconDescription, _pad31) == 0x31, "StatusIconDescription::_pad31");
-static_assert(offsetof(StatusIconDescription, _pad34) == 0x34, "StatusIconDescription::_pad34");
-static_assert(alignof(StatusIconDescription) == 8, "StatusIconDescription alignment");
-static_assert(offsetof(StatusIconDescription, _spriteSheet) == 0x20, "StatusIconDescription::_spriteSheet @ +0x20");
-static_assert(offsetof(StatusIconDescription, _scale) == 0x28, "StatusIconDescription::_scale @ +0x28");
-static_assert(offsetof(StatusIconDescription, _scale2) == 0x2c, "StatusIconDescription::_scale2 @ +0x2c");
-static_assert(offsetof(StatusIconDescription, _flag) == 0x30, "StatusIconDescription::_flag @ +0x30");
+RT_PIN_SIZE(sizeof(StatusIconDescription), 0x38, "StatusIconDescription is 0x38 (create 0x140038920 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(StatusIconDescription, _pad31) == 0x31, "StatusIconDescription::_pad31");
+RT_PIN_LAYOUT(offsetof(StatusIconDescription, _pad34) == 0x34, "StatusIconDescription::_pad34");
+RT_PIN_LAYOUT(alignof(StatusIconDescription) == 8, "StatusIconDescription alignment");
+RT_PIN_LAYOUT(offsetof(StatusIconDescription, _spriteSheet) == 0x20, "StatusIconDescription::_spriteSheet @ +0x20");
+RT_PIN_LAYOUT(offsetof(StatusIconDescription, _scale) == 0x28, "StatusIconDescription::_scale @ +0x28");
+RT_PIN_LAYOUT(offsetof(StatusIconDescription, _scale2) == 0x2c, "StatusIconDescription::_scale2 @ +0x2c");
+RT_PIN_LAYOUT(offsetof(StatusIconDescription, _flag) == 0x30, "StatusIconDescription::_flag @ +0x30");

@@ -44,10 +44,10 @@ public:
     uint8_t   _pad39[7];         // +0x39 padding
 };
 
-static_assert(sizeof(HuntAnimal) == 0x40, "HuntAnimal is 0x40 (create 0x140022700 MemAlloc)");
-static_assert(offsetof(HuntAnimal, _pad39) == 0x39, "HuntAnimal::_pad39");
-static_assert(alignof(HuntAnimal) == 8, "HuntAnimal is 8-aligned");
-static_assert(offsetof(HuntAnimal, _hunt) == 0x20, "HuntAnimal +0x20");
-static_assert(offsetof(HuntAnimal, _hunter) == 0x28, "HuntAnimal +0x28");
-static_assert(offsetof(HuntAnimal, _unreadZeroedPointer) == 0x30, "HuntAnimal +0x30");
-static_assert(offsetof(HuntAnimal, _huntStarted) == 0x38, "HuntAnimal +0x38");
+RT_PIN_SIZE(sizeof(HuntAnimal), 0x40, "HuntAnimal is 0x40 (create 0x140022700 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(HuntAnimal, _pad39) == 0x39, "HuntAnimal::_pad39");
+RT_PIN_LAYOUT(alignof(HuntAnimal) == 8, "HuntAnimal is 8-aligned");
+RT_PIN_LAYOUT(offsetof(HuntAnimal, _hunt) == 0x20, "HuntAnimal +0x20");
+RT_PIN_LAYOUT(offsetof(HuntAnimal, _hunter) == 0x28, "HuntAnimal +0x28");
+RT_PIN_LAYOUT(offsetof(HuntAnimal, _unreadZeroedPointer) == 0x30, "HuntAnimal +0x30");
+RT_PIN_LAYOUT(offsetof(HuntAnimal, _huntStarted) == 0x38, "HuntAnimal +0x38");

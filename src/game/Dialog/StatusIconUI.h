@@ -43,6 +43,6 @@ public:
     Collection::Array<UI::Element*> icons;   // +0x30
 };
 
-static_assert(offsetof(StatusIconUI, icons) == 0x30, "StatusIconUI::icons @ +0x30 (0x14007b270)");
-static_assert(sizeof(StatusIconUI) == 0x40, "StatusIconUI is 0x40 (create 0x140014180 MemAlloc(0x40))");
-static_assert(alignof(StatusIconUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(StatusIconUI, icons) == 0x30, "StatusIconUI::icons @ +0x30 (0x14007b270)");
+RT_PIN_SIZE(sizeof(StatusIconUI), 0x40, "StatusIconUI is 0x40 (create 0x140014180 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(StatusIconUI) == 8, "qword-aligned (the vptr)");

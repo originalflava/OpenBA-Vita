@@ -146,19 +146,19 @@ struct SpriteInfo {
 // UI::SpriteSheet::AddSpriteInfo() until this constant was introduced).
 inline constexpr size_t kSpriteInfoWrittenBytes = 0x34;
 
-static_assert(sizeof(SpriteInfo) == 0x38, "SpriteInfo must be 0x38 bytes");
-static_assert(offsetof(SpriteInfo, _pad34) == 0x34, "SpriteInfo::_pad34");
-static_assert(offsetof(SpriteInfo, name) == 0x00, "name at +0x00");
-static_assert(offsetof(SpriteInfo, group) == 0x08, "group at +0x08");
-static_assert(offsetof(SpriteInfo, x) == 0x10, "x at +0x10");
-static_assert(offsetof(SpriteInfo, y) == 0x14, "y at +0x14");
-static_assert(offsetof(SpriteInfo, _reserved18) == 0x18, "_reserved18 at +0x18");
-static_assert(offsetof(SpriteInfo, width) == 0x1C, "width at +0x1C");
-static_assert(offsetof(SpriteInfo, height) == 0x20, "height at +0x20");
-static_assert(offsetof(SpriteInfo, u0) == 0x24, "u0 at +0x24");
-static_assert(offsetof(SpriteInfo, v0) == 0x28, "v0 at +0x28");
-static_assert(offsetof(SpriteInfo, u1) == 0x2C, "u1 at +0x2C");
-static_assert(offsetof(SpriteInfo, v1) == 0x30, "v1 at +0x30");
+RT_PIN_SIZE(sizeof(SpriteInfo), 0x38, "SpriteInfo must be 0x38 bytes");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, _pad34) == 0x34, "SpriteInfo::_pad34");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, name) == 0x00, "name at +0x00");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, group) == 0x08, "group at +0x08");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, x) == 0x10, "x at +0x10");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, y) == 0x14, "y at +0x14");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, _reserved18) == 0x18, "_reserved18 at +0x18");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, width) == 0x1C, "width at +0x1C");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, height) == 0x20, "height at +0x20");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, u0) == 0x24, "u0 at +0x24");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, v0) == 0x28, "v0 at +0x28");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, u1) == 0x2C, "u1 at +0x2C");
+RT_PIN_LAYOUT(offsetof(SpriteInfo, v1) == 0x30, "v1 at +0x30");
 
 // ============================================================================
 // UI::SpriteSheet — 0x58 bytes, NINE slots, `Object::External`.
@@ -289,20 +289,19 @@ public:
                                     //        0x18011d65d) — kSpriteSheetWrittenBytes
 };
 
-static_assert(sizeof(SpriteSheet) == 0x58,
-              "UI::SpriteSheet is 0x58 bytes (MOV EDX,0x58 in slot 0, 0x1800037b0)");
-static_assert(offsetof(SpriteSheet, _pad51) == 0x51, "SpriteSheet::_pad51");
-static_assert(alignof(SpriteSheet) == 8, "UI::SpriteSheet aligns to 8 (the vptr)");
-static_assert(offsetof(SpriteSheet, m_sprites) == 0x20, "m_sprites at +0x20");
-static_assert(offsetof(SpriteSheet, m_sprites) + 0x08 == 0x28, "the sprite count at +0x28");
-static_assert(offsetof(SpriteSheet, m_sprites) + 0x0c == 0x2C, "the sprite capacity at +0x2C");
-static_assert(offsetof(SpriteSheet, m_materialInstance) == 0x30, "m_field30 at +0x30");
-static_assert(offsetof(SpriteSheet, m_textureName) == 0x38, "m_textureName at +0x38");
-static_assert(offsetof(SpriteSheet, m_groupName) == 0x40, "m_groupName at +0x40");
-static_assert(offsetof(SpriteSheet, m_imageWidth) == 0x48, "m_field48 at +0x48");
-static_assert(offsetof(SpriteSheet, m_imageHeight) == 0x4C, "m_field4C at +0x4C");
-static_assert(offsetof(SpriteSheet, m_padForFiltering) == 0x50, "m_field50 at +0x50");
-static_assert(offsetof(SpriteSheet, m_sprites) == sizeof(Object::External),
+RT_PIN_SIZE(sizeof(SpriteSheet), 0x58, "UI::SpriteSheet is 0x58 bytes (MOV EDX,0x58 in slot 0, 0x1800037b0)");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, _pad51) == 0x51, "SpriteSheet::_pad51");
+RT_PIN_LAYOUT(alignof(SpriteSheet) == 8, "UI::SpriteSheet aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_sprites) == 0x20, "m_sprites at +0x20");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_sprites) + 0x08 == 0x28, "the sprite count at +0x28");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_sprites) + 0x0c == 0x2C, "the sprite capacity at +0x2C");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_materialInstance) == 0x30, "m_field30 at +0x30");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_textureName) == 0x38, "m_textureName at +0x38");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_groupName) == 0x40, "m_groupName at +0x40");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_imageWidth) == 0x48, "m_field48 at +0x48");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_imageHeight) == 0x4C, "m_field4C at +0x4C");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_padForFiltering) == 0x50, "m_field50 at +0x50");
+RT_PIN_LAYOUT(offsetof(SpriteSheet, m_sprites) == sizeof(Object::External),
               "SpriteSheet's own bytes begin right after Object::External");
 
 }  // namespace UI

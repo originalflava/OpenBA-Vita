@@ -119,14 +119,13 @@ public:
     uint32_t _padC4;          // +0xc4  written by nothing
 };
 
-static_assert(sizeof(PageElement) == 0xc8,
-              "UI::PageElement is 0xc8 bytes (MOV EDX,0xc8 in 0x180047540)");
-static_assert(offsetof(PageElement, _padC4) == 0xC4, "PageElement::_padC4");
-static_assert(alignof(PageElement) == 8, "UI::PageElement aligns to 8");
+RT_PIN_SIZE(sizeof(PageElement), 0xc8, "UI::PageElement is 0xc8 bytes (MOV EDX,0xc8 in 0x180047540)");
+RT_PIN_LAYOUT(offsetof(PageElement, _padC4) == 0xC4, "PageElement::_padC4");
+RT_PIN_LAYOUT(alignof(PageElement) == 8, "UI::PageElement aligns to 8");
 static_assert(std::has_virtual_destructor<PageElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<PageElement>::value, "B39 D1: concrete");
-static_assert(offsetof(PageElement, _activePage) == sizeof(GroupElement),
+RT_PIN_LAYOUT(offsetof(PageElement, _activePage) == sizeof(GroupElement),
               "PageElement's own field begins at the end of GroupElement");
-static_assert(offsetof(PageElement, _activePage) == PageElementOffsets::kActivePage, "");
+RT_PIN_LAYOUT(offsetof(PageElement, _activePage) == PageElementOffsets::kActivePage, "");
 
 }  // namespace UI

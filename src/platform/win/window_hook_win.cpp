@@ -56,14 +56,14 @@
 // file queues the real WM_ACTIVATE / WM_SETFOCUS / WM_KILLFOCUS unchanged. Moved here from
 // src/platform/win/window_win.cpp when Phase D.4 SDL-5 deleted it (its last two bodies,
 // IsVisible / ShowDefault, are SDL's: src/platform/sdl/window_sdl.cpp).
-static_assert(sizeof(Platform::Point) == sizeof(POINT), "Platform::Point must be a POINT");
-static_assert(offsetof(Platform::Point, x) == offsetof(POINT, x), "Point::x");
-static_assert(offsetof(Platform::Point, y) == offsetof(POINT, y), "Point::y");
-static_assert(sizeof(Platform::Rect) == sizeof(RECT), "Platform::Rect must be a RECT");
-static_assert(offsetof(Platform::Rect, left) == offsetof(RECT, left), "Rect::left");
-static_assert(offsetof(Platform::Rect, top) == offsetof(RECT, top), "Rect::top");
-static_assert(offsetof(Platform::Rect, right) == offsetof(RECT, right), "Rect::right");
-static_assert(offsetof(Platform::Rect, bottom) == offsetof(RECT, bottom), "Rect::bottom");
+RT_PIN_LAYOUT(sizeof(Platform::Point) == sizeof(POINT), "Platform::Point must be a POINT");
+RT_PIN_LAYOUT(offsetof(Platform::Point, x) == offsetof(POINT, x), "Point::x");
+RT_PIN_LAYOUT(offsetof(Platform::Point, y) == offsetof(POINT, y), "Point::y");
+RT_PIN_LAYOUT(sizeof(Platform::Rect) == sizeof(RECT), "Platform::Rect must be a RECT");
+RT_PIN_LAYOUT(offsetof(Platform::Rect, left) == offsetof(RECT, left), "Rect::left");
+RT_PIN_LAYOUT(offsetof(Platform::Rect, top) == offsetof(RECT, top), "Rect::top");
+RT_PIN_LAYOUT(offsetof(Platform::Rect, right) == offsetof(RECT, right), "Rect::right");
+RT_PIN_LAYOUT(offsetof(Platform::Rect, bottom) == offsetof(RECT, bottom), "Rect::bottom");
 static_assert(Platform::Window::kPosFrameChangedNoActivate == (SWP_FRAMECHANGED | SWP_NOACTIVATE),
               "SetWindowPos flags");
 static_assert(Platform::Window::kMsgDestroy == WM_DESTROY, "WM_DESTROY");

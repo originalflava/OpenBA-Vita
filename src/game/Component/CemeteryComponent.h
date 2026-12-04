@@ -66,15 +66,15 @@ public:
     Collection::Array<int32_t> plots;   // +0x48 cell indices (size +0x50, capacity +0x54)
 };
 
-static_assert(sizeof(CemeteryComponent) == 0x58, "CemeteryComponent is 0x58 (create 0x140004040)");
-static_assert(alignof(CemeteryComponent) == 8, "CemeteryComponent alignment");
-static_assert(offsetof(CemeteryComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(CemeteryComponent), 0x58, "CemeteryComponent is 0x58 (create 0x140004040)");
+RT_PIN_LAYOUT(alignof(CemeteryComponent) == 8, "CemeteryComponent alignment");
+RT_PIN_LAYOUT(offsetof(CemeteryComponent, _controller) == 0x28,
               "CemeteryComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(CemeteryComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(CemeteryComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x1400476f0)");
-static_assert(offsetof(CemeteryComponent, plots) == 0x48, "CemeteryComponent +0x48 plots");
-static_assert(offsetof(CemeteryComponent, plots) + offsetof(Collection::Array<int32_t>, _size) == 0x50, "CemeteryComponent +0x50");
-static_assert(offsetof(CemeteryComponent, plots) + offsetof(Collection::Array<int32_t>, _capacity) == 0x54, "CemeteryComponent +0x54");
+RT_PIN_LAYOUT(offsetof(CemeteryComponent, plots) == 0x48, "CemeteryComponent +0x48 plots");
+RT_PIN_LAYOUT(offsetof(CemeteryComponent, plots) + offsetof(Collection::Array<int32_t>, _size) == 0x50, "CemeteryComponent +0x50");
+RT_PIN_LAYOUT(offsetof(CemeteryComponent, plots) + offsetof(Collection::Array<int32_t>, _capacity) == 0x54, "CemeteryComponent +0x54");
 
 // The state-2 enter's zone test on a free plot's cell (0x140047100 MOVZX ECX,[RDI+0x29];
 // 0x140047104 SHL EAX,CL; 0x140047106 TEST EAX,0x1e0): the cell type is one of

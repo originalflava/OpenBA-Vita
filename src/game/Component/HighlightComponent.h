@@ -63,12 +63,12 @@ public:
     uint8_t  _pad124[4];             // +0x124
 };
 
-static_assert(sizeof(HighlightComponent) == 0x128, "HighlightComponent is 0x128 (create 0x140006e40)");
-static_assert(offsetof(HighlightComponent, _pad11D) == 0x11D, "HighlightComponent::_pad11D");
-static_assert(offsetof(HighlightComponent, _pad124) == 0x124, "HighlightComponent::_pad124");
-static_assert(alignof(HighlightComponent) == 8, "HighlightComponent alignment");
-static_assert(offsetof(HighlightComponent, edgeMeshInstance) == 0x28, "");
-static_assert(offsetof(HighlightComponent, outlineMesh) == 0xF8, "");
-static_assert(offsetof(HighlightComponent, transform) == 0x100, "");
-static_assert(offsetof(HighlightComponent, highlightFlag) == 0x11C, "");
-static_assert(offsetof(HighlightComponent, highlightId) == 0x120, "");
+RT_PIN_SIZE(sizeof(HighlightComponent), 0x128, "HighlightComponent is 0x128 (create 0x140006e40)");
+RT_PIN_LAYOUT(offsetof(HighlightComponent, _pad11D) == 0x11D, "HighlightComponent::_pad11D");
+RT_PIN_LAYOUT(offsetof(HighlightComponent, _pad124) == 0x124, "HighlightComponent::_pad124");
+RT_PIN_LAYOUT(alignof(HighlightComponent) == 8, "HighlightComponent alignment");
+RT_PIN_LAYOUT(offsetof(HighlightComponent, edgeMeshInstance) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(HighlightComponent, outlineMesh) == 0xF8, "");
+RT_PIN_LAYOUT(offsetof(HighlightComponent, transform) == 0x100, "");
+RT_PIN_LAYOUT(offsetof(HighlightComponent, highlightFlag) == 0x11C, "");
+RT_PIN_LAYOUT(offsetof(HighlightComponent, highlightId) == 0x120, "");

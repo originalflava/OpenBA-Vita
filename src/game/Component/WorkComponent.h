@@ -59,9 +59,9 @@ public:
     uint8_t  _pad34[4];    // +0x34
 };
 
-static_assert(sizeof(WorkComponent) == 0x38, "WorkComponent is 0x38 (create 0x140039e70)");
-static_assert(offsetof(WorkComponent, _pad34) == 0x34, "WorkComponent::_pad34");
-static_assert(alignof(WorkComponent) == 8, "WorkComponent alignment");
-static_assert(offsetof(WorkComponent, workId) == 0x28, "");
-static_assert(offsetof(WorkComponent, workFlags) == 0x2c, "");
-static_assert(offsetof(WorkComponent, workState) == 0x30, "");
+RT_PIN_SIZE(sizeof(WorkComponent), 0x38, "WorkComponent is 0x38 (create 0x140039e70)");
+RT_PIN_LAYOUT(offsetof(WorkComponent, _pad34) == 0x34, "WorkComponent::_pad34");
+RT_PIN_LAYOUT(alignof(WorkComponent) == 8, "WorkComponent alignment");
+RT_PIN_LAYOUT(offsetof(WorkComponent, workId) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(WorkComponent, workFlags) == 0x2c, "");
+RT_PIN_LAYOUT(offsetof(WorkComponent, workState) == 0x30, "");

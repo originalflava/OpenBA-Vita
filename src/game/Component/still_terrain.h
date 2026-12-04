@@ -63,7 +63,7 @@ struct Memo {
     uint32_t pad = 0;
     uint64_t epoch = 0;   // 0 = never written (g_epoch starts at 1)
 };
-static_assert(sizeof(Memo) == 24, "STILLTERRAIN memo entry");
+RT_PIN_SIZE(sizeof(Memo), 24, "STILLTERRAIN memo entry");
 
 // One entry per CharacterGrid index (self+0x40). Never scanned, never cleared: an entry is
 // usable only in the epoch it was written in, and only for the same x / y bits, so a stale

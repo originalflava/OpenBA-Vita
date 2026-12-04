@@ -65,7 +65,7 @@ struct Entry {
     uint8_t     count;
     uint8_t     idx[kMaxIdx];   // ascending
 };
-static_assert(sizeof(Entry) == 16, "TickList::Entry is 16 bytes");
+RT_PIN_SIZE(sizeof(Entry), 16, "TickList::Entry is 16 bytes");
 
 // Retail's loop from component `ci` on; `compCount` is the count read at entry
 // (retail never re-reads it), the slot is re-read every pass (the array data may

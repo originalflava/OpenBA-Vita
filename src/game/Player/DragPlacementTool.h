@@ -53,7 +53,7 @@ public:
 };
 
 
-static_assert(sizeof(DragPlacementTool) == 0x48, "DragPlacementTool is 0x48 (create 0x14002d8b0 MemAlloc(0x48))");
-static_assert(alignof(DragPlacementTool) == 8, "DragPlacementTool is 8-aligned");
-static_assert(offsetof(DragPlacementTool, placementDesc) == 0x38, "DragPlacementTool +0x38 (ctor 0x1400fc588)");
-static_assert(offsetof(DragPlacementTool, areaDesc)      == 0x40, "DragPlacementTool +0x40 (ctor 0x1400fc58c)");
+RT_PIN_SIZE(sizeof(DragPlacementTool), 0x48, "DragPlacementTool is 0x48 (create 0x14002d8b0 MemAlloc(0x48))");
+RT_PIN_LAYOUT(alignof(DragPlacementTool) == 8, "DragPlacementTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(DragPlacementTool, placementDesc) == 0x38, "DragPlacementTool +0x38 (ctor 0x1400fc588)");
+RT_PIN_LAYOUT(offsetof(DragPlacementTool, areaDesc)      == 0x40, "DragPlacementTool +0x40 (ctor 0x1400fc58c)");

@@ -38,6 +38,6 @@ public:
     System::Time lifetime;   // +0x28 the countdown (lifetime remaining; Persist 0x1400578e0)
 };
 
-static_assert(sizeof(TombstoneComponent) == 0x30, "TombstoneComponent is 0x30 (create 0x14000d280)");
-static_assert(alignof(TombstoneComponent) == 8, "TombstoneComponent alignment");
-static_assert(offsetof(TombstoneComponent, lifetime) == 0x28, "TombstoneComponent +0x28 timer");
+RT_PIN_SIZE(sizeof(TombstoneComponent), 0x30, "TombstoneComponent is 0x30 (create 0x14000d280)");
+RT_PIN_LAYOUT(alignof(TombstoneComponent) == 8, "TombstoneComponent alignment");
+RT_PIN_LAYOUT(offsetof(TombstoneComponent, lifetime) == 0x28, "TombstoneComponent +0x28 timer");

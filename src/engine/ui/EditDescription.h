@@ -101,18 +101,17 @@ public:
     System::String _allowableCharacters;  // +0x80  ctor 0x1800d12c0, dtor 0x1800d11f0 (first release)
 };
 
-static_assert(sizeof(EditDescription) == 0x88,
-              "UI::EditDescription is 0x88 (MOV EDX,0x88 in 0x18003fa20)");
-static_assert(offsetof(EditDescription, _pad7d) == 0x7D, "EditDescription::_pad7d");
-static_assert(alignof(EditDescription) == 8, "UI::EditDescription aligns to 8");
+RT_PIN_SIZE(sizeof(EditDescription), 0x88, "UI::EditDescription is 0x88 (MOV EDX,0x88 in 0x18003fa20)");
+RT_PIN_LAYOUT(offsetof(EditDescription, _pad7d) == 0x7D, "EditDescription::_pad7d");
+RT_PIN_LAYOUT(alignof(EditDescription) == 8, "UI::EditDescription aligns to 8");
 static_assert(std::has_virtual_destructor<EditDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<EditDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(EditDescription, _font) == sizeof(ElementDescription), "");
-static_assert(offsetof(EditDescription, _font)    == 0x68, "");
-static_assert(offsetof(EditDescription, _initialText) == 0x70, "");
-static_assert(offsetof(EditDescription, _maxLength)   == 0x78, "");
-static_assert(offsetof(EditDescription, _password)   == 0x7c, "");
-static_assert(offsetof(EditDescription, _allowableCharacters) == 0x80, "");
+RT_PIN_LAYOUT(offsetof(EditDescription, _font) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(EditDescription, _font)    == 0x68, "");
+RT_PIN_LAYOUT(offsetof(EditDescription, _initialText) == 0x70, "");
+RT_PIN_LAYOUT(offsetof(EditDescription, _maxLength)   == 0x78, "");
+RT_PIN_LAYOUT(offsetof(EditDescription, _password)   == 0x7c, "");
+RT_PIN_LAYOUT(offsetof(EditDescription, _allowableCharacters) == 0x80, "");
 // RtUI::EditDescription is an ALIAS of this class since fragment pass F2; the
 // POD's offsets are the absolute asserts above.
 

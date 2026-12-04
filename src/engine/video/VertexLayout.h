@@ -257,33 +257,31 @@ public:
     Collection::Array<uint8_t> _signature;  // +0x38  {data, _size +0x40, _capacity +0x44}
 };
 
-static_assert(sizeof(VertexLayout) == 0x48,
-              "Video::VertexLayout is 0x48 bytes (MOV EDX,0x48 in the slot-0 "
+RT_PIN_SIZE(sizeof(VertexLayout), 0x48, "Video::VertexLayout is 0x48 bytes (MOV EDX,0x48 in the slot-0 "
               "vector deleting dtor)");
-static_assert(alignof(VertexLayout) == 8, "Video::VertexLayout is qword-aligned");
-static_assert(offsetof(VertexLayout, _elements) == 0x20,
+RT_PIN_LAYOUT(alignof(VertexLayout) == 8, "Video::VertexLayout is qword-aligned");
+RT_PIN_LAYOUT(offsetof(VertexLayout, _elements) == 0x20,
               "VertexLayout::_elements @ +0x20 (ctor 0x1800f5da4, "
               "VideoDX11 0x180003ff0)");
-static_assert(offsetof(VertexLayout, _elements) + offsetof(Collection::Array<VertexLayout::Element>, _size) == 0x28,
+RT_PIN_LAYOUT(offsetof(VertexLayout, _elements) + offsetof(Collection::Array<VertexLayout::Element>, _size) == 0x28,
               "VertexLayout::_elements._size @ +0x28 (Serialize 0x1800f5ebf)");
-static_assert(offsetof(VertexLayout, _data) == 0x30,
+RT_PIN_LAYOUT(offsetof(VertexLayout, _data) == 0x30,
               "VertexLayout::_data @ +0x30 (ctor 0x1800f5dd6, dtor 0x1800f5e10)");
-static_assert(offsetof(VertexLayout, _signature) == 0x38,
+RT_PIN_LAYOUT(offsetof(VertexLayout, _signature) == 0x38,
               "VertexLayout::_signature @ +0x38 (ctor 0x1800f5dac, "
               "VideoDX11 0x180003ff0)");
-static_assert(offsetof(VertexLayout, _signature) + offsetof(Collection::Array<uint8_t>, _size) == 0x40,
+RT_PIN_LAYOUT(offsetof(VertexLayout, _signature) + offsetof(Collection::Array<uint8_t>, _size) == 0x40,
               "VertexLayout::_signature._size @ +0x40 (Serialize 0x1800f5f06)");
 
-static_assert(sizeof(VertexLayout::Element) == 0x20,
-              "Video::VertexLayout::Element is 0x20 bytes (the 0x20 stride "
+RT_PIN_SIZE(sizeof(VertexLayout::Element), 0x20, "Video::VertexLayout::Element is 0x20 bytes (the 0x20 stride "
               "0x1800563c0 and 0x180003ff0 both walk in)");
-static_assert(offsetof(VertexLayout::Element, _pad1c) == 0x1C, "Element::_pad1c");
-static_assert(alignof(VertexLayout::Element) == 8, "Element is qword-aligned");
-static_assert(offsetof(VertexLayout::Element, name)       == 0x00, "Element::name @ +0x00");
-static_assert(offsetof(VertexLayout::Element, stream)     == 0x08, "Element::stream @ +0x08 (Add arg1, GetStreamCount 0x1800f5a30)");
-static_assert(offsetof(VertexLayout::Element, offset)     == 0x0c, "Element::offset @ +0x0c (Add arg2, VideoDX11 AlignedByteOffset)");
-static_assert(offsetof(VertexLayout::Element, usage)      == 0x10, "Element::usage @ +0x10 (Add arg3)");
-static_assert(offsetof(VertexLayout::Element, usageIndex) == 0x14, "Element::usageIndex @ +0x14 (Add arg4)");
-static_assert(offsetof(VertexLayout::Element, format)     == 0x18, "Element::format @ +0x18 (Add arg5, VideoDX11 format index)");
+RT_PIN_LAYOUT(offsetof(VertexLayout::Element, _pad1c) == 0x1C, "Element::_pad1c");
+RT_PIN_LAYOUT(alignof(VertexLayout::Element) == 8, "Element is qword-aligned");
+RT_PIN_LAYOUT(offsetof(VertexLayout::Element, name)       == 0x00, "Element::name @ +0x00");
+RT_PIN_LAYOUT(offsetof(VertexLayout::Element, stream)     == 0x08, "Element::stream @ +0x08 (Add arg1, GetStreamCount 0x1800f5a30)");
+RT_PIN_LAYOUT(offsetof(VertexLayout::Element, offset)     == 0x0c, "Element::offset @ +0x0c (Add arg2, VideoDX11 AlignedByteOffset)");
+RT_PIN_LAYOUT(offsetof(VertexLayout::Element, usage)      == 0x10, "Element::usage @ +0x10 (Add arg3)");
+RT_PIN_LAYOUT(offsetof(VertexLayout::Element, usageIndex) == 0x14, "Element::usageIndex @ +0x14 (Add arg4)");
+RT_PIN_LAYOUT(offsetof(VertexLayout::Element, format)     == 0x18, "Element::format @ +0x18 (Add arg5, VideoDX11 format index)");
 
 }  // namespace Video

@@ -133,16 +133,15 @@ public:
     int32_t  _height;         // +0x7c  ctor -1
 };
 
-static_assert(sizeof(ImageDescription) == 0x80,
-              "UI::ImageDescription is 0x80 bytes (MOV EDX,0x80 at 0x18003620f)");
-static_assert(alignof(ImageDescription) == 8, "UI::ImageDescription aligns to 8");
+RT_PIN_SIZE(sizeof(ImageDescription), 0x80, "UI::ImageDescription is 0x80 bytes (MOV EDX,0x80 at 0x18003620f)");
+RT_PIN_LAYOUT(alignof(ImageDescription) == 8, "UI::ImageDescription aligns to 8");
 static_assert(std::has_virtual_destructor<ImageDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ImageDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(ImageDescription, _spriteSheet) == sizeof(ElementDescription),
+RT_PIN_LAYOUT(offsetof(ImageDescription, _spriteSheet) == sizeof(ElementDescription),
               "ImageDescription's own fields begin at the end of ElementDescription");
-static_assert(offsetof(ImageDescription, _spriteSheet) == 0x68, "");
-static_assert(offsetof(ImageDescription, _spriteName)  == 0x70, "");
-static_assert(offsetof(ImageDescription, _width)       == 0x78, "");
-static_assert(offsetof(ImageDescription, _height)      == 0x7c, "");
+RT_PIN_LAYOUT(offsetof(ImageDescription, _spriteSheet) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(ImageDescription, _spriteName)  == 0x70, "");
+RT_PIN_LAYOUT(offsetof(ImageDescription, _width)       == 0x78, "");
+RT_PIN_LAYOUT(offsetof(ImageDescription, _height)      == 0x7c, "");
 
 }  // namespace UI

@@ -90,14 +90,13 @@ public:
     int32_t _max;   // +0xfc  ctor 0x8000
 };
 
-static_assert(sizeof(NumberEditElement) == 0x100,
-              "UI::NumberEditElement is 0x100 (MOV EDX,0x100 in 0x180046540)");
-static_assert(alignof(NumberEditElement) == 8, "UI::NumberEditElement aligns to 8");
+RT_PIN_SIZE(sizeof(NumberEditElement), 0x100, "UI::NumberEditElement is 0x100 (MOV EDX,0x100 in 0x180046540)");
+RT_PIN_LAYOUT(alignof(NumberEditElement) == 8, "UI::NumberEditElement aligns to 8");
 static_assert(std::has_virtual_destructor<NumberEditElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<NumberEditElement>::value, "B39 D1: concrete");
-static_assert(offsetof(NumberEditElement, _min) == sizeof(EditElement),
+RT_PIN_LAYOUT(offsetof(NumberEditElement, _min) == sizeof(EditElement),
               "_min begins exactly at the end of the 0xf8-byte EditElement");
-static_assert(offsetof(NumberEditElement, _min) == 0xf8, "");
-static_assert(offsetof(NumberEditElement, _max) == 0xfc, "");
+RT_PIN_LAYOUT(offsetof(NumberEditElement, _min) == 0xf8, "");
+RT_PIN_LAYOUT(offsetof(NumberEditElement, _max) == 0xfc, "");
 
 }  // namespace UI

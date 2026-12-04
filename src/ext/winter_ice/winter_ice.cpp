@@ -840,7 +840,7 @@ void DrawIce(Video::Context& context, int32_t a, int32_t b, int32_t c, int32_t d
     // (dirty bit 0x8000 uploads the staging at the next draw), as ext.better_water does.
     float saved[4][4];
     std::memcpy(saved, context._pixelConstantStaging.material, sizeof(saved));
-    static_assert(sizeof(params) == sizeof(saved), "IceParams fills the material staging");
+    RT_PIN_LAYOUT(sizeof(params) == sizeof(saved), "IceParams fills the material staging");
     std::memcpy(context._pixelConstantStaging.material, &params, sizeof(saved));
     context._dirty |= RtVideo::kDirtyMaterialConstants;
 

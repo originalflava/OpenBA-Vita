@@ -54,9 +54,9 @@ public:
     Collection::Array<int32_t>      counts;   // +0x50
 };
 
-static_assert(sizeof(BuildRequirementUI) == 0x60, "BuildRequirementUI is 0x60 (create 0x1400107f0 MemAlloc(0x60))");
-static_assert(alignof(BuildRequirementUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(BuildRequirementUI, description) == 0x30, "BuildRequirementUI::description @ +0x30");
-static_assert(offsetof(BuildRequirementUI, sizeMultiplier) == 0x38, "BuildRequirementUI::sizeMultiplier @ +0x38");
-static_assert(offsetof(BuildRequirementUI, labels) == 0x40, "BuildRequirementUI::labels @ +0x40");
-static_assert(offsetof(BuildRequirementUI, counts) == 0x50, "BuildRequirementUI::counts @ +0x50");
+RT_PIN_SIZE(sizeof(BuildRequirementUI), 0x60, "BuildRequirementUI is 0x60 (create 0x1400107f0 MemAlloc(0x60))");
+RT_PIN_LAYOUT(alignof(BuildRequirementUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(BuildRequirementUI, description) == 0x30, "BuildRequirementUI::description @ +0x30");
+RT_PIN_LAYOUT(offsetof(BuildRequirementUI, sizeMultiplier) == 0x38, "BuildRequirementUI::sizeMultiplier @ +0x38");
+RT_PIN_LAYOUT(offsetof(BuildRequirementUI, labels) == 0x40, "BuildRequirementUI::labels @ +0x40");
+RT_PIN_LAYOUT(offsetof(BuildRequirementUI, counts) == 0x50, "BuildRequirementUI::counts @ +0x50");

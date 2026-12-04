@@ -100,9 +100,18 @@ static inline long long CompProf_Now() {
     __asm__ volatile("mrs %0, cntvct_el0" : "=r"(ticks));
     return static_cast<long long>(ticks);
 }
-#else
+#elif defined(__x86_64__) || defined(_M_X64)
 #include <x86intrin.h>
 static inline long long CompProf_Now() { return (long long)__rdtsc(); }
+#else
+// 32-bit ARM: the cycle counter (PMCCNTR) is not readable from user mode by default. The
+// performance counter ticks slower, but CompProf's tick rate is calibrated against it anyway.
+#include "platform_time.h"
+static inline long long CompProf_Now() {
+    int64_t ticks = 0;
+    Platform::PerfCounter(&ticks);
+    return static_cast<long long>(ticks);
+}
 #endif
 // One line of sim context (world frame, component Update in flight) for diagnostics
 // that fire from another thread (the redzone heap watchdog).

@@ -96,20 +96,20 @@ public:
                                                 //       CharacterDescription (cell 0x1401c70b0), on load
 };
 
-static_assert(sizeof(CharacterComponent) == 0x80, "CharacterComponent is 0x80 (create 0x14002f960)");
-static_assert(alignof(CharacterComponent) == 8, "CharacterComponent alignment");
-static_assert(offsetof(CharacterComponent, steeredByMover)           == 0x28, "");
-static_assert(offsetof(CharacterComponent, _pad29)               == 0x29, "");
-static_assert(offsetof(CharacterComponent, moveDirection)           == 0x2C, "");
-static_assert(offsetof(CharacterComponent, moveSpeedScale)           == 0x38, "");
-static_assert(offsetof(CharacterComponent, targetHeading)           == 0x3C, "");
-static_assert(offsetof(CharacterComponent, characterIndex)       == 0x40, "");
-static_assert(offsetof(CharacterComponent, _pad44)               == 0x44, "");
-static_assert(offsetof(CharacterComponent, actionStack)          == 0x48, "");
-static_assert(offsetof(CharacterComponent, actionStack.actions._size)     == 0x50, "");
-static_assert(offsetof(CharacterComponent, actionStack.actions._capacity) == 0x54, "");
-static_assert(offsetof(CharacterComponent, actionStack.completionAction) == 0x58, "");
-static_assert(offsetof(CharacterComponent, actionStack.current)  == 0x60, "");
-static_assert(offsetof(CharacterComponent, modelComponent)       == 0x68, "");
-static_assert(offsetof(CharacterComponent, pickingComponent)     == 0x70, "");
-static_assert(offsetof(CharacterComponent, characterDescription) == 0x78, "");
+RT_PIN_SIZE(sizeof(CharacterComponent), 0x80, "CharacterComponent is 0x80 (create 0x14002f960)");
+RT_PIN_LAYOUT(alignof(CharacterComponent) == 8, "CharacterComponent alignment");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, steeredByMover)           == 0x28, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, _pad29)               == 0x29, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, moveDirection)           == 0x2C, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, moveSpeedScale)           == 0x38, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, targetHeading)           == 0x3C, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, characterIndex)       == 0x40, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, _pad44)               == 0x44, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, actionStack)          == 0x48, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, actionStack.actions._size)     == 0x50, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, actionStack.actions._capacity) == 0x54, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, actionStack.completionAction) == 0x58, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, actionStack.current)  == 0x60, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, modelComponent)       == 0x68, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, pickingComponent)     == 0x70, "");
+RT_PIN_LAYOUT(offsetof(CharacterComponent, characterDescription) == 0x78, "");

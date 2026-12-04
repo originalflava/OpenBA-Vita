@@ -121,8 +121,8 @@ struct BmpFileHeader {
     int32_t  offBits;     // +0x0a
 };
 #pragma pack(pop)
-static_assert(sizeof(BmpFileHeader) == 14, "BITMAPFILEHEADER is 14 bytes");
-static_assert(offsetof(BmpFileHeader, offBits) == 10, "bfOffBits @ 10");
+RT_PIN_SIZE(sizeof(BmpFileHeader), 14, "BITMAPFILEHEADER is 14 bytes");
+RT_PIN_LAYOUT(offsetof(BmpFileHeader, offBits) == 10, "bfOffBits @ 10");
 
 struct BmpInfoHeader {
     int32_t  size;            // +0x00
@@ -137,16 +137,16 @@ struct BmpInfoHeader {
     uint32_t clrUsed;         // +0x20
     uint32_t clrImportant;    // +0x24
 };
-static_assert(sizeof(BmpInfoHeader) == 40, "BITMAPINFOHEADER is 40 bytes");
-static_assert(offsetof(BmpInfoHeader, xPelsPerMeter) == 24, "biXPelsPerMeter @ 24");
+RT_PIN_SIZE(sizeof(BmpInfoHeader), 40, "BITMAPINFOHEADER is 40 bytes");
+RT_PIN_LAYOUT(offsetof(BmpInfoHeader, xPelsPerMeter) == 24, "biXPelsPerMeter @ 24");
 
 // The header values the writer fills in by hand.
 constexpr uint16_t kBmpSignature         = 0x4d42;   // bfType 'BM'
 constexpr int32_t  kBmpPixelOffset       = 0x36;     // bfOffBits: the two headers, 14 + 40 bytes
 constexpr int32_t  kBmpInfoHeaderSize    = 0x28;     // biSize: sizeof(BmpInfoHeader)
 constexpr int32_t  kBmpPelsPerMeter96Dpi = 0xec4;    // 3780 px/m == 96 DPI
-static_assert(kBmpPixelOffset == sizeof(BmpFileHeader) + sizeof(BmpInfoHeader), "bfOffBits");
-static_assert(kBmpInfoHeaderSize == sizeof(BmpInfoHeader), "biSize");
+RT_PIN_LAYOUT(kBmpPixelOffset == sizeof(BmpFileHeader) + sizeof(BmpInfoHeader), "bfOffBits");
+RT_PIN_LAYOUT(kBmpInfoHeaderSize == sizeof(BmpInfoHeader), "biSize");
 
 // ---------------------------------------------------------------------------
 // 0x180053da0 — Collection::Array<uint8>::SetSize(newSize, const uint8& fill)

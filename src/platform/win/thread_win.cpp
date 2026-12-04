@@ -11,7 +11,7 @@
 #include <windows.h>
 #include <process.h>   // _beginthreadex: retail's own CRT copy is 0x18007fbfc
 
-static_assert(sizeof(HANDLE) == sizeof(Platform::ThreadHandle), "a thread handle is a HANDLE");
+RT_PIN_LAYOUT(sizeof(HANDLE) == sizeof(Platform::ThreadHandle), "a thread handle is a HANDLE");
 
 namespace Platform {
 

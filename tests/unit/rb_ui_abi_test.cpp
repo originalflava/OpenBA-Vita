@@ -290,8 +290,8 @@ struct B39EdProbe final : UI::ElementDescription {
         return ret;
     }
 };
-static_assert(sizeof(B39ElProbe) == 0xc0, "the vector arm's stride is sizeof(Element)");
-static_assert(sizeof(B39EdProbe) == 0x68, "the vector arm's stride is sizeof(ElementDescription)");
+RT_PIN_SIZE(sizeof(B39ElProbe), 0xc0, "the vector arm's stride is sizeof(Element)");
+RT_PIN_SIZE(sizeof(B39EdProbe), 0x68, "the vector arm's stride is sizeof(ElementDescription)");
 
 UNIT_TEST(b39_uid_element_slot0_both_arms) {
     FactoryScope scope;

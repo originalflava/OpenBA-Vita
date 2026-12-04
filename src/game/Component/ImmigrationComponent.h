@@ -88,15 +88,15 @@ public:
     GroupList         group;          // +0x58 the nomad group (count +0x60, capacity +0x64)
 };
 
-static_assert(sizeof(ImmigrationComponent) == 0x68, "ImmigrationComponent is 0x68 (create 0x140007a20)");
-static_assert(alignof(ImmigrationComponent) == 8, "ImmigrationComponent alignment");
-static_assert(offsetof(ImmigrationComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(ImmigrationComponent), 0x68, "ImmigrationComponent is 0x68 (create 0x140007a20)");
+RT_PIN_LAYOUT(alignof(ImmigrationComponent) == 8, "ImmigrationComponent alignment");
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, _controller) == 0x28,
               "ImmigrationComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(ImmigrationComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14004e640)");
-static_assert(offsetof(ImmigrationComponent, waitTimer) == 0x48, "ImmigrationComponent +0x48");
-static_assert(offsetof(ImmigrationComponent, arrivedCount) == 0x50, "ImmigrationComponent +0x50");
-static_assert(offsetof(ImmigrationComponent, _pad54) == 0x54, "ImmigrationComponent +0x54");
-static_assert(offsetof(ImmigrationComponent, group) == 0x58, "ImmigrationComponent +0x58");
-static_assert(offsetof(ImmigrationComponent, group) + offsetof(ImmigrationComponent::GroupList, _size) == 0x60, "ImmigrationComponent +0x60");
-static_assert(offsetof(ImmigrationComponent, group) + offsetof(ImmigrationComponent::GroupList, _capacity) == 0x64, "ImmigrationComponent +0x64");
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, waitTimer) == 0x48, "ImmigrationComponent +0x48");
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, arrivedCount) == 0x50, "ImmigrationComponent +0x50");
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, _pad54) == 0x54, "ImmigrationComponent +0x54");
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, group) == 0x58, "ImmigrationComponent +0x58");
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, group) + offsetof(ImmigrationComponent::GroupList, _size) == 0x60, "ImmigrationComponent +0x60");
+RT_PIN_LAYOUT(offsetof(ImmigrationComponent, group) + offsetof(ImmigrationComponent::GroupList, _capacity) == 0x64, "ImmigrationComponent +0x64");

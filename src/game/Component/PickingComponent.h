@@ -50,8 +50,8 @@ public:
     Object::InternalPtr<ComponentEntity> userData; // +0x30 the entity a pick answers (Startup: the owner)
 };
 
-static_assert(sizeof(PickingComponent) == 0x38, "PickingComponent is 0x38 (create 0x140036da0)");
-static_assert(offsetof(PickingComponent, _pad2C) == 0x2C, "PickingComponent::_pad2C");
-static_assert(alignof(PickingComponent) == 8, "PickingComponent alignment");
-static_assert(offsetof(PickingComponent, pickingId) == 0x28, "");
-static_assert(offsetof(PickingComponent, userData) == 0x30, "");
+RT_PIN_SIZE(sizeof(PickingComponent), 0x38, "PickingComponent is 0x38 (create 0x140036da0)");
+RT_PIN_LAYOUT(offsetof(PickingComponent, _pad2C) == 0x2C, "PickingComponent::_pad2C");
+RT_PIN_LAYOUT(alignof(PickingComponent) == 8, "PickingComponent alignment");
+RT_PIN_LAYOUT(offsetof(PickingComponent, pickingId) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(PickingComponent, userData) == 0x30, "");

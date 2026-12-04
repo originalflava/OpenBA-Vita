@@ -15,7 +15,7 @@
 struct Time {
     int64_t ticks;
 };
-static_assert(sizeof(Time) == 8, "Time must be 8 bytes");
+RT_PIN_SIZE(sizeof(Time), 8, "Time must be 8 bytes");
 
 // ============================================================
 // Math types
@@ -33,13 +33,13 @@ static_assert(sizeof(Time) == 8, "Time must be 8 bytes");
 #include "math/Math.h"
 
 using Vector2 = Math::Vector2;
-static_assert(sizeof(Vector2) == 8, "Vector2 must be 8 bytes");
+RT_PIN_SIZE(sizeof(Vector2), 8, "Vector2 must be 8 bytes");
 
 using Vector3 = Math::Vector3;
-static_assert(sizeof(Vector3) == 12, "Vector3 must be 12 bytes");
+RT_PIN_SIZE(sizeof(Vector3), 12, "Vector3 must be 12 bytes");
 
 using Vector4 = Math::Vector4;
-static_assert(sizeof(Vector4) == 16, "Vector4 must be 16 bytes");
+RT_PIN_SIZE(sizeof(Vector4), 16, "Vector4 must be 16 bytes");
 
 // ============================================================
 // Callback entry used by MainLoop post-update/post-draw lists.
@@ -49,9 +49,9 @@ struct PostCallback {
     void* funcPtr;   // +0x00: function pointer
     void* userData;   // +0x08: user data passed to callback
 };
-static_assert(sizeof(PostCallback) == 0x10, "PostCallback must be 0x10 bytes");
-static_assert(offsetof(PostCallback, funcPtr) == 0x0, "PostCallback::funcPtr");
-static_assert(offsetof(PostCallback, userData) == 0x8, "PostCallback::userData");
+RT_PIN_SIZE(sizeof(PostCallback), 0x10, "PostCallback must be 0x10 bytes");
+RT_PIN_LAYOUT(offsetof(PostCallback, funcPtr) == 0x0, "PostCallback::funcPtr");
+RT_PIN_LAYOUT(offsetof(PostCallback, userData) == 0x8, "PostCallback::userData");
 
 // ============================================================
 // Opaque forward declarations — filled in as we decompile.

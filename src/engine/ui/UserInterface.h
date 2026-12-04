@@ -161,11 +161,11 @@ struct ClipRegion {
     int32_t right;   // +0x08
     int32_t bottom;  // +0x0c
 };
-static_assert(sizeof(ClipRegion) == 0x10, "ClipRegion is 4 ints");
-static_assert(offsetof(ClipRegion, left) == 0x0, "ClipRegion::left");
-static_assert(offsetof(ClipRegion, top) == 0x4, "ClipRegion::top");
-static_assert(offsetof(ClipRegion, right) == 0x8, "ClipRegion::right");
-static_assert(offsetof(ClipRegion, bottom) == 0xC, "ClipRegion::bottom");
+RT_PIN_SIZE(sizeof(ClipRegion), 0x10, "ClipRegion is 4 ints");
+RT_PIN_LAYOUT(offsetof(ClipRegion, left) == 0x0, "ClipRegion::left");
+RT_PIN_LAYOUT(offsetof(ClipRegion, top) == 0x4, "ClipRegion::top");
+RT_PIN_LAYOUT(offsetof(ClipRegion, right) == 0x8, "ClipRegion::right");
+RT_PIN_LAYOUT(offsetof(ClipRegion, bottom) == 0xC, "ClipRegion::bottom");
 
 class Element;
 
@@ -199,16 +199,16 @@ struct Event {
     int32_t  _pad24;     // +0x24  never written, never copied
     void*    userData;   // +0x28
 };
-static_assert(sizeof(Event) == 0x30, "UI event record stride, from CleanRemovedDialogs");
-static_assert(offsetof(Event, dialog)   == 0x00, "Event::dialog @ +0x00");
-static_assert(offsetof(Event, element)  == 0x08, "Event::element @ +0x08");
-static_assert(offsetof(Event, eventId)  == 0x10, "Event::eventId @ +0x10");
-static_assert(offsetof(Event, elementId)    == 0x14, "Event::elementId @ +0x14");
-static_assert(offsetof(Event, mouseX)    == 0x18, "Event::mouseX @ +0x18");
-static_assert(offsetof(Event, mouseY)    == 0x1c, "Event::mouseY @ +0x1c");
-static_assert(offsetof(Event, value)    == 0x20, "Event::value @ +0x20");
-static_assert(offsetof(Event, _pad24)   == 0x24, "Event::_pad24 @ +0x24");
-static_assert(offsetof(Event, userData) == 0x28, "Event::userData @ +0x28");
+RT_PIN_SIZE(sizeof(Event), 0x30, "UI event record stride, from CleanRemovedDialogs");
+RT_PIN_LAYOUT(offsetof(Event, dialog)   == 0x00, "Event::dialog @ +0x00");
+RT_PIN_LAYOUT(offsetof(Event, element)  == 0x08, "Event::element @ +0x08");
+RT_PIN_LAYOUT(offsetof(Event, eventId)  == 0x10, "Event::eventId @ +0x10");
+RT_PIN_LAYOUT(offsetof(Event, elementId)    == 0x14, "Event::elementId @ +0x14");
+RT_PIN_LAYOUT(offsetof(Event, mouseX)    == 0x18, "Event::mouseX @ +0x18");
+RT_PIN_LAYOUT(offsetof(Event, mouseY)    == 0x1c, "Event::mouseY @ +0x1c");
+RT_PIN_LAYOUT(offsetof(Event, value)    == 0x20, "Event::value @ +0x20");
+RT_PIN_LAYOUT(offsetof(Event, _pad24)   == 0x24, "Event::_pad24 @ +0x24");
+RT_PIN_LAYOUT(offsetof(Event, userData) == 0x28, "Event::userData @ +0x28");
 
 
 } // namespace UI
@@ -551,59 +551,55 @@ public:
     Video::Viewport _captureViewport;                            // +0x118
 };
 
-static_assert(sizeof(UserInterface) == 0x128,
-              "sizeof(UI::UserInterface) is the literal 0x128 in ShowDialog's Allocate");
+RT_PIN_SIZE(sizeof(UserInterface), 0x128, "sizeof(UI::UserInterface) is the literal 0x128 in ShowDialog's Allocate");
 // The ALLOCATION alignment retail asks for is 4 (`Allocate(_singleton, 0x128, 4)`
 // in ShowDialog); the TYPE's alignment is its widest member, the qword pointers.
-static_assert(alignof(UserInterface) == 8, "UI::UserInterface is qword-aligned (pointer members)");
+RT_PIN_LAYOUT(alignof(UserInterface) == 8, "UI::UserInterface is qword-aligned (pointer members)");
 static_assert(!std::is_polymorphic_v<UserInterface>, "no vtable: the ctor's first store is _dialogs._head");
 static_assert(!std::is_trivially_copyable_v<UserInterface>,
               "Collection::Array's user-declared destructor makes the layout non-trivial "
               "(see banner: the prompt's is_trivially_copyable assert is false for this layout)");
 
-static_assert(offsetof(UserInterface, _dialogs)          == 0x000, "_dialogs at +0x000");
-static_assert(offsetof(UserInterface, _removedDialogs)   == 0x018, "_removedDialogs at +0x018");
-static_assert(offsetof(UserInterface, _addDialogs)       == 0x028, "_addDialogs at +0x028");
-static_assert(offsetof(UserInterface, _toolTipOwner)     == 0x038, "_toolTipOwner at +0x038");
-static_assert(offsetof(UserInterface, _toolTipDialog)    == 0x040, "_toolTipDialog at +0x040");
-static_assert(offsetof(UserInterface, _events)           == 0x048, "_events at +0x048");
-static_assert(offsetof(UserInterface, _mouseDownX)       == 0x058, "_mouseDownX at +0x058");
-static_assert(offsetof(UserInterface, _mouseDownY)       == 0x05c, "_mouseDownY at +0x05c");
-static_assert(offsetof(UserInterface, _dragDropDialog)   == 0x060, "_dragDropDialog at +0x060");
-static_assert(offsetof(UserInterface, _dragDropElement)  == 0x068, "_dragDropElement at +0x068");
-static_assert(offsetof(UserInterface, _dragDropId)       == 0x070, "_dragDropId at +0x070");
-static_assert(offsetof(UserInterface, _dragDropData)     == 0x078, "_dragDropData at +0x078");
-static_assert(offsetof(UserInterface, _dragDropGrabX)    == 0x080, "_dragDropGrabX at +0x080");
-static_assert(offsetof(UserInterface, _dragDropGrabY)    == 0x084, "_dragDropGrabY at +0x084");
-static_assert(offsetof(UserInterface, _pad74)            == 0x074, "_pad74 at +0x074");
-static_assert(offsetof(UserInterface, _pad89)            == 0x089, "_pad89 at +0x089");
-static_assert(offsetof(UserInterface, _pad0da)           == 0x0da, "_pad0da at +0x0da");
-static_assert(offsetof(UserInterface, _pad0ec)           == 0x0ec, "_pad0ec at +0x0ec");
-static_assert(offsetof(UserInterface, _pad10c)           == 0x10c, "_pad10c at +0x10c");
-static_assert(offsetof(UserInterface, _dragDropActive)   == 0x088, "_dragDropActive at +0x088");
-static_assert(offsetof(UserInterface, _audioScene)       == 0x090, "_audioScene at +0x090");
-static_assert(offsetof(UserInterface, _sounds)           == 0x098, "_sounds at +0x098");
-static_assert(offsetof(UserInterface, _cursor)           == 0x0d0, "_cursor at +0x0d0");
-static_assert(offsetof(UserInterface, _cursorEnabled)    == 0x0d8, "_cursorEnabled at +0x0d8");
-static_assert(offsetof(UserInterface, _mouseCaptured)    == 0x0d9, "_mouseCaptured at +0x0d9");
-static_assert(offsetof(UserInterface, _uiScale)          == 0x0dc, "_uiScale at +0x0dc");
-static_assert(offsetof(UserInterface, _fadeSpriteSheet)  == 0x0e0, "_fadeSpriteSheet at +0x0e0");
-static_assert(offsetof(UserInterface, _fadeSpriteIndex)  == 0x0e8, "_fadeSpriteIndex at +0x0e8");
-static_assert(offsetof(UserInterface, _fadeVelocity)     == 0x0f0, "_fadeVelocity at +0x0f0");
-static_assert(offsetof(UserInterface, _fadeAmount)       == 0x0f4, "_fadeAmount at +0x0f4");
-static_assert(offsetof(UserInterface, _fadeColor)        == 0x0f8, "_fadeColor at +0x0f8");
-static_assert(offsetof(UserInterface, _clipRegion)       == 0x0fc, "_clipRegion at +0x0fc");
-static_assert(offsetof(UserInterface, _spriteCapture)    == 0x110, "_spriteCapture at +0x110");
-static_assert(offsetof(UserInterface, _captureViewport)  == 0x118, "_captureViewport at +0x118");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dialogs)          == 0x000, "_dialogs at +0x000");
+RT_PIN_LAYOUT(offsetof(UserInterface, _removedDialogs)   == 0x018, "_removedDialogs at +0x018");
+RT_PIN_LAYOUT(offsetof(UserInterface, _addDialogs)       == 0x028, "_addDialogs at +0x028");
+RT_PIN_LAYOUT(offsetof(UserInterface, _toolTipOwner)     == 0x038, "_toolTipOwner at +0x038");
+RT_PIN_LAYOUT(offsetof(UserInterface, _toolTipDialog)    == 0x040, "_toolTipDialog at +0x040");
+RT_PIN_LAYOUT(offsetof(UserInterface, _events)           == 0x048, "_events at +0x048");
+RT_PIN_LAYOUT(offsetof(UserInterface, _mouseDownX)       == 0x058, "_mouseDownX at +0x058");
+RT_PIN_LAYOUT(offsetof(UserInterface, _mouseDownY)       == 0x05c, "_mouseDownY at +0x05c");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dragDropDialog)   == 0x060, "_dragDropDialog at +0x060");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dragDropElement)  == 0x068, "_dragDropElement at +0x068");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dragDropId)       == 0x070, "_dragDropId at +0x070");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dragDropData)     == 0x078, "_dragDropData at +0x078");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dragDropGrabX)    == 0x080, "_dragDropGrabX at +0x080");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dragDropGrabY)    == 0x084, "_dragDropGrabY at +0x084");
+RT_PIN_LAYOUT(offsetof(UserInterface, _pad74)            == 0x074, "_pad74 at +0x074");
+RT_PIN_LAYOUT(offsetof(UserInterface, _pad89)            == 0x089, "_pad89 at +0x089");
+RT_PIN_LAYOUT(offsetof(UserInterface, _pad0da)           == 0x0da, "_pad0da at +0x0da");
+RT_PIN_LAYOUT(offsetof(UserInterface, _pad0ec)           == 0x0ec, "_pad0ec at +0x0ec");
+RT_PIN_LAYOUT(offsetof(UserInterface, _pad10c)           == 0x10c, "_pad10c at +0x10c");
+RT_PIN_LAYOUT(offsetof(UserInterface, _dragDropActive)   == 0x088, "_dragDropActive at +0x088");
+RT_PIN_LAYOUT(offsetof(UserInterface, _audioScene)       == 0x090, "_audioScene at +0x090");
+RT_PIN_LAYOUT(offsetof(UserInterface, _sounds)           == 0x098, "_sounds at +0x098");
+RT_PIN_LAYOUT(offsetof(UserInterface, _cursor)           == 0x0d0, "_cursor at +0x0d0");
+RT_PIN_LAYOUT(offsetof(UserInterface, _cursorEnabled)    == 0x0d8, "_cursorEnabled at +0x0d8");
+RT_PIN_LAYOUT(offsetof(UserInterface, _mouseCaptured)    == 0x0d9, "_mouseCaptured at +0x0d9");
+RT_PIN_LAYOUT(offsetof(UserInterface, _uiScale)          == 0x0dc, "_uiScale at +0x0dc");
+RT_PIN_LAYOUT(offsetof(UserInterface, _fadeSpriteSheet)  == 0x0e0, "_fadeSpriteSheet at +0x0e0");
+RT_PIN_LAYOUT(offsetof(UserInterface, _fadeSpriteIndex)  == 0x0e8, "_fadeSpriteIndex at +0x0e8");
+RT_PIN_LAYOUT(offsetof(UserInterface, _fadeVelocity)     == 0x0f0, "_fadeVelocity at +0x0f0");
+RT_PIN_LAYOUT(offsetof(UserInterface, _fadeAmount)       == 0x0f4, "_fadeAmount at +0x0f4");
+RT_PIN_LAYOUT(offsetof(UserInterface, _fadeColor)        == 0x0f8, "_fadeColor at +0x0f8");
+RT_PIN_LAYOUT(offsetof(UserInterface, _clipRegion)       == 0x0fc, "_clipRegion at +0x0fc");
+RT_PIN_LAYOUT(offsetof(UserInterface, _spriteCapture)    == 0x110, "_spriteCapture at +0x110");
+RT_PIN_LAYOUT(offsetof(UserInterface, _captureViewport)  == 0x118, "_captureViewport at +0x118");
 
 // The three container members must line up with the Collection layouts Wave 2
 // recovered; if either header ever drifts, this is where it is caught.
-static_assert(sizeof(Collection::LinkedList<DialogInstancePtr>) == 0x18,
-              "LinkedList<T> is head/tail/count/pad = 0x18");
-static_assert(sizeof(Collection::Array<DialogInstancePtr>) == 0x10,
-              "Array<T> is data/size/capacity = 0x10");
-static_assert(sizeof(UserInterface::Iterator) == 0x08,
-              "GetFirstDialog's by-value Iterator is one node pointer");
+RT_PIN_SIZE(sizeof(Collection::LinkedList<DialogInstancePtr>), 0x18, "LinkedList<T> is head/tail/count/pad = 0x18");
+RT_PIN_SIZE(sizeof(Collection::Array<DialogInstancePtr>), 0x10, "Array<T> is data/size/capacity = 0x10");
+RT_PIN_SIZE(sizeof(UserInterface::Iterator), 0x08, "GetFirstDialog's by-value Iterator is one node pointer");
 
 } // namespace UI
 

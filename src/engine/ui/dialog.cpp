@@ -818,8 +818,8 @@ void DialogInstance::Update(const System::Time& time, UserInterface* ui,
         int32_t  mouseY;
         uint64_t _unused20_28[2];
     };
-    static_assert(sizeof(EventRecord) == 0x30, "UI::UserInterface::Event stride");
-    static_assert(offsetof(EventRecord, mouseX) == 0x18, "the event's mouse pair");
+    RT_PIN_SIZE(sizeof(EventRecord), 0x30, "UI::UserInterface::Event stride");
+    RT_PIN_LAYOUT(offsetof(EventRecord, mouseX) == 0x18, "the event's mouse pair");
     // UserInterface::_events (+0x48) through the hand-derived kSpec_Event30
     // row, which leaves bytes [0x24,0x28) of every element UNWRITTEN.
     auto PushEvent = [&](EventId type, int32_t data, int32_t mouseX, int32_t mouseY) {

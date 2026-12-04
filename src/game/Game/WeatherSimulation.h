@@ -113,20 +113,20 @@ public:
     void Teardown();   // 0x140093eb0 (Game/game_leaf_helpers.cpp)
 };
 
-static_assert(sizeof(WeatherSimulation) == 0x78, "WeatherSimulation is 0x78 (Load MemAlloc(0x78, 8))");
-static_assert(offsetof(WeatherSimulation, environment) == 0x00, "WeatherSimulation::environment @ +0x00");
-static_assert(offsetof(WeatherSimulation, climate) == 0x08, "WeatherSimulation::climate @ +0x08");
-static_assert(sizeof(WeatherType) == 4, "WeatherType is the int32_t at +0x10");
-static_assert(offsetof(WeatherSimulation, weatherType) == 0x10, "WeatherSimulation::weatherType @ +0x10");
-static_assert(offsetof(WeatherSimulation, rainLevel) == 0x14, "WeatherSimulation +0x14");
-static_assert(offsetof(WeatherSimulation, temperature) == 0x18, "WeatherSimulation::temperature @ +0x18");
-static_assert(offsetof(WeatherSimulation, terrainWeatherParams) == 0x1C, "WeatherSimulation +0x1C");
-static_assert(offsetof(WeatherSimulation, meanTemperature) == 0x2C, "WeatherSimulation +0x2C");
-static_assert(offsetof(WeatherSimulation, meanTemperatureTarget) == 0x30, "WeatherSimulation +0x30");
-static_assert(offsetof(WeatherSimulation, noise) == 0x34, "WeatherSimulation::noise @ +0x34");
-static_assert(offsetof(WeatherSimulation, rainChanceBias) == 0x44, "WeatherSimulation +0x44");
-static_assert(offsetof(WeatherSimulation, rainChanceBiasTarget) == 0x48, "WeatherSimulation +0x48");
-static_assert(offsetof(WeatherSimulation, seasonStep) == 0x4C, "WeatherSimulation::seasonStep @ +0x4C");
-static_assert(offsetof(WeatherSimulation, effects) == 0x50, "WeatherSimulation::effects @ +0x50");
-static_assert(offsetof(WeatherSimulation, emitters) == 0x60, "WeatherSimulation::emitters @ +0x60");
-static_assert(offsetof(WeatherSimulation, disasterTime) == 0x70, "WeatherSimulation::disasterTime @ +0x70");
+RT_PIN_SIZE(sizeof(WeatherSimulation), 0x78, "WeatherSimulation is 0x78 (Load MemAlloc(0x78, 8))");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, environment) == 0x00, "WeatherSimulation::environment @ +0x00");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, climate) == 0x08, "WeatherSimulation::climate @ +0x08");
+RT_PIN_SIZE(sizeof(WeatherType), 4, "WeatherType is the int32_t at +0x10");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, weatherType) == 0x10, "WeatherSimulation::weatherType @ +0x10");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, rainLevel) == 0x14, "WeatherSimulation +0x14");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, temperature) == 0x18, "WeatherSimulation::temperature @ +0x18");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, terrainWeatherParams) == 0x1C, "WeatherSimulation +0x1C");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, meanTemperature) == 0x2C, "WeatherSimulation +0x2C");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, meanTemperatureTarget) == 0x30, "WeatherSimulation +0x30");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, noise) == 0x34, "WeatherSimulation::noise @ +0x34");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, rainChanceBias) == 0x44, "WeatherSimulation +0x44");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, rainChanceBiasTarget) == 0x48, "WeatherSimulation +0x48");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, seasonStep) == 0x4C, "WeatherSimulation::seasonStep @ +0x4C");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, effects) == 0x50, "WeatherSimulation::effects @ +0x50");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, emitters) == 0x60, "WeatherSimulation::emitters @ +0x60");
+RT_PIN_LAYOUT(offsetof(WeatherSimulation, disasterTime) == 0x70, "WeatherSimulation::disasterTime @ +0x70");

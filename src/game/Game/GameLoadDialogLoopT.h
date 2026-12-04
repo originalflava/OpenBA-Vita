@@ -56,11 +56,11 @@ public:
     int64_t        _tipTimer;     // +0xb58  ticks since the last tip (2.0 s period)
 };
 
-static_assert(sizeof(GameLoadDialogLoopT) == 0xb60, "GameLoadDialogLoopT is 0xb60 (MemAlloc(0xb60, 4) at every site)");
-static_assert(offsetof(GameLoadDialogLoopT, _pad191) == 0x191, "GameLoadDialogLoopT::_pad191");
-static_assert(alignof(GameLoadDialogLoopT) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(GameLoadDialogLoopT, _fadeColor1) == 0x188, "+0x188");
-static_assert(offsetof(GameLoadDialogLoopT, _fadeColor2) == 0x18c, "+0x18c");
-static_assert(offsetof(GameLoadDialogLoopT, _fadeDone)   == 0x190, "+0x190");
-static_assert(offsetof(GameLoadDialogLoopT, _random)     == 0x194, "+0x194 System::Random");
-static_assert(offsetof(GameLoadDialogLoopT, _tipTimer)   == 0xb58, "+0xb58 tip timer");
+RT_PIN_SIZE(sizeof(GameLoadDialogLoopT), 0xb60, "GameLoadDialogLoopT is 0xb60 (MemAlloc(0xb60, 4) at every site)");
+RT_PIN_LAYOUT(offsetof(GameLoadDialogLoopT, _pad191) == 0x191, "GameLoadDialogLoopT::_pad191");
+RT_PIN_LAYOUT(alignof(GameLoadDialogLoopT) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(GameLoadDialogLoopT, _fadeColor1) == 0x188, "+0x188");
+RT_PIN_LAYOUT(offsetof(GameLoadDialogLoopT, _fadeColor2) == 0x18c, "+0x18c");
+RT_PIN_LAYOUT(offsetof(GameLoadDialogLoopT, _fadeDone)   == 0x190, "+0x190");
+RT_PIN_LAYOUT(offsetof(GameLoadDialogLoopT, _random)     == 0x194, "+0x194 System::Random");
+RT_PIN_LAYOUT(offsetof(GameLoadDialogLoopT, _tipTimer)   == 0xb58, "+0xb58 tip timer");

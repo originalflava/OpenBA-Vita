@@ -81,11 +81,10 @@ protected:
     //   0x18003b440  ?_ParentTypeName@ -> "Object::External"
 };
 
-static_assert(sizeof(DialogControllerConfig) == 0x20,
-              "UI::DialogControllerConfig is 0x20 bytes (MOV EDX,0x20 in 0x18003b600; "
+RT_PIN_SIZE(sizeof(DialogControllerConfig), 0x20, "UI::DialogControllerConfig is 0x20 bytes (MOV EDX,0x20 in 0x18003b600; "
               "it adds nothing to Object::External)");
-static_assert(sizeof(DialogControllerConfig) == sizeof(Object::External),
+RT_PIN_LAYOUT(sizeof(DialogControllerConfig) == sizeof(Object::External),
               "no field of its own");
-static_assert(alignof(DialogControllerConfig) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(alignof(DialogControllerConfig) == 8, "qword-aligned (the vptr)");
 
 }  // namespace UI

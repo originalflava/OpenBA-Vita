@@ -54,7 +54,7 @@
 #if defined(_WIN32)
 #include <windows.h>
 #else
-#include <dlfcn.h>   // dlopen: the POSIX sentinel (Phase D.4 LINUX-1)
+#include "platform_module.h"   // Platform::Module::AcquireProgram: the POSIX sentinel (Phase D.4 LINUX-1)
 #endif
 #include <cstdint>
 #include <cstdio>
@@ -96,9 +96,9 @@ HMODULE SentinelModule() {
 #else
 // POSIX: dlopen(NULL) is the main program's handle with a reference taken, so the
 // Platform::ReleaseLibrary (dlclose) that the shutdown makes on every slot is the
-// same harmless refcount decrement.
+// same harmless refcount decrement (platform_module.h; the Vita's is a fixed token).
 void* SentinelModule() {
-    return dlopen(nullptr, RTLD_NOW);
+    return Platform::Module::AcquireProgram();
 }
 #endif
 

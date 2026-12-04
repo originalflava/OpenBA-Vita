@@ -35,10 +35,10 @@ struct AmbientEmitterSlot {
     float               volume;   // +0x04
     Audio::SoundEffect* sound;    // +0x08 ExternalPtr<SoundEffect>
 };
-static_assert(sizeof(AmbientEmitterSlot) == 0x10, "AmbientEmitterSlot stride 0x10 (0x140001770)");
-static_assert(offsetof(AmbientEmitterSlot, handle) == 0x0, "AmbientEmitterSlot::handle");
-static_assert(offsetof(AmbientEmitterSlot, volume) == 0x04, "AmbientEmitterSlot::volume @ +0x04");
-static_assert(offsetof(AmbientEmitterSlot, sound) == 0x08, "AmbientEmitterSlot::sound @ +0x08");
+RT_PIN_SIZE(sizeof(AmbientEmitterSlot), 0x10, "AmbientEmitterSlot stride 0x10 (0x140001770)");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterSlot, handle) == 0x0, "AmbientEmitterSlot::handle");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterSlot, volume) == 0x04, "AmbientEmitterSlot::volume @ +0x04");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterSlot, sound) == 0x08, "AmbientEmitterSlot::sound @ +0x08");
 
 class AmbientEmitterComponent final : public Component {
     DECLARE_EXE_TYPE(AmbientEmitterComponent)
@@ -76,10 +76,10 @@ public:
     Collection::Array<AmbientEmitterSlot> slots;
 };
 
-static_assert(sizeof(AmbientEmitterComponent) == 0x48, "AmbientEmitterComponent is 0x48 (create 0x1400014b0)");
-static_assert(offsetof(AmbientEmitterComponent, _pad34) == 0x34, "AmbientEmitterComponent::_pad34");
-static_assert(alignof(AmbientEmitterComponent) == 8, "AmbientEmitterComponent alignment");
-static_assert(offsetof(AmbientEmitterComponent, position) == 0x28, "AmbientEmitterComponent::position @ +0x28 (Vector3::Serialize)");
-static_assert(offsetof(AmbientEmitterComponent, slots) == 0x38, "AmbientEmitterComponent::slots @ +0x38");
-static_assert(offsetof(AmbientEmitterComponent, slots._size) == 0x40, "AmbientEmitterComponent::slots count @ +0x40");
-static_assert(offsetof(AmbientEmitterComponent, slots._capacity) == 0x44, "AmbientEmitterComponent::slots capacity @ +0x44");
+RT_PIN_SIZE(sizeof(AmbientEmitterComponent), 0x48, "AmbientEmitterComponent is 0x48 (create 0x1400014b0)");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterComponent, _pad34) == 0x34, "AmbientEmitterComponent::_pad34");
+RT_PIN_LAYOUT(alignof(AmbientEmitterComponent) == 8, "AmbientEmitterComponent alignment");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterComponent, position) == 0x28, "AmbientEmitterComponent::position @ +0x28 (Vector3::Serialize)");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterComponent, slots) == 0x38, "AmbientEmitterComponent::slots @ +0x38");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterComponent, slots._size) == 0x40, "AmbientEmitterComponent::slots count @ +0x40");
+RT_PIN_LAYOUT(offsetof(AmbientEmitterComponent, slots._capacity) == 0x44, "AmbientEmitterComponent::slots capacity @ +0x44");

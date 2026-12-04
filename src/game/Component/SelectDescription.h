@@ -47,11 +47,11 @@ public:
     uint8_t _pad44[4];                          // +0x44 never written by the ctor
 };
 
-static_assert(sizeof(SelectDescription) == 0x48, "SelectDescription is 0x48 (create 0x14000bb90 MemAlloc(0x48))");
-static_assert(offsetof(SelectDescription, _pad44) == 0x44, "SelectDescription::_pad44");
-static_assert(alignof(SelectDescription) == 8, "SelectDescription alignment");
-static_assert(offsetof(SelectDescription, _spriteSheet) == 0x20, "SelectDescription::_spriteSheet @ +0x20");
-static_assert(offsetof(SelectDescription, _spriteName) == 0x28, "SelectDescription::_spriteName @ +0x28");
-static_assert(offsetof(SelectDescription, _stringTable) == 0x30, "SelectDescription::_stringTable @ +0x30");
-static_assert(offsetof(SelectDescription, _stringName) == 0x38, "SelectDescription::_stringName @ +0x38");
-static_assert(offsetof(SelectDescription, _group) == 0x40, "SelectDescription::_group @ +0x40");
+RT_PIN_SIZE(sizeof(SelectDescription), 0x48, "SelectDescription is 0x48 (create 0x14000bb90 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(SelectDescription, _pad44) == 0x44, "SelectDescription::_pad44");
+RT_PIN_LAYOUT(alignof(SelectDescription) == 8, "SelectDescription alignment");
+RT_PIN_LAYOUT(offsetof(SelectDescription, _spriteSheet) == 0x20, "SelectDescription::_spriteSheet @ +0x20");
+RT_PIN_LAYOUT(offsetof(SelectDescription, _spriteName) == 0x28, "SelectDescription::_spriteName @ +0x28");
+RT_PIN_LAYOUT(offsetof(SelectDescription, _stringTable) == 0x30, "SelectDescription::_stringTable @ +0x30");
+RT_PIN_LAYOUT(offsetof(SelectDescription, _stringName) == 0x38, "SelectDescription::_stringName @ +0x38");
+RT_PIN_LAYOUT(offsetof(SelectDescription, _group) == 0x40, "SelectDescription::_group @ +0x40");

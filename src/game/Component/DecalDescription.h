@@ -28,11 +28,11 @@ namespace Graphics { class MaterialInstance; }
 struct DecalUVRect {
     float u0, v0, u1, v1;
 };
-static_assert(sizeof(DecalUVRect) == 0x10, "DecalUVRect stride 0x10");
-static_assert(offsetof(DecalUVRect, u0) == 0x0, "DecalUVRect::u0");
-static_assert(offsetof(DecalUVRect, v0) == 0x4, "DecalUVRect::v0");
-static_assert(offsetof(DecalUVRect, u1) == 0x8, "DecalUVRect::u1");
-static_assert(offsetof(DecalUVRect, v1) == 0xC, "DecalUVRect::v1");
+RT_PIN_SIZE(sizeof(DecalUVRect), 0x10, "DecalUVRect stride 0x10");
+RT_PIN_LAYOUT(offsetof(DecalUVRect, u0) == 0x0, "DecalUVRect::u0");
+RT_PIN_LAYOUT(offsetof(DecalUVRect, v0) == 0x4, "DecalUVRect::v0");
+RT_PIN_LAYOUT(offsetof(DecalUVRect, u1) == 0x8, "DecalUVRect::u1");
+RT_PIN_LAYOUT(offsetof(DecalUVRect, v1) == 0xC, "DecalUVRect::v1");
 
 class DecalDescription final : public Description {
     DECLARE_EXE_TYPE(DecalDescription)
@@ -64,17 +64,17 @@ public:
     uint8_t _pad4c[4];                          // +0x4c never written by the ctor
 };
 
-static_assert(sizeof(DecalDescription) == 0x50, "DecalDescription is 0x50 (create 0x140033820 MemAlloc(0x50))");
-static_assert(offsetof(DecalDescription, _pad26) == 0x26, "DecalDescription::_pad26");
-static_assert(offsetof(DecalDescription, _pad4c) == 0x4C, "DecalDescription::_pad4c");
-static_assert(alignof(DecalDescription) == 8, "DecalDescription alignment");
-static_assert(offsetof(DecalDescription, _initialAlpha) == 0x20, "DecalDescription::_initialAlpha @ +0x20");
-static_assert(offsetof(DecalDescription, _tiled) == 0x24, "DecalDescription::_tiled @ +0x24");
-static_assert(offsetof(DecalDescription, _flagB) == 0x25, "DecalDescription::_flagB @ +0x25");
-static_assert(offsetof(DecalDescription, _materials) == 0x28, "DecalDescription::_materials @ +0x28");
-static_assert(offsetof(DecalDescription, _materialCount) == 0x30, "DecalDescription::_materialCount @ +0x30");
-static_assert(offsetof(DecalDescription, _materialCap) == 0x34, "DecalDescription::_materialCap @ +0x34");
-static_assert(offsetof(DecalDescription, _uvRects) == 0x38, "DecalDescription::_uvRects @ +0x38");
-static_assert(offsetof(DecalDescription, _uvRectCount) == 0x40, "DecalDescription::_uvRectCount @ +0x40");
-static_assert(offsetof(DecalDescription, _uvRectCap) == 0x44, "DecalDescription::_uvRectCap @ +0x44");
-static_assert(offsetof(DecalDescription, _sizeB) == 0x48, "DecalDescription::_sizeB @ +0x48");
+RT_PIN_SIZE(sizeof(DecalDescription), 0x50, "DecalDescription is 0x50 (create 0x140033820 MemAlloc(0x50))");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _pad26) == 0x26, "DecalDescription::_pad26");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _pad4c) == 0x4C, "DecalDescription::_pad4c");
+RT_PIN_LAYOUT(alignof(DecalDescription) == 8, "DecalDescription alignment");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _initialAlpha) == 0x20, "DecalDescription::_initialAlpha @ +0x20");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _tiled) == 0x24, "DecalDescription::_tiled @ +0x24");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _flagB) == 0x25, "DecalDescription::_flagB @ +0x25");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _materials) == 0x28, "DecalDescription::_materials @ +0x28");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _materialCount) == 0x30, "DecalDescription::_materialCount @ +0x30");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _materialCap) == 0x34, "DecalDescription::_materialCap @ +0x34");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _uvRects) == 0x38, "DecalDescription::_uvRects @ +0x38");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _uvRectCount) == 0x40, "DecalDescription::_uvRectCount @ +0x40");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _uvRectCap) == 0x44, "DecalDescription::_uvRectCap @ +0x44");
+RT_PIN_LAYOUT(offsetof(DecalDescription, _sizeB) == 0x48, "DecalDescription::_sizeB @ +0x48");

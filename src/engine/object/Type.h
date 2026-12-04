@@ -46,9 +46,9 @@ public:
     uint32_t _type;   // +0x00  the CRC type id (BaseTypeInfo::typeId)
 };
 
-static_assert(sizeof(Type) == 4, "Object::Type is one dword (Goal::GetInstanceType 0x18009eeb0)");
-static_assert(alignof(Type) == 4, "Object::Type aligns to 4");
-static_assert(offsetof(Type, _type) == 0, "Object::Type::_type @ +0x00");
+RT_PIN_SIZE(sizeof(Type), 4, "Object::Type is one dword (Goal::GetInstanceType 0x18009eeb0)");
+RT_PIN_LAYOUT(alignof(Type) == 4, "Object::Type aligns to 4");
+RT_PIN_LAYOUT(offsetof(Type, _type) == 0, "Object::Type::_type @ +0x00");
 static_assert(std::is_trivially_copyable<Type>::value,
               "written into a raw hidden-return slot by one dword store");
 static_assert(std::is_trivially_destructible<Type>::value, "value type, no teardown");

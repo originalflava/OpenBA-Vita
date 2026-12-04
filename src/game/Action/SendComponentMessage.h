@@ -40,12 +40,12 @@ public:
     uint32_t  _secondMessageArg;          // +0x3C second message arg, ctor 0 (Persist: uint)
 };
 
-static_assert(offsetof(SendComponentMessage, _secondMessageArg) == 0x3C, "SendComponentMessage +0x3C");
+RT_PIN_LAYOUT(offsetof(SendComponentMessage, _secondMessageArg) == 0x3C, "SendComponentMessage +0x3C");
 
-static_assert(sizeof(SendComponentMessage) == 0x40, "SendComponentMessage is 0x40 (create 0x140023070 MemAlloc)");
-static_assert(alignof(SendComponentMessage) == 8, "SendComponentMessage is 8-aligned");
-static_assert(offsetof(SendComponentMessage, _target) == 0x20, "SendComponentMessage +0x20");
-static_assert(offsetof(SendComponentMessage, _sender) == 0x28, "SendComponentMessage +0x28");
-static_assert(offsetof(SendComponentMessage, _componentTypeId) == 0x30, "SendComponentMessage +0x30");
-static_assert(offsetof(SendComponentMessage, _message) == 0x34, "SendComponentMessage +0x34");
-static_assert(offsetof(SendComponentMessage, _messageArg) == 0x38, "SendComponentMessage +0x38");
+RT_PIN_SIZE(sizeof(SendComponentMessage), 0x40, "SendComponentMessage is 0x40 (create 0x140023070 MemAlloc)");
+RT_PIN_LAYOUT(alignof(SendComponentMessage) == 8, "SendComponentMessage is 8-aligned");
+RT_PIN_LAYOUT(offsetof(SendComponentMessage, _target) == 0x20, "SendComponentMessage +0x20");
+RT_PIN_LAYOUT(offsetof(SendComponentMessage, _sender) == 0x28, "SendComponentMessage +0x28");
+RT_PIN_LAYOUT(offsetof(SendComponentMessage, _componentTypeId) == 0x30, "SendComponentMessage +0x30");
+RT_PIN_LAYOUT(offsetof(SendComponentMessage, _message) == 0x34, "SendComponentMessage +0x34");
+RT_PIN_LAYOUT(offsetof(SendComponentMessage, _messageArg) == 0x38, "SendComponentMessage +0x38");

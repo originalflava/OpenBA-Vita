@@ -141,34 +141,34 @@ public:
     static const int32_t* _extSpriteScale;
 };
 
-static_assert(sizeof(SliderElement) == 0x130, "deleting dtor 0x18004a180: MOV EDX,0x130");
-static_assert(offsetof(SliderElement, _trackMiddle) == 0xD0, "SliderElement::_trackMiddle");
-static_assert(offsetof(SliderElement, _trackEnd) == 0xE0, "SliderElement::_trackEnd");
-static_assert(offsetof(SliderElement, _pad125) == 0x125, "SliderElement::_pad125");
-static_assert(alignof(SliderElement) == 8, "UI::SliderElement aligns to 8");
-static_assert(offsetof(SliderElement, _trackStart)  == sizeof(Element), "");
-static_assert(offsetof(SliderElement, _trackStart)  == 0xC0,  "");
-static_assert(offsetof(SliderElement, _thumb)       == 0xF0,  "");
-static_assert(offsetof(SliderElement, _thumbHot)    == 0x100, "");
-static_assert(offsetof(SliderElement, _trackOffsetY)== 0x110, "");
-static_assert(offsetof(SliderElement, _thumbMargin) == 0x114, "");
-static_assert(offsetof(SliderElement, _minimum)     == 0x118, "");
-static_assert(offsetof(SliderElement, _maximum)     == 0x11C, "");
-static_assert(offsetof(SliderElement, _steps)       == 0x120, "");
-static_assert(offsetof(SliderElement, _hovered)     == 0x124, "");
-static_assert(offsetof(SliderElement, _value)       == 0x128, "");
-static_assert(offsetof(SliderElement, _dragAnchor)  == 0x12C, "");
+RT_PIN_SIZE(sizeof(SliderElement), 0x130, "deleting dtor 0x18004a180: MOV EDX,0x130");
+RT_PIN_LAYOUT(offsetof(SliderElement, _trackMiddle) == 0xD0, "SliderElement::_trackMiddle");
+RT_PIN_LAYOUT(offsetof(SliderElement, _trackEnd) == 0xE0, "SliderElement::_trackEnd");
+RT_PIN_LAYOUT(offsetof(SliderElement, _pad125) == 0x125, "SliderElement::_pad125");
+RT_PIN_LAYOUT(alignof(SliderElement) == 8, "UI::SliderElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(SliderElement, _trackStart)  == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _trackStart)  == 0xC0,  "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _thumb)       == 0xF0,  "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _thumbHot)    == 0x100, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _trackOffsetY)== 0x110, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _thumbMargin) == 0x114, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _minimum)     == 0x118, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _maximum)     == 0x11C, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _steps)       == 0x120, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _hovered)     == 0x124, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _value)       == 0x128, "");
+RT_PIN_LAYOUT(offsetof(SliderElement, _dragAnchor)  == 0x12C, "");
 
 // tests/unit/ui_leaf_c5_abi_test.cpp checks the value's offset against this constant.
 namespace SliderElementOffsets {
 
 constexpr int kValue = 0x128;  // float — the slider's current position.
 
-static_assert(kValue >= (int)sizeof(UI::Element),
+RT_PIN_LAYOUT(kValue >= (int)sizeof(UI::Element),
               "SliderElement::_value must lie past the end of UI::Element (0xC0)");
 
 } // namespace SliderElementOffsets
 
-static_assert(SliderElementOffsets::kValue == offsetof(SliderElement, _value), "");
+RT_PIN_LAYOUT(SliderElementOffsets::kValue == offsetof(SliderElement, _value), "");
 
 } // namespace UI

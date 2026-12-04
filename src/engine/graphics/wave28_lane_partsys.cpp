@@ -1033,7 +1033,7 @@ void SunLight::AddDrawItems(const Scene& sceneRef, Renderer& rendererRef) const 
     // `GetSunCamera` is a HIDDEN-RETSLOT member (B5-12): the one 0xd8
     // `Graphics::Camera` retail reserves at RSP+0x30 is this local, built from
     // the member's prvalue (C++17 guaranteed elision: one construction).
-    static_assert(sizeof(::Graphics::Camera) == 0xd8, "retail reserves 0xd8 for the sun camera");
+    RT_PIN_SIZE(sizeof(::Graphics::Camera), 0xd8, "retail reserves 0xd8 for the sun camera");
     // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md §9): null unless
     // ext.eye_camera is drawing (selected at GameUpdateLoop::Draw step 7);
     // then the shadow fit uses its view. Otherwise retail's line, unchanged.

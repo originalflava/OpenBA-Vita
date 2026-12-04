@@ -48,8 +48,8 @@ public:
     int32_t  floorId;      // +0x2C picking-mesh id (ctor -1 = none)
 };
 
-static_assert(sizeof(FloorComponent) == 0x30, "FloorComponent is 0x30 (create 0x140034600)");
-static_assert(offsetof(FloorComponent, _pad29) == 0x29, "FloorComponent::_pad29");
-static_assert(alignof(FloorComponent) == 8, "FloorComponent alignment");
-static_assert(offsetof(FloorComponent, floorFlag) == 0x28, "");
-static_assert(offsetof(FloorComponent, floorId) == 0x2C, "");
+RT_PIN_SIZE(sizeof(FloorComponent), 0x30, "FloorComponent is 0x30 (create 0x140034600)");
+RT_PIN_LAYOUT(offsetof(FloorComponent, _pad29) == 0x29, "FloorComponent::_pad29");
+RT_PIN_LAYOUT(alignof(FloorComponent) == 8, "FloorComponent alignment");
+RT_PIN_LAYOUT(offsetof(FloorComponent, floorFlag) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(FloorComponent, floorId) == 0x2C, "");

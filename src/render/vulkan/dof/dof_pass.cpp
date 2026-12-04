@@ -65,7 +65,7 @@ namespace {
 constexpr uint32_t kSetsPerSlot = 16;         // a frame draws four passes once
 constexpr VkDeviceSize kRingSlots = 4;        // a frame writes one constants block
 constexpr VkDeviceSize kSlotBytes = 256;      // one block, at the strictest uniform offset alignment
-static_assert(sizeof(DofBackend::Frame) <= kSlotBytes, "one constants block per ring slot");
+RT_PIN_LAYOUT(sizeof(DofBackend::Frame) <= kSlotBytes, "one constants block per ring slot");
 constexpr VkFormat kHalfFormat = VK_FORMAT_B8G8R8A8_UNORM;   // the engine's format 5
 
 enum Program : int {

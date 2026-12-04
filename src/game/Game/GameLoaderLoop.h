@@ -36,5 +36,5 @@ public:
     void Startup() override;
 };
 
-static_assert(sizeof(GameLoaderLoop) == 0x48, "GameLoaderLoop adds nothing to Engine::LoaderLoop (MemAlloc(0x48) at every site)");
-static_assert(alignof(GameLoaderLoop) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(GameLoaderLoop), 0x48, "GameLoaderLoop adds nothing to Engine::LoaderLoop (MemAlloc(0x48) at every site)");
+RT_PIN_LAYOUT(alignof(GameLoaderLoop) == 8, "qword-aligned (the vptr)");

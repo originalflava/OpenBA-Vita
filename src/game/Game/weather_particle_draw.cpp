@@ -131,7 +131,7 @@ struct ParticleVertex {
     float    position[4];
     uint32_t corner;
 };
-static_assert(sizeof(ParticleVertex) == 0x14, "the particle vertex stride is 0x14");
+RT_PIN_SIZE(sizeof(ParticleVertex), 0x14, "the particle vertex stride is 0x14");
 
 } // namespace
 

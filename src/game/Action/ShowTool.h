@@ -38,8 +38,8 @@ public:
     uint8_t   _pad2C[4];         // +0x2C padding
 };
 
-static_assert(sizeof(ShowTool) == 0x30, "ShowTool is 0x30 (create 0x1400013b0 MemAlloc)");
-static_assert(offsetof(ShowTool, _pad2C) == 0x2C, "ShowTool::_pad2C");
-static_assert(alignof(ShowTool) == 8, "ShowTool is 8-aligned");
-static_assert(offsetof(ShowTool, _citizen) == 0x20, "ShowTool +0x20");
-static_assert(offsetof(ShowTool, _toolId) == 0x28, "ShowTool +0x28");
+RT_PIN_SIZE(sizeof(ShowTool), 0x30, "ShowTool is 0x30 (create 0x1400013b0 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(ShowTool, _pad2C) == 0x2C, "ShowTool::_pad2C");
+RT_PIN_LAYOUT(alignof(ShowTool) == 8, "ShowTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(ShowTool, _citizen) == 0x20, "ShowTool +0x20");
+RT_PIN_LAYOUT(offsetof(ShowTool, _toolId) == 0x28, "ShowTool +0x28");

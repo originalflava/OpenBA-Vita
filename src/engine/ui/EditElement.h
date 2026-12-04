@@ -160,24 +160,23 @@ public:
     int64_t  _blinkAccumulator;   // +0xf0  System::Time ticks
 };
 
-static_assert(sizeof(EditElement) == 0xf8,
-              "UI::EditElement is 0xf8 (MOV EDX,0xf8 in 0x18003fed0) — NOT 0xe8");
-static_assert(offsetof(EditElement, _padD5) == 0xD5, "EditElement::_padD5");
-static_assert(offsetof(EditElement, _padE1) == 0xE1, "EditElement::_padE1");
-static_assert(offsetof(EditElement, _padE9) == 0xE9, "EditElement::_padE9");
-static_assert(alignof(EditElement) == 8, "UI::EditElement aligns to 8");
+RT_PIN_SIZE(sizeof(EditElement), 0xf8, "UI::EditElement is 0xf8 (MOV EDX,0xf8 in 0x18003fed0) — NOT 0xe8");
+RT_PIN_LAYOUT(offsetof(EditElement, _padD5) == 0xD5, "EditElement::_padD5");
+RT_PIN_LAYOUT(offsetof(EditElement, _padE1) == 0xE1, "EditElement::_padE1");
+RT_PIN_LAYOUT(offsetof(EditElement, _padE9) == 0xE9, "EditElement::_padE9");
+RT_PIN_LAYOUT(alignof(EditElement) == 8, "UI::EditElement aligns to 8");
 static_assert(std::has_virtual_destructor<EditElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<EditElement>::value, "B39 D1: concrete");
-static_assert(offsetof(EditElement, _font) == sizeof(Element),
+RT_PIN_LAYOUT(offsetof(EditElement, _font) == sizeof(Element),
               "EditElement's own fields begin at the end of Element");
-static_assert(offsetof(EditElement, _font)             == 0xc0, "");
-static_assert(offsetof(EditElement, _text)             == 0xc8, "");
-static_assert(offsetof(EditElement, _maxLength)        == 0xd0, "");
-static_assert(offsetof(EditElement, _password)         == 0xd4, "");
-static_assert(offsetof(EditElement, _filter)           == 0xd8, "");
-static_assert(offsetof(EditElement, _active)           == 0xe0, "");
-static_assert(offsetof(EditElement, _caret)            == 0xe4, "");
-static_assert(offsetof(EditElement, _blinkOn)          == 0xe8, "");
-static_assert(offsetof(EditElement, _blinkAccumulator) == 0xf0, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _font)             == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _text)             == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _maxLength)        == 0xd0, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _password)         == 0xd4, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _filter)           == 0xd8, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _active)           == 0xe0, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _caret)            == 0xe4, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _blinkOn)          == 0xe8, "");
+RT_PIN_LAYOUT(offsetof(EditElement, _blinkAccumulator) == 0xf0, "");
 
 }  // namespace UI

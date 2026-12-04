@@ -40,7 +40,7 @@ public:
     Component*         target = nullptr;   // +0x38 the entity's component of the config's type
 };
 
-static_assert(sizeof(ControlUI) == 0x40, "ControlUI is 0x40 (create 0x140010c00 MemAlloc(0x40))");
-static_assert(alignof(ControlUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ControlUI, button) == 0x30, "ControlUI::button @ +0x30");
-static_assert(offsetof(ControlUI, target) == 0x38, "ControlUI::target @ +0x38");
+RT_PIN_SIZE(sizeof(ControlUI), 0x40, "ControlUI is 0x40 (create 0x140010c00 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(ControlUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ControlUI, button) == 0x30, "ControlUI::button @ +0x30");
+RT_PIN_LAYOUT(offsetof(ControlUI, target) == 0x38, "ControlUI::target @ +0x38");

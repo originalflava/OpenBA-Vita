@@ -212,16 +212,16 @@ public:
     uint32_t _pad2c;         // +0x2c  ⚠ NEVER WRITTEN by the constructor
 };
 
-static_assert(sizeof(Configuration) == 0x30, "System::Configuration is 0x30 bytes");
-static_assert(offsetof(Configuration, _entries)     == 0x00, "Array data @ +0x00");
-static_assert(offsetof(Configuration, _entries) + offsetof(Collection::Array<System::String>, _size) == 0x08, "0x180010ab0 reads [this+0x8]");
-static_assert(offsetof(Configuration, _map)         == 0x10, "LEA RAX,[RCX+0x10]");
-static_assert(offsetof(Configuration, _map) + offsetof(RtIo::SettingsSet, _count) == 0x18, "MOV dword [RAX+0x08],EDX");
-static_assert(offsetof(Configuration, _map) + offsetof(RtIo::SettingsSet, _pad0c) == 0x1c, "never written -- keep it named");
-static_assert(offsetof(Configuration, _currentPlatform) == 0x20, "GetCurrentPlatform 0x1800c5270 MOV EAX,[RCX+0x20]");
-static_assert(offsetof(Configuration, _currentLanguage) == 0x24, "GetCurrentLanguage 0x1800c4c30 MOV EAX,[RCX+0x24]");
-static_assert(offsetof(Configuration, _currentBuild)    == 0x28, "GetCurrentBuild 0x1800c52f0 MOV EAX,[RCX+0x28]");
-static_assert(offsetof(Configuration, _pad2c)       == 0x2c, "never written -- keep it named");
+RT_PIN_SIZE(sizeof(Configuration), 0x30, "System::Configuration is 0x30 bytes");
+RT_PIN_LAYOUT(offsetof(Configuration, _entries)     == 0x00, "Array data @ +0x00");
+RT_PIN_LAYOUT(offsetof(Configuration, _entries) + offsetof(Collection::Array<System::String>, _size) == 0x08, "0x180010ab0 reads [this+0x8]");
+RT_PIN_LAYOUT(offsetof(Configuration, _map)         == 0x10, "LEA RAX,[RCX+0x10]");
+RT_PIN_LAYOUT(offsetof(Configuration, _map) + offsetof(RtIo::SettingsSet, _count) == 0x18, "MOV dword [RAX+0x08],EDX");
+RT_PIN_LAYOUT(offsetof(Configuration, _map) + offsetof(RtIo::SettingsSet, _pad0c) == 0x1c, "never written -- keep it named");
+RT_PIN_LAYOUT(offsetof(Configuration, _currentPlatform) == 0x20, "GetCurrentPlatform 0x1800c5270 MOV EAX,[RCX+0x20]");
+RT_PIN_LAYOUT(offsetof(Configuration, _currentLanguage) == 0x24, "GetCurrentLanguage 0x1800c4c30 MOV EAX,[RCX+0x24]");
+RT_PIN_LAYOUT(offsetof(Configuration, _currentBuild)    == 0x28, "GetCurrentBuild 0x1800c52f0 MOV EAX,[RCX+0x28]");
+RT_PIN_LAYOUT(offsetof(Configuration, _pad2c)       == 0x2c, "never written -- keep it named");
 static_assert(!std::is_polymorphic<Configuration>::value,
               "System::Configuration must never acquire a vtable: retail has "
               "none, and a vptr would push every offset above by eight under a "

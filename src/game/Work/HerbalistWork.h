@@ -63,9 +63,9 @@ public:
     uint8_t  _pad5C[4];          // +0x5C: padding
 };
 
-static_assert(sizeof(HerbalistWork) == 0x60, "HerbalistWork is 0x60 (retail create MemAlloc)");
-static_assert(offsetof(HerbalistWork, _pad5C) == 0x5C, "HerbalistWork::_pad5C");
-static_assert(alignof(HerbalistWork) == 8, "HerbalistWork is 8-aligned");
-static_assert(offsetof(HerbalistWork, _citizens) == 0x48, "HerbalistWork +0x48");
-static_assert(offsetof(HerbalistWork, _citizens) + offsetof(HerbalistWork::CitizenSet, _count) == 0x50, "HerbalistWork +0x50");
-static_assert(offsetof(HerbalistWork, _failedSearchCount) == 0x58, "HerbalistWork +0x58");
+RT_PIN_SIZE(sizeof(HerbalistWork), 0x60, "HerbalistWork is 0x60 (retail create MemAlloc)");
+RT_PIN_LAYOUT(offsetof(HerbalistWork, _pad5C) == 0x5C, "HerbalistWork::_pad5C");
+RT_PIN_LAYOUT(alignof(HerbalistWork) == 8, "HerbalistWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(HerbalistWork, _citizens) == 0x48, "HerbalistWork +0x48");
+RT_PIN_LAYOUT(offsetof(HerbalistWork, _citizens) + offsetof(HerbalistWork::CitizenSet, _count) == 0x50, "HerbalistWork +0x50");
+RT_PIN_LAYOUT(offsetof(HerbalistWork, _failedSearchCount) == 0x58, "HerbalistWork +0x58");

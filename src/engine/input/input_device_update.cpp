@@ -189,7 +189,7 @@ inline double RepeatResetSeconds() {                // 0x1801616B8
 // and its unit test read the same bytes.
 using ::Input::KeyTables::kIndexToVirtualKey;
 using ::Input::KeyTables::kScanCodeToIndex;
-static_assert(sizeof(kIndexToVirtualKey) == Input::Device::kKeyboardInputCount,
+RT_PIN_LAYOUT(sizeof(kIndexToVirtualKey) == Input::Device::kKeyboardInputCount,
               "one virtual key per keyboard input");
 
 // The one value the "is this key down" idiom produces. Retail spells it

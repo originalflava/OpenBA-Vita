@@ -53,11 +53,11 @@ struct Node {
     int16_t  height;          // +0x2a
     uint32_t pad2c;           // +0x2c  zeroed by 0x18000a5b0's dword store
 };
-static_assert(offsetof(Node, parent)  == 0x10, "Set::Node::parent  @ +0x10");
-static_assert(offsetof(Node, left)    == 0x18, "Set::Node::left    @ +0x18");
-static_assert(offsetof(Node, right)   == 0x20, "Set::Node::right   @ +0x20");
-static_assert(offsetof(Node, balance) == 0x28, "Set::Node::balance @ +0x28");
-static_assert(offsetof(Node, height)  == 0x2a, "Set::Node::height  @ +0x2a");
+RT_PIN_LAYOUT(offsetof(Node, parent)  == 0x10, "Set::Node::parent  @ +0x10");
+RT_PIN_LAYOUT(offsetof(Node, left)    == 0x18, "Set::Node::left    @ +0x18");
+RT_PIN_LAYOUT(offsetof(Node, right)   == 0x20, "Set::Node::right   @ +0x20");
+RT_PIN_LAYOUT(offsetof(Node, balance) == 0x28, "Set::Node::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(Node, height)  == 0x2a, "Set::Node::height  @ +0x2a");
 
 // The ONE typed view of a node's element for the set's owners (B.4): the
 // caller names the element type its own instantiation stores in the 0x10
@@ -65,7 +65,7 @@ static_assert(offsetof(Node, height)  == 0x2a, "Set::Node::height  @ +0x2a");
 // field. The core above never reads the element; this is its only hand-off.
 template <class E>
 const E& ElementOf(const Node* n) {
-    static_assert(sizeof(E) <= sizeof(n->element), "the element fits the node's 0x10 bytes");
+    RT_PIN_LAYOUT(sizeof(E) <= sizeof(n->element), "the element fits the node's 0x10 bytes");
     return *reinterpret_cast<const E*>(n->element);   // the erased set core's one element view (rtsetavl::ElementOf)  // CAST-OK: elem_stride
 }
 
@@ -81,8 +81,8 @@ struct Set {
     int32_t count;   // +0x08
     int32_t pad0c;   // +0x0c
 };
-static_assert(offsetof(Set, root)  == 0x00, "Set::root  @ +0x00");
-static_assert(offsetof(Set, count) == 0x08, "Set::count @ +0x08");
+RT_PIN_LAYOUT(offsetof(Set, root)  == 0x00, "Set::root  @ +0x00");
+RT_PIN_LAYOUT(offsetof(Set, count) == 0x08, "Set::count @ +0x08");
 
 // The four ported bodies, at 0x18000b040 / 0x18000b170 / 0x18000adc0 /
 // 0x18000aba0 respectively.

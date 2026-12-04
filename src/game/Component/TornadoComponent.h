@@ -75,17 +75,17 @@ public:
     uint8_t        _pad64[4];       // +0x64
 };
 
-static_assert(sizeof(TornadoComponent) == 0x68, "TornadoComponent is 0x68 (create 0x14000d500)");
-static_assert(offsetof(TornadoComponent, _pad64) == 0x64, "TornadoComponent::_pad64");
-static_assert(alignof(TornadoComponent) == 8, "TornadoComponent alignment");
-static_assert(offsetof(TornadoComponent, damageCountdown) == 0x28, "");
-static_assert(offsetof(TornadoComponent, path)            == 0x30, "the path block (0x1400a71e0's receiver)");
-static_assert(sizeof(TornadoComponent::Path)              == 0x28, "");
-static_assert(offsetof(TornadoComponent::Path, target) == 0x0, "Path::target");
-static_assert(offsetof(TornadoComponent::Path, _pad0C) == 0xC, "Path::_pad0C");
-static_assert(offsetof(TornadoComponent::Path, _pad24) == 0x24, "Path::_pad24");
-static_assert(offsetof(TornadoComponent::Path, points)    == 0x10, "path +0x40 (the retail dtor frees it)");
-static_assert(offsetof(TornadoComponent::Path, points) + offsetof(Collection::Array<Math::Vector3>, _size) == 0x18, "path count +0x48");
-static_assert(offsetof(TornadoComponent::Path, points) + offsetof(Collection::Array<Math::Vector3>, _capacity) == 0x1C, "path capacity +0x4C");
-static_assert(offsetof(TornadoComponent::Path, index)     == 0x20, "path index +0x50 (ctor -1)");
-static_assert(offsetof(TornadoComponent, position)        == 0x58, "");
+RT_PIN_SIZE(sizeof(TornadoComponent), 0x68, "TornadoComponent is 0x68 (create 0x14000d500)");
+RT_PIN_LAYOUT(offsetof(TornadoComponent, _pad64) == 0x64, "TornadoComponent::_pad64");
+RT_PIN_LAYOUT(alignof(TornadoComponent) == 8, "TornadoComponent alignment");
+RT_PIN_LAYOUT(offsetof(TornadoComponent, damageCountdown) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(TornadoComponent, path)            == 0x30, "the path block (0x1400a71e0's receiver)");
+RT_PIN_SIZE(sizeof(TornadoComponent::Path), 0x28, "");
+RT_PIN_LAYOUT(offsetof(TornadoComponent::Path, target) == 0x0, "Path::target");
+RT_PIN_LAYOUT(offsetof(TornadoComponent::Path, _pad0C) == 0xC, "Path::_pad0C");
+RT_PIN_LAYOUT(offsetof(TornadoComponent::Path, _pad24) == 0x24, "Path::_pad24");
+RT_PIN_LAYOUT(offsetof(TornadoComponent::Path, points)    == 0x10, "path +0x40 (the retail dtor frees it)");
+RT_PIN_LAYOUT(offsetof(TornadoComponent::Path, points) + offsetof(Collection::Array<Math::Vector3>, _size) == 0x18, "path count +0x48");
+RT_PIN_LAYOUT(offsetof(TornadoComponent::Path, points) + offsetof(Collection::Array<Math::Vector3>, _capacity) == 0x1C, "path capacity +0x4C");
+RT_PIN_LAYOUT(offsetof(TornadoComponent::Path, index)     == 0x20, "path index +0x50 (ctor -1)");
+RT_PIN_LAYOUT(offsetof(TornadoComponent, position)        == 0x58, "");

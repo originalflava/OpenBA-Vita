@@ -43,8 +43,8 @@ public:
     class ComponentDescription* _created;       // +0x28 ExternalPtr (created-resource description: the BuildRoad work's +0x50)
 };
 
-static_assert(sizeof(CreateRoadDescription) == 0x30, "CreateRoadDescription is 0x30 (create 0x140032d30 MemAlloc(0x30))");
-static_assert(offsetof(CreateRoadDescription, _pad21) == 0x21, "CreateRoadDescription::_pad21");
-static_assert(alignof(CreateRoadDescription) == 8, "CreateRoadDescription alignment");
-static_assert(offsetof(CreateRoadDescription, _index) == 0x20, "CreateRoadDescription::_index @ +0x20");
-static_assert(offsetof(CreateRoadDescription, _created) == 0x28, "CreateRoadDescription::_created @ +0x28");
+RT_PIN_SIZE(sizeof(CreateRoadDescription), 0x30, "CreateRoadDescription is 0x30 (create 0x140032d30 MemAlloc(0x30))");
+RT_PIN_LAYOUT(offsetof(CreateRoadDescription, _pad21) == 0x21, "CreateRoadDescription::_pad21");
+RT_PIN_LAYOUT(alignof(CreateRoadDescription) == 8, "CreateRoadDescription alignment");
+RT_PIN_LAYOUT(offsetof(CreateRoadDescription, _index) == 0x20, "CreateRoadDescription::_index @ +0x20");
+RT_PIN_LAYOUT(offsetof(CreateRoadDescription, _created) == 0x28, "CreateRoadDescription::_created @ +0x28");

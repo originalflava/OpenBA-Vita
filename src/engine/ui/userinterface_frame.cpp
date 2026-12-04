@@ -111,7 +111,7 @@ inline const double* TimerSecondsPerTick() {
 // A list node of `_dialogs`: element, prev, next. Proven by the drain's own
 // stores (tail->[+0x10] = node, node->[+0x08] = tail).
 using Node = Collection::LinkedList<UI::DialogInstancePtr>::Node;
-static_assert(sizeof(Node) == 0x18, "MemAlloc(0x18, 8) in the drain");
+RT_PIN_SIZE(sizeof(Node), 0x18, "MemAlloc(0x18, 8) in the drain");
 
 } // namespace
 

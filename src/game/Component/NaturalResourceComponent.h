@@ -52,9 +52,9 @@ public:
     uint8_t  _pad2E[2];     // +0x2E
 };
 
-static_assert(sizeof(NaturalResourceComponent) == 0x30, "NaturalResourceComponent is 0x30 (create 0x140036550)");
-static_assert(offsetof(NaturalResourceComponent, _pad2E) == 0x2E, "NaturalResourceComponent::_pad2E");
-static_assert(alignof(NaturalResourceComponent) == 8, "NaturalResourceComponent alignment");
-static_assert(offsetof(NaturalResourceComponent, resourceScale) == 0x28, "");
-static_assert(offsetof(NaturalResourceComponent, mature) == 0x2C, "");
-static_assert(offsetof(NaturalResourceComponent, harvestable) == 0x2D, "");
+RT_PIN_SIZE(sizeof(NaturalResourceComponent), 0x30, "NaturalResourceComponent is 0x30 (create 0x140036550)");
+RT_PIN_LAYOUT(offsetof(NaturalResourceComponent, _pad2E) == 0x2E, "NaturalResourceComponent::_pad2E");
+RT_PIN_LAYOUT(alignof(NaturalResourceComponent) == 8, "NaturalResourceComponent alignment");
+RT_PIN_LAYOUT(offsetof(NaturalResourceComponent, resourceScale) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(NaturalResourceComponent, mature) == 0x2C, "");
+RT_PIN_LAYOUT(offsetof(NaturalResourceComponent, harvestable) == 0x2D, "");

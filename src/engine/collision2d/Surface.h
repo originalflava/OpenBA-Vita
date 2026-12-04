@@ -85,13 +85,13 @@ public:
     uint32_t _pad2c;   // +0x2c  never written
 };
 
-static_assert(sizeof(Surface) == 0x30, "Collision2D::Surface is 0x30 bytes (element size of slot 0)");
-static_assert(offsetof(Surface, _pad2c) == 0x2C, "Surface::_pad2c");
-static_assert(alignof(Surface) == 8, "Collision2D::Surface aligns to 8 (the vptr)");
-static_assert(offsetof(Surface, _reportOnly) == 0x20, "Surface +0x20");
-static_assert(offsetof(Surface, _mask) == 0x24, "Surface +0x24");
-static_assert(offsetof(Surface, _color) == 0x28, "Surface +0x28");
-static_assert(offsetof(Surface, _reportOnly) == sizeof(Object::External),
+RT_PIN_SIZE(sizeof(Surface), 0x30, "Collision2D::Surface is 0x30 bytes (element size of slot 0)");
+RT_PIN_LAYOUT(offsetof(Surface, _pad2c) == 0x2C, "Surface::_pad2c");
+RT_PIN_LAYOUT(alignof(Surface) == 8, "Collision2D::Surface aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(Surface, _reportOnly) == 0x20, "Surface +0x20");
+RT_PIN_LAYOUT(offsetof(Surface, _mask) == 0x24, "Surface +0x24");
+RT_PIN_LAYOUT(offsetof(Surface, _color) == 0x28, "Surface +0x28");
+RT_PIN_LAYOUT(offsetof(Surface, _reportOnly) == sizeof(Object::External),
               "Surface's own bytes begin right after Object::External");
 
 }  // namespace Collision2D

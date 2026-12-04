@@ -40,9 +40,9 @@ public:
     uint8_t   _pad31[7];         // +0x31 padding
 };
 
-static_assert(sizeof(RemoveNaturalResource) == 0x38, "RemoveNaturalResource is 0x38 (create 0x140022f70 MemAlloc)");
-static_assert(offsetof(RemoveNaturalResource, _pad31) == 0x31, "RemoveNaturalResource::_pad31");
-static_assert(alignof(RemoveNaturalResource) == 8, "RemoveNaturalResource is 8-aligned");
-static_assert(offsetof(RemoveNaturalResource, _citizen) == 0x20, "RemoveNaturalResource +0x20");
-static_assert(offsetof(RemoveNaturalResource, _resource) == 0x28, "RemoveNaturalResource +0x28");
-static_assert(offsetof(RemoveNaturalResource, _harvestFlag) == 0x30, "RemoveNaturalResource +0x30");
+RT_PIN_SIZE(sizeof(RemoveNaturalResource), 0x38, "RemoveNaturalResource is 0x38 (create 0x140022f70 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(RemoveNaturalResource, _pad31) == 0x31, "RemoveNaturalResource::_pad31");
+RT_PIN_LAYOUT(alignof(RemoveNaturalResource) == 8, "RemoveNaturalResource is 8-aligned");
+RT_PIN_LAYOUT(offsetof(RemoveNaturalResource, _citizen) == 0x20, "RemoveNaturalResource +0x20");
+RT_PIN_LAYOUT(offsetof(RemoveNaturalResource, _resource) == 0x28, "RemoveNaturalResource +0x28");
+RT_PIN_LAYOUT(offsetof(RemoveNaturalResource, _harvestFlag) == 0x30, "RemoveNaturalResource +0x30");

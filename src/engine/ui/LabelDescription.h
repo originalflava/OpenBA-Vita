@@ -109,21 +109,20 @@ public:
     System::String _spriteName;  // +0xb0  ctor 0x1800d29d0 zero store, dtor 0x1800d2960 release
 };
 
-static_assert(sizeof(LabelDescription) == 0xb8,
-              "UI::LabelDescription is 0xb8 (MOV EDX,0xb8 in 0x180042730)");
-static_assert(alignof(LabelDescription) == 8, "UI::LabelDescription aligns to 8");
+RT_PIN_SIZE(sizeof(LabelDescription), 0xb8, "UI::LabelDescription is 0xb8 (MOV EDX,0xb8 in 0x180042730)");
+RT_PIN_LAYOUT(alignof(LabelDescription) == 8, "UI::LabelDescription aligns to 8");
 static_assert(std::has_virtual_destructor<LabelDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<LabelDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(LabelDescription, _textAlignment) == sizeof(TextDescription),
+RT_PIN_LAYOUT(offsetof(LabelDescription, _textAlignment) == sizeof(TextDescription),
               "LabelDescription's own fields begin at the end of TextDescription");
-static_assert(offsetof(LabelDescription, _textAlignment)      == 0x90, "");
-static_assert(offsetof(LabelDescription, _labelPosition)      == 0x94, "");
-static_assert(offsetof(LabelDescription, _textWidth)      == 0x98, "");
-static_assert(offsetof(LabelDescription, _spacing)      == 0x9c, "");
-static_assert(offsetof(LabelDescription, _imageWidth)      == 0xa0, "");
-static_assert(offsetof(LabelDescription, _imageHeight)      == 0xa4, "");
-static_assert(offsetof(LabelDescription, _spriteSheet) == 0xa8, "");
-static_assert(offsetof(LabelDescription, _spriteName)  == 0xb0, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _textAlignment)      == 0x90, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _labelPosition)      == 0x94, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _textWidth)      == 0x98, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _spacing)      == 0x9c, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _imageWidth)      == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _imageHeight)      == 0xa4, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _spriteSheet) == 0xa8, "");
+RT_PIN_LAYOUT(offsetof(LabelDescription, _spriteName)  == 0xb0, "");
 // RtUI::LabelDescription is an ALIAS of this class since fragment pass F2; the
 // POD's offsets are the absolute asserts above.
 

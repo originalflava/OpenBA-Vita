@@ -45,10 +45,10 @@ public:
     uint8_t _pad34[4];                          // +0x34 never written by the ctor
 };
 
-static_assert(sizeof(HerbalistDescription) == 0x38, "HerbalistDescription is 0x38 (create 0x140006bb0 MemAlloc(0x38))");
-static_assert(offsetof(HerbalistDescription, _pad34) == 0x34, "HerbalistDescription::_pad34");
-static_assert(alignof(HerbalistDescription) == 8, "HerbalistDescription alignment");
-static_assert(offsetof(HerbalistDescription, _herbs) == 0x20, "HerbalistDescription::_herbs @ +0x20");
-static_assert(offsetof(HerbalistDescription, _herbCount) == 0x28, "HerbalistDescription::_herbCount @ +0x28");
-static_assert(offsetof(HerbalistDescription, _herbCap) == 0x2c, "HerbalistDescription::_herbCap @ +0x2c");
-static_assert(offsetof(HerbalistDescription, _resourceLimit) == 0x30, "HerbalistDescription::_resourceLimit @ +0x30");
+RT_PIN_SIZE(sizeof(HerbalistDescription), 0x38, "HerbalistDescription is 0x38 (create 0x140006bb0 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(HerbalistDescription, _pad34) == 0x34, "HerbalistDescription::_pad34");
+RT_PIN_LAYOUT(alignof(HerbalistDescription) == 8, "HerbalistDescription alignment");
+RT_PIN_LAYOUT(offsetof(HerbalistDescription, _herbs) == 0x20, "HerbalistDescription::_herbs @ +0x20");
+RT_PIN_LAYOUT(offsetof(HerbalistDescription, _herbCount) == 0x28, "HerbalistDescription::_herbCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(HerbalistDescription, _herbCap) == 0x2c, "HerbalistDescription::_herbCap @ +0x2c");
+RT_PIN_LAYOUT(offsetof(HerbalistDescription, _resourceLimit) == 0x30, "HerbalistDescription::_resourceLimit @ +0x30");

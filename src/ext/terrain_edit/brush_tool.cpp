@@ -690,7 +690,7 @@ void AddWaterForStroke(WorldGeometry* terrain) {
 
     // 3. Apply: the killed quads become one repeated vertex (nothing is drawn); the patch is appended as a
     // new range.
-    static_assert(sizeof(WaterVertex) == sizeof(TerrainVertex), "the patch's vertices are the mesh's");
+    RT_PIN_LAYOUT(sizeof(WaterVertex) == sizeof(TerrainVertex), "the patch's vertices are the mesh's");
     const int rangesOfKind = style.river ? riverRangesBefore : rangesBefore;
     if (!patch.indices.empty() && rangesOfKind >= kMaxWaterRanges) {
         std::fprintf(stderr, "[TerrainEdit] water: the mesh already holds %d %s ranges, the most that can be "

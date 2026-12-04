@@ -270,26 +270,25 @@ public:
     System::String _textName;          // +0x60
 };
 
-static_assert(sizeof(ElementDescription) == 0x68,
-              "UI::ElementDescription is 0x68 bytes (MOV EDX,0x68 in its slot-0 "
+RT_PIN_SIZE(sizeof(ElementDescription), 0x68, "UI::ElementDescription is 0x68 bytes (MOV EDX,0x68 in its slot-0 "
               "vector deleting destructor 0x180035350)");
-static_assert(alignof(ElementDescription) == 8, "UI::ElementDescription aligns to 8");
-static_assert(sizeof(ElementDescription::Alignment) == 4, "a W4 enum is four bytes");
-static_assert(offsetof(ElementDescription, _x) == sizeof(Object::External),
+RT_PIN_LAYOUT(alignof(ElementDescription) == 8, "UI::ElementDescription aligns to 8");
+RT_PIN_SIZE(sizeof(ElementDescription::Alignment), 4, "a W4 enum is four bytes");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _x) == sizeof(Object::External),
               "ElementDescription's own fields begin at the end of the External base");
-static_assert(offsetof(ElementDescription, _x)           == 0x20, "");
-static_assert(offsetof(ElementDescription, _y)           == 0x24, "");
-static_assert(offsetof(ElementDescription, _width)       == 0x28, "");
-static_assert(offsetof(ElementDescription, _height)      == 0x2c, "");
-static_assert(offsetof(ElementDescription, _minWidth)    == 0x30, "");
-static_assert(offsetof(ElementDescription, _minHeight)   == 0x34, "");
-static_assert(offsetof(ElementDescription, _tabOrder)    == 0x38, "");
-static_assert(offsetof(ElementDescription, _id)          == 0x3c, "");
-static_assert(offsetof(ElementDescription, _elementType) == 0x40, "");
-static_assert(offsetof(ElementDescription, _flags)       == 0x44, "");
-static_assert(offsetof(ElementDescription, _childDesc)   == 0x48, "");
-static_assert(offsetof(ElementDescription, _toolTipDialog) == 0x50, "");
-static_assert(offsetof(ElementDescription, _stringTable) == 0x58, "");
-static_assert(offsetof(ElementDescription, _textName)    == 0x60, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _x)           == 0x20, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _y)           == 0x24, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _width)       == 0x28, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _height)      == 0x2c, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _minWidth)    == 0x30, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _minHeight)   == 0x34, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _tabOrder)    == 0x38, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _id)          == 0x3c, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _elementType) == 0x40, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _flags)       == 0x44, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _childDesc)   == 0x48, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _toolTipDialog) == 0x50, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _stringTable) == 0x58, "");
+RT_PIN_LAYOUT(offsetof(ElementDescription, _textName)    == 0x60, "");
 
 }  // namespace UI

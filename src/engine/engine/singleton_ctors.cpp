@@ -92,29 +92,29 @@ namespace {
 
 // Offsets asserted against the headers that already pin them, so a header edit
 // cannot silently move a field out from under a transcribed byte-offset store.
-static_assert(offsetof(IO::Modification, _mods) == 0x08,
+RT_PIN_LAYOUT(offsetof(IO::Modification, _mods) == 0x08,
               "Modification ctor 0x1800b04b0: MOV qword [RCX+0x8],RAX");
-static_assert(offsetof(IO::FileSystem, _existsInPackfileGate) == 0x18,
+RT_PIN_LAYOUT(offsetof(IO::FileSystem, _existsInPackfileGate) == 0x18,
               "FileSystem ctor 0x1800ac7c0: MOV word [RCX+0x18],0x100 — low byte");
-static_assert(offsetof(IO::FileSystem, _platformExistsGate) == 0x19,
+RT_PIN_LAYOUT(offsetof(IO::FileSystem, _platformExistsGate) == 0x19,
               "FileSystem ctor 0x1800ac7c0: ... high byte, so platformExistsGate starts at 1");
-static_assert(offsetof(RtObject::ExternalFactory, _referenceModeEnabled) == 0x40,
+RT_PIN_LAYOUT(offsetof(RtObject::ExternalFactory, _referenceModeEnabled) == 0x40,
               "ExternalFactory ctor 0x1800be7e0: MOV word [RCX+0x40],DX");
-static_assert(offsetof(RtObject::ExternalFactory, _simpleLoadEnabled) == 0x42,
+RT_PIN_LAYOUT(offsetof(RtObject::ExternalFactory, _simpleLoadEnabled) == 0x42,
               "ExternalFactory ctor 0x1800be7e0: MOV byte [RCX+0x42],DL");
-static_assert(offsetof(RtVideo::Device, lock) == 0x60,
+RT_PIN_LAYOUT(offsetof(RtVideo::Device, lock) == 0x60,
               "Video::Device ctor 0x1800f7160: ADD RCX,0x60 before InitializeCriticalSection");
-static_assert(offsetof(RtVideo::Device, activeInterface) == 0xF8,
+RT_PIN_LAYOUT(offsetof(RtVideo::Device, activeInterface) == 0xF8,
               "Video::Device ctor 0x1800f7160: MOV dword [RSI+0xf8],0xffffffff");
-static_assert(offsetof(RtVideo::Configuration, refreshNumerator) == 0x38,
+RT_PIN_LAYOUT(offsetof(RtVideo::Configuration, refreshNumerator) == 0x38,
               "Video::Configuration ctor 0x1800f6f10: MOV dword [RCX+0x38],0x3c");
-static_assert(offsetof(RtInput::Configuration, _mouseDisplay) == 0x0A,
+RT_PIN_LAYOUT(offsetof(RtInput::Configuration, _mouseDisplay) == 0x0A,
               "Input::Configuration ctor 0x1800e0de0: MOV byte [RCX+0xa],0");
 static_assert(RtInput::kKeyboardOffset == 0x6C0, "Input::Device ctor loop 2 base");
 static_assert(RtInput::kMouseOffset == 0x1098, "Input::Device ctor loop 3 base");
 static_assert(RtInput::kMouseClippingOffset == 0x11D0,
               "Input::Device ctor 0x1800e13b0: MOV byte [RCX+0x11d0],R8B");
-static_assert(offsetof(RtAudio::Configuration, effectVolume) == 0x0C,
+RT_PIN_LAYOUT(offsetof(RtAudio::Configuration, effectVolume) == 0x0C,
               "Audio::Configuration ctor 0x1800ddeb0: MOV dword [RCX+0xc],0x64");
 
 }  // namespace

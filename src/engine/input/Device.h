@@ -209,35 +209,34 @@ public:
 static_assert(!std::is_polymorphic<Device>::value,
               "Input::Device has no vtable: the ctor's first stores are State zeroes");
 static_assert(std::is_standard_layout<Device>::value, "reached by offset from outside");
-static_assert(sizeof(Device::State) == 0x18, "State is 0x18");
-static_assert(offsetof(Device::State, pad09) == 0x9, "State::pad09");
-static_assert(offsetof(Device::State, normalized) == 0x00, "State.normalized @ +0x00");
-static_assert(offsetof(Device::State, value)      == 0x04, "State.value @ +0x04");
-static_assert(offsetof(Device::State, pressed)    == 0x06, "State.pressed @ +0x06");
-static_assert(offsetof(Device::State, released)   == 0x07, "State.released @ +0x07");
-static_assert(offsetof(Device::State, repeat)     == 0x08, "State.repeat @ +0x08");
-static_assert(offsetof(Device::State, holdTicks)  == 0x10, "State.holdTicks @ +0x10");
+RT_PIN_SIZE(sizeof(Device::State), 0x18, "State is 0x18");
+RT_PIN_LAYOUT(offsetof(Device::State, pad09) == 0x9, "State::pad09");
+RT_PIN_LAYOUT(offsetof(Device::State, normalized) == 0x00, "State.normalized @ +0x00");
+RT_PIN_LAYOUT(offsetof(Device::State, value)      == 0x04, "State.value @ +0x04");
+RT_PIN_LAYOUT(offsetof(Device::State, pressed)    == 0x06, "State.pressed @ +0x06");
+RT_PIN_LAYOUT(offsetof(Device::State, released)   == 0x07, "State.released @ +0x07");
+RT_PIN_LAYOUT(offsetof(Device::State, repeat)     == 0x08, "State.repeat @ +0x08");
+RT_PIN_LAYOUT(offsetof(Device::State, holdTicks)  == 0x10, "State.holdTicks @ +0x10");
 static_assert(std::is_trivially_default_constructible<Device::State>::value,
               "State has no ctor: retail's loops write only 16 of its 24 bytes");
 
-static_assert(offsetof(Device, _joystick)       == 0x0000, "Device._joystick @ +0x0000");
-static_assert(sizeof(Device::State) * Device::kJoystickInputCount == 0x1B0, "joystick stride 0x1b0");
-static_assert(offsetof(Device, _keyboard)       == 0x06C0, "Device._keyboard @ +0x06C0");
-static_assert(offsetof(Device, _mouse)          == 0x1098, "Device._mouse @ +0x1098");
-static_assert(offsetof(Device, _mouseClipping)  == 0x11D0, "Device._mouseClipping @ +0x11D0");
-static_assert(offsetof(Device, _directInput)    == 0x11D8, "Device._directInput @ +0x11D8");
-static_assert(offsetof(Device, _keyboardDevice) == 0x11E0, "Device._keyboardDevice @ +0x11E0");
-static_assert(offsetof(Device, _mouseDevice)    == 0x11E8, "Device._mouseDevice @ +0x11E8");
-static_assert(offsetof(Device, _hasFocus)       == 0x11F0, "Device._hasFocus @ +0x11F0");
-static_assert(offsetof(Device, _wheelAccum)     == 0x11F4, "Device._wheelAccum @ +0x11F4");
-static_assert(offsetof(Device, _lastCursorX)    == 0x11F8, "Device._lastCursorX @ +0x11F8");
-static_assert(offsetof(Device, _lastCursorY)    == 0x11FC, "Device._lastCursorY @ +0x11FC");
-static_assert(alignof(Device) == 8, "qword-aligned (the COM pointers)");
+RT_PIN_LAYOUT(offsetof(Device, _joystick)       == 0x0000, "Device._joystick @ +0x0000");
+RT_PIN_LAYOUT(sizeof(Device::State) * Device::kJoystickInputCount == 0x1B0, "joystick stride 0x1b0");
+RT_PIN_LAYOUT(offsetof(Device, _keyboard)       == 0x06C0, "Device._keyboard @ +0x06C0");
+RT_PIN_LAYOUT(offsetof(Device, _mouse)          == 0x1098, "Device._mouse @ +0x1098");
+RT_PIN_LAYOUT(offsetof(Device, _mouseClipping)  == 0x11D0, "Device._mouseClipping @ +0x11D0");
+RT_PIN_LAYOUT(offsetof(Device, _directInput)    == 0x11D8, "Device._directInput @ +0x11D8");
+RT_PIN_LAYOUT(offsetof(Device, _keyboardDevice) == 0x11E0, "Device._keyboardDevice @ +0x11E0");
+RT_PIN_LAYOUT(offsetof(Device, _mouseDevice)    == 0x11E8, "Device._mouseDevice @ +0x11E8");
+RT_PIN_LAYOUT(offsetof(Device, _hasFocus)       == 0x11F0, "Device._hasFocus @ +0x11F0");
+RT_PIN_LAYOUT(offsetof(Device, _wheelAccum)     == 0x11F4, "Device._wheelAccum @ +0x11F4");
+RT_PIN_LAYOUT(offsetof(Device, _lastCursorX)    == 0x11F8, "Device._lastCursorX @ +0x11F8");
+RT_PIN_LAYOUT(offsetof(Device, _lastCursorY)    == 0x11FC, "Device._lastCursorY @ +0x11FC");
+RT_PIN_LAYOUT(alignof(Device) == 8, "qword-aligned (the COM pointers)");
 // B37_RULES sec. 2.3: pinned by retail's allocation, `MemAlloc(0x1200)` at
 // Engine::Startup 0x1800dbe0b, not by this field list.
-static_assert(sizeof(Device) == 0x1200,
-              "Input::Device is 0x1200 bytes -- Engine::Startup 0x1800dbe0b allocates 0x1200");
-static_assert(offsetof(Device, _pad11d1) == 0x11D1, "Device::_pad11d1");
-static_assert(offsetof(Device, _pad11f1) == 0x11F1, "Device::_pad11f1");
+RT_PIN_SIZE(sizeof(Device), 0x1200, "Input::Device is 0x1200 bytes -- Engine::Startup 0x1800dbe0b allocates 0x1200");
+RT_PIN_LAYOUT(offsetof(Device, _pad11d1) == 0x11D1, "Device::_pad11d1");
+RT_PIN_LAYOUT(offsetof(Device, _pad11f1) == 0x11F1, "Device::_pad11f1");
 
 }  // namespace Input

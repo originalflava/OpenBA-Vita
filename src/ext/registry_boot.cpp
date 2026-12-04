@@ -110,12 +110,12 @@ std::string CommandLineProfile() {
 // order (registry.h EXT SEAM): asserted, so a field added on one side fails
 // the build. The adapter copies field by field (no cast across the two types).
 using EngineRecord = ::Save::SaveLoad::ExtraModRecord;
-static_assert(sizeof(EngineRecord) == sizeof(PseudoModRecord), "pseudo-mod record size");
-static_assert(offsetof(EngineRecord, path) == offsetof(PseudoModRecord, path), "path");
-static_assert(offsetof(EngineRecord, name) == offsetof(PseudoModRecord, name), "name");
-static_assert(offsetof(EngineRecord, versionMajor) == offsetof(PseudoModRecord, versionMajor), "+0x10");
-static_assert(offsetof(EngineRecord, gameVersion) == offsetof(PseudoModRecord, gameVersion), "+0x14");
-static_assert(offsetof(EngineRecord, formatVersion) == offsetof(PseudoModRecord, formatVersion),
+RT_PIN_LAYOUT(sizeof(EngineRecord) == sizeof(PseudoModRecord), "pseudo-mod record size");
+RT_PIN_LAYOUT(offsetof(EngineRecord, path) == offsetof(PseudoModRecord, path), "path");
+RT_PIN_LAYOUT(offsetof(EngineRecord, name) == offsetof(PseudoModRecord, name), "name");
+RT_PIN_LAYOUT(offsetof(EngineRecord, versionMajor) == offsetof(PseudoModRecord, versionMajor), "+0x10");
+RT_PIN_LAYOUT(offsetof(EngineRecord, gameVersion) == offsetof(PseudoModRecord, gameVersion), "+0x14");
+RT_PIN_LAYOUT(offsetof(EngineRecord, formatVersion) == offsetof(PseudoModRecord, formatVersion),
               "+0x18");
 
 int EngineExtraMods(EngineRecord* out, int capacity) {

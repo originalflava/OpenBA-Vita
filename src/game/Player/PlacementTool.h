@@ -90,17 +90,17 @@ public:
 };
 
 
-static_assert(sizeof(PlacementTool) == 0x70, "PlacementTool is 0x70 (create 0x14002dc40 MemAlloc(0x70))");
-static_assert(alignof(PlacementTool) == 8, "PlacementTool is 8-aligned");
-static_assert(offsetof(PlacementTool, descComponent)    == 0x28, "PlacementTool +0x28 (ctor 0x1400fe88b)");
-static_assert(offsetof(PlacementTool, mapComponent)     == 0x30, "PlacementTool +0x30");
-static_assert(offsetof(PlacementTool, createComponent)  == 0x38, "PlacementTool +0x38");
-static_assert(offsetof(PlacementTool, radiusComponent)  == 0x40, "PlacementTool +0x40");
-static_assert(offsetof(PlacementTool, rotationIBP)      == 0x48, "PlacementTool +0x48");
-static_assert(offsetof(PlacementTool, lastStartRow)     == 0x54, "PlacementTool +0x54");
-static_assert(offsetof(PlacementTool, radiusDisplayIdx) == 0x5c, "PlacementTool +0x5c");
-static_assert(offsetof(PlacementTool, lastStartCol)     == 0x50, "PlacementTool +0x50 qword -1 (0x1400fe89f)");
-static_assert(offsetof(PlacementTool, lastCenterCell)   == 0x58, "PlacementTool +0x58 qword -1 (0x1400fe8a7)");
-static_assert(offsetof(PlacementTool, sceneObjectIdx)   == 0x60, "PlacementTool +0x60 = -1 (0x1400fe8af)");
-static_assert(offsetof(PlacementTool, meshVariant)      == 0x64, "PlacementTool +0x64 = 0");
-static_assert(offsetof(PlacementTool, meshInstance)     == 0x68, "PlacementTool +0x68 = 0");
+RT_PIN_SIZE(sizeof(PlacementTool), 0x70, "PlacementTool is 0x70 (create 0x14002dc40 MemAlloc(0x70))");
+RT_PIN_LAYOUT(alignof(PlacementTool) == 8, "PlacementTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PlacementTool, descComponent)    == 0x28, "PlacementTool +0x28 (ctor 0x1400fe88b)");
+RT_PIN_LAYOUT(offsetof(PlacementTool, mapComponent)     == 0x30, "PlacementTool +0x30");
+RT_PIN_LAYOUT(offsetof(PlacementTool, createComponent)  == 0x38, "PlacementTool +0x38");
+RT_PIN_LAYOUT(offsetof(PlacementTool, radiusComponent)  == 0x40, "PlacementTool +0x40");
+RT_PIN_LAYOUT(offsetof(PlacementTool, rotationIBP)      == 0x48, "PlacementTool +0x48");
+RT_PIN_LAYOUT(offsetof(PlacementTool, lastStartRow)     == 0x54, "PlacementTool +0x54");
+RT_PIN_LAYOUT(offsetof(PlacementTool, radiusDisplayIdx) == 0x5c, "PlacementTool +0x5c");
+RT_PIN_LAYOUT(offsetof(PlacementTool, lastStartCol)     == 0x50, "PlacementTool +0x50 qword -1 (0x1400fe89f)");
+RT_PIN_LAYOUT(offsetof(PlacementTool, lastCenterCell)   == 0x58, "PlacementTool +0x58 qword -1 (0x1400fe8a7)");
+RT_PIN_LAYOUT(offsetof(PlacementTool, sceneObjectIdx)   == 0x60, "PlacementTool +0x60 = -1 (0x1400fe8af)");
+RT_PIN_LAYOUT(offsetof(PlacementTool, meshVariant)      == 0x64, "PlacementTool +0x64 = 0");
+RT_PIN_LAYOUT(offsetof(PlacementTool, meshInstance)     == 0x68, "PlacementTool +0x68 = 0");

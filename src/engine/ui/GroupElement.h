@@ -84,10 +84,9 @@ public:
 private:
 };
 
-static_assert(sizeof(GroupElement) == 0xc0,
-              "UI::GroupElement is 0xc0 bytes (MOV EDX,0xc0 at 0x180046e42) — "
+RT_PIN_SIZE(sizeof(GroupElement), 0xc0, "UI::GroupElement is 0xc0 bytes (MOV EDX,0xc0 at 0x180046e42) — "
               "it adds nothing to UI::Element");
-static_assert(alignof(GroupElement) == 8, "UI::GroupElement aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(alignof(GroupElement) == 8, "UI::GroupElement aligns to 8 (the vptr)");
 static_assert(std::has_virtual_destructor<GroupElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<GroupElement>::value, "B39 D1: concrete");
 

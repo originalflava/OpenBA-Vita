@@ -90,7 +90,7 @@ struct Event {
     int32_t  pad24;
     uint64_t tail;
 };
-static_assert(sizeof(Event) == 0x30, "UI event record stride");
+RT_PIN_SIZE(sizeof(Event), 0x30, "UI event record stride");
 
 // `System::String`'s length, the way every body in this file reads it: the
 // dword at [data - 8], and ZERO when the handle is null.

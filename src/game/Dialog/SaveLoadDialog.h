@@ -49,15 +49,15 @@ struct SaveLoadEntry {
     Graphics::MaterialInstance* materialInstance; // +0x30 owned (the thumbnail's)
     UI::SpriteSheet*  spriteSheet;               // +0x38 owned (the thumbnail's)
 };
-static_assert(sizeof(SaveLoadEntry) == 0x40, "SaveLoadEntry is 0x40 (stride in 0x1400b80f0)");
-static_assert(offsetof(SaveLoadEntry, labelSaveName) == 0x0, "SaveLoadEntry::labelSaveName");
-static_assert(offsetof(SaveLoadEntry, labelSaveDate) == 0x08, "SaveLoadEntry +0x08");
-static_assert(offsetof(SaveLoadEntry, imageSaveIcon) == 0x10, "SaveLoadEntry +0x10");
-static_assert(offsetof(SaveLoadEntry, borderSave) == 0x18, "SaveLoadEntry +0x18");
-static_assert(offsetof(SaveLoadEntry, imageCorrupt) == 0x20, "SaveLoadEntry +0x20");
-static_assert(offsetof(SaveLoadEntry, selectSave) == 0x28, "SaveLoadEntry +0x28");
-static_assert(offsetof(SaveLoadEntry, materialInstance) == 0x30, "SaveLoadEntry +0x30");
-static_assert(offsetof(SaveLoadEntry, spriteSheet) == 0x38, "SaveLoadEntry +0x38");
+RT_PIN_SIZE(sizeof(SaveLoadEntry), 0x40, "SaveLoadEntry is 0x40 (stride in 0x1400b80f0)");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, labelSaveName) == 0x0, "SaveLoadEntry::labelSaveName");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, labelSaveDate) == 0x08, "SaveLoadEntry +0x08");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, imageSaveIcon) == 0x10, "SaveLoadEntry +0x10");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, borderSave) == 0x18, "SaveLoadEntry +0x18");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, imageCorrupt) == 0x20, "SaveLoadEntry +0x20");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, selectSave) == 0x28, "SaveLoadEntry +0x28");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, materialInstance) == 0x30, "SaveLoadEntry +0x30");
+RT_PIN_LAYOUT(offsetof(SaveLoadEntry, spriteSheet) == 0x38, "SaveLoadEntry +0x38");
 
 class SaveLoadDialog final : public UI::DialogInstance {
     DECLARE_EXE_TYPE(SaveLoadDialog)
@@ -123,31 +123,31 @@ public:
     UI::ButtonElement* buttonDelete;   // +0x158
 };
 
-static_assert(offsetof(SaveLoadDialog, mode) == 0xB8, "SaveLoadDialog +0xb8");
-static_assert(offsetof(SaveLoadDialog, saveFlag) == 0xB9, "SaveLoadDialog +0xb9");
-static_assert(offsetof(SaveLoadDialog, loadFlag) == 0xBA, "SaveLoadDialog +0xba");
-static_assert(offsetof(SaveLoadDialog, refreshFlag) == 0xBB, "SaveLoadDialog +0xbb");
-static_assert(offsetof(SaveLoadDialog, deleteFlag) == 0xBC, "SaveLoadDialog +0xbc");
-static_assert(offsetof(SaveLoadDialog, selectedIndex) == 0xC0, "SaveLoadDialog +0xc0");
-static_assert(offsetof(SaveLoadDialog, saveCount) == 0xC4, "SaveLoadDialog +0xc4");
-static_assert(offsetof(SaveLoadDialog, rotation) == 0xC8, "SaveLoadDialog +0xc8");
-static_assert(offsetof(SaveLoadDialog, sprite) == 0xD0, "SaveLoadDialog +0xd0");
-static_assert(offsetof(SaveLoadDialog, menuLoop) == 0xE0, "SaveLoadDialog +0xe0");
-static_assert(offsetof(SaveLoadDialog, game) == 0xE8, "SaveLoadDialog +0xe8");
-static_assert(offsetof(SaveLoadDialog, mainPage) == 0xF0, "SaveLoadDialog +0xf0");
-static_assert(offsetof(SaveLoadDialog, labelLoad) == 0xF8, "SaveLoadDialog +0xf8");
-static_assert(offsetof(SaveLoadDialog, labelSave) == 0x100, "SaveLoadDialog +0x100");
-static_assert(offsetof(SaveLoadDialog, tableSaveList) == 0x108, "SaveLoadDialog +0x108");
-static_assert(offsetof(SaveLoadDialog, entries) == 0x110, "SaveLoadDialog +0x110");
-static_assert(offsetof(SaveLoadDialog, textLoading) == 0x120, "SaveLoadDialog +0x120");
-static_assert(offsetof(SaveLoadDialog, textSaving) == 0x128, "SaveLoadDialog +0x128");
-static_assert(offsetof(SaveLoadDialog, textPleaseWait) == 0x130, "SaveLoadDialog +0x130");
-static_assert(offsetof(SaveLoadDialog, loadingImage) == 0x138, "SaveLoadDialog +0x138");
-static_assert(offsetof(SaveLoadDialog, buttonSave) == 0x140, "SaveLoadDialog +0x140");
-static_assert(offsetof(SaveLoadDialog, buttonLoad) == 0x148, "SaveLoadDialog +0x148");
-static_assert(offsetof(SaveLoadDialog, buttonCancel) == 0x150, "SaveLoadDialog +0x150");
-static_assert(offsetof(SaveLoadDialog, buttonDelete) == 0x158, "SaveLoadDialog +0x158");
-static_assert(sizeof(SaveLoadDialog) == 0x160, "SaveLoadDialog is 0x160 (create 0x140021160)");
-static_assert(offsetof(SaveLoadDialog, _padBD) == 0xBD, "SaveLoadDialog::_padBD");
-static_assert(offsetof(SaveLoadDialog, _padCC) == 0xCC, "SaveLoadDialog::_padCC");
-static_assert(alignof(SaveLoadDialog) == 8, "SaveLoadDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, mode) == 0xB8, "SaveLoadDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, saveFlag) == 0xB9, "SaveLoadDialog +0xb9");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, loadFlag) == 0xBA, "SaveLoadDialog +0xba");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, refreshFlag) == 0xBB, "SaveLoadDialog +0xbb");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, deleteFlag) == 0xBC, "SaveLoadDialog +0xbc");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, selectedIndex) == 0xC0, "SaveLoadDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, saveCount) == 0xC4, "SaveLoadDialog +0xc4");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, rotation) == 0xC8, "SaveLoadDialog +0xc8");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, sprite) == 0xD0, "SaveLoadDialog +0xd0");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, menuLoop) == 0xE0, "SaveLoadDialog +0xe0");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, game) == 0xE8, "SaveLoadDialog +0xe8");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, mainPage) == 0xF0, "SaveLoadDialog +0xf0");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, labelLoad) == 0xF8, "SaveLoadDialog +0xf8");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, labelSave) == 0x100, "SaveLoadDialog +0x100");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, tableSaveList) == 0x108, "SaveLoadDialog +0x108");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, entries) == 0x110, "SaveLoadDialog +0x110");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, textLoading) == 0x120, "SaveLoadDialog +0x120");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, textSaving) == 0x128, "SaveLoadDialog +0x128");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, textPleaseWait) == 0x130, "SaveLoadDialog +0x130");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, loadingImage) == 0x138, "SaveLoadDialog +0x138");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, buttonSave) == 0x140, "SaveLoadDialog +0x140");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, buttonLoad) == 0x148, "SaveLoadDialog +0x148");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, buttonCancel) == 0x150, "SaveLoadDialog +0x150");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, buttonDelete) == 0x158, "SaveLoadDialog +0x158");
+RT_PIN_SIZE(sizeof(SaveLoadDialog), 0x160, "SaveLoadDialog is 0x160 (create 0x140021160)");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, _padBD) == 0xBD, "SaveLoadDialog::_padBD");
+RT_PIN_LAYOUT(offsetof(SaveLoadDialog, _padCC) == 0xCC, "SaveLoadDialog::_padCC");
+RT_PIN_LAYOUT(alignof(SaveLoadDialog) == 8, "SaveLoadDialog is qword-aligned");

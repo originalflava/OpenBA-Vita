@@ -295,7 +295,7 @@ UNIT_TEST(audio_stream_slot0_is_run_and_slot1_is_threads_oncompleted) {
 // PART D — B7-5: ExternalPtr and System::Time by value are single registers
 // (a trivially copyable 8-byte class travels in one register under ms_abi).
 // ---------------------------------------------------------------------------
-static_assert(std::is_trivially_copyable<Object::ExternalPtr<Audio::SoundEffect>>::value &&
+RT_PIN_LAYOUT(std::is_trivially_copyable<Object::ExternalPtr<Audio::SoundEffect>>::value &&
               sizeof(Object::ExternalPtr<Audio::SoundEffect>) == 8,
               "B7-5: ExternalPtr<SoundEffect> by value is a BARE register (Scene::PlayEffect)");
 static_assert(std::is_trivially_copyable<System::Time>::value,

@@ -96,7 +96,7 @@ struct Slot {
     uint8_t     vis;           // visibility: the verdict
     uint8_t     pad[3];
 };
-static_assert(sizeof(Slot) == 40, "SideTable::Slot is 40 bytes");
+RT_PIN_SIZE(sizeof(Slot), 40, "SideTable::Slot is 40 bytes");
 
 template <class Hash>
 class Side {

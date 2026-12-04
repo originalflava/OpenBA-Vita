@@ -55,12 +55,12 @@ public:
     uint8_t _pad64[4] = {};                        // +0x64: gap
 };
 
-static_assert(sizeof(WorkPlaceUI) == 0x68, "WorkPlaceUI is 0x68 (create 0x140016dc0 MemAlloc(0x68))");
-static_assert(alignof(WorkPlaceUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(WorkPlaceUI, workPlaceCount)  == 0x30, "workPlaceCount +0x30 (0x1400879c8)");
-static_assert(offsetof(WorkPlaceUI, maxCount)        == 0x38, "maxCount +0x38 (0x140087a3c)");
-static_assert(offsetof(WorkPlaceUI, workerCountUp)   == 0x40, "workerCountUp +0x40 (0x140087ab0)");
-static_assert(offsetof(WorkPlaceUI, workerCountDown) == 0x48, "workerCountDown +0x48 (0x140087b24)");
-static_assert(offsetof(WorkPlaceUI, jobCountUp)      == 0x50, "jobCountUp +0x50 (0x140087b98)");
-static_assert(offsetof(WorkPlaceUI, jobCountDown)    == 0x58, "jobCountDown +0x58");
-static_assert(offsetof(WorkPlaceUI, workplaceIndex)  == 0x60, "workplaceIndex +0x60 (0x1400876d0)");
+RT_PIN_SIZE(sizeof(WorkPlaceUI), 0x68, "WorkPlaceUI is 0x68 (create 0x140016dc0 MemAlloc(0x68))");
+RT_PIN_LAYOUT(alignof(WorkPlaceUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceUI, workPlaceCount)  == 0x30, "workPlaceCount +0x30 (0x1400879c8)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceUI, maxCount)        == 0x38, "maxCount +0x38 (0x140087a3c)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceUI, workerCountUp)   == 0x40, "workerCountUp +0x40 (0x140087ab0)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceUI, workerCountDown) == 0x48, "workerCountDown +0x48 (0x140087b24)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceUI, jobCountUp)      == 0x50, "jobCountUp +0x50 (0x140087b98)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceUI, jobCountDown)    == 0x58, "jobCountDown +0x58");
+RT_PIN_LAYOUT(offsetof(WorkPlaceUI, workplaceIndex)  == 0x60, "workplaceIndex +0x60 (0x1400876d0)");

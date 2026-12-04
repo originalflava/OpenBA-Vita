@@ -69,18 +69,18 @@ public:
     System::Time grazeTimer;    // +0x50
 };
 
-static_assert(sizeof(AnimalComponent) == 0x58, "AnimalComponent is 0x58 (create 0x14002f020)");
-static_assert(offsetof(AnimalComponent, _pad2C) == 0x2C, "AnimalComponent::_pad2C");
-static_assert(offsetof(AnimalComponent, _pad41) == 0x41, "AnimalComponent::_pad41");
-static_assert(offsetof(AnimalComponent, _pad4C) == 0x4C, "AnimalComponent::_pad4C");
-static_assert(alignof(AnimalComponent) == 8, "AnimalComponent alignment");
-static_assert(offsetof(AnimalComponent, habitatCell) == 0x28, "AnimalComponent::habitatCell @ +0x28 (Serialize int&)");
-static_assert(offsetof(AnimalComponent, moveTimer) == 0x30, "AnimalComponent::moveTimer @ +0x30 (Time::Serialize)");
-static_assert(offsetof(AnimalComponent, wanderX) == 0x38, "AnimalComponent::wanderX @ +0x38 (Serialize short&)");
-static_assert(offsetof(AnimalComponent, wanderY) == 0x3A, "AnimalComponent::wanderY @ +0x3A (Serialize short&)");
-static_assert(offsetof(AnimalComponent, wanderWidth) == 0x3C, "AnimalComponent::wanderWidth @ +0x3C (Serialize short&)");
-static_assert(offsetof(AnimalComponent, wanderHeight) == 0x3E, "AnimalComponent::wanderHeight @ +0x3E (Serialize short&)");
-static_assert(offsetof(AnimalComponent, canGraze) == 0x40, "AnimalComponent::canGraze @ +0x40 (Serialize bool&)");
-static_assert(offsetof(AnimalComponent, age) == 0x44, "AnimalComponent::age @ +0x44 (Serialize float&)");
-static_assert(offsetof(AnimalComponent, deathAge) == 0x48, "AnimalComponent::deathAge @ +0x48 (Serialize float&)");
-static_assert(offsetof(AnimalComponent, grazeTimer) == 0x50, "AnimalComponent::grazeTimer @ +0x50 (Time::Serialize)");
+RT_PIN_SIZE(sizeof(AnimalComponent), 0x58, "AnimalComponent is 0x58 (create 0x14002f020)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, _pad2C) == 0x2C, "AnimalComponent::_pad2C");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, _pad41) == 0x41, "AnimalComponent::_pad41");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, _pad4C) == 0x4C, "AnimalComponent::_pad4C");
+RT_PIN_LAYOUT(alignof(AnimalComponent) == 8, "AnimalComponent alignment");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, habitatCell) == 0x28, "AnimalComponent::habitatCell @ +0x28 (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, moveTimer) == 0x30, "AnimalComponent::moveTimer @ +0x30 (Time::Serialize)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, wanderX) == 0x38, "AnimalComponent::wanderX @ +0x38 (Serialize short&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, wanderY) == 0x3A, "AnimalComponent::wanderY @ +0x3A (Serialize short&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, wanderWidth) == 0x3C, "AnimalComponent::wanderWidth @ +0x3C (Serialize short&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, wanderHeight) == 0x3E, "AnimalComponent::wanderHeight @ +0x3E (Serialize short&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, canGraze) == 0x40, "AnimalComponent::canGraze @ +0x40 (Serialize bool&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, age) == 0x44, "AnimalComponent::age @ +0x44 (Serialize float&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, deathAge) == 0x48, "AnimalComponent::deathAge @ +0x48 (Serialize float&)");
+RT_PIN_LAYOUT(offsetof(AnimalComponent, grazeTimer) == 0x50, "AnimalComponent::grazeTimer @ +0x50 (Time::Serialize)");

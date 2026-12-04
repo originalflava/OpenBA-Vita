@@ -130,26 +130,25 @@ public:
     Object::ExternalList* _resourceList; // +0xe0 (B4 H4: typed)  0x18003dc90 -> element _resourceList (+0x140)
 };
 
-static_assert(sizeof(DocumentTextDescription) == 0xe8,
-              "UI::DocumentTextDescription is 0xe8 (MOV EDX,0xe8 in 0x18003bd90)");
-static_assert(offsetof(DocumentTextDescription, _padAC) == 0xAC, "DocumentTextDescription::_padAC");
-static_assert(alignof(DocumentTextDescription) == 8, "UI::DocumentTextDescription aligns to 8");
-static_assert(offsetof(DocumentTextDescription, _documentStringTable) == sizeof(ElementDescription), "");
+RT_PIN_SIZE(sizeof(DocumentTextDescription), 0xe8, "UI::DocumentTextDescription is 0xe8 (MOV EDX,0xe8 in 0x18003bd90)");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _padAC) == 0xAC, "DocumentTextDescription::_padAC");
+RT_PIN_LAYOUT(alignof(DocumentTextDescription) == 8, "UI::DocumentTextDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _documentStringTable) == sizeof(ElementDescription), "");
 // RtUI::DocumentTextDescription is an ALIAS of this class since fragment
 // pass F2; these are the offsets the POD pinned.
-static_assert(offsetof(DocumentTextDescription, _documentStringTable) == 0x68, "");
-static_assert(offsetof(DocumentTextDescription, _documentTextName)    == 0x70, "");
-static_assert(offsetof(DocumentTextDescription, _spriteSheet)         == 0x78, "");
-static_assert(offsetof(DocumentTextDescription, _underlineSpriteName) == 0x80, "");
-static_assert(offsetof(DocumentTextDescription, _frameNames)          == 0x88, "");
-static_assert(offsetof(DocumentTextDescription, _linkColor)           == 0x98, "");
-static_assert(offsetof(DocumentTextDescription, _linkHoverColor)      == 0x9c, "");
-static_assert(offsetof(DocumentTextDescription, _linkPressedColor)    == 0xa0, "");
-static_assert(offsetof(DocumentTextDescription, _tabWidth)            == 0xa4, "");
-static_assert(offsetof(DocumentTextDescription, _wrapWidth)           == 0xa8, "");
-static_assert(offsetof(DocumentTextDescription, _fonts)               == 0xb0, "");
-static_assert(offsetof(DocumentTextDescription, _sheets)              == 0xc0, "");
-static_assert(offsetof(DocumentTextDescription, _colors)              == 0xd0, "");
-static_assert(offsetof(DocumentTextDescription, _resourceList)        == 0xe0, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _documentStringTable) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _documentTextName)    == 0x70, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _spriteSheet)         == 0x78, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _underlineSpriteName) == 0x80, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _frameNames)          == 0x88, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _linkColor)           == 0x98, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _linkHoverColor)      == 0x9c, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _linkPressedColor)    == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _tabWidth)            == 0xa4, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _wrapWidth)           == 0xa8, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _fonts)               == 0xb0, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _sheets)              == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _colors)              == 0xd0, "");
+RT_PIN_LAYOUT(offsetof(DocumentTextDescription, _resourceList)        == 0xe0, "");
 
 }  // namespace UI

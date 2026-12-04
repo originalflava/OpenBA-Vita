@@ -41,10 +41,10 @@ public:
     UI::Element*     buttonDeny = nullptr;   // +0x48 id 0x9859
 };
 
-static_assert(offsetof(ImmigrationUI, textNone) == 0x30, "ImmigrationUI +0x30");
-static_assert(offsetof(ImmigrationUI, textNomad) == 0x38, "ImmigrationUI +0x38");
-static_assert(offsetof(ImmigrationUI, buttonAllow) == 0x40, "ImmigrationUI +0x40");
-static_assert(offsetof(ImmigrationUI, buttonDeny) == 0x48, "ImmigrationUI +0x48");
+RT_PIN_LAYOUT(offsetof(ImmigrationUI, textNone) == 0x30, "ImmigrationUI +0x30");
+RT_PIN_LAYOUT(offsetof(ImmigrationUI, textNomad) == 0x38, "ImmigrationUI +0x38");
+RT_PIN_LAYOUT(offsetof(ImmigrationUI, buttonAllow) == 0x40, "ImmigrationUI +0x40");
+RT_PIN_LAYOUT(offsetof(ImmigrationUI, buttonDeny) == 0x48, "ImmigrationUI +0x48");
 
-static_assert(sizeof(ImmigrationUI) == 0x50, "ImmigrationUI is 0x50 (create 0x140011ee0 MemAlloc(0x50))");
-static_assert(alignof(ImmigrationUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(ImmigrationUI), 0x50, "ImmigrationUI is 0x50 (create 0x140011ee0 MemAlloc(0x50))");
+RT_PIN_LAYOUT(alignof(ImmigrationUI) == 8, "qword-aligned (the vptr)");

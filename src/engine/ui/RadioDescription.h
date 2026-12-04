@@ -109,14 +109,13 @@ public:
     uint32_t _pad7c;          // +0x7c  written by nothing
 };
 
-static_assert(sizeof(RadioDescription) == 0x80,
-              "UI::RadioDescription is 0x80 bytes (MOV EDX,0x80 at 0x180047962)");
-static_assert(offsetof(RadioDescription, _pad7c) == 0x7C, "RadioDescription::_pad7c");
-static_assert(alignof(RadioDescription) == 8, "UI::RadioDescription aligns to 8");
+RT_PIN_SIZE(sizeof(RadioDescription), 0x80, "UI::RadioDescription is 0x80 bytes (MOV EDX,0x80 at 0x180047962)");
+RT_PIN_LAYOUT(offsetof(RadioDescription, _pad7c) == 0x7C, "RadioDescription::_pad7c");
+RT_PIN_LAYOUT(alignof(RadioDescription) == 8, "UI::RadioDescription aligns to 8");
 static_assert(std::has_virtual_destructor<RadioDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<RadioDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(RadioDescription, _activeRadio) == sizeof(GroupDescription),
+RT_PIN_LAYOUT(offsetof(RadioDescription, _activeRadio) == sizeof(GroupDescription),
               "RadioDescription's own field begins at the end of GroupDescription");
-static_assert(offsetof(RadioDescription, _activeRadio) == 0x78, "");
+RT_PIN_LAYOUT(offsetof(RadioDescription, _activeRadio) == 0x78, "");
 
 }  // namespace UI

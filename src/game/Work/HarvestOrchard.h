@@ -77,19 +77,19 @@ public:
     SlotFlags _slotsAvailable;
 };
 
-static_assert(sizeof(HarvestOrchard::Claim) == 0x10, "HarvestOrchard claim element 0x10");
-static_assert(offsetof(HarvestOrchard::Claim, slot) == 0x0, "Claim::slot");
-static_assert(offsetof(HarvestOrchard::Claim, _pad04) == 0x4, "Claim::_pad04");
-static_assert(offsetof(HarvestOrchard::Claim, citizen) == 0x8, "Claim::citizen");
-static_assert(sizeof(HarvestOrchard::ClaimNode) == 0x30, "HarvestOrchard claim node 0x30");
-static_assert(offsetof(HarvestOrchard::ClaimNode, parent) == 0x10, "claim node parent @ +0x10");
-static_assert(offsetof(HarvestOrchard::ClaimNode, left) == 0x18, "claim node left @ +0x18");
-static_assert(offsetof(HarvestOrchard::ClaimNode, right) == 0x20, "claim node right @ +0x20");
+RT_PIN_SIZE(sizeof(HarvestOrchard::Claim), 0x10, "HarvestOrchard claim element 0x10");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard::Claim, slot) == 0x0, "Claim::slot");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard::Claim, _pad04) == 0x4, "Claim::_pad04");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard::Claim, citizen) == 0x8, "Claim::citizen");
+RT_PIN_SIZE(sizeof(HarvestOrchard::ClaimNode), 0x30, "HarvestOrchard claim node 0x30");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard::ClaimNode, parent) == 0x10, "claim node parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard::ClaimNode, left) == 0x18, "claim node left @ +0x18");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard::ClaimNode, right) == 0x20, "claim node right @ +0x20");
 
-static_assert(sizeof(HarvestOrchard) == 0x68, "HarvestOrchard is 0x68 (retail create MemAlloc)");
-static_assert(alignof(HarvestOrchard) == 8, "HarvestOrchard is 8-aligned");
-static_assert(offsetof(HarvestOrchard, _cells) == 0x48, "HarvestOrchard +0x48");
-static_assert(offsetof(HarvestOrchard, _cells) + offsetof(HarvestOrchard::CellSet, _count) == 0x50, "HarvestOrchard +0x50");
-static_assert(offsetof(HarvestOrchard, _slotsAvailable) == 0x58, "HarvestOrchard +0x58");
-static_assert(offsetof(HarvestOrchard, _slotsAvailable) + offsetof(HarvestOrchard::SlotFlags, _size) == 0x60, "HarvestOrchard +0x60");
-static_assert(offsetof(HarvestOrchard, _slotsAvailable) + offsetof(HarvestOrchard::SlotFlags, _capacity) == 0x64, "HarvestOrchard +0x64");
+RT_PIN_SIZE(sizeof(HarvestOrchard), 0x68, "HarvestOrchard is 0x68 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(HarvestOrchard) == 8, "HarvestOrchard is 8-aligned");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard, _cells) == 0x48, "HarvestOrchard +0x48");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard, _cells) + offsetof(HarvestOrchard::CellSet, _count) == 0x50, "HarvestOrchard +0x50");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard, _slotsAvailable) == 0x58, "HarvestOrchard +0x58");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard, _slotsAvailable) + offsetof(HarvestOrchard::SlotFlags, _size) == 0x60, "HarvestOrchard +0x60");
+RT_PIN_LAYOUT(offsetof(HarvestOrchard, _slotsAvailable) + offsetof(HarvestOrchard::SlotFlags, _capacity) == 0x64, "HarvestOrchard +0x64");

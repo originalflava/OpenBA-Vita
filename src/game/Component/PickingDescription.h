@@ -55,15 +55,15 @@ public:
     uint8_t _pad39[7];                          // +0x39 never written by the ctor
 };
 
-static_assert(sizeof(PickingDescription) == 0x40, "PickingDescription is 0x40 (create 0x140036e00 MemAlloc(0x40))");
-static_assert(offsetof(PickingDescription, _pad39) == 0x39, "PickingDescription::_pad39");
-static_assert(alignof(PickingDescription) == 8, "PickingDescription alignment");
-static_assert(sizeof(PickingDescription::Group) == 0x10, "PickingDescription::Group stride 0x10");
-static_assert(offsetof(PickingDescription::Group, meshes) == 0x0, "Group::meshes");
-static_assert(offsetof(PickingDescription::Group, meshCount) == 0x8, "Group::meshCount");
-static_assert(offsetof(PickingDescription::Group, meshCapacity) == 0xC, "Group::meshCapacity");
-static_assert(offsetof(PickingDescription, _groups) == 0x20, "PickingDescription::_groups @ +0x20");
-static_assert(offsetof(PickingDescription, _groupCount) == 0x28, "PickingDescription::_groupCount @ +0x28");
-static_assert(offsetof(PickingDescription, _groupCap) == 0x2c, "PickingDescription::_groupCap @ +0x2c");
-static_assert(offsetof(PickingDescription, _material) == 0x30, "PickingDescription::_material @ +0x30");
-static_assert(offsetof(PickingDescription, _enabled) == 0x38, "PickingDescription::_enabled @ +0x38");
+RT_PIN_SIZE(sizeof(PickingDescription), 0x40, "PickingDescription is 0x40 (create 0x140036e00 MemAlloc(0x40))");
+RT_PIN_LAYOUT(offsetof(PickingDescription, _pad39) == 0x39, "PickingDescription::_pad39");
+RT_PIN_LAYOUT(alignof(PickingDescription) == 8, "PickingDescription alignment");
+RT_PIN_SIZE(sizeof(PickingDescription::Group), 0x10, "PickingDescription::Group stride 0x10");
+RT_PIN_LAYOUT(offsetof(PickingDescription::Group, meshes) == 0x0, "Group::meshes");
+RT_PIN_LAYOUT(offsetof(PickingDescription::Group, meshCount) == 0x8, "Group::meshCount");
+RT_PIN_LAYOUT(offsetof(PickingDescription::Group, meshCapacity) == 0xC, "Group::meshCapacity");
+RT_PIN_LAYOUT(offsetof(PickingDescription, _groups) == 0x20, "PickingDescription::_groups @ +0x20");
+RT_PIN_LAYOUT(offsetof(PickingDescription, _groupCount) == 0x28, "PickingDescription::_groupCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(PickingDescription, _groupCap) == 0x2c, "PickingDescription::_groupCap @ +0x2c");
+RT_PIN_LAYOUT(offsetof(PickingDescription, _material) == 0x30, "PickingDescription::_material @ +0x30");
+RT_PIN_LAYOUT(offsetof(PickingDescription, _enabled) == 0x38, "PickingDescription::_enabled @ +0x38");

@@ -104,11 +104,11 @@ public:
     int32_t pad0C;          // +0x0C  never written by a ctor; copied by operator=
 };
 
-static_assert(sizeof(Sprite) == 0x10, "UI::Sprite is 0x10 bytes");
-static_assert(alignof(Sprite) == 8, "UI::Sprite aligns to 8 (the sheet pointer)");
-static_assert(offsetof(Sprite, spriteSheet) == 0x00, "spriteSheet at +0x00");
-static_assert(offsetof(Sprite, spriteIndex) == 0x08, "spriteIndex at +0x08");
-static_assert(offsetof(Sprite, pad0C)       == 0x0C, "pad0C at +0x0C");
+RT_PIN_SIZE(sizeof(Sprite), 0x10, "UI::Sprite is 0x10 bytes");
+RT_PIN_LAYOUT(alignof(Sprite) == 8, "UI::Sprite aligns to 8 (the sheet pointer)");
+RT_PIN_LAYOUT(offsetof(Sprite, spriteSheet) == 0x00, "spriteSheet at +0x00");
+RT_PIN_LAYOUT(offsetof(Sprite, spriteIndex) == 0x08, "spriteIndex at +0x08");
+RT_PIN_LAYOUT(offsetof(Sprite, pad0C)       == 0x0C, "pad0C at +0x0C");
 static_assert(std::is_trivially_copyable<Sprite>::value,
               "RULE B6-10: UI::Sprite is held by value and returned through "
               "hidden retslots; its copy must stay trivial");

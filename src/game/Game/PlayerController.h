@@ -68,13 +68,13 @@ public:
 
 static_assert(std::is_trivially_destructible<PlayerController>::value,
               "retail MemFrees the controller with no destructor (Shutdown)");
-static_assert(sizeof(PlayerController) == 0x10C, "PlayerController is 0x10C (Load MemAlloc(0x10c, 4))");
-static_assert(alignof(PlayerController) == 4, "PlayerController is dword-aligned");
-static_assert(offsetof(PlayerController, transform) == 0x00, "PlayerController::transform @ +0x00");
-static_assert(offsetof(PlayerController, target) == 0x1C, "PlayerController::target @ +0x1C");
-static_assert(offsetof(PlayerController, target.y) == 0x20, "PlayerController::target.y @ +0x20");
-static_assert(offsetof(PlayerController, target.z) == 0x24, "PlayerController::target.z @ +0x24");
-static_assert(offsetof(PlayerController, yaw) == 0x28, "PlayerController::yaw @ +0x28");
-static_assert(offsetof(PlayerController, pitch) == 0x2C, "PlayerController::pitch @ +0x2C");
-static_assert(offsetof(PlayerController, distance) == 0x30, "PlayerController::distance @ +0x30");
-static_assert(offsetof(PlayerController, camera) == 0x34, "PlayerController::camera @ +0x34");
+RT_PIN_SIZE(sizeof(PlayerController), 0x10C, "PlayerController is 0x10C (Load MemAlloc(0x10c, 4))");
+RT_PIN_LAYOUT(alignof(PlayerController) == 4, "PlayerController is dword-aligned");
+RT_PIN_LAYOUT(offsetof(PlayerController, transform) == 0x00, "PlayerController::transform @ +0x00");
+RT_PIN_LAYOUT(offsetof(PlayerController, target) == 0x1C, "PlayerController::target @ +0x1C");
+RT_PIN_LAYOUT(offsetof(PlayerController, target.y) == 0x20, "PlayerController::target.y @ +0x20");
+RT_PIN_LAYOUT(offsetof(PlayerController, target.z) == 0x24, "PlayerController::target.z @ +0x24");
+RT_PIN_LAYOUT(offsetof(PlayerController, yaw) == 0x28, "PlayerController::yaw @ +0x28");
+RT_PIN_LAYOUT(offsetof(PlayerController, pitch) == 0x2C, "PlayerController::pitch @ +0x2C");
+RT_PIN_LAYOUT(offsetof(PlayerController, distance) == 0x30, "PlayerController::distance @ +0x30");
+RT_PIN_LAYOUT(offsetof(PlayerController, camera) == 0x34, "PlayerController::camera @ +0x34");

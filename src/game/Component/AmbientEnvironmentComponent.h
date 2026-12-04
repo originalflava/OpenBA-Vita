@@ -55,11 +55,11 @@ public:
     uint8_t       _pad44[4];      // +0x44
 };
 
-static_assert(sizeof(AmbientEnvironmentComponent) == 0x48, "AmbientEnvironmentComponent is 0x48 (create 0x140001ee0)");
-static_assert(offsetof(AmbientEnvironmentComponent, _pad44) == 0x44, "AmbientEnvironmentComponent::_pad44");
-static_assert(alignof(AmbientEnvironmentComponent) == 8, "AmbientEnvironmentComponent alignment");
-static_assert(offsetof(AmbientEnvironmentComponent, regionX) == 0x28, "AmbientEnvironmentComponent::regionX @ +0x28 (Serialize int&)");
-static_assert(offsetof(AmbientEnvironmentComponent, regionY) == 0x2C, "AmbientEnvironmentComponent::regionY @ +0x2C (Serialize int&)");
-static_assert(offsetof(AmbientEnvironmentComponent, regionWidth) == 0x30, "AmbientEnvironmentComponent::regionWidth @ +0x30 (Serialize int&)");
-static_assert(offsetof(AmbientEnvironmentComponent, regionHeight) == 0x34, "AmbientEnvironmentComponent::regionHeight @ +0x34 (Serialize int&)");
-static_assert(offsetof(AmbientEnvironmentComponent, position) == 0x38, "AmbientEnvironmentComponent::position @ +0x38 (Vector3::Serialize)");
+RT_PIN_SIZE(sizeof(AmbientEnvironmentComponent), 0x48, "AmbientEnvironmentComponent is 0x48 (create 0x140001ee0)");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentComponent, _pad44) == 0x44, "AmbientEnvironmentComponent::_pad44");
+RT_PIN_LAYOUT(alignof(AmbientEnvironmentComponent) == 8, "AmbientEnvironmentComponent alignment");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentComponent, regionX) == 0x28, "AmbientEnvironmentComponent::regionX @ +0x28 (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentComponent, regionY) == 0x2C, "AmbientEnvironmentComponent::regionY @ +0x2C (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentComponent, regionWidth) == 0x30, "AmbientEnvironmentComponent::regionWidth @ +0x30 (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentComponent, regionHeight) == 0x34, "AmbientEnvironmentComponent::regionHeight @ +0x34 (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(AmbientEnvironmentComponent, position) == 0x38, "AmbientEnvironmentComponent::position @ +0x38 (Vector3::Serialize)");

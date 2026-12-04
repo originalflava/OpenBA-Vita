@@ -111,10 +111,10 @@ struct EventRecord {
     uint32_t pad24;      // +0x24  NEVER written by retail
     void*    dragData;   // +0x28
 };
-static_assert(sizeof(EventRecord) == 0x30, "UI::Event stride");
-static_assert(offsetof(EventRecord, eventId)  == 0x10, "");
-static_assert(offsetof(EventRecord, dragId)   == 0x20, "");
-static_assert(offsetof(EventRecord, dragData) == 0x28, "");
+RT_PIN_SIZE(sizeof(EventRecord), 0x30, "UI::Event stride");
+RT_PIN_LAYOUT(offsetof(EventRecord, eventId)  == 0x10, "");
+RT_PIN_LAYOUT(offsetof(EventRecord, dragId)   == 0x20, "");
+RT_PIN_LAYOUT(offsetof(EventRecord, dragData) == 0x28, "");
 
 // ---------------------------------------------------------------------------
 // ATTENDANCE COUNTERS for Persist and Update -- Wave 10C lane ROUTES

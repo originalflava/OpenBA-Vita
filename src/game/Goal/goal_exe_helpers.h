@@ -30,7 +30,7 @@ extern const rtcoll::ArraySpec kSpec_GoalRefEntry;   // exe 0x14001b340 / 0x1400
 // 0x14001b030 the owner's dtor calls (BuildingGoal 0x140025eab).
 using NamedExternalRefArray = Collection::Array<NamedExternalRef, Collection::DefaultAllocator,
                                                 Collection::ExplicitSpec<&GoalRows::kSpec_GoalRefEntry>>;
-static_assert(sizeof(NamedExternalRefArray) == 0x10, "Array header is 0x10");
+RT_PIN_SIZE(sizeof(NamedExternalRefArray), 0x10, "Array header is 0x10");
 
 // The CitizenBehavior entity-bucket trees (+0x100 keyed by Profession, +0x160 keyed by
 // ComponentDescription) are CitizenBehavior.h's ProfessionBucket / TemplateBucket

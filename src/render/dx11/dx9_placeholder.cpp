@@ -51,8 +51,7 @@ public:
     // [3] Nothing was created, so nothing is torn down.
     void Shutdown() override {}
 };
-static_assert(sizeof(Dx9PlaceholderDeviceData) == 0x10,
-              "the placeholder is the base's two pointers and nothing else");
+RT_PIN_SIZE(sizeof(Dx9PlaceholderDeviceData), 0x10, "the placeholder is the base's two pointers and nothing else");
 
 }  // namespace
 

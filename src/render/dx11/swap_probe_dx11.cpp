@@ -26,11 +26,10 @@
 
 // DXGI_SWAP_CHAIN_DESC is 72 bytes (OutputWindow at 48, Windowed at 56), the layout the
 // probes' former local copy asserted.
-static_assert(sizeof(DXGI_SWAP_CHAIN_DESC) == 72,
-              "DXGI_SWAP_CHAIN_DESC layout mismatch (expected 72 bytes)");
-static_assert(offsetof(DXGI_SWAP_CHAIN_DESC, OutputWindow) == 48,
+RT_PIN_SIZE(sizeof(DXGI_SWAP_CHAIN_DESC), 72, "DXGI_SWAP_CHAIN_DESC layout mismatch (expected 72 bytes)");
+RT_PIN_LAYOUT(offsetof(DXGI_SWAP_CHAIN_DESC, OutputWindow) == 48,
               "OutputWindow offset mismatch");
-static_assert(offsetof(DXGI_SWAP_CHAIN_DESC, Windowed) == 56,
+RT_PIN_LAYOUT(offsetof(DXGI_SWAP_CHAIN_DESC, Windowed) == 56,
               "Windowed offset mismatch");
 
 namespace Render {

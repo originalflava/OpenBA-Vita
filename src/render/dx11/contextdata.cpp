@@ -282,16 +282,16 @@ namespace {
 
 // Slot 5 walks this many texture slots (0x180001b18 bounds the loop at 0x10).
 constexpr int kTextureSlotCount = 16;
-static_assert(sizeof(::Video::Context::_imageBuffers) ==
+RT_PIN_LAYOUT(sizeof(::Video::Context::_imageBuffers) ==
                   kTextureSlotCount * sizeof(const ::Video::ImageBuffer*),
               "Context::_imageBuffers is the 16 texture slots slot 5 walks");
 
 // Slot 8's bone payload size, the literal 0xcc0 at 0x180001c92 — exactly the
 // staging block, which ends where the transform payload starts.
 constexpr int kBoneDataBytes = 0x0cc0;
-static_assert(sizeof(::Video::Context::_boneAndProjectionStaging) == kBoneDataBytes,
+RT_PIN_LAYOUT(sizeof(::Video::Context::_boneAndProjectionStaging) == kBoneDataBytes,
               "the bone block is 0xcc0 bytes");
-static_assert(offsetof(::Video::Context, _boneAndProjectionStaging) + kBoneDataBytes ==
+RT_PIN_LAYOUT(offsetof(::Video::Context, _boneAndProjectionStaging) + kBoneDataBytes ==
                   offsetof(::Video::Context, _transforms),
               "bone block is adjacent to the transform block");
 

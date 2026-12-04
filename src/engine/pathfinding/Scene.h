@@ -101,14 +101,13 @@ public:
     float    _radius;                // +0x8c  ctor arg 2 (XMM2), stored raw
 };
 
-static_assert(sizeof(Scene) == 0x90,
-              "Pathfinding::Scene is 0x90 (copy ctor 0x18006ca70 ends at the +0x8c dword)");
-static_assert(offsetof(Scene, _pathInfo) == 0x0, "Scene::_pathInfo");
-static_assert(alignof(Scene) == 8, "Pathfinding::Scene aligns to 8 (the leading pointer)");
-static_assert(offsetof(Scene, _nodes)   == 0x08, "GetNodes 0x18006ca50 is LEA [RCX+0x08]");
-static_assert(offsetof(Scene, _links)   == 0x68, "GetLinks 0x18006ca60 is LEA [RCX+0x68]");
-static_assert(offsetof(Scene, _searchRecords) == 0x78, "second Array copied by 0x18006fe90");
-static_assert(offsetof(Scene, _freeLink)   == 0x88, "ctor stores -1 at +0x88");
-static_assert(offsetof(Scene, _radius)  == 0x8c, "ctor stores its float at +0x8c");
+RT_PIN_SIZE(sizeof(Scene), 0x90, "Pathfinding::Scene is 0x90 (copy ctor 0x18006ca70 ends at the +0x8c dword)");
+RT_PIN_LAYOUT(offsetof(Scene, _pathInfo) == 0x0, "Scene::_pathInfo");
+RT_PIN_LAYOUT(alignof(Scene) == 8, "Pathfinding::Scene aligns to 8 (the leading pointer)");
+RT_PIN_LAYOUT(offsetof(Scene, _nodes)   == 0x08, "GetNodes 0x18006ca50 is LEA [RCX+0x08]");
+RT_PIN_LAYOUT(offsetof(Scene, _links)   == 0x68, "GetLinks 0x18006ca60 is LEA [RCX+0x68]");
+RT_PIN_LAYOUT(offsetof(Scene, _searchRecords) == 0x78, "second Array copied by 0x18006fe90");
+RT_PIN_LAYOUT(offsetof(Scene, _freeLink)   == 0x88, "ctor stores -1 at +0x88");
+RT_PIN_LAYOUT(offsetof(Scene, _radius)  == 0x8c, "ctor stores its float at +0x8c");
 
 }  // namespace Pathfinding

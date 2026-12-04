@@ -66,13 +66,13 @@ public:
     uint32_t tickMemo;
 };
 
-static_assert(sizeof(StateMachine) == 0x10, "StateMachine spans component +0x48..+0x57");
-static_assert(offsetof(StateMachine, current) == 0x00, "current node (component +0x48, ctor 0x14012ba86 MOV [RBX+0x48],RAX)");
-static_assert(offsetof(StateMachine, tickMemo) == 0x0C, "tail padding (component +0x54..+0x57: retail's ctor 0x14012ba30 never writes it; SMMEMO's memo)");
-static_assert(offsetof(StateMachine, currentInput) == 0x08, "input byte (component +0x50, 0x14012ba8a)");
-static_assert(offsetof(StateMachine, activeState) == 0x09, "active state (component +0x51, Persist 0x14012b983)");
-static_assert(offsetof(StateMachine, pendingState) == 0x0A, "pending state (component +0x52, Persist 0x14012b995)");
-static_assert(offsetof(StateMachine, transitionState) == 0x0B, "transition state (component +0x53, Persist 0x14012b9a7)");
+RT_PIN_SIZE(sizeof(StateMachine), 0x10, "StateMachine spans component +0x48..+0x57");
+RT_PIN_LAYOUT(offsetof(StateMachine, current) == 0x00, "current node (component +0x48, ctor 0x14012ba86 MOV [RBX+0x48],RAX)");
+RT_PIN_LAYOUT(offsetof(StateMachine, tickMemo) == 0x0C, "tail padding (component +0x54..+0x57: retail's ctor 0x14012ba30 never writes it; SMMEMO's memo)");
+RT_PIN_LAYOUT(offsetof(StateMachine, currentInput) == 0x08, "input byte (component +0x50, 0x14012ba8a)");
+RT_PIN_LAYOUT(offsetof(StateMachine, activeState) == 0x09, "active state (component +0x51, Persist 0x14012b983)");
+RT_PIN_LAYOUT(offsetof(StateMachine, pendingState) == 0x0A, "pending state (component +0x52, Persist 0x14012b995)");
+RT_PIN_LAYOUT(offsetof(StateMachine, transitionState) == 0x0B, "transition state (component +0x53, Persist 0x14012b9a7)");
 
 class StateMachineComponent final : public Component {
     DECLARE_EXE_TYPE(StateMachineComponent)
@@ -124,8 +124,8 @@ private:
     void RelinkAndResume();                                       // 0x14012b7d0
 };
 
-static_assert(sizeof(StateMachineComponent) == 0x58, "StateMachineComponent is 0x58 (create 0x1400382d0)");
-static_assert(alignof(StateMachineComponent) == 8, "StateMachineComponent alignment");
-static_assert(sizeof(StateMachineComponent::RootController) == 0x20, "the root node is 0x20 bytes");
-static_assert(offsetof(StateMachineComponent, _controller) == 0x28, "member root node at +0x28 (0x14012ba5b)");
-static_assert(offsetof(StateMachineComponent, stateMachine) == 0x48, "StateMachine at +0x48 (0x14012ba86; slot 9 0x14012b623 ADD RCX,0x48)");
+RT_PIN_SIZE(sizeof(StateMachineComponent), 0x58, "StateMachineComponent is 0x58 (create 0x1400382d0)");
+RT_PIN_LAYOUT(alignof(StateMachineComponent) == 8, "StateMachineComponent alignment");
+RT_PIN_SIZE(sizeof(StateMachineComponent::RootController), 0x20, "the root node is 0x20 bytes");
+RT_PIN_LAYOUT(offsetof(StateMachineComponent, _controller) == 0x28, "member root node at +0x28 (0x14012ba5b)");
+RT_PIN_LAYOUT(offsetof(StateMachineComponent, stateMachine) == 0x48, "StateMachine at +0x48 (0x14012ba86; slot 9 0x14012b623 ADD RCX,0x48)");

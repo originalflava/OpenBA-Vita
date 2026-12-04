@@ -116,10 +116,9 @@ public:
     uint32_t* _table;   // +0x00
 };
 
-static_assert(sizeof(Compression) == 8,
-              "System::Compression is ONE pointer: both construction sites "
+RT_PIN_SIZE(sizeof(Compression), 8, "System::Compression is ONE pointer: both construction sites "
               "MemAlloc(8, 4) and hand those eight bytes to the ??0 door");
-static_assert(offsetof(Compression, _table) == 0x00,
+RT_PIN_LAYOUT(offsetof(Compression, _table) == 0x00,
               "Compress reads the table with a single MOV RCX,[R11] at "
               "0x1800c42c6 -- the pointer is the whole object");
 static_assert(!std::is_polymorphic<Compression>::value,

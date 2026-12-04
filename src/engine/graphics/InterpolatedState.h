@@ -148,14 +148,13 @@ InterpolatedState<Math::Transform>::Lerp(const Math::Scalar& t) const {
 // the only one with a caller here. Assert its layout against the three byte reads
 // in the banner; a change in `Math::Transform` that moved these would otherwise
 // walk `AnimationManager::GetTransforms`' array at the wrong stride.
-static_assert(sizeof(InterpolatedState<Math::Transform>) == 0x38,
-              "Graphics::InterpolatedState<Math::Transform> is 0x38 bytes -- the "
+RT_PIN_SIZE(sizeof(InterpolatedState<Math::Transform>), 0x38, "Graphics::InterpolatedState<Math::Transform> is 0x38 bytes -- the "
               "default ctor at 0x18005b780 ends with MOV qword [RCX+0x30]");
-static_assert(alignof(InterpolatedState<Math::Transform>) == alignof(Math::Transform),
+RT_PIN_LAYOUT(alignof(InterpolatedState<Math::Transform>) == alignof(Math::Transform),
               "InterpolatedState adds no alignment of its own");
-static_assert(offsetof(InterpolatedState<Math::Transform>, _current) == 0x00,
+RT_PIN_LAYOUT(offsetof(InterpolatedState<Math::Transform>, _current) == 0x00,
               "InterpolatedState<Transform>::_current @ +0x00 -- Lerp's R8");
-static_assert(offsetof(InterpolatedState<Math::Transform>, _previous) == 0x1c,
+RT_PIN_LAYOUT(offsetof(InterpolatedState<Math::Transform>, _previous) == 0x1c,
               "InterpolatedState<Transform>::_previous @ +0x1c -- Lerp's ADD RCX,0x1c");
 static_assert(std::is_trivially_copyable<InterpolatedState<Math::Transform>>::value,
               "retail copies it with seven-dword field moves; it must stay trivial");

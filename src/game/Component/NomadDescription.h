@@ -45,8 +45,8 @@ public:
     Graphics::MaterialInstance* _materialGender1;  // +0x30 ExternalPtr: material 0 otherwise
 };
 
-static_assert(sizeof(NomadDescription) == 0x38, "NomadDescription is 0x38 (create 0x140009090 MemAlloc(0x38))");
-static_assert(alignof(NomadDescription) == 8, "NomadDescription alignment");
-static_assert(offsetof(NomadDescription, _citizen) == 0x20, "NomadDescription::_citizen @ +0x20");
-static_assert(offsetof(NomadDescription, _materialGender0) == 0x28, "NomadDescription::_materialGender0 @ +0x28");
-static_assert(offsetof(NomadDescription, _materialGender1) == 0x30, "NomadDescription::_materialGender1 @ +0x30");
+RT_PIN_SIZE(sizeof(NomadDescription), 0x38, "NomadDescription is 0x38 (create 0x140009090 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(NomadDescription) == 8, "NomadDescription alignment");
+RT_PIN_LAYOUT(offsetof(NomadDescription, _citizen) == 0x20, "NomadDescription::_citizen @ +0x20");
+RT_PIN_LAYOUT(offsetof(NomadDescription, _materialGender0) == 0x28, "NomadDescription::_materialGender0 @ +0x28");
+RT_PIN_LAYOUT(offsetof(NomadDescription, _materialGender1) == 0x30, "NomadDescription::_materialGender1 @ +0x30");

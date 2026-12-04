@@ -83,7 +83,7 @@ struct SamplerEqual {
         return std::memcmp(&a, &b, sizeof(SamplerDesc)) == 0;
     }
 };
-static_assert(sizeof(SamplerDesc) == 12, "SamplerDesc is hashed as bytes: no padding");
+RT_PIN_SIZE(sizeof(SamplerDesc), 12, "SamplerDesc is hashed as bytes: no padding");
 std::mutex g_samplerLock;
 std::unordered_map<SamplerDesc, VkSampler, SamplerHash, SamplerEqual> g_samplers;
 

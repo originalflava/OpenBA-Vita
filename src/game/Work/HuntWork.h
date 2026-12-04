@@ -59,7 +59,7 @@ public:
     CitizenSet _citizens;
 };
 
-static_assert(sizeof(HuntWork) == 0x58, "HuntWork is 0x58 (retail create MemAlloc)");
-static_assert(alignof(HuntWork) == 8, "HuntWork is 8-aligned");
-static_assert(offsetof(HuntWork, _citizens) == 0x48, "HuntWork +0x48");
-static_assert(offsetof(HuntWork, _citizens) + offsetof(HuntWork::CitizenSet, _count) == 0x50, "HuntWork +0x50");
+RT_PIN_SIZE(sizeof(HuntWork), 0x58, "HuntWork is 0x58 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(HuntWork) == 8, "HuntWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(HuntWork, _citizens) == 0x48, "HuntWork +0x48");
+RT_PIN_LAYOUT(offsetof(HuntWork, _citizens) + offsetof(HuntWork::CitizenSet, _count) == 0x50, "HuntWork +0x50");

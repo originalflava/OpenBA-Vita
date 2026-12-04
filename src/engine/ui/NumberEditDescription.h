@@ -106,18 +106,17 @@ public:
     uint8_t _pad81[7];   // +0x81  never written
 };
 
-static_assert(sizeof(NumberEditDescription) == 0x88,
-              "UI::NumberEditDescription is 0x88 (MOV EDX,0x88 at 0x1800461af)");
-static_assert(offsetof(NumberEditDescription, _pad81) == 0x81, "NumberEditDescription::_pad81");
-static_assert(alignof(NumberEditDescription) == 8, "UI::NumberEditDescription aligns to 8");
+RT_PIN_SIZE(sizeof(NumberEditDescription), 0x88, "UI::NumberEditDescription is 0x88 (MOV EDX,0x88 at 0x1800461af)");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _pad81) == 0x81, "NumberEditDescription::_pad81");
+RT_PIN_LAYOUT(alignof(NumberEditDescription) == 8, "UI::NumberEditDescription aligns to 8");
 static_assert(std::has_virtual_destructor<NumberEditDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<NumberEditDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(NumberEditDescription, _font) == sizeof(ElementDescription), "");
-static_assert(offsetof(NumberEditDescription, _font) == 0x68, "");
-static_assert(offsetof(NumberEditDescription, _initialValue)  == 0x70, "");
-static_assert(offsetof(NumberEditDescription, _maxLength)  == 0x74, "");
-static_assert(offsetof(NumberEditDescription, _minValue)  == 0x78, "");
-static_assert(offsetof(NumberEditDescription, _maxValue)  == 0x7c, "");
-static_assert(offsetof(NumberEditDescription, _allowNegative)  == 0x80, "");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _font) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _font) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _initialValue)  == 0x70, "");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _maxLength)  == 0x74, "");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _minValue)  == 0x78, "");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _maxValue)  == 0x7c, "");
+RT_PIN_LAYOUT(offsetof(NumberEditDescription, _allowNegative)  == 0x80, "");
 
 }  // namespace UI

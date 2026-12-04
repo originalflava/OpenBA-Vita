@@ -62,15 +62,15 @@ public:
     void OnVideoRestart();   // 0x1400a59a0 (minimap_upload.cpp)
 };
 
-static_assert(sizeof(Minimap) == 0x38, "Minimap is 0x38 (Load MemAlloc(0x38, 4))");
-static_assert(offsetof(Minimap, overlayDirty) == 0x00, "Minimap::overlayDirty @ +0x00");
-static_assert(offsetof(Minimap, _pad01) == 0x01, "Minimap +0x01");
-static_assert(offsetof(Minimap, size) == 0x04, "Minimap::size @ +0x04");
-static_assert(offsetof(Minimap, terrainImage) == 0x08, "Minimap::terrainImage @ +0x08");
-static_assert(offsetof(Minimap, overlayImage) == 0x10, "Minimap::overlayImage @ +0x10");
-static_assert(offsetof(Minimap, terrainPixels) == 0x18, "Minimap::terrainPixels @ +0x18");
-static_assert(offsetof(Minimap, terrainPixels) + offsetof(Collection::Array<uint32_t>, _size) == 0x20, "Minimap terrain count @ +0x20");
-static_assert(offsetof(Minimap, terrainPixels) + offsetof(Collection::Array<uint32_t>, _capacity) == 0x24, "Minimap terrain capacity @ +0x24");
-static_assert(offsetof(Minimap, overlayPixels) == 0x28, "Minimap::overlayPixels @ +0x28");
-static_assert(offsetof(Minimap, overlayPixels) + offsetof(Collection::Array<uint32_t>, _size) == 0x30, "Minimap overlay count @ +0x30");
-static_assert(offsetof(Minimap, overlayPixels) + offsetof(Collection::Array<uint32_t>, _capacity) == 0x34, "Minimap overlay capacity @ +0x34");
+RT_PIN_SIZE(sizeof(Minimap), 0x38, "Minimap is 0x38 (Load MemAlloc(0x38, 4))");
+RT_PIN_LAYOUT(offsetof(Minimap, overlayDirty) == 0x00, "Minimap::overlayDirty @ +0x00");
+RT_PIN_LAYOUT(offsetof(Minimap, _pad01) == 0x01, "Minimap +0x01");
+RT_PIN_LAYOUT(offsetof(Minimap, size) == 0x04, "Minimap::size @ +0x04");
+RT_PIN_LAYOUT(offsetof(Minimap, terrainImage) == 0x08, "Minimap::terrainImage @ +0x08");
+RT_PIN_LAYOUT(offsetof(Minimap, overlayImage) == 0x10, "Minimap::overlayImage @ +0x10");
+RT_PIN_LAYOUT(offsetof(Minimap, terrainPixels) == 0x18, "Minimap::terrainPixels @ +0x18");
+RT_PIN_LAYOUT(offsetof(Minimap, terrainPixels) + offsetof(Collection::Array<uint32_t>, _size) == 0x20, "Minimap terrain count @ +0x20");
+RT_PIN_LAYOUT(offsetof(Minimap, terrainPixels) + offsetof(Collection::Array<uint32_t>, _capacity) == 0x24, "Minimap terrain capacity @ +0x24");
+RT_PIN_LAYOUT(offsetof(Minimap, overlayPixels) == 0x28, "Minimap::overlayPixels @ +0x28");
+RT_PIN_LAYOUT(offsetof(Minimap, overlayPixels) + offsetof(Collection::Array<uint32_t>, _size) == 0x30, "Minimap overlay count @ +0x30");
+RT_PIN_LAYOUT(offsetof(Minimap, overlayPixels) + offsetof(Collection::Array<uint32_t>, _capacity) == 0x34, "Minimap overlay capacity @ +0x34");

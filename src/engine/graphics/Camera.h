@@ -354,9 +354,9 @@ public:
                                        // `??0Camera()`. Alignment only.
 };
 
-static_assert(sizeof(Camera) == 0xd8, "Graphics::Camera is 0xd8 bytes");
-static_assert(offsetof(Camera, _frustum) == 0x0, "Camera::_frustum");
-static_assert(alignof(Camera) == 4, "Camera's widest member is a float");
+RT_PIN_SIZE(sizeof(Camera), 0xd8, "Graphics::Camera is 0xd8 bytes");
+RT_PIN_LAYOUT(offsetof(Camera, _frustum) == 0x0, "Camera::_frustum");
+RT_PIN_LAYOUT(alignof(Camera) == 4, "Camera's widest member is a float");
 // RULE B5-4's assert. What it buys, stated exactly: retail passes and returns a
 // `Camera` as a plain 0xd8 blob (`GetSunCamera`/`GetSpotCamera` return one
 // through a hidden return slot) and copies it with a partial dword/byte run, so
@@ -384,10 +384,10 @@ static_assert(!std::is_trivially_copy_constructible_v<Camera>,
               "Camera(const Camera&) is retail's partial 0x180017a70");
 static_assert(std::is_trivially_copy_assignable_v<Camera> && std::is_trivially_destructible_v<Camera>,
               "operator= stays = default (door 0x180017c40), no destructor");
-static_assert(offsetof(Camera, _cameraToWorld) == 0x64, "Camera::_cameraToWorld @ +0x64 (GetCameraToWorld 0x180017e70)");
-static_assert(offsetof(Camera, _projection)    == 0x94, "Camera::_projection @ +0x94 (GetProjection 0x180017ed0)");
-static_assert(offsetof(Camera, _zUp)           == 0xd4, "Camera::_zUp @ +0xd4 (SetZUp 0x1800fe550)");
-static_assert(offsetof(Camera, _pad_d5)        == 0xd5, "Camera's three never-written pad bytes @ +0xd5");
+RT_PIN_LAYOUT(offsetof(Camera, _cameraToWorld) == 0x64, "Camera::_cameraToWorld @ +0x64 (GetCameraToWorld 0x180017e70)");
+RT_PIN_LAYOUT(offsetof(Camera, _projection)    == 0x94, "Camera::_projection @ +0x94 (GetProjection 0x180017ed0)");
+RT_PIN_LAYOUT(offsetof(Camera, _zUp)           == 0xd4, "Camera::_zUp @ +0xd4 (SetZUp 0x1800fe550)");
+RT_PIN_LAYOUT(offsetof(Camera, _pad_d5)        == 0xd5, "Camera's three never-written pad bytes @ +0xd5");
 
 // ============================================================
 // Graphics::Renderer::Drawable — one entry of `Renderer::_drawables`, 0x10.
@@ -407,11 +407,11 @@ public:
     int32_t     _value;     // +0x08  AddLight stores Renderer::_drawGroupsUsed
     int32_t     _pad0c;     // +0x0c  NEVER WRITTEN — see the banner
 };
-static_assert(sizeof(RendererDrawable) == 0x10, "Renderer::Drawable is 0x10");
-static_assert(offsetof(RendererDrawable, _object) == 0x0, "RendererDrawable::_object");
-static_assert(offsetof(RendererDrawable, _value) == 0x8, "RendererDrawable::_value");
+RT_PIN_SIZE(sizeof(RendererDrawable), 0x10, "Renderer::Drawable is 0x10");
+RT_PIN_LAYOUT(offsetof(RendererDrawable, _object) == 0x0, "RendererDrawable::_object");
+RT_PIN_LAYOUT(offsetof(RendererDrawable, _value) == 0x8, "RendererDrawable::_value");
 static_assert(std::is_trivially_copyable_v<RendererDrawable>, "byteCopy element");
-static_assert(offsetof(RendererDrawable, _pad0c) == 0x0c, "Drawable::_pad0c @ +0x0c");
+RT_PIN_LAYOUT(offsetof(RendererDrawable, _pad0c) == 0x0c, "Drawable::_pad0c @ +0x0c");
 
 // ============================================================
 // Graphics::Renderer::DrawItem — one entry of a draw group's three per-pass
@@ -435,19 +435,19 @@ public:
     uint32_t    _animationInstanceId;      // +0x30
     int32_t     _pad34;      // +0x34  NEVER WRITTEN
 };
-static_assert(sizeof(RendererDrawItem) == 0x38, "Renderer::DrawItem is 0x38");
-static_assert(offsetof(RendererDrawItem, _geometry) == 0x0, "RendererDrawItem::_geometry");
-static_assert(offsetof(RendererDrawItem, _material) == 0x8, "RendererDrawItem::_material");
-static_assert(offsetof(RendererDrawItem, _instance) == 0x10, "RendererDrawItem::_instance");
-static_assert(offsetof(RendererDrawItem, _flags) == 0x18, "RendererDrawItem::_flags");
-static_assert(offsetof(RendererDrawItem, _node) == 0x1A, "RendererDrawItem::_node");
-static_assert(offsetof(RendererDrawItem, _sortKey) == 0x1C, "RendererDrawItem::_sortKey");
-static_assert(offsetof(RendererDrawItem, _maxInstances) == 0x20, "RendererDrawItem::_maxInstances");
-static_assert(offsetof(RendererDrawItem, _userData) == 0x28, "RendererDrawItem::_userData");
-static_assert(offsetof(RendererDrawItem, _animationInstanceId) == 0x30, "RendererDrawItem::_animationInstanceId");
+RT_PIN_SIZE(sizeof(RendererDrawItem), 0x38, "Renderer::DrawItem is 0x38");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _geometry) == 0x0, "RendererDrawItem::_geometry");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _material) == 0x8, "RendererDrawItem::_material");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _instance) == 0x10, "RendererDrawItem::_instance");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _flags) == 0x18, "RendererDrawItem::_flags");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _node) == 0x1A, "RendererDrawItem::_node");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _sortKey) == 0x1C, "RendererDrawItem::_sortKey");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _maxInstances) == 0x20, "RendererDrawItem::_maxInstances");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _userData) == 0x28, "RendererDrawItem::_userData");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _animationInstanceId) == 0x30, "RendererDrawItem::_animationInstanceId");
 static_assert(std::is_trivially_copyable_v<RendererDrawItem>, "byteCopy element");
-static_assert(offsetof(RendererDrawItem, _pad24)    == 0x24, "DrawItem::_pad24 @ +0x24");
-static_assert(offsetof(RendererDrawItem, _pad34)    == 0x34, "DrawItem::_pad34 @ +0x34");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _pad24)    == 0x24, "DrawItem::_pad24 @ +0x24");
+RT_PIN_LAYOUT(offsetof(RendererDrawItem, _pad34)    == 0x34, "DrawItem::_pad34 @ +0x34");
 
 // ============================================================
 // The two numbers a draw group is begun with (BeginDrawGroup's `shader` and
@@ -514,20 +514,20 @@ public:
     uint32_t _materialTypeFlags;                              // +0x1bc  GetMaterialTypeFlags()
     Collection::Array<RendererDrawItem> _items[3];            // +0x1c0..+0x1ef
 };
-static_assert(sizeof(RendererDrawGroup) == 0x1f0, "Renderer draw group is 0x1f0");
-static_assert(offsetof(RendererDrawGroup, _renderBuffer) == 0x0, "RendererDrawGroup::_renderBuffer");
+RT_PIN_SIZE(sizeof(RendererDrawGroup), 0x1f0, "Renderer draw group is 0x1f0");
+RT_PIN_LAYOUT(offsetof(RendererDrawGroup, _renderBuffer) == 0x0, "RendererDrawGroup::_renderBuffer");
 // NOT trivially copyable, and never was — see Camera's assert block.
 static_assert(!std::is_trivially_destructible_v<RendererDrawGroup>,
               "the three Collection::Array<RendererDrawItem> members are what "
               "SpecFor<T>'s destroy hook (and retail's 0x18001c8c0) free");
-static_assert(offsetof(RendererDrawGroup, _camera)           == 0x008, "drawGroup::_camera @ +0x08 (BeginDrawGroup / GetCamera)");
-static_assert(offsetof(RendererDrawGroup, _cullCamera)       == 0x0e0, "drawGroup::_cullCamera @ +0xe0 (GetCullCamera 0x180017fd0)");
-static_assert(offsetof(RendererDrawGroup, _shader)           == 0x1b8, "drawGroup::_shader @ +0x1b8 (GetShader 0x180018010)");
-static_assert(offsetof(RendererDrawGroup, _materialTypeFlags)== 0x1bc, "drawGroup::_materialTypeFlags @ +0x1bc (0x180017ff0)");
-static_assert(offsetof(RendererDrawGroup, _items)            == 0x1c0, "drawGroup::_items @ +0x1c0");
+RT_PIN_LAYOUT(offsetof(RendererDrawGroup, _camera)           == 0x008, "drawGroup::_camera @ +0x08 (BeginDrawGroup / GetCamera)");
+RT_PIN_LAYOUT(offsetof(RendererDrawGroup, _cullCamera)       == 0x0e0, "drawGroup::_cullCamera @ +0xe0 (GetCullCamera 0x180017fd0)");
+RT_PIN_LAYOUT(offsetof(RendererDrawGroup, _shader)           == 0x1b8, "drawGroup::_shader @ +0x1b8 (GetShader 0x180018010)");
+RT_PIN_LAYOUT(offsetof(RendererDrawGroup, _materialTypeFlags)== 0x1bc, "drawGroup::_materialTypeFlags @ +0x1bc (0x180017ff0)");
+RT_PIN_LAYOUT(offsetof(RendererDrawGroup, _items)            == 0x1c0, "drawGroup::_items @ +0x1c0");
 // The two Cameras are exactly sizeof(Camera) apart, which is the embedding that
 // pins sizeof(Camera) independently of Camera's own field list.
-static_assert(offsetof(RendererDrawGroup, _cullCamera) - offsetof(RendererDrawGroup, _camera) == sizeof(Camera),
+RT_PIN_LAYOUT(offsetof(RendererDrawGroup, _cullCamera) - offsetof(RendererDrawGroup, _camera) == sizeof(Camera),
               "group+0x08 and group+0xe0 are two adjacent Cameras");
 
 // ============================================================
@@ -586,22 +586,22 @@ public:
     int32_t                    _pad_fc;            // +0x0fc  NEVER WRITTEN
     Collection::Array<int32_t> _drawableIds;       // +0x100..+0x10f
 };
-static_assert(sizeof(RendererSceneEntry) == 0x110, "Renderer::SceneGroup is 0x110");
-static_assert(offsetof(RendererSceneEntry, _scene) == 0x0, "RendererSceneEntry::_scene");
-static_assert(offsetof(RendererSceneEntry, _renderBuffer) == 0x8, "RendererSceneEntry::_renderBuffer");
-static_assert(offsetof(RendererSceneEntry, _shaderDetail) == 0xE8, "RendererSceneEntry::_shaderDetail");
-static_assert(offsetof(RendererSceneEntry, _shader) == 0xEC, "RendererSceneEntry::_shader");
-static_assert(offsetof(RendererSceneEntry, _materialTypeFlags) == 0xF0, "RendererSceneEntry::_materialTypeFlags");
-static_assert(offsetof(RendererSceneEntry, _drawGroupIndex) == 0xF4, "RendererSceneEntry::_drawGroupIndex");
+RT_PIN_SIZE(sizeof(RendererSceneEntry), 0x110, "Renderer::SceneGroup is 0x110");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _scene) == 0x0, "RendererSceneEntry::_scene");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _renderBuffer) == 0x8, "RendererSceneEntry::_renderBuffer");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _shaderDetail) == 0xE8, "RendererSceneEntry::_shaderDetail");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _shader) == 0xEC, "RendererSceneEntry::_shader");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _materialTypeFlags) == 0xF0, "RendererSceneEntry::_materialTypeFlags");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _drawGroupIndex) == 0xF4, "RendererSceneEntry::_drawGroupIndex");
 static_assert(!std::is_trivially_destructible_v<RendererSceneEntry>,
               "_drawableIds is what kSpec_SceneEntry's destroy hook frees");
-static_assert(offsetof(RendererSceneEntry, _camera)        == 0x010, "sceneGroup::_camera @ +0x10");
-static_assert(offsetof(RendererSceneEntry, _detailId)      == 0x0f8, "sceneGroup::_detailId @ +0xf8 (AddScene's out-of-order arg6)");
-static_assert(offsetof(RendererSceneEntry, _pad_fc)        == 0x0fc, "sceneGroup::+0xfc is never written");
-static_assert(offsetof(RendererSceneEntry, _drawableIds)   == 0x100, "sceneGroup::_drawableIds @ +0x100");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _camera)        == 0x010, "sceneGroup::_camera @ +0x10");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _detailId)      == 0x0f8, "sceneGroup::_detailId @ +0xf8 (AddScene's out-of-order arg6)");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _pad_fc)        == 0x0fc, "sceneGroup::+0xfc is never written");
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _drawableIds)   == 0x100, "sceneGroup::_drawableIds @ +0x100");
 // The third Camera embedding, and the third independent pin on sizeof(Camera):
 // Renderer::Draw reads the entry's next field at +0xe8 (Camera.h's own banner).
-static_assert(offsetof(RendererSceneEntry, _camera) + sizeof(Camera) == 0x0e8,
+RT_PIN_LAYOUT(offsetof(RendererSceneEntry, _camera) + sizeof(Camera) == 0x0e8,
               "0x10 + sizeof(Camera) == 0xe8");
 
 // ============================================================
@@ -732,20 +732,20 @@ public:
     int32_t _pad_4c;              // +0x4c  NOT WRITTEN BY THE CTOR — B5-13.
 };
 
-static_assert(sizeof(Renderer) == 0x50, "Graphics::Renderer is 0x50 (80) bytes");
-static_assert(alignof(Renderer) == 8, "Renderer's widest member is a pointer");
+RT_PIN_SIZE(sizeof(Renderer), 0x50, "Graphics::Renderer is 0x50 (80) bytes");
+RT_PIN_LAYOUT(alignof(Renderer) == 8, "Renderer's widest member is a pointer");
 // Every offset, against the retail bodies directly.
-static_assert(offsetof(Renderer, _sceneGroups)       == 0x00, "Renderer::_sceneGroups @ +0x00 (GetSceneGroup 0x180018090)");
-static_assert(offsetof(Renderer, _drawGroups)        == 0x10, "Renderer::_drawGroups @ +0x10 (GetCamera 0x180017f70)");
-static_assert(offsetof(Renderer, _drawables)         == 0x20, "Renderer::_drawables @ +0x20");
-static_assert(offsetof(Renderer, _currentSceneGroup) == 0x30, "Renderer::_currentSceneGroup @ +0x30 (0x180018030)");
-static_assert(offsetof(Renderer, _currentDrawGroup)  == 0x34, "Renderer::_currentDrawGroup @ +0x34 (BeginDrawGroup 0x180104ffd)");
-static_assert(offsetof(Renderer, _drawGroupsUsed)    == 0x38, "Renderer::_drawGroupsUsed @ +0x38 (BeginDrawGroup 0x18010509e INC)");
-static_assert(offsetof(Renderer, _shaderDetail)      == 0x3c, "Renderer::_shaderDetail @ +0x3c (SetShaderDetail 0x180018050)");
-static_assert(offsetof(Renderer, _alphaT)            == 0x40, "Renderer::_alphaT @ +0x40 (GetAlphaT 0x180018040, MOVSS)");
-static_assert(offsetof(Renderer, _frameIndex)        == 0x44, "Renderer::_frameIndex @ +0x44 (GetFrameIndex 0x180018080)");
-static_assert(offsetof(Renderer, _detailId)          == 0x48, "Renderer::_detailId @ +0x48 (GetDetailId 0x180018070)");
-static_assert(offsetof(Renderer, _pad_4c)            == 0x4c, "Renderer::+0x4c is never written by the ctor (RULE B5-13)");
+RT_PIN_LAYOUT(offsetof(Renderer, _sceneGroups)       == 0x00, "Renderer::_sceneGroups @ +0x00 (GetSceneGroup 0x180018090)");
+RT_PIN_LAYOUT(offsetof(Renderer, _drawGroups)        == 0x10, "Renderer::_drawGroups @ +0x10 (GetCamera 0x180017f70)");
+RT_PIN_LAYOUT(offsetof(Renderer, _drawables)         == 0x20, "Renderer::_drawables @ +0x20");
+RT_PIN_LAYOUT(offsetof(Renderer, _currentSceneGroup) == 0x30, "Renderer::_currentSceneGroup @ +0x30 (0x180018030)");
+RT_PIN_LAYOUT(offsetof(Renderer, _currentDrawGroup)  == 0x34, "Renderer::_currentDrawGroup @ +0x34 (BeginDrawGroup 0x180104ffd)");
+RT_PIN_LAYOUT(offsetof(Renderer, _drawGroupsUsed)    == 0x38, "Renderer::_drawGroupsUsed @ +0x38 (BeginDrawGroup 0x18010509e INC)");
+RT_PIN_LAYOUT(offsetof(Renderer, _shaderDetail)      == 0x3c, "Renderer::_shaderDetail @ +0x3c (SetShaderDetail 0x180018050)");
+RT_PIN_LAYOUT(offsetof(Renderer, _alphaT)            == 0x40, "Renderer::_alphaT @ +0x40 (GetAlphaT 0x180018040, MOVSS)");
+RT_PIN_LAYOUT(offsetof(Renderer, _frameIndex)        == 0x44, "Renderer::_frameIndex @ +0x44 (GetFrameIndex 0x180018080)");
+RT_PIN_LAYOUT(offsetof(Renderer, _detailId)          == 0x48, "Renderer::_detailId @ +0x48 (GetDetailId 0x180018070)");
+RT_PIN_LAYOUT(offsetof(Renderer, _pad_4c)            == 0x4c, "Renderer::+0x4c is never written by the ctor (RULE B5-13)");
 
 }  // namespace Graphics
 

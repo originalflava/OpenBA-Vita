@@ -48,15 +48,15 @@ public:
     class ComponentDescription* _allowAndRemove;         // +0x70 ExternalPtr (a raw pointer; B4 PLAYER H4: the template whose entities FencedTool::CalcPath clears, 0x1401018d0)
 };
 
-static_assert(sizeof(CreateFencedDescription) == 0x78, "CreateFencedDescription is 0x78 (create 0x1400048e0 MemAlloc(0x78))");
-static_assert(offsetof(CreateFencedDescription, _pad24) == 0x24, "CreateFencedDescription::_pad24");
-static_assert(offsetof(CreateFencedDescription, _pad69) == 0x69, "CreateFencedDescription::_pad69");
-static_assert(alignof(CreateFencedDescription) == 8, "CreateFencedDescription alignment");
-static_assert(offsetof(CreateFencedDescription, _placeBits) == 0x20, "CreateFencedDescription::_placeBits @ +0x20");
-static_assert(offsetof(CreateFencedDescription, _sections) == 0x28, "CreateFencedDescription::_sections @ +0x28");
-static_assert(offsetof(CreateFencedDescription, _maxWidth) == 0x58, "CreateFencedDescription::_maxWidth @ +0x58");
-static_assert(offsetof(CreateFencedDescription, _maxHeight) == 0x5c, "CreateFencedDescription::_maxHeight @ +0x5c");
-static_assert(offsetof(CreateFencedDescription, _minWidth) == 0x60, "CreateFencedDescription::_minWidth @ +0x60");
-static_assert(offsetof(CreateFencedDescription, _minHeight) == 0x64, "CreateFencedDescription::_minHeight @ +0x64");
-static_assert(offsetof(CreateFencedDescription, _centerBuilding) == 0x68, "CreateFencedDescription::_centerBuilding @ +0x68");
-static_assert(offsetof(CreateFencedDescription, _allowAndRemove) == 0x70, "CreateFencedDescription::_allowAndRemove @ +0x70");
+RT_PIN_SIZE(sizeof(CreateFencedDescription), 0x78, "CreateFencedDescription is 0x78 (create 0x1400048e0 MemAlloc(0x78))");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _pad24) == 0x24, "CreateFencedDescription::_pad24");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _pad69) == 0x69, "CreateFencedDescription::_pad69");
+RT_PIN_LAYOUT(alignof(CreateFencedDescription) == 8, "CreateFencedDescription alignment");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _placeBits) == 0x20, "CreateFencedDescription::_placeBits @ +0x20");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _sections) == 0x28, "CreateFencedDescription::_sections @ +0x28");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _maxWidth) == 0x58, "CreateFencedDescription::_maxWidth @ +0x58");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _maxHeight) == 0x5c, "CreateFencedDescription::_maxHeight @ +0x5c");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _minWidth) == 0x60, "CreateFencedDescription::_minWidth @ +0x60");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _minHeight) == 0x64, "CreateFencedDescription::_minHeight @ +0x64");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _centerBuilding) == 0x68, "CreateFencedDescription::_centerBuilding @ +0x68");
+RT_PIN_LAYOUT(offsetof(CreateFencedDescription, _allowAndRemove) == 0x70, "CreateFencedDescription::_allowAndRemove @ +0x70");

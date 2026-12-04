@@ -43,8 +43,8 @@ public:
     uint32_t _terrainMask;                      // +0x2c accepted terrain bits (cell +0x29), ProduceTick 0x14011ec10
 };
 
-static_assert(sizeof(FishingDescription) == 0x30, "FishingDescription is 0x30 (create 0x1400343c0 MemAlloc(0x30))");
-static_assert(alignof(FishingDescription) == 8, "FishingDescription alignment");
-static_assert(offsetof(FishingDescription, _fish) == 0x20, "FishingDescription::_fish @ +0x20");
-static_assert(offsetof(FishingDescription, _resourceLimit) == 0x28, "FishingDescription::_resourceLimit @ +0x28");
-static_assert(offsetof(FishingDescription, _terrainMask) == 0x2c, "FishingDescription::_terrainMask @ +0x2c");
+RT_PIN_SIZE(sizeof(FishingDescription), 0x30, "FishingDescription is 0x30 (create 0x1400343c0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(FishingDescription) == 8, "FishingDescription alignment");
+RT_PIN_LAYOUT(offsetof(FishingDescription, _fish) == 0x20, "FishingDescription::_fish @ +0x20");
+RT_PIN_LAYOUT(offsetof(FishingDescription, _resourceLimit) == 0x28, "FishingDescription::_resourceLimit @ +0x28");
+RT_PIN_LAYOUT(offsetof(FishingDescription, _terrainMask) == 0x2c, "FishingDescription::_terrainMask @ +0x2c");

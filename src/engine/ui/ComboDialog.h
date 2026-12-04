@@ -103,14 +103,13 @@ public:
     ComboElement* _combo;                               // +0xc8  InternalPtr<UI::ComboElement> (B4 H4)
 };
 
-static_assert(sizeof(ComboDialog) == 0xd0,
-              "UI::ComboDialog is 0xd0 bytes (MOV ECX,0xd0 at 0x18011282b)");
-static_assert(alignof(ComboDialog) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ComboDialog, _list) == sizeof(DialogInstance),
+RT_PIN_SIZE(sizeof(ComboDialog), 0xd0, "UI::ComboDialog is 0xd0 bytes (MOV ECX,0xd0 at 0x18011282b)");
+RT_PIN_LAYOUT(alignof(ComboDialog) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ComboDialog, _list) == sizeof(DialogInstance),
               "ComboDialog's own fields begin at the end of the DialogInstance base");
-static_assert(offsetof(ComboDialog, _list)         == 0xb8, "_list @ +0xb8");
-static_assert(offsetof(ComboDialog, _parentDialog) == 0xc0, "_parentDialog @ +0xc0");
-static_assert(offsetof(ComboDialog, _combo)        == 0xc8, "_combo @ +0xc8");
+RT_PIN_LAYOUT(offsetof(ComboDialog, _list)         == 0xb8, "_list @ +0xb8");
+RT_PIN_LAYOUT(offsetof(ComboDialog, _parentDialog) == 0xc0, "_parentDialog @ +0xc0");
+RT_PIN_LAYOUT(offsetof(ComboDialog, _combo)        == 0xc8, "_combo @ +0xc8");
 
 // NOT RETAIL (review S-035): UserInterface::CloseDialog calls this on the first close of a
 // dialog. For a ComboDialog whose combo's `_openDialog` still names it, it clears that

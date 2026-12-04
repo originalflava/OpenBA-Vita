@@ -27,9 +27,9 @@ struct ProductionUIRow {
     UI::LabelElement*  labelStorage;   // +0x00
     UI::NumberElement* numberCount;    // +0x08
 };
-static_assert(sizeof(ProductionUIRow) == 0x10, "ProductionUIRow is 0x10");
-static_assert(offsetof(ProductionUIRow, labelStorage) == 0x0, "ProductionUIRow::labelStorage");
-static_assert(offsetof(ProductionUIRow, numberCount) == 0x8, "ProductionUIRow::numberCount");
+RT_PIN_SIZE(sizeof(ProductionUIRow), 0x10, "ProductionUIRow is 0x10");
+RT_PIN_LAYOUT(offsetof(ProductionUIRow, labelStorage) == 0x0, "ProductionUIRow::labelStorage");
+RT_PIN_LAYOUT(offsetof(ProductionUIRow, numberCount) == 0x8, "ProductionUIRow::numberCount");
 
 class ProductionUI final : public UI::DialogController {
     DECLARE_EXE_TYPE(ProductionUI)
@@ -57,6 +57,6 @@ public:
     Collection::Array<ProductionUIRow> lists[2];   // +0x30, +0x40
 };
 
-static_assert(sizeof(ProductionUI) == 0x50, "ProductionUI is 0x50 (create 0x140013230 MemAlloc(0x50))");
-static_assert(alignof(ProductionUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ProductionUI, lists) == 0x30, "ProductionUI +0x30 (the two lists, 0x10 each)");
+RT_PIN_SIZE(sizeof(ProductionUI), 0x50, "ProductionUI is 0x50 (create 0x140013230 MemAlloc(0x50))");
+RT_PIN_LAYOUT(alignof(ProductionUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ProductionUI, lists) == 0x30, "ProductionUI +0x30 (the two lists, 0x10 each)");

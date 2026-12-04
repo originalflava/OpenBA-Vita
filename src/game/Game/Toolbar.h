@@ -61,18 +61,18 @@ public:
     Toolbar* parentToolbar;           // +0x60: ExternalPtr<Toolbar> (FUN_140024c70; B4 H4: typed, DLG-d -- the parent item)
 };
 
-static_assert(sizeof(Toolbar) == 0x68, "Toolbar is 0x68");
-static_assert(offsetof(Toolbar, spriteSheet) == 0x28, "Toolbar::spriteSheet");
-static_assert(offsetof(Toolbar, _pad46) == 0x46, "Toolbar::_pad46");
-static_assert(offsetof(Toolbar, _pad54) == 0x54, "Toolbar::_pad54");
-static_assert(offsetof(Toolbar, textTable) == 0x20, "+0x20");
-static_assert(offsetof(Toolbar, textKey) == 0x30, "+0x30");
-static_assert(offsetof(Toolbar, spriteName) == 0x38, "+0x38");
-static_assert(offsetof(Toolbar, shortcutKey) == 0x40, "+0x40");
-static_assert(offsetof(Toolbar, autoShortcut) == 0x44, "+0x44");
-static_assert(offsetof(Toolbar, visible) == 0x45, "+0x45");
-static_assert(offsetof(Toolbar, actionType) == 0x48, "+0x48");
-static_assert(offsetof(Toolbar, selectedIndex) == 0x4C, "+0x4C");
-static_assert(offsetof(Toolbar, sortPriority) == 0x50, "+0x50");
-static_assert(offsetof(Toolbar, componentDescription) == 0x58, "+0x58");
-static_assert(offsetof(Toolbar, parentToolbar) == 0x60, "+0x60");
+RT_PIN_SIZE(sizeof(Toolbar), 0x68, "Toolbar is 0x68");
+RT_PIN_LAYOUT(offsetof(Toolbar, spriteSheet) == 0x28, "Toolbar::spriteSheet");
+RT_PIN_LAYOUT(offsetof(Toolbar, _pad46) == 0x46, "Toolbar::_pad46");
+RT_PIN_LAYOUT(offsetof(Toolbar, _pad54) == 0x54, "Toolbar::_pad54");
+RT_PIN_LAYOUT(offsetof(Toolbar, textTable) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(Toolbar, textKey) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(Toolbar, spriteName) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(Toolbar, shortcutKey) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(Toolbar, autoShortcut) == 0x44, "+0x44");
+RT_PIN_LAYOUT(offsetof(Toolbar, visible) == 0x45, "+0x45");
+RT_PIN_LAYOUT(offsetof(Toolbar, actionType) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(Toolbar, selectedIndex) == 0x4C, "+0x4C");
+RT_PIN_LAYOUT(offsetof(Toolbar, sortPriority) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(Toolbar, componentDescription) == 0x58, "+0x58");
+RT_PIN_LAYOUT(offsetof(Toolbar, parentToolbar) == 0x60, "+0x60");

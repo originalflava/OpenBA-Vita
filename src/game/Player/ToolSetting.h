@@ -40,5 +40,5 @@ protected:
     ToolSetting() : Object::Internal() {}
 };
 
-static_assert(sizeof(ToolSetting) == 0x10, "ToolSetting adds no bytes to Object::Internal");
-static_assert(alignof(ToolSetting) == 8, "ToolSetting is 8-aligned");
+RT_PIN_SIZE(sizeof(ToolSetting), 0x10, "ToolSetting adds no bytes to Object::Internal");
+RT_PIN_LAYOUT(alignof(ToolSetting) == 8, "ToolSetting is 8-aligned");

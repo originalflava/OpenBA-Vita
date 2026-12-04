@@ -243,10 +243,9 @@ protected:
     AnimationEvent() {}
 
 };
-static_assert(sizeof(AnimationEvent) == 0x20,
-              "Graphics::AnimationEvent is 0x20 bytes -- the MOV EDX,0x20 in its "
+RT_PIN_SIZE(sizeof(AnimationEvent), 0x20, "Graphics::AnimationEvent is 0x20 bytes -- the MOV EDX,0x20 in its "
               "own vector deleting destructor at 0x180011800");
-static_assert(alignof(AnimationEvent) == 8, "Graphics::AnimationEvent aligns to 8");
+RT_PIN_LAYOUT(alignof(AnimationEvent) == 8, "Graphics::AnimationEvent aligns to 8");
 
 // ============================================================================
 // Graphics::Animation — NON-POLYMORPHIC, 0x70 bytes. One baked animation clip.
@@ -426,35 +425,33 @@ public:
     //        _frameCount keys (anim_clip::kKeys, 0x1800fade4).
     Collection::Array<Math::Transform> _keys;
 };
-static_assert(sizeof(Animation) == 0x70,
-              "Graphics::Animation is 0x70 bytes -- the imul 0x70 in GetAnimation "
+RT_PIN_SIZE(sizeof(Animation), 0x70, "Graphics::Animation is 0x70 bytes -- the imul 0x70 in GetAnimation "
               "(0x180016660) and the ctor store list at 0x1800fb1d0");
-static_assert(offsetof(Animation, _events) == 0x0, "Animation::_events");
-static_assert(offsetof(Animation, _pad2d) == 0x2D, "Animation::_pad2d");
-static_assert(offsetof(Animation, _pad3d) == 0x3D, "Animation::_pad3d");
-static_assert(offsetof(Animation, _pad54) == 0x54, "Animation::_pad54");
-static_assert(alignof(Animation) == 8, "Graphics::Animation aligns to 8");
-static_assert(sizeof(Animation::Event) == 0x10,
-              "Animation::Event stride 0x10 -- SHL RAX,0x4 at 0x180016093");
-static_assert(offsetof(Animation::Event, _frame) == 0x0, "Event::_frame");
-static_assert(offsetof(Animation::Event, _pad04) == 0x4, "Event::_pad04");
-static_assert(offsetof(Animation::Event, _event) == 0x8, "Event::_event");
-static_assert(offsetof(Animation, _name)          == 0x10, "Animation::_name @ +0x10");
-static_assert(offsetof(Animation, _meshName)      == 0x18, "Animation::_meshName @ +0x18");
-static_assert(offsetof(Animation, _sourceName)    == 0x20, "Animation::_sourceName @ +0x20");
-static_assert(offsetof(Animation, _instanceCount) == 0x28, "Animation::_instanceCount @ +0x28");
-static_assert(offsetof(Animation, _instanced)     == 0x2c, "Animation::_instanced @ +0x2c");
-static_assert(offsetof(Animation, _startFrame)    == 0x30, "Animation::_startFrame @ +0x30");
-static_assert(offsetof(Animation, _endFrame)      == 0x34, "Animation::_endFrame @ +0x34");
-static_assert(offsetof(Animation, _rate)          == 0x38, "Animation::_rate @ +0x38");
-static_assert(offsetof(Animation, _looping)       == 0x3c, "Animation::_looping @ +0x3c");
-static_assert(offsetof(Animation, _loopFrame)     == 0x40, "Animation::_loopFrame @ +0x40");
-static_assert(offsetof(Animation, _frameRate)     == 0x44, "Animation::_frameRate @ +0x44");
-static_assert(offsetof(Animation, _loopScale)     == 0x48, "Animation::_loopScale @ +0x48");
-static_assert(offsetof(Animation, _boneCount)     == 0x4c, "Animation::_boneCount @ +0x4c");
-static_assert(offsetof(Animation, _frameCount)    == 0x50, "Animation::_frameCount @ +0x50");
-static_assert(offsetof(Animation, _duration)      == 0x58, "Animation::_duration @ +0x58");
-static_assert(offsetof(Animation, _keys)          == 0x60, "Animation::_keys @ +0x60");
+RT_PIN_LAYOUT(offsetof(Animation, _events) == 0x0, "Animation::_events");
+RT_PIN_LAYOUT(offsetof(Animation, _pad2d) == 0x2D, "Animation::_pad2d");
+RT_PIN_LAYOUT(offsetof(Animation, _pad3d) == 0x3D, "Animation::_pad3d");
+RT_PIN_LAYOUT(offsetof(Animation, _pad54) == 0x54, "Animation::_pad54");
+RT_PIN_LAYOUT(alignof(Animation) == 8, "Graphics::Animation aligns to 8");
+RT_PIN_SIZE(sizeof(Animation::Event), 0x10, "Animation::Event stride 0x10 -- SHL RAX,0x4 at 0x180016093");
+RT_PIN_LAYOUT(offsetof(Animation::Event, _frame) == 0x0, "Event::_frame");
+RT_PIN_LAYOUT(offsetof(Animation::Event, _pad04) == 0x4, "Event::_pad04");
+RT_PIN_LAYOUT(offsetof(Animation::Event, _event) == 0x8, "Event::_event");
+RT_PIN_LAYOUT(offsetof(Animation, _name)          == 0x10, "Animation::_name @ +0x10");
+RT_PIN_LAYOUT(offsetof(Animation, _meshName)      == 0x18, "Animation::_meshName @ +0x18");
+RT_PIN_LAYOUT(offsetof(Animation, _sourceName)    == 0x20, "Animation::_sourceName @ +0x20");
+RT_PIN_LAYOUT(offsetof(Animation, _instanceCount) == 0x28, "Animation::_instanceCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(Animation, _instanced)     == 0x2c, "Animation::_instanced @ +0x2c");
+RT_PIN_LAYOUT(offsetof(Animation, _startFrame)    == 0x30, "Animation::_startFrame @ +0x30");
+RT_PIN_LAYOUT(offsetof(Animation, _endFrame)      == 0x34, "Animation::_endFrame @ +0x34");
+RT_PIN_LAYOUT(offsetof(Animation, _rate)          == 0x38, "Animation::_rate @ +0x38");
+RT_PIN_LAYOUT(offsetof(Animation, _looping)       == 0x3c, "Animation::_looping @ +0x3c");
+RT_PIN_LAYOUT(offsetof(Animation, _loopFrame)     == 0x40, "Animation::_loopFrame @ +0x40");
+RT_PIN_LAYOUT(offsetof(Animation, _frameRate)     == 0x44, "Animation::_frameRate @ +0x44");
+RT_PIN_LAYOUT(offsetof(Animation, _loopScale)     == 0x48, "Animation::_loopScale @ +0x48");
+RT_PIN_LAYOUT(offsetof(Animation, _boneCount)     == 0x4c, "Animation::_boneCount @ +0x4c");
+RT_PIN_LAYOUT(offsetof(Animation, _frameCount)    == 0x50, "Animation::_frameCount @ +0x50");
+RT_PIN_LAYOUT(offsetof(Animation, _duration)      == 0x58, "Animation::_duration @ +0x58");
+RT_PIN_LAYOUT(offsetof(Animation, _keys)          == 0x60, "Animation::_keys @ +0x60");
 static_assert(!std::is_polymorphic<Animation>::value,
               "Graphics::Animation must never acquire a vtable: retail exports no "
               "vtable for Graphics::Animation and both its ctor and dtor are QEAA");

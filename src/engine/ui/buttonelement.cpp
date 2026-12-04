@@ -66,7 +66,7 @@ struct Event {
     int32_t  pad24;       // +0x24  NEVER WRITTEN by this path
     uint64_t tail;        // +0x28
 };
-static_assert(sizeof(Event) == 0x30, "UI event record stride");
+RT_PIN_SIZE(sizeof(Event), 0x30, "UI event record stride");
 
 }  // namespace
 

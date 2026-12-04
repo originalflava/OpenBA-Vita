@@ -106,14 +106,13 @@ struct ExternalArrayElement {
     uint32_t timeStampLow;  // +0x08 — SerializeUInt at 0x1800bc7fc; copied by SetSize
     uint32_t timeStampHigh;  // +0x0c — SerializeUInt at 0x1800bc811; copied by SetSize
 };
-static_assert(sizeof(ExternalArrayElement) == 0x10,
-              "the destructor's element stride is 0x10 (FUN_180006ac0), and "
+RT_PIN_SIZE(sizeof(ExternalArrayElement), 0x10, "the destructor's element stride is 0x10 (FUN_180006ac0), and "
               "SetSize's SHL RCX,0x4 at 0x18002c70a agrees");
-static_assert(offsetof(ExternalArrayElement, owned)  == 0x00,
+RT_PIN_LAYOUT(offsetof(ExternalArrayElement, owned)  == 0x00,
               "ExternalArrayElement::owned @ +0x00 (MOV RAX,[RBX] at 0x180006b0a)");
-static_assert(offsetof(ExternalArrayElement, timeStampLow) == 0x08,
+RT_PIN_LAYOUT(offsetof(ExternalArrayElement, timeStampLow) == 0x08,
               "ExternalArrayElement +0x08 (MOV [R14+0x8],RAX at 0x18002c77d; 0x1800bc7fc)");
-static_assert(offsetof(ExternalArrayElement, timeStampHigh) == 0x0c,
+RT_PIN_LAYOUT(offsetof(ExternalArrayElement, timeStampHigh) == 0x0c,
               "ExternalArrayElement +0x0c (0x1800bc811)");
 
 }  // namespace RtObject
@@ -209,11 +208,11 @@ struct ResourceEntry {
     uint32_t            usageMask;    // +0x10 — Add ORs in 1 << factory->_cleanBitIndex
     uint32_t            referenceId;  // +0x14 — GetReferenceId returns this; Add seeds -1
 };
-static_assert(sizeof(ResourceEntry) == 0x18, "ResourceEntry is 0x18 bytes");
-static_assert(offsetof(ResourceEntry, path) == 0x0, "ResourceEntry::path");
-static_assert(offsetof(ResourceEntry, external)    == 0x08, "ResourceEntry::external @ +0x08");
-static_assert(offsetof(ResourceEntry, usageMask)   == 0x10, "ResourceEntry::usageMask @ +0x10");
-static_assert(offsetof(ResourceEntry, referenceId) == 0x14, "ResourceEntry::referenceId @ +0x14");
+RT_PIN_SIZE(sizeof(ResourceEntry), 0x18, "ResourceEntry is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(ResourceEntry, path) == 0x0, "ResourceEntry::path");
+RT_PIN_LAYOUT(offsetof(ResourceEntry, external)    == 0x08, "ResourceEntry::external @ +0x08");
+RT_PIN_LAYOUT(offsetof(ResourceEntry, usageMask)   == 0x10, "ResourceEntry::usageMask @ +0x10");
+RT_PIN_LAYOUT(offsetof(ResourceEntry, referenceId) == 0x14, "ResourceEntry::referenceId @ +0x14");
 
 // One row of the id-keyed tree, rebuilt from the stream by
 // SerializeReferenceTable. sizeof == 0x10, so the node tail lands at +0x10
@@ -232,10 +231,10 @@ struct ReferenceEntry {
     uint32_t         _pad;  // +0x04 — never written (see above)
     System::Filename path;  // +0x08 — GetPathForReferenceId copies this out
 };
-static_assert(sizeof(ReferenceEntry) == 0x10, "ReferenceEntry is 0x10 bytes");
-static_assert(offsetof(ReferenceEntry, id) == 0x0, "ReferenceEntry::id");
-static_assert(offsetof(ReferenceEntry, _pad) == 0x4, "ReferenceEntry::_pad");
-static_assert(offsetof(ReferenceEntry, path) == 0x08, "ReferenceEntry::path @ +0x08");
+RT_PIN_SIZE(sizeof(ReferenceEntry), 0x10, "ReferenceEntry is 0x10 bytes");
+RT_PIN_LAYOUT(offsetof(ReferenceEntry, id) == 0x0, "ReferenceEntry::id");
+RT_PIN_LAYOUT(offsetof(ReferenceEntry, _pad) == 0x4, "ReferenceEntry::_pad");
+RT_PIN_LAYOUT(offsetof(ReferenceEntry, path) == 0x08, "ReferenceEntry::path @ +0x08");
 
 // The two Set instantiations. NOTE THE WAVE 2 TRAP (WAVE2.md "Notes for later
 // waves"): the node's pointer tail
@@ -250,14 +249,14 @@ using ResourceSet  = Collection::Set<ResourceEntry,  Collection::AVLCompare,
                                      Collection::DefaultAllocator, System::Filename>;
 using ReferenceSet = Collection::Set<ReferenceEntry, Collection::AVLCompare,
                                      Collection::DefaultAllocator, uint32_t>;
-static_assert(sizeof(ResourceSet::Node)  == 0x38, "ResourceEntry node is 0x38");
-static_assert(offsetof(ResourceSet::Node, parent) == 0x18, "resource node parent @ +0x18");
-static_assert(offsetof(ResourceSet::Node, left)   == 0x20, "resource node left @ +0x20");
-static_assert(offsetof(ResourceSet::Node, right)  == 0x28, "resource node right @ +0x28");
-static_assert(sizeof(ReferenceSet::Node) == 0x30, "ReferenceEntry node is 0x30");
-static_assert(offsetof(ReferenceSet::Node, parent) == 0x10, "reference node parent @ +0x10");
-static_assert(offsetof(ReferenceSet::Node, left)   == 0x18, "reference node left @ +0x18");
-static_assert(offsetof(ReferenceSet::Node, right)  == 0x20, "reference node right @ +0x20");
+RT_PIN_SIZE(sizeof(ResourceSet::Node), 0x38, "ResourceEntry node is 0x38");
+RT_PIN_LAYOUT(offsetof(ResourceSet::Node, parent) == 0x18, "resource node parent @ +0x18");
+RT_PIN_LAYOUT(offsetof(ResourceSet::Node, left)   == 0x20, "resource node left @ +0x20");
+RT_PIN_LAYOUT(offsetof(ResourceSet::Node, right)  == 0x28, "resource node right @ +0x28");
+RT_PIN_SIZE(sizeof(ReferenceSet::Node), 0x30, "ReferenceEntry node is 0x30");
+RT_PIN_LAYOUT(offsetof(ReferenceSet::Node, parent) == 0x10, "reference node parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(ReferenceSet::Node, left)   == 0x18, "reference node left @ +0x18");
+RT_PIN_LAYOUT(offsetof(ReferenceSet::Node, right)  == 0x20, "reference node right @ +0x20");
 
 // ============================================================
 // Object::ExternalFactory's PATH STACK — +0x30/+0x38, PINNED BY WAVE 9 LANE
@@ -309,10 +308,9 @@ struct PathStackEntry {
     System::Filename directory;  // +0x00 — GetPathStackDirectory copies this out
     System::Filename filename;   // +0x08 — GetPathStackFilename copies this out
 };
-static_assert(sizeof(PathStackEntry) == 0x10,
-              "the path-stack stride is 0x10 (SHL RDX,0x4 in both accessors)");
-static_assert(offsetof(PathStackEntry, directory) == 0x0, "PathStackEntry::directory");
-static_assert(offsetof(PathStackEntry, filename) == 0x08,
+RT_PIN_SIZE(sizeof(PathStackEntry), 0x10, "the path-stack stride is 0x10 (SHL RDX,0x4 in both accessors)");
+RT_PIN_LAYOUT(offsetof(PathStackEntry, directory) == 0x0, "PathStackEntry::directory");
+RT_PIN_LAYOUT(offsetof(PathStackEntry, filename) == 0x08,
               "GetPathStackFilename's extra `ADD RDX,0x8`");
 
 }  // namespace RtObject
@@ -530,12 +528,11 @@ public:
                //         directly and retail's own layout is one bare pointer.
 };
 
-static_assert(sizeof(ExternalPtr<External>) == 8,
-              "Object::ExternalPtr<T> is one pointer (ExternalList::Find 0x1800bf700)");
+RT_PIN_SIZE(sizeof(ExternalPtr<External>), 8, "Object::ExternalPtr<T> is one pointer (ExternalList::Find 0x1800bf700)");
 // ...and for every other T, including one that is only forward-declared, which
 // is what most of the 26 instantiations are in this tree today.
 struct ExternalPtrLayoutProbe;
-static_assert(sizeof(ExternalPtr<ExternalPtrLayoutProbe>) == 8, "...for every T");
+RT_PIN_SIZE(sizeof(ExternalPtr<ExternalPtrLayoutProbe>), 8, "...for every T");
 static_assert(std::is_trivially_copyable<ExternalPtr<External> >::value,
               "Array<T>::operator= memcpys these; a real copy ctor would be skipped "
               "(src/engine/collection/array.cpp:983)");
@@ -674,9 +671,9 @@ public:
     System::Filename                                _path;   // +0x08  ctor 0x1800bc9f0, dtor 0x1800bc97a
     RtObject::ExternalRefArray                      _refs;   // +0x10
 };
-static_assert(sizeof(External) == 0x20, "Object::External is 0x20 bytes");
-static_assert(offsetof(External, _path) == 0x08, "External::_path @ +0x08 (GetPath 0x180006250)");
-static_assert(offsetof(External, _refs) == 0x10, "External::_refs @ +0x10 (~External 0x1800bc950)");
+RT_PIN_SIZE(sizeof(External), 0x20, "Object::External is 0x20 bytes");
+RT_PIN_LAYOUT(offsetof(External, _path) == 0x08, "External::_path @ +0x08 (GetPath 0x180006250)");
+RT_PIN_LAYOUT(offsetof(External, _refs) == 0x10, "External::_refs @ +0x10 (~External 0x1800bc950)");
 
 // ============================================================
 // Object::CompiledExternal — adds no bytes; only a vtable and a destructor.
@@ -706,8 +703,7 @@ public:
     // the element size, `LEA R9,[0x1800bb980]` = ~CompiledExternal).
     ~CompiledExternal() override;  // 0x1800bb980
 };
-static_assert(sizeof(CompiledExternal) == 0x20,
-              "Object::CompiledExternal is 0x20 bytes -- the element size of its deleting dtor 0x18000b7e0");
+RT_PIN_SIZE(sizeof(CompiledExternal), 0x20, "Object::CompiledExternal is 0x20 bytes -- the element size of its deleting dtor 0x18000b7e0");
 
 // ============================================================
 // Object::ExternalList — an External whose payload is an array of External*.
@@ -767,11 +763,10 @@ public:
     int32_t    _count;      // +0x28
     int32_t    _pad2c;      // +0x2c — NOT PINNED; probably Array<T>::_capacity
 };
-static_assert(sizeof(ExternalList) == 0x30,
-              "Object::ExternalList is 0x30 bytes -- the element size of its deleting dtor 0x180007800");
-static_assert(offsetof(ExternalList, _pad2c) == 0x2C, "ExternalList::_pad2c");
-static_assert(offsetof(ExternalList, _resources) == 0x20, "ExternalList::_resources @ +0x20");
-static_assert(offsetof(ExternalList, _count)     == 0x28, "ExternalList::_count @ +0x28");
+RT_PIN_SIZE(sizeof(ExternalList), 0x30, "Object::ExternalList is 0x30 bytes -- the element size of its deleting dtor 0x180007800");
+RT_PIN_LAYOUT(offsetof(ExternalList, _pad2c) == 0x2C, "ExternalList::_pad2c");
+RT_PIN_LAYOUT(offsetof(ExternalList, _resources) == 0x20, "ExternalList::_resources @ +0x20");
+RT_PIN_LAYOUT(offsetof(ExternalList, _count)     == 0x28, "ExternalList::_count @ +0x28");
 
 // ============================================================
 // The two tree row types and the path-stack entry, under retail's names.
@@ -1016,19 +1011,19 @@ public:
     bool         _loadEnabled;           // +0x41
     bool         _simpleLoadEnabled;     // +0x42
 };
-static_assert(offsetof(ExternalFactory, _cleanBitIndex) == 0x0, "ExternalFactory::_cleanBitIndex");
-static_assert(offsetof(ExternalFactory, _cleanBitMask) == 0x4, "ExternalFactory::_cleanBitMask");
-static_assert(offsetof(ExternalFactory, _generation) == 0x8, "ExternalFactory::_generation");
-static_assert(offsetof(ExternalFactory, _pad0c) == 0xC, "ExternalFactory::_pad0c");
-static_assert(offsetof(ExternalFactory, _resources)  == 0x10, "_resources @ +0x10");
-static_assert(offsetof(ExternalFactory, _references) == 0x20, "_references @ +0x20");
-static_assert(offsetof(ExternalFactory, _pathStack)  == 0x30, "_pathStack @ +0x30");
-static_assert(offsetof(ExternalFactory, _pathStack)
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _cleanBitIndex) == 0x0, "ExternalFactory::_cleanBitIndex");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _cleanBitMask) == 0x4, "ExternalFactory::_cleanBitMask");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _generation) == 0x8, "ExternalFactory::_generation");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _pad0c) == 0xC, "ExternalFactory::_pad0c");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _resources)  == 0x10, "_resources @ +0x10");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _references) == 0x20, "_references @ +0x20");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _pathStack)  == 0x30, "_pathStack @ +0x30");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _pathStack)
               + offsetof(PathStackArray, _size) == 0x38,
               "path-stack SIZE @ +0x38 (GetPathStack*'s `CMP dword [RCX+0x38],0`)");
-static_assert(offsetof(ExternalFactory, _referenceModeEnabled) == 0x40, "_referenceMode @ +0x40");
-static_assert(offsetof(ExternalFactory, _loadEnabled)          == 0x41, "_loadEnabled @ +0x41");
-static_assert(offsetof(ExternalFactory, _simpleLoadEnabled)    == 0x42, "_simpleLoad @ +0x42");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _referenceModeEnabled) == 0x40, "_referenceMode @ +0x40");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _loadEnabled)          == 0x41, "_loadEnabled @ +0x41");
+RT_PIN_LAYOUT(offsetof(ExternalFactory, _simpleLoadEnabled)    == 0x42, "_simpleLoad @ +0x42");
 
 // ############################################################################
 // ENDGAME B.3.9 OBJ (B39_RULES D6 W3): `External`, `ExternalList` and

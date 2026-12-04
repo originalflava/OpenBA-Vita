@@ -92,11 +92,9 @@ protected:
     ControllerComponent() = default;
 };
 
-static_assert(sizeof(ControllerComponent) == 0x28,
-              "ControllerComponent adds no bytes; the controller member lives in each leaf");
-static_assert(sizeof(ControllerComponent::Controller) == 0x20,
-              "the embedded controller is 0x20 bytes (vptr, +8, +0x10, owner +0x18)");
-static_assert(offsetof(ControllerComponent::Controller, _parent) == 0x8, "Controller::_parent");
-static_assert(offsetof(ControllerComponent::Controller, _child) == 0x10, "Controller::_child");
-static_assert(offsetof(ControllerComponent::Controller, _owner) == 0x18,
+RT_PIN_SIZE(sizeof(ControllerComponent), 0x28, "ControllerComponent adds no bytes; the controller member lives in each leaf");
+RT_PIN_SIZE(sizeof(ControllerComponent::Controller), 0x20, "the embedded controller is 0x20 bytes (vptr, +8, +0x10, owner +0x18)");
+RT_PIN_LAYOUT(offsetof(ControllerComponent::Controller, _parent) == 0x8, "Controller::_parent");
+RT_PIN_LAYOUT(offsetof(ControllerComponent::Controller, _child) == 0x10, "Controller::_child");
+RT_PIN_LAYOUT(offsetof(ControllerComponent::Controller, _owner) == 0x18,
               "controller +0x18 = owning component (every slot body: MOV RCX,[RCX+0x18])");

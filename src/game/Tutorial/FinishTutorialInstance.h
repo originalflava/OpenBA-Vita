@@ -46,6 +46,6 @@ public:
     Object::InternalPtr<TutorialInstance> _tutorialInstance;   // +0x20: the tutorial instance (Startup builds it)
 };
 
-static_assert(offsetof(FinishTutorialInstance, _tutorialInstance) == 0x20, "FinishTutorialInstance +0x20 tutorial instance");
-static_assert(sizeof(FinishTutorialInstance) == 0x28, "FinishTutorialInstance is 0x28 (create 0x140026070 MemAlloc(0x28))");
-static_assert(alignof(FinishTutorialInstance) == 8, "FinishTutorialInstance is qword-aligned");
+RT_PIN_LAYOUT(offsetof(FinishTutorialInstance, _tutorialInstance) == 0x20, "FinishTutorialInstance +0x20 tutorial instance");
+RT_PIN_SIZE(sizeof(FinishTutorialInstance), 0x28, "FinishTutorialInstance is 0x28 (create 0x140026070 MemAlloc(0x28))");
+RT_PIN_LAYOUT(alignof(FinishTutorialInstance) == 8, "FinishTutorialInstance is qword-aligned");

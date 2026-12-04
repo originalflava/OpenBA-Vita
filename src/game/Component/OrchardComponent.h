@@ -57,15 +57,15 @@ struct OrchardSlot {
     bool                      picked;     // +0x20 harvested this season
     uint8_t                   _pad21[7];  // +0x21
 };
-static_assert(sizeof(OrchardSlot) == 0x28, "OrchardSlot stride 0x28 (0x140009f80)");
-static_assert(offsetof(OrchardSlot, tile) == 0x0, "OrchardSlot::tile");
-static_assert(offsetof(OrchardSlot, _pad21) == 0x21, "OrchardSlot::_pad21");
-static_assert(offsetof(OrchardSlot, state) == 0x04, "OrchardSlot +0x04");
-static_assert(sizeof(OrchardSlotState) == 4, "OrchardSlot::state is an int32_t");
-static_assert(offsetof(OrchardSlot, tree) == 0x08, "OrchardSlot +0x08");
-static_assert(offsetof(OrchardSlot, resource) == 0x10, "OrchardSlot +0x10");
-static_assert(offsetof(OrchardSlot, fruit) == 0x18, "OrchardSlot +0x18");
-static_assert(offsetof(OrchardSlot, picked) == 0x20, "OrchardSlot +0x20");
+RT_PIN_SIZE(sizeof(OrchardSlot), 0x28, "OrchardSlot stride 0x28 (0x140009f80)");
+RT_PIN_LAYOUT(offsetof(OrchardSlot, tile) == 0x0, "OrchardSlot::tile");
+RT_PIN_LAYOUT(offsetof(OrchardSlot, _pad21) == 0x21, "OrchardSlot::_pad21");
+RT_PIN_LAYOUT(offsetof(OrchardSlot, state) == 0x04, "OrchardSlot +0x04");
+RT_PIN_SIZE(sizeof(OrchardSlotState), 4, "OrchardSlot::state is an int32_t");
+RT_PIN_LAYOUT(offsetof(OrchardSlot, tree) == 0x08, "OrchardSlot +0x08");
+RT_PIN_LAYOUT(offsetof(OrchardSlot, resource) == 0x10, "OrchardSlot +0x10");
+RT_PIN_LAYOUT(offsetof(OrchardSlot, fruit) == 0x18, "OrchardSlot +0x18");
+RT_PIN_LAYOUT(offsetof(OrchardSlot, picked) == 0x20, "OrchardSlot +0x20");
 
 class OrchardComponent final : public ControllerComponent {
     DECLARE_EXE_TYPE(OrchardComponent)
@@ -122,16 +122,16 @@ public:
     ComponentDescription* treeType;     // +0x60 ExternalPtr: the tree template chosen in OrchardUI (Startup clears it)
 };
 
-static_assert(sizeof(OrchardComponent) == 0x68, "OrchardComponent is 0x68 (create 0x140009870)");
-static_assert(offsetof(OrchardComponent, _pad49) == 0x49, "OrchardComponent::_pad49");
-static_assert(alignof(OrchardComponent) == 8, "OrchardComponent alignment");
-static_assert(offsetof(OrchardComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(OrchardComponent), 0x68, "OrchardComponent is 0x68 (create 0x140009870)");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, _pad49) == 0x49, "OrchardComponent::_pad49");
+RT_PIN_LAYOUT(alignof(OrchardComponent) == 8, "OrchardComponent alignment");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, _controller) == 0x28,
               "OrchardComponent's controller member at +0x28 (slot 17 0x140004080)");
-static_assert(offsetof(OrchardComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(OrchardComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x140051f9c)");
-static_assert(offsetof(OrchardComponent, enabled) == 0x48, "OrchardComponent +0x48");
-static_assert(offsetof(OrchardComponent, lastHarvestYear) == 0x4c, "OrchardComponent +0x4c (ctor 0x140051fa3)");
-static_assert(offsetof(OrchardComponent, slots) == 0x50, "OrchardComponent +0x50");
-static_assert(offsetof(OrchardComponent, slotCount) == 0x58, "OrchardComponent +0x58");
-static_assert(offsetof(OrchardComponent, slotCapacity) == 0x5c, "OrchardComponent +0x5c");
-static_assert(offsetof(OrchardComponent, treeType) == 0x60, "OrchardComponent +0x60");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, enabled) == 0x48, "OrchardComponent +0x48");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, lastHarvestYear) == 0x4c, "OrchardComponent +0x4c (ctor 0x140051fa3)");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, slots) == 0x50, "OrchardComponent +0x50");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, slotCount) == 0x58, "OrchardComponent +0x58");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, slotCapacity) == 0x5c, "OrchardComponent +0x5c");
+RT_PIN_LAYOUT(offsetof(OrchardComponent, treeType) == 0x60, "OrchardComponent +0x60");

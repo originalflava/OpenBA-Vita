@@ -103,16 +103,16 @@ struct TypeRecord {
     // (factory_dtors.cpp) calls it explicitly per node, as retail does.
     Collection::Array<TypeRecord*> children;
 };
-static_assert(offsetof(TypeRecord, typeId)        == 0x00, "TypeRecord::typeId");
-static_assert(offsetof(TypeRecord, info)          == 0x08, "TypeRecord::info");
-static_assert(offsetof(TypeRecord, parent)        == 0x10, "TypeRecord::parent");
-static_assert(offsetof(TypeRecord, children)      == 0x18, "TypeRecord::children");
-static_assert(offsetof(TypeRecord, children) + offsetof(Collection::Array<TypeRecord*>, _size)
+RT_PIN_LAYOUT(offsetof(TypeRecord, typeId)        == 0x00, "TypeRecord::typeId");
+RT_PIN_LAYOUT(offsetof(TypeRecord, info)          == 0x08, "TypeRecord::info");
+RT_PIN_LAYOUT(offsetof(TypeRecord, parent)        == 0x10, "TypeRecord::parent");
+RT_PIN_LAYOUT(offsetof(TypeRecord, children)      == 0x18, "TypeRecord::children");
+RT_PIN_LAYOUT(offsetof(TypeRecord, children) + offsetof(Collection::Array<TypeRecord*>, _size)
               == 0x20, "TypeRecord::children._size");
-static_assert(offsetof(TypeRecord, children) + offsetof(Collection::Array<TypeRecord*>, _capacity)
+RT_PIN_LAYOUT(offsetof(TypeRecord, children) + offsetof(Collection::Array<TypeRecord*>, _capacity)
               == 0x24, "TypeRecord::children._capacity");
-static_assert(sizeof(TypeRecord)                  == 0x28, "sizeof(TypeRecord)");
-static_assert(offsetof(TypeRecord, _pad04) == 0x4, "TypeRecord::_pad04");
+RT_PIN_SIZE(sizeof(TypeRecord), 0x28, "sizeof(TypeRecord)");
+RT_PIN_LAYOUT(offsetof(TypeRecord, _pad04) == 0x4, "TypeRecord::_pad04");
 
 // ============================================================
 // A node of Factory's AVL tree: Set<Pair<uint32_t, TypeRecord>, …>::Node.
@@ -165,16 +165,16 @@ struct TypeNode {
     int16_t     height;   // +0x4a  0x1800305a5 MOV word [RDX+0x4a]
     int32_t     _pad4c;   // +0x4c  tail padding of the 0x50 allocation
 };
-static_assert(offsetof(TypeNode, key)     == 0x00, "TypeNode::key");
-static_assert(offsetof(TypeNode, value)   == 0x08, "TypeNode::value");
-static_assert(offsetof(TypeNode, parent)  == 0x30, "TypeNode::parent");
-static_assert(offsetof(TypeNode, left)    == 0x38, "TypeNode::left");
-static_assert(offsetof(TypeNode, right)   == 0x40, "TypeNode::right");
-static_assert(offsetof(TypeNode, balance) == 0x48, "TypeNode::balance (0x1800305a9)");
-static_assert(offsetof(TypeNode, height)  == 0x4a, "TypeNode::height (0x1800305a5)");
-static_assert(offsetof(TypeNode, _pad4c)  == 0x4c, "TypeNode tail");
-static_assert(sizeof(TypeNode)            == 0x50, "TypeNode is 0x50 (0x180008440)");
-static_assert(offsetof(TypeNode, _pad04) == 0x4, "TypeNode::_pad04");
+RT_PIN_LAYOUT(offsetof(TypeNode, key)     == 0x00, "TypeNode::key");
+RT_PIN_LAYOUT(offsetof(TypeNode, value)   == 0x08, "TypeNode::value");
+RT_PIN_LAYOUT(offsetof(TypeNode, parent)  == 0x30, "TypeNode::parent");
+RT_PIN_LAYOUT(offsetof(TypeNode, left)    == 0x38, "TypeNode::left");
+RT_PIN_LAYOUT(offsetof(TypeNode, right)   == 0x40, "TypeNode::right");
+RT_PIN_LAYOUT(offsetof(TypeNode, balance) == 0x48, "TypeNode::balance (0x1800305a9)");
+RT_PIN_LAYOUT(offsetof(TypeNode, height)  == 0x4a, "TypeNode::height (0x1800305a5)");
+RT_PIN_LAYOUT(offsetof(TypeNode, _pad4c)  == 0x4c, "TypeNode tail");
+RT_PIN_SIZE(sizeof(TypeNode), 0x50, "TypeNode is 0x50 (0x180008440)");
+RT_PIN_LAYOUT(offsetof(TypeNode, _pad04) == 0x4, "TypeNode::_pad04");
 
 // ============================================================
 // Object::Factory — the tree root (the class is below; this note is its
@@ -319,7 +319,7 @@ private:
     // W3 -- the minted record is retired).
     static BaseTypeInfo _typeInfo;
 };
-static_assert(sizeof(Base) == 8, "Object::Base is one vtable pointer");
+RT_PIN_SIZE(sizeof(Base), 8, "Object::Base is one vtable pointer");
 
 // `Object::Destroy(p)` — retail's slot-0 call with flags 1 (destroy, then free).
 // Since the normal-virtual cutover (B3X W1) it is exactly `delete p`: the
@@ -356,10 +356,10 @@ struct TypeEntry {
     uint32_t   _pad04;    // +0x04  zeroed by Factory::Startup (type_reflection.cpp)
     TypeRecord record;    // +0x08 .. +0x2f
 };
-static_assert(sizeof(TypeEntry) == 0x30, "the 0x30-byte Pair 0x180030140 builds");
-static_assert(offsetof(TypeEntry, _pad04) == 0x4, "TypeEntry::_pad04");
-static_assert(offsetof(TypeEntry, typeId) == 0x00, "TypeEntry::typeId is the key");
-static_assert(offsetof(TypeEntry, record) == 0x08, "TypeEntry::record @ +0x08");
+RT_PIN_SIZE(sizeof(TypeEntry), 0x30, "the 0x30-byte Pair 0x180030140 builds");
+RT_PIN_LAYOUT(offsetof(TypeEntry, _pad04) == 0x4, "TypeEntry::_pad04");
+RT_PIN_LAYOUT(offsetof(TypeEntry, typeId) == 0x00, "TypeEntry::typeId is the key");
+RT_PIN_LAYOUT(offsetof(TypeEntry, record) == 0x08, "TypeEntry::record @ +0x08");
 
 // ------------------------------------------------------------
 // The node allocator seam.
@@ -443,15 +443,15 @@ public:
     InPlaceFn     inPlaceFactoryFn;   // +0x28
     BaseTypeInfo* next;               // +0x30  intrusive chain
 };
-static_assert(sizeof(BaseTypeInfo) == 0x38, "sizeof(Object::BaseTypeInfo)");
-static_assert(offsetof(BaseTypeInfo, typeId) == 0x0, "BaseTypeInfo::typeId");
-static_assert(offsetof(BaseTypeInfo, _pad04) == 0x4, "BaseTypeInfo::_pad04");
-static_assert(offsetof(BaseTypeInfo, name) == 0x8, "BaseTypeInfo::name");
-static_assert(offsetof(BaseTypeInfo, parentName) == 0x10, "BaseTypeInfo::parentName");
-static_assert(offsetof(BaseTypeInfo, fileExtension) == 0x18, "BaseTypeInfo::fileExtension");
-static_assert(offsetof(BaseTypeInfo, factoryFn) == 0x20, "BaseTypeInfo::factoryFn");
-static_assert(offsetof(BaseTypeInfo, inPlaceFactoryFn) == 0x28, "BaseTypeInfo::inPlaceFactoryFn");
-static_assert(offsetof(BaseTypeInfo, next) == 0x30, "BaseTypeInfo::next");
+RT_PIN_SIZE(sizeof(BaseTypeInfo), 0x38, "sizeof(Object::BaseTypeInfo)");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, typeId) == 0x0, "BaseTypeInfo::typeId");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, _pad04) == 0x4, "BaseTypeInfo::_pad04");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, name) == 0x8, "BaseTypeInfo::name");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, parentName) == 0x10, "BaseTypeInfo::parentName");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, fileExtension) == 0x18, "BaseTypeInfo::fileExtension");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, factoryFn) == 0x20, "BaseTypeInfo::factoryFn");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, inPlaceFactoryFn) == 0x28, "BaseTypeInfo::inPlaceFactoryFn");
+RT_PIN_LAYOUT(offsetof(BaseTypeInfo, next) == 0x30, "BaseTypeInfo::next");
 
 inline uint32_t Base::TypeId() { return _typeInfo.typeId; }            // 0x18007e010
 inline const BaseTypeInfo& Base::GetTypeInfo() { return _typeInfo; }
@@ -551,24 +551,24 @@ public:
     // unconverted C bodies and the layout probe below reach it directly.
     TypeSet _types;   // +0x00 .. +0x0f
 };
-static_assert(sizeof(Factory) == 0x10, "Object::Factory is MemAlloc(0x10,4)");
-static_assert(offsetof(Factory, _types) == 0x00, "Factory IS the Set header");
+RT_PIN_SIZE(sizeof(Factory), 0x10, "Object::Factory is MemAlloc(0x10,4)");
+RT_PIN_LAYOUT(offsetof(Factory, _types) == 0x00, "Factory IS the Set header");
 
 // The node the Set builds must be retail's 0x50-byte TypeNode, field for field.
 // This is the check that the template wraps the RIGHT ported core: a 0x30-byte
 // element is what selects `AvlOps<Node, 0x30>`.
-static_assert(sizeof(Factory::TypeSet::Node) == 0x50, "TypeNode is 0x50 (0x180008440)");
-static_assert(offsetof(Factory::TypeSet::Node, element) == 0x00, "TypeNode key @ +0x00");
-static_assert(offsetof(Factory::TypeSet::Node, parent)  == 0x30, "TypeNode::parent @ +0x30");
-static_assert(offsetof(Factory::TypeSet::Node, left)    == 0x38, "TypeNode::left @ +0x38");
-static_assert(offsetof(Factory::TypeSet::Node, right)   == 0x40, "TypeNode::right @ +0x40");
-static_assert(offsetof(Factory::TypeSet::Node, balance) == 0x48, "TypeNode::balance is i16 @ +0x48");
-static_assert(offsetof(Factory::TypeSet::Node, height)  == 0x4a, "TypeNode::height is u16 @ +0x4a");
-static_assert(sizeof(Factory::TypeSet::Node) == sizeof(RtObject::TypeNode),
+RT_PIN_SIZE(sizeof(Factory::TypeSet::Node), 0x50, "TypeNode is 0x50 (0x180008440)");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, element) == 0x00, "TypeNode key @ +0x00");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, parent)  == 0x30, "TypeNode::parent @ +0x30");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, left)    == 0x38, "TypeNode::left @ +0x38");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, right)   == 0x40, "TypeNode::right @ +0x40");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, balance) == 0x48, "TypeNode::balance is i16 @ +0x48");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, height)  == 0x4a, "TypeNode::height is u16 @ +0x4a");
+RT_PIN_LAYOUT(sizeof(Factory::TypeSet::Node) == sizeof(RtObject::TypeNode),
               "the real node and the POD describe the same bytes");
-static_assert(offsetof(Factory::TypeSet::Node, parent) == offsetof(RtObject::TypeNode, parent), "alias parent");
-static_assert(offsetof(Factory::TypeSet::Node, left)   == offsetof(RtObject::TypeNode, left),   "alias left");
-static_assert(offsetof(Factory::TypeSet::Node, right)  == offsetof(RtObject::TypeNode, right),  "alias right");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, parent) == offsetof(RtObject::TypeNode, parent), "alias parent");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, left)   == offsetof(RtObject::TypeNode, left),   "alias left");
+RT_PIN_LAYOUT(offsetof(Factory::TypeSet::Node, right)  == offsetof(RtObject::TypeNode, right),  "alias right");
 
 // The type-id hash, as ONE function (RtObject::TypeIdFromName forwards here).
 uint32_t TypeNameCRC(const char* name);

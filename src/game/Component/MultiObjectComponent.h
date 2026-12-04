@@ -72,14 +72,14 @@ public:
     uint8_t  _pad5C[4];            // +0x5c
 };
 
-static_assert(sizeof(MultiObjectComponent) == 0x60, "MultiObjectComponent is 0x60 (create 0x140035ef0)");
-static_assert(offsetof(MultiObjectComponent, _pad5C) == 0x5C, "MultiObjectComponent::_pad5C");
-static_assert(alignof(MultiObjectComponent) == 8, "MultiObjectComponent alignment");
-static_assert(offsetof(MultiObjectComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(MultiObjectComponent), 0x60, "MultiObjectComponent is 0x60 (create 0x140035ef0)");
+RT_PIN_LAYOUT(offsetof(MultiObjectComponent, _pad5C) == 0x5C, "MultiObjectComponent::_pad5C");
+RT_PIN_LAYOUT(alignof(MultiObjectComponent) == 8, "MultiObjectComponent alignment");
+RT_PIN_LAYOUT(offsetof(MultiObjectComponent, _controller) == 0x28,
               "MultiObjectComponent's controller member at +0x28 (slot 17 0x140004080)");
-static_assert(offsetof(MultiObjectComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(MultiObjectComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x140125acc)");
-static_assert(offsetof(MultiObjectComponent, children) == 0x48, "MultiObjectComponent +0x48");
-static_assert(offsetof(MultiObjectComponent, children) + offsetof(MultiObjectComponent::ChildList, _size) == 0x50, "MultiObjectComponent +0x50");
-static_assert(offsetof(MultiObjectComponent, children) + offsetof(MultiObjectComponent::ChildList, _capacity) == 0x54, "MultiObjectComponent +0x54");
-static_assert(offsetof(MultiObjectComponent, multiCount) == 0x58, "MultiObjectComponent +0x58 (ctor 0x140125ad8)");
+RT_PIN_LAYOUT(offsetof(MultiObjectComponent, children) == 0x48, "MultiObjectComponent +0x48");
+RT_PIN_LAYOUT(offsetof(MultiObjectComponent, children) + offsetof(MultiObjectComponent::ChildList, _size) == 0x50, "MultiObjectComponent +0x50");
+RT_PIN_LAYOUT(offsetof(MultiObjectComponent, children) + offsetof(MultiObjectComponent::ChildList, _capacity) == 0x54, "MultiObjectComponent +0x54");
+RT_PIN_LAYOUT(offsetof(MultiObjectComponent, multiCount) == 0x58, "MultiObjectComponent +0x58 (ctor 0x140125ad8)");

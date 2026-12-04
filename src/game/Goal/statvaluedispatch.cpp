@@ -107,12 +107,12 @@ struct DedupNode {
     int16_t    height;                 // +0x22
     uint8_t    _pad24[4];              // +0x24
 };
-static_assert(sizeof(DedupNode) == 0x28, "the dedup node is MemAlloc(0x28)");
-static_assert(offsetof(DedupNode, parent) == 0x08, "DedupNode +0x08");
-static_assert(offsetof(DedupNode, left) == 0x10, "DedupNode +0x10");
-static_assert(offsetof(DedupNode, right) == 0x18, "DedupNode +0x18");
-static_assert(offsetof(DedupNode, balance) == 0x20, "DedupNode +0x20");
-static_assert(offsetof(DedupNode, height) == 0x22, "DedupNode +0x22");
+RT_PIN_SIZE(sizeof(DedupNode), 0x28, "the dedup node is MemAlloc(0x28)");
+RT_PIN_LAYOUT(offsetof(DedupNode, parent) == 0x08, "DedupNode +0x08");
+RT_PIN_LAYOUT(offsetof(DedupNode, left) == 0x10, "DedupNode +0x10");
+RT_PIN_LAYOUT(offsetof(DedupNode, right) == 0x18, "DedupNode +0x18");
+RT_PIN_LAYOUT(offsetof(DedupNode, balance) == 0x20, "DedupNode +0x20");
+RT_PIN_LAYOUT(offsetof(DedupNode, height) == 0x22, "DedupNode +0x22");
 
 // FUN_140014c30 — recursive post-order free.
 static void Avl_Free_14c30(DedupNode* node) {

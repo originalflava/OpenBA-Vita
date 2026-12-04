@@ -48,12 +48,12 @@ public:
     float _growMinutes;                         // +0x3c growth interval (x 300 s)
 };
 
-static_assert(sizeof(HerdDescription) == 0x40, "HerdDescription is 0x40 (create 0x140034d30 MemAlloc(0x40))");
-static_assert(alignof(HerdDescription) == 8, "HerdDescription alignment");
-static_assert(offsetof(HerdDescription, _animal) == 0x20, "HerdDescription::_animal @ +0x20");
-static_assert(offsetof(HerdDescription, _maxSize) == 0x28, "HerdDescription::_maxSize @ +0x28");
-static_assert(offsetof(HerdDescription, _minSize) == 0x2c, "HerdDescription::_minSize @ +0x2c");
-static_assert(offsetof(HerdDescription, _grazeMinutes) == 0x30, "HerdDescription::_grazeMinutes @ +0x30");
-static_assert(offsetof(HerdDescription, _grazeRandomMinutes) == 0x34, "HerdDescription::_grazeRandomMinutes @ +0x34");
-static_assert(offsetof(HerdDescription, _spread) == 0x38, "HerdDescription::_spread @ +0x38");
-static_assert(offsetof(HerdDescription, _growMinutes) == 0x3c, "HerdDescription::_growMinutes @ +0x3c");
+RT_PIN_SIZE(sizeof(HerdDescription), 0x40, "HerdDescription is 0x40 (create 0x140034d30 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(HerdDescription) == 8, "HerdDescription alignment");
+RT_PIN_LAYOUT(offsetof(HerdDescription, _animal) == 0x20, "HerdDescription::_animal @ +0x20");
+RT_PIN_LAYOUT(offsetof(HerdDescription, _maxSize) == 0x28, "HerdDescription::_maxSize @ +0x28");
+RT_PIN_LAYOUT(offsetof(HerdDescription, _minSize) == 0x2c, "HerdDescription::_minSize @ +0x2c");
+RT_PIN_LAYOUT(offsetof(HerdDescription, _grazeMinutes) == 0x30, "HerdDescription::_grazeMinutes @ +0x30");
+RT_PIN_LAYOUT(offsetof(HerdDescription, _grazeRandomMinutes) == 0x34, "HerdDescription::_grazeRandomMinutes @ +0x34");
+RT_PIN_LAYOUT(offsetof(HerdDescription, _spread) == 0x38, "HerdDescription::_spread @ +0x38");
+RT_PIN_LAYOUT(offsetof(HerdDescription, _growMinutes) == 0x3c, "HerdDescription::_growMinutes @ +0x3c");

@@ -51,13 +51,13 @@ struct PlayerCameraView {
     bool          used;           // +0x18 (Serialize bool)
     uint8_t       _pad19[3];      // +0x19 never written by the copy
 };
-static_assert(sizeof(PlayerCameraView) == 0x1C, "PlayerCameraView stride 0x1C (0x14002e000)");
-static_assert(offsetof(PlayerCameraView, position) == 0x00, "PlayerCameraView::position @ +0x00");
-static_assert(offsetof(PlayerCameraView, yaw) == 0x0C, "PlayerCameraView +0x0C");
-static_assert(offsetof(PlayerCameraView, pitch) == 0x10, "PlayerCameraView +0x10");
-static_assert(offsetof(PlayerCameraView, distance) == 0x14, "PlayerCameraView +0x14");
-static_assert(offsetof(PlayerCameraView, used) == 0x18, "PlayerCameraView::used @ +0x18");
-static_assert(offsetof(PlayerCameraView, _pad19) == 0x19, "PlayerCameraView +0x19");
+RT_PIN_SIZE(sizeof(PlayerCameraView), 0x1C, "PlayerCameraView stride 0x1C (0x14002e000)");
+RT_PIN_LAYOUT(offsetof(PlayerCameraView, position) == 0x00, "PlayerCameraView::position @ +0x00");
+RT_PIN_LAYOUT(offsetof(PlayerCameraView, yaw) == 0x0C, "PlayerCameraView +0x0C");
+RT_PIN_LAYOUT(offsetof(PlayerCameraView, pitch) == 0x10, "PlayerCameraView +0x10");
+RT_PIN_LAYOUT(offsetof(PlayerCameraView, distance) == 0x14, "PlayerCameraView +0x14");
+RT_PIN_LAYOUT(offsetof(PlayerCameraView, used) == 0x18, "PlayerCameraView::used @ +0x18");
+RT_PIN_LAYOUT(offsetof(PlayerCameraView, _pad19) == 0x19, "PlayerCameraView +0x19");
 
 // B.4 GAME-a: one node of the two entity sets at +0x50 / +0x60 (moved here
 // from entityui.cpp, whose walkers read it): an AVL tree of 0x38-byte nodes
@@ -76,18 +76,18 @@ struct TrackedEntityNode {
     int16_t            height;    // +0x32
     uint8_t            _pad34[4]; // +0x34
 };
-static_assert(sizeof(TrackedEntityNode) == 0x38, "0x140102e30 MemAlloc(0x38)");
-static_assert(offsetof(TrackedEntityNode, _pad11) == 0x11, "TrackedEntityNode::_pad11");
-static_assert(offsetof(TrackedEntityNode, _pad34) == 0x34, "TrackedEntityNode::_pad34");
-static_assert(offsetof(TrackedEntityNode, key) == 0x00, "TrackedEntityNode::key @ +0x00");
-static_assert(offsetof(TrackedEntityNode, x) == 0x08, "TrackedEntityNode::x @ +0x08");
-static_assert(offsetof(TrackedEntityNode, y) == 0x0C, "TrackedEntityNode::y @ +0x0C");
-static_assert(offsetof(TrackedEntityNode, active) == 0x10, "+0x10");
-static_assert(offsetof(TrackedEntityNode, parent) == 0x18, "+0x18");
-static_assert(offsetof(TrackedEntityNode, left) == 0x20, "+0x20");
-static_assert(offsetof(TrackedEntityNode, right) == 0x28, "+0x28");
-static_assert(offsetof(TrackedEntityNode, balance) == 0x30, "+0x30");
-static_assert(offsetof(TrackedEntityNode, height) == 0x32, "TrackedEntityNode::height @ +0x32");
+RT_PIN_SIZE(sizeof(TrackedEntityNode), 0x38, "0x140102e30 MemAlloc(0x38)");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, _pad11) == 0x11, "TrackedEntityNode::_pad11");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, _pad34) == 0x34, "TrackedEntityNode::_pad34");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, key) == 0x00, "TrackedEntityNode::key @ +0x00");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, x) == 0x08, "TrackedEntityNode::x @ +0x08");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, y) == 0x0C, "TrackedEntityNode::y @ +0x0C");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, active) == 0x10, "+0x10");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, parent) == 0x18, "+0x18");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, left) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, right) == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, balance) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TrackedEntityNode, height) == 0x32, "TrackedEntityNode::height @ +0x32");
 
 // B.4 Y GAMEB: the +0x50 set's node. The same 0x38 shape as TrackedEntityNode,
 // but its key is a dialog's description, not an entity: 0x1401001f0 (the
@@ -102,12 +102,12 @@ struct PinnedToolEntry {
     uint8_t            active;    // +0x10 the "open it" byte
     uint8_t            _pad11[7]; // +0x11 copied with the record
 };
-static_assert(sizeof(PinnedToolEntry) == 0x18, "the 0x18-byte element 0x140014890 copies");
-static_assert(offsetof(PinnedToolEntry, key) == 0x0, "PinnedToolEntry::key");
-static_assert(offsetof(PinnedToolEntry, x) == 0x8, "PinnedToolEntry::x");
-static_assert(offsetof(PinnedToolEntry, y) == 0xC, "PinnedToolEntry::y");
-static_assert(offsetof(PinnedToolEntry, active) == 0x10, "PinnedToolEntry::active");
-static_assert(offsetof(PinnedToolEntry, _pad11) == 0x11, "PinnedToolEntry::_pad11");
+RT_PIN_SIZE(sizeof(PinnedToolEntry), 0x18, "the 0x18-byte element 0x140014890 copies");
+RT_PIN_LAYOUT(offsetof(PinnedToolEntry, key) == 0x0, "PinnedToolEntry::key");
+RT_PIN_LAYOUT(offsetof(PinnedToolEntry, x) == 0x8, "PinnedToolEntry::x");
+RT_PIN_LAYOUT(offsetof(PinnedToolEntry, y) == 0xC, "PinnedToolEntry::y");
+RT_PIN_LAYOUT(offsetof(PinnedToolEntry, active) == 0x10, "PinnedToolEntry::active");
+RT_PIN_LAYOUT(offsetof(PinnedToolEntry, _pad11) == 0x11, "PinnedToolEntry::_pad11");
 struct PinnedToolNode : PinnedToolEntry {
     PinnedToolNode*    parent;    // +0x18
     PinnedToolNode*    left;      // +0x20
@@ -122,17 +122,17 @@ struct PinnedToolNode : PinnedToolEntry {
 inline ComponentEntity* Avl38KeyOf(const TrackedEntityNode* node) { return node->key.Get(); }
 inline ComponentDescription* Avl38KeyOf(const PinnedToolNode* node) { return node->key; }
 
-static_assert(sizeof(PinnedToolNode) == 0x38, "0x140014890 MemAlloc(0x38)");
-static_assert(offsetof(PinnedToolNode, _pad34) == 0x34, "PinnedToolNode::_pad34");
-static_assert(offsetof(PinnedToolNode, key) == 0x00, "PinnedToolNode::key @ +0x00");
-static_assert(offsetof(PinnedToolNode, x) == 0x08, "PinnedToolNode::x @ +0x08");
-static_assert(offsetof(PinnedToolNode, y) == 0x0C, "PinnedToolNode::y @ +0x0C");
-static_assert(offsetof(PinnedToolNode, active) == 0x10, "PinnedToolNode::active @ +0x10");
-static_assert(offsetof(PinnedToolNode, parent) == 0x18, "PinnedToolNode::parent @ +0x18");
-static_assert(offsetof(PinnedToolNode, left) == 0x20, "PinnedToolNode::left @ +0x20");
-static_assert(offsetof(PinnedToolNode, right) == 0x28, "PinnedToolNode::right @ +0x28");
-static_assert(offsetof(PinnedToolNode, balance) == 0x30, "PinnedToolNode::balance @ +0x30");
-static_assert(offsetof(PinnedToolNode, height) == 0x32, "PinnedToolNode::height @ +0x32");
+RT_PIN_SIZE(sizeof(PinnedToolNode), 0x38, "0x140014890 MemAlloc(0x38)");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, _pad34) == 0x34, "PinnedToolNode::_pad34");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, key) == 0x00, "PinnedToolNode::key @ +0x00");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, x) == 0x08, "PinnedToolNode::x @ +0x08");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, y) == 0x0C, "PinnedToolNode::y @ +0x0C");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, active) == 0x10, "PinnedToolNode::active @ +0x10");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, parent) == 0x18, "PinnedToolNode::parent @ +0x18");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, left) == 0x20, "PinnedToolNode::left @ +0x20");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, right) == 0x28, "PinnedToolNode::right @ +0x28");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, balance) == 0x30, "PinnedToolNode::balance @ +0x30");
+RT_PIN_LAYOUT(offsetof(PinnedToolNode, height) == 0x32, "PinnedToolNode::height @ +0x32");
 
 class Tool;
 class ComponentEntity;
@@ -144,7 +144,7 @@ class ComponentEntity;
 namespace PlayerToolManagerRows { extern const rtcoll::ArraySpec kSpec_CamView; }   // 0x14002e000
 using PlayerCameraViewArray = Collection::Array<PlayerCameraView, Collection::DefaultAllocator,
                                                 Collection::ExplicitSpec<&PlayerToolManagerRows::kSpec_CamView>>;
-static_assert(sizeof(PlayerCameraViewArray) == 0x10, "{data, count, capacity}");
+RT_PIN_SIZE(sizeof(PlayerCameraViewArray), 0x10, "{data, count, capacity}");
 
 class PlayerToolManager {
 public:
@@ -235,36 +235,36 @@ public:
     void TutorialTreeInsert(ComponentDescription* tutorialId, void*, uint32_t value);   // 0x1401001f0 (Tutorial/tutorial_wave.cpp)
 };
 
-static_assert(sizeof(PlayerToolManager) == 0xB0, "PlayerToolManager is 0xB0 (Load MemAlloc(0xb0, 4))");
-static_assert(offsetof(PlayerToolManager, toolDialog) == 0x00, "+0x00");
-static_assert(offsetof(PlayerToolManager, createBarScreenX) == 0x08, "+0x08");
-static_assert(offsetof(PlayerToolManager, createBarScreenY) == 0x0C, "+0x0C");
-static_assert(offsetof(PlayerToolManager, toolRegistry) == 0x10, "+0x10");
-static_assert(offsetof(PlayerToolManager, toolRegistry.count) == 0x18, "+0x18");
-static_assert(offsetof(PlayerToolManager, activeToolGroup) == 0x20, "+0x20");
-static_assert(offsetof(PlayerToolManager, currentTool) == 0x28, "PlayerToolManager::currentTool @ +0x28 (0x1401026a0)");
-static_assert(offsetof(PlayerToolManager, paused) == 0x30, "PlayerToolManager::paused @ +0x30 (0x1400b8d40)");
-static_assert(offsetof(PlayerToolManager, _pad31) == 0x31, "+0x31");
-static_assert(offsetof(PlayerToolManager, gameSpeed) == 0x34, "+0x34");
-static_assert(offsetof(PlayerToolManager, followActive) == 0x38, "+0x38");
-static_assert(offsetof(PlayerToolManager, _pad39) == 0x39, "+0x39");
-static_assert(offsetof(PlayerToolManager, zoomTarget) == 0x3C, "+0x3C");
-static_assert(offsetof(PlayerToolManager, pitchTarget) == 0x40, "+0x40");
-static_assert(offsetof(PlayerToolManager, manualPitch) == 0x44, "+0x44");
-static_assert(offsetof(PlayerToolManager, tickSoundCooldown) == 0x48, "+0x48");
-static_assert(offsetof(PlayerToolManager, pinnedToolDialogs) == 0x50, "+0x50");
-static_assert(offsetof(PlayerToolManager, pinnedToolDialogs.count) == 0x58, "+0x58 the pinned set's count");
-static_assert(offsetof(PlayerToolManager, trackedEntities) == 0x60, "+0x60");
-static_assert(offsetof(PlayerToolManager, trackedEntities.count) == 0x68, "+0x68 the open-entity set's count");
-static_assert(offsetof(PlayerToolManager, cameraViews) == 0x70, "PlayerToolManager::cameraViews @ +0x70 (count +0x78, capacity +0x7C)");
-static_assert(offsetof(PlayerToolManager, tutorialRestricted) == 0x80, "+0x80");
-static_assert(offsetof(PlayerToolManager, _pad81) == 0x81, "+0x81");
-static_assert(offsetof(PlayerToolManager, tutorialTool) == 0x88, "+0x88");
-static_assert(offsetof(PlayerToolManager, tutorialSelectTarget) == 0x90, "+0x90");
-static_assert(offsetof(PlayerToolManager, tutorialStartCell) == 0x98, "+0x98");
-static_assert(offsetof(PlayerToolManager, tutorialEndCell) == 0x9C, "+0x9C");
-static_assert(offsetof(PlayerToolManager, tutorialRotation) == 0xA0, "+0xA0");
-static_assert(offsetof(PlayerToolManager, cameraMoveActive) == 0xA4, "+0xA4");
-static_assert(offsetof(PlayerToolManager, _padA5) == 0xA5, "+0xA5");
-static_assert(offsetof(PlayerToolManager, cameraMoveStartCell) == 0xA8, "+0xA8");
-static_assert(offsetof(PlayerToolManager, cameraMoveEndCell) == 0xAC, "+0xAC");
+RT_PIN_SIZE(sizeof(PlayerToolManager), 0xB0, "PlayerToolManager is 0xB0 (Load MemAlloc(0xb0, 4))");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, toolDialog) == 0x00, "+0x00");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, createBarScreenX) == 0x08, "+0x08");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, createBarScreenY) == 0x0C, "+0x0C");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, toolRegistry) == 0x10, "+0x10");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, toolRegistry.count) == 0x18, "+0x18");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, activeToolGroup) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, currentTool) == 0x28, "PlayerToolManager::currentTool @ +0x28 (0x1401026a0)");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, paused) == 0x30, "PlayerToolManager::paused @ +0x30 (0x1400b8d40)");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, _pad31) == 0x31, "+0x31");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, gameSpeed) == 0x34, "+0x34");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, followActive) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, _pad39) == 0x39, "+0x39");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, zoomTarget) == 0x3C, "+0x3C");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, pitchTarget) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, manualPitch) == 0x44, "+0x44");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, tickSoundCooldown) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, pinnedToolDialogs) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, pinnedToolDialogs.count) == 0x58, "+0x58 the pinned set's count");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, trackedEntities) == 0x60, "+0x60");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, trackedEntities.count) == 0x68, "+0x68 the open-entity set's count");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, cameraViews) == 0x70, "PlayerToolManager::cameraViews @ +0x70 (count +0x78, capacity +0x7C)");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, tutorialRestricted) == 0x80, "+0x80");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, _pad81) == 0x81, "+0x81");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, tutorialTool) == 0x88, "+0x88");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, tutorialSelectTarget) == 0x90, "+0x90");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, tutorialStartCell) == 0x98, "+0x98");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, tutorialEndCell) == 0x9C, "+0x9C");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, tutorialRotation) == 0xA0, "+0xA0");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, cameraMoveActive) == 0xA4, "+0xA4");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, _padA5) == 0xA5, "+0xA5");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, cameraMoveStartCell) == 0xA8, "+0xA8");
+RT_PIN_LAYOUT(offsetof(PlayerToolManager, cameraMoveEndCell) == 0xAC, "+0xAC");

@@ -231,25 +231,23 @@ public:
     // ~AnimationGroup runs is the same Clear-then-J1 as the raw header's.
     Collection::Array<float> _blendTimes;    // +0x48  the fade table
 };
-static_assert(sizeof(AnimationGroup) == 0x58,
-              "Graphics::AnimationGroup is 0x58 bytes -- the deleting dtor 0x1800167f0's "
+RT_PIN_SIZE(sizeof(AnimationGroup), 0x58, "Graphics::AnimationGroup is 0x58 bytes -- the deleting dtor 0x1800167f0's "
               "element size and the MOV EDX,0x58 it was read from");
-static_assert(offsetof(AnimationGroup, _pad34) == 0x34, "AnimationGroup::_pad34");
-static_assert(alignof(AnimationGroup) == 8, "Graphics::AnimationGroup aligns to 8");
-static_assert(offsetof(AnimationGroup, _clips)       == 0x20, "AnimationGroup::_clips @ +0x20");
-static_assert(offsetof(AnimationGroup, _defaultBlend)== 0x30, "AnimationGroup::_defaultBlend @ +0x30");
-static_assert(offsetof(AnimationGroup, _tags)        == 0x38, "AnimationGroup::_tags @ +0x38");
-static_assert(offsetof(AnimationGroup, _blendTimes)  == 0x48, "AnimationGroup::_blendTimes @ +0x48");
-static_assert(sizeof(AnimationGroup::Tag) == 0x18, "AnimationGroup::Tag stride 0x18 (0x18005a220)");
+RT_PIN_LAYOUT(offsetof(AnimationGroup, _pad34) == 0x34, "AnimationGroup::_pad34");
+RT_PIN_LAYOUT(alignof(AnimationGroup) == 8, "Graphics::AnimationGroup aligns to 8");
+RT_PIN_LAYOUT(offsetof(AnimationGroup, _clips)       == 0x20, "AnimationGroup::_clips @ +0x20");
+RT_PIN_LAYOUT(offsetof(AnimationGroup, _defaultBlend)== 0x30, "AnimationGroup::_defaultBlend @ +0x30");
+RT_PIN_LAYOUT(offsetof(AnimationGroup, _tags)        == 0x38, "AnimationGroup::_tags @ +0x38");
+RT_PIN_LAYOUT(offsetof(AnimationGroup, _blendTimes)  == 0x48, "AnimationGroup::_blendTimes @ +0x48");
+RT_PIN_SIZE(sizeof(AnimationGroup::Tag), 0x18, "AnimationGroup::Tag stride 0x18 (0x18005a220)");
 static_assert(!std::is_trivially_destructible<AnimationGroup::Tag>::value,
               "Tag holds two real Strings (B.4 Y RT): `_tags` takes retail's row, "
               "never the trait-derived one");
-static_assert(offsetof(AnimationGroup::Tag, _from) == 0x00, "Tag +0x00 String");
-static_assert(offsetof(AnimationGroup::Tag, _to) == 0x08, "Tag +0x08 String");
-static_assert(offsetof(AnimationGroup::Tag, _blendTime)  == 0x10, "Tag +0x10 float (init 0.1f)");
-static_assert(offsetof(AnimationGroup::Tag, _pad14)    == 0x14, "Tag +0x14 never written");
-static_assert(sizeof(Animation) == 0x70,
-              "AnimationGroup::_clips has stride 0x70 (GetAnimation's imul); if "
+RT_PIN_LAYOUT(offsetof(AnimationGroup::Tag, _from) == 0x00, "Tag +0x00 String");
+RT_PIN_LAYOUT(offsetof(AnimationGroup::Tag, _to) == 0x08, "Tag +0x08 String");
+RT_PIN_LAYOUT(offsetof(AnimationGroup::Tag, _blendTime)  == 0x10, "Tag +0x10 float (init 0.1f)");
+RT_PIN_LAYOUT(offsetof(AnimationGroup::Tag, _pad14)    == 0x14, "Tag +0x14 never written");
+RT_PIN_SIZE(sizeof(Animation), 0x70, "AnimationGroup::_clips has stride 0x70 (GetAnimation's imul); if "
               "Graphics::Animation ever stops being 0x70 the array walks wrong");
 
 }  // namespace Graphics

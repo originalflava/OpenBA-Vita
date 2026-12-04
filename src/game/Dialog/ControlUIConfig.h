@@ -42,7 +42,7 @@ public:
     uint32_t _componentType = 0;                                   // +0x24
 };
 
-static_assert(sizeof(ControlUIConfig) == 0x28, "ControlUIConfig is 0x28 (create 0x140010cd0 MemAlloc(0x28))");
-static_assert(alignof(ControlUIConfig) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(ControlUIConfig, _command) == 0x20, "command @ +0x20 (Serialize 0x14005fb70)");
-static_assert(offsetof(ControlUIConfig, _componentType) == 0x24, "target type @ +0x24 (Serialize 0x14005fb70)");
+RT_PIN_SIZE(sizeof(ControlUIConfig), 0x28, "ControlUIConfig is 0x28 (create 0x140010cd0 MemAlloc(0x28))");
+RT_PIN_LAYOUT(alignof(ControlUIConfig) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ControlUIConfig, _command) == 0x20, "command @ +0x20 (Serialize 0x14005fb70)");
+RT_PIN_LAYOUT(offsetof(ControlUIConfig, _componentType) == 0x24, "target type @ +0x24 (Serialize 0x14005fb70)");

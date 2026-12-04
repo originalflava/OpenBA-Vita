@@ -57,11 +57,11 @@ public:
     UI::Element* quitButton;     // +0x58: InternalPtr<UI::Element> "quitButton" (id 0x579)
 };
 
-static_assert(offsetof(TutorialUI, unusedElement) == 0x30, "+0x30");
-static_assert(offsetof(TutorialUI, preText) == 0x38, "+0x38");
-static_assert(offsetof(TutorialUI, postText) == 0x40, "+0x40");
-static_assert(offsetof(TutorialUI, imageTable) == 0x48, "+0x48");
-static_assert(offsetof(TutorialUI, nextButton) == 0x50, "+0x50");
-static_assert(offsetof(TutorialUI, quitButton) == 0x58, "+0x58");
-static_assert(sizeof(TutorialUI) == 0x60, "TutorialUI is 0x60 (create 0x140029400 MemAlloc(0x60))");
-static_assert(alignof(TutorialUI) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialUI, unusedElement) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TutorialUI, preText) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(TutorialUI, postText) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(TutorialUI, imageTable) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(TutorialUI, nextButton) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(TutorialUI, quitButton) == 0x58, "+0x58");
+RT_PIN_SIZE(sizeof(TutorialUI), 0x60, "TutorialUI is 0x60 (create 0x140029400 MemAlloc(0x60))");
+RT_PIN_LAYOUT(alignof(TutorialUI) == 8, "qword-aligned");

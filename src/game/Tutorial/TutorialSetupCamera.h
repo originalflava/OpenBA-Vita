@@ -47,9 +47,9 @@ public:
     int32_t  cameraChunkCol;     // +0x2C: camera chunk column (-1 = unset)
 };
 
-static_assert(offsetof(TutorialSetupCamera, cameraX) == 0x20, "cameraX offset");
-static_assert(offsetof(TutorialSetupCamera, cameraChunkRow) == 0x24, "cameraChunkRow offset");
-static_assert(offsetof(TutorialSetupCamera, cameraY) == 0x28, "cameraY offset");
-static_assert(offsetof(TutorialSetupCamera, cameraChunkCol) == 0x2C, "cameraChunkCol offset");
-static_assert(sizeof(TutorialSetupCamera) == 0x30, "TutorialSetupCamera is 0x30 (create 0x140028400)");
-static_assert(alignof(TutorialSetupCamera) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialSetupCamera, cameraX) == 0x20, "cameraX offset");
+RT_PIN_LAYOUT(offsetof(TutorialSetupCamera, cameraChunkRow) == 0x24, "cameraChunkRow offset");
+RT_PIN_LAYOUT(offsetof(TutorialSetupCamera, cameraY) == 0x28, "cameraY offset");
+RT_PIN_LAYOUT(offsetof(TutorialSetupCamera, cameraChunkCol) == 0x2C, "cameraChunkCol offset");
+RT_PIN_SIZE(sizeof(TutorialSetupCamera), 0x30, "TutorialSetupCamera is 0x30 (create 0x140028400)");
+RT_PIN_LAYOUT(alignof(TutorialSetupCamera) == 8, "qword-aligned");

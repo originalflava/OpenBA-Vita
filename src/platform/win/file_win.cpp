@@ -10,9 +10,9 @@
 
 #include <windows.h>
 
-static_assert(sizeof(HANDLE) == sizeof(Platform::FileHandle), "a file handle is a HANDLE");
+RT_PIN_LAYOUT(sizeof(HANDLE) == sizeof(Platform::FileHandle), "a file handle is a HANDLE");
 static_assert(Platform::kMaxPath == MAX_PATH, "kMaxPath is MAX_PATH");
-static_assert(sizeof(HANDLE) == sizeof(Platform::FindHandle), "a find handle is a HANDLE");
+RT_PIN_LAYOUT(sizeof(HANDLE) == sizeof(Platform::FindHandle), "a find handle is a HANDLE");
 static_assert(Platform::kInvalidPathAttributes == INVALID_FILE_ATTRIBUTES, "INVALID_FILE_ATTRIBUTES");
 static_assert(Platform::kFileAttributeDirectory == FILE_ATTRIBUTE_DIRECTORY, "FILE_ATTRIBUTE_DIRECTORY");
 static_assert(LOCALE_USER_DEFAULT == 0x400 && TIME_NOSECONDS == 2 && DATE_SHORTDATE == 1,
@@ -20,18 +20,18 @@ static_assert(LOCALE_USER_DEFAULT == 0x400 && TIME_NOSECONDS == 2 && DATE_SHORTD
 
 // Platform::FindData IS WIN32_FIND_DATAW: FindFirst / FindNext fill it in place.
 using Platform::FindData;
-static_assert(sizeof(FindData) == sizeof(WIN32_FIND_DATAW), "FindData is WIN32_FIND_DATAW");
-static_assert(offsetof(FindData, attributes)     == offsetof(WIN32_FIND_DATAW, dwFileAttributes), "attrs");
-static_assert(offsetof(FindData, creationTime)   == offsetof(WIN32_FIND_DATAW, ftCreationTime), "ctime");
-static_assert(offsetof(FindData, lastAccessTime) == offsetof(WIN32_FIND_DATAW, ftLastAccessTime), "atime");
-static_assert(offsetof(FindData, lastWriteTime)  == offsetof(WIN32_FIND_DATAW, ftLastWriteTime), "mtime");
-static_assert(offsetof(FindData, sizeHigh)       == offsetof(WIN32_FIND_DATAW, nFileSizeHigh), "size hi");
-static_assert(offsetof(FindData, sizeLow)        == offsetof(WIN32_FIND_DATAW, nFileSizeLow), "size lo");
-static_assert(offsetof(FindData, reserved0)      == offsetof(WIN32_FIND_DATAW, dwReserved0), "res0");
-static_assert(offsetof(FindData, reserved1)      == offsetof(WIN32_FIND_DATAW, dwReserved1), "res1");
-static_assert(offsetof(FindData, name)           == offsetof(WIN32_FIND_DATAW, cFileName), "name");
-static_assert(offsetof(FindData, alternateName)  == offsetof(WIN32_FIND_DATAW, cAlternateFileName), "alt");
-static_assert(sizeof(FindData::name) == sizeof(WIN32_FIND_DATAW::cFileName), "name size");
+RT_PIN_LAYOUT(sizeof(FindData) == sizeof(WIN32_FIND_DATAW), "FindData is WIN32_FIND_DATAW");
+RT_PIN_LAYOUT(offsetof(FindData, attributes)     == offsetof(WIN32_FIND_DATAW, dwFileAttributes), "attrs");
+RT_PIN_LAYOUT(offsetof(FindData, creationTime)   == offsetof(WIN32_FIND_DATAW, ftCreationTime), "ctime");
+RT_PIN_LAYOUT(offsetof(FindData, lastAccessTime) == offsetof(WIN32_FIND_DATAW, ftLastAccessTime), "atime");
+RT_PIN_LAYOUT(offsetof(FindData, lastWriteTime)  == offsetof(WIN32_FIND_DATAW, ftLastWriteTime), "mtime");
+RT_PIN_LAYOUT(offsetof(FindData, sizeHigh)       == offsetof(WIN32_FIND_DATAW, nFileSizeHigh), "size hi");
+RT_PIN_LAYOUT(offsetof(FindData, sizeLow)        == offsetof(WIN32_FIND_DATAW, nFileSizeLow), "size lo");
+RT_PIN_LAYOUT(offsetof(FindData, reserved0)      == offsetof(WIN32_FIND_DATAW, dwReserved0), "res0");
+RT_PIN_LAYOUT(offsetof(FindData, reserved1)      == offsetof(WIN32_FIND_DATAW, dwReserved1), "res1");
+RT_PIN_LAYOUT(offsetof(FindData, name)           == offsetof(WIN32_FIND_DATAW, cFileName), "name");
+RT_PIN_LAYOUT(offsetof(FindData, alternateName)  == offsetof(WIN32_FIND_DATAW, cAlternateFileName), "alt");
+RT_PIN_LAYOUT(sizeof(FindData::name) == sizeof(WIN32_FIND_DATAW::cFileName), "name size");
 
 namespace {
 

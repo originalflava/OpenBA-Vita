@@ -24,13 +24,13 @@ struct LegacyKeyIntNode {
     int16_t           height;      // +0x2A /
     uint8_t           _pad2C[4];   // +0x2C
 };
-static_assert(sizeof(LegacyKeyIntNode) == 0x30, "LegacyKeyIntNode is MemAlloc(0x30)");
-static_assert(offsetof(LegacyKeyIntNode, key) == 0x0, "LegacyKeyIntNode::key");
-static_assert(offsetof(LegacyKeyIntNode, _pad2C) == 0x2C, "LegacyKeyIntNode::_pad2C");
-static_assert(offsetof(LegacyKeyIntNode, value) == 0x08, "LegacyKeyIntNode::value @ +0x08");
-static_assert(offsetof(LegacyKeyIntNode, valueHigh) == 0x0C, "LegacyKeyIntNode::valueHigh @ +0x0C");
-static_assert(offsetof(LegacyKeyIntNode, parent) == 0x10, "LegacyKeyIntNode::parent @ +0x10");
-static_assert(offsetof(LegacyKeyIntNode, left) == 0x18, "LegacyKeyIntNode::left @ +0x18");
-static_assert(offsetof(LegacyKeyIntNode, right) == 0x20, "LegacyKeyIntNode::right @ +0x20");
-static_assert(offsetof(LegacyKeyIntNode, balance) == 0x28, "LegacyKeyIntNode::balance @ +0x28");
-static_assert(offsetof(LegacyKeyIntNode, height) == 0x2A, "LegacyKeyIntNode::height @ +0x2A");
+RT_PIN_SIZE(sizeof(LegacyKeyIntNode), 0x30, "LegacyKeyIntNode is MemAlloc(0x30)");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, key) == 0x0, "LegacyKeyIntNode::key");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, _pad2C) == 0x2C, "LegacyKeyIntNode::_pad2C");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, value) == 0x08, "LegacyKeyIntNode::value @ +0x08");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, valueHigh) == 0x0C, "LegacyKeyIntNode::valueHigh @ +0x0C");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, parent) == 0x10, "LegacyKeyIntNode::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, left) == 0x18, "LegacyKeyIntNode::left @ +0x18");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, right) == 0x20, "LegacyKeyIntNode::right @ +0x20");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, balance) == 0x28, "LegacyKeyIntNode::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(LegacyKeyIntNode, height) == 0x2A, "LegacyKeyIntNode::height @ +0x2A");

@@ -58,18 +58,18 @@ public:
     int32_t _volumeCap;                         // +0x3c
 };
 
-static_assert(sizeof(StorageDescription) == 0x40, "StorageDescription is 0x40 (create 0x140038bb0 MemAlloc(0x40))");
-static_assert(offsetof(StorageDescription, _pad22) == 0x22, "StorageDescription::_pad22");
-static_assert(offsetof(StorageDescription, _pad2c) == 0x2C, "StorageDescription::_pad2c");
-static_assert(alignof(StorageDescription) == 8, "StorageDescription alignment");
-static_assert(offsetof(StorageDescription, _flagA) == 0x20, "StorageDescription::_flagA @ +0x20");
-static_assert(offsetof(StorageDescription, _flagB) == 0x21, "StorageDescription::_flagB @ +0x21");
-static_assert(offsetof(StorageDescription, _pickupValue) == 0x24, "StorageDescription::_pickupValue @ +0x24");
-static_assert(offsetof(StorageDescription, _rawMaterialFlags) == 0x28, "StorageDescription::_rawMaterialFlags @ +0x28");
-static_assert(offsetof(StorageDescription, _volumes) == 0x30, "StorageDescription::_volumes @ +0x30");
-static_assert(sizeof(StorageDescription::Volume) == 0x10, "volume stride 0x10 (Serialize 0x14012c9a0)");
-static_assert(offsetof(StorageDescription::Volume, _resource) == 0x0, "Volume::_resource");
-static_assert(offsetof(StorageDescription::Volume, _pad0C) == 0xC, "Volume::_pad0C");
-static_assert(offsetof(StorageDescription::Volume, _count) == 0x08, "volume count +0x08 (Serialize 0x14012ca5d)");
-static_assert(offsetof(StorageDescription, _volumeCount) == 0x38, "StorageDescription::_volumeCount @ +0x38");
-static_assert(offsetof(StorageDescription, _volumeCap) == 0x3c, "StorageDescription::_volumeCap @ +0x3c");
+RT_PIN_SIZE(sizeof(StorageDescription), 0x40, "StorageDescription is 0x40 (create 0x140038bb0 MemAlloc(0x40))");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _pad22) == 0x22, "StorageDescription::_pad22");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _pad2c) == 0x2C, "StorageDescription::_pad2c");
+RT_PIN_LAYOUT(alignof(StorageDescription) == 8, "StorageDescription alignment");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _flagA) == 0x20, "StorageDescription::_flagA @ +0x20");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _flagB) == 0x21, "StorageDescription::_flagB @ +0x21");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _pickupValue) == 0x24, "StorageDescription::_pickupValue @ +0x24");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _rawMaterialFlags) == 0x28, "StorageDescription::_rawMaterialFlags @ +0x28");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _volumes) == 0x30, "StorageDescription::_volumes @ +0x30");
+RT_PIN_SIZE(sizeof(StorageDescription::Volume), 0x10, "volume stride 0x10 (Serialize 0x14012c9a0)");
+RT_PIN_LAYOUT(offsetof(StorageDescription::Volume, _resource) == 0x0, "Volume::_resource");
+RT_PIN_LAYOUT(offsetof(StorageDescription::Volume, _pad0C) == 0xC, "Volume::_pad0C");
+RT_PIN_LAYOUT(offsetof(StorageDescription::Volume, _count) == 0x08, "volume count +0x08 (Serialize 0x14012ca5d)");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _volumeCount) == 0x38, "StorageDescription::_volumeCount @ +0x38");
+RT_PIN_LAYOUT(offsetof(StorageDescription, _volumeCap) == 0x3c, "StorageDescription::_volumeCap @ +0x3c");

@@ -46,9 +46,9 @@ public:
     uint8_t  _pad35[3];    // +0x35
 };
 
-static_assert(sizeof(FruitComponent) == 0x38, "FruitComponent is 0x38 (create 0x140005920)");
-static_assert(offsetof(FruitComponent, _pad35) == 0x35, "FruitComponent::_pad35");
-static_assert(alignof(FruitComponent) == 8, "FruitComponent alignment");
-static_assert(offsetof(FruitComponent, resource)  == 0x28, "");
-static_assert(offsetof(FruitComponent, ripeness)  == 0x30, "");
-static_assert(offsetof(FruitComponent, fruitFlag) == 0x34, "");
+RT_PIN_SIZE(sizeof(FruitComponent), 0x38, "FruitComponent is 0x38 (create 0x140005920)");
+RT_PIN_LAYOUT(offsetof(FruitComponent, _pad35) == 0x35, "FruitComponent::_pad35");
+RT_PIN_LAYOUT(alignof(FruitComponent) == 8, "FruitComponent alignment");
+RT_PIN_LAYOUT(offsetof(FruitComponent, resource)  == 0x28, "");
+RT_PIN_LAYOUT(offsetof(FruitComponent, ripeness)  == 0x30, "");
+RT_PIN_LAYOUT(offsetof(FruitComponent, fruitFlag) == 0x34, "");

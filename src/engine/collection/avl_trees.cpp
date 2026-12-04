@@ -206,10 +206,10 @@ static void StringReleaseInline(char** slot) {
 // splitting it is a difference for free.
 // ============================================================================
 
-static_assert(sizeof(TypeNode) == 0x50, "0x180008440 allocates 0x50 bytes");
-static_assert(offsetof(TypeNode, parent) == 0x30, "0x1800087c0 MOV [RDI+0x30],RBX");
-static_assert(offsetof(TypeNode, left)   == 0x38, "0x180030380 less arm");
-static_assert(offsetof(TypeNode, right)  == 0x40, "0x180030380 greater arm");
+RT_PIN_SIZE(sizeof(TypeNode), 0x50, "0x180008440 allocates 0x50 bytes");
+RT_PIN_LAYOUT(offsetof(TypeNode, parent) == 0x30, "0x1800087c0 MOV [RDI+0x30],RBX");
+RT_PIN_LAYOUT(offsetof(TypeNode, left)   == 0x38, "0x180030380 less arm");
+RT_PIN_LAYOUT(offsetof(TypeNode, right)  == 0x40, "0x180030380 greater arm");
 
 // 0x1800093e0 -- `Collection::Array<T*>::~Array` (the J1 body). B7: its one
 // owner, `TypeRecord::children`, is the real `Collection::Array<TypeRecord*>`
@@ -478,22 +478,22 @@ using rtsetavl::Set;
 
 // The typed nodes (avl_trees.h) are rtsetavl::Node's layout, field for field:
 // the one retrace / erase core serves them both.
-static_assert(sizeof(StringPair) == 0x10, "the element of a 0x30-byte node");
-static_assert(sizeof(StringPairNode) == 0x30, "0x18000f970 allocates 0x30");
-static_assert(offsetof(StringPairNode, element) + offsetof(RtIo::SettingPair, key)   == 0x00, "StringPairNode::key @ +0x00");
-static_assert(offsetof(StringPairNode, element) + offsetof(RtIo::SettingPair, value) == 0x08, "StringPairNode::value @ +0x08");
-static_assert(offsetof(StringPairNode, parent)  == offsetof(Node, parent),  "StringPairNode::parent @ +0x10");
-static_assert(offsetof(StringPairNode, left)    == offsetof(Node, left),    "StringPairNode::left @ +0x18");
-static_assert(offsetof(StringPairNode, right)   == offsetof(Node, right),   "StringPairNode::right @ +0x20");
-static_assert(offsetof(StringPairNode, balance) == offsetof(Node, balance), "StringPairNode::balance @ +0x28");
-static_assert(offsetof(StringPairNode, height)  == offsetof(Node, height),  "StringPairNode::height @ +0x2a");
-static_assert(offsetof(StringPairNode, _padTail) == 0x2c, "StringPairNode::pad2c @ +0x2c");
-static_assert(sizeof(RtIo::SettingsSet) == sizeof(Set), "the {root, count} header");
-static_assert(offsetof(RtIo::SettingsSet, _count) == offsetof(Set, count), "SettingsSet::_count @ +0x08");
-static_assert(offsetof(FilenamePairNode, parent)  == offsetof(Node, parent),  "FilenamePairNode::parent @ +0x10");
-static_assert(offsetof(FilenamePairNode, balance) == offsetof(Node, balance), "FilenamePairNode::balance @ +0x28");
-static_assert(sizeof(RtIO::PackfileIndexTree) == sizeof(Set), "the {root, count} header");
-static_assert(offsetof(RtIO::PackfileIndexTree, count) == offsetof(Set, count), "PackfileIndexTree::count @ +0x08");
+RT_PIN_SIZE(sizeof(StringPair), 0x10, "the element of a 0x30-byte node");
+RT_PIN_SIZE(sizeof(StringPairNode), 0x30, "0x18000f970 allocates 0x30");
+RT_PIN_LAYOUT(offsetof(StringPairNode, element) + offsetof(RtIo::SettingPair, key)   == 0x00, "StringPairNode::key @ +0x00");
+RT_PIN_LAYOUT(offsetof(StringPairNode, element) + offsetof(RtIo::SettingPair, value) == 0x08, "StringPairNode::value @ +0x08");
+RT_PIN_LAYOUT(offsetof(StringPairNode, parent)  == offsetof(Node, parent),  "StringPairNode::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(StringPairNode, left)    == offsetof(Node, left),    "StringPairNode::left @ +0x18");
+RT_PIN_LAYOUT(offsetof(StringPairNode, right)   == offsetof(Node, right),   "StringPairNode::right @ +0x20");
+RT_PIN_LAYOUT(offsetof(StringPairNode, balance) == offsetof(Node, balance), "StringPairNode::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(StringPairNode, height)  == offsetof(Node, height),  "StringPairNode::height @ +0x2a");
+RT_PIN_LAYOUT(offsetof(StringPairNode, _padTail) == 0x2c, "StringPairNode::pad2c @ +0x2c");
+RT_PIN_LAYOUT(sizeof(RtIo::SettingsSet) == sizeof(Set), "the {root, count} header");
+RT_PIN_LAYOUT(offsetof(RtIo::SettingsSet, _count) == offsetof(Set, count), "SettingsSet::_count @ +0x08");
+RT_PIN_LAYOUT(offsetof(FilenamePairNode, parent)  == offsetof(Node, parent),  "FilenamePairNode::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(FilenamePairNode, balance) == offsetof(Node, balance), "FilenamePairNode::balance @ +0x28");
+RT_PIN_LAYOUT(sizeof(RtIO::PackfileIndexTree) == sizeof(Set), "the {root, count} header");
+RT_PIN_LAYOUT(offsetof(RtIO::PackfileIndexTree, count) == offsetof(Set, count), "PackfileIndexTree::count @ +0x08");
 
 // ---------------------------------------------------------------------------
 // The inline strcmp of 0x18002a1c4 / 0x18002a223. See the banner.

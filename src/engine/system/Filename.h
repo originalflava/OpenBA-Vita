@@ -150,8 +150,8 @@ inline Filename::Filename(Filename&& other) noexcept : String(static_cast<String
 // release is the base's ~String (0x180006c80, inlined there).
 inline Filename::~Filename() {}
 
-static_assert(sizeof(Filename) == 8, "System::Filename must be 8 bytes");
-static_assert(sizeof(Filename) == sizeof(String),
+RT_PIN_SIZE(sizeof(Filename), 8, "System::Filename must be 8 bytes");
+RT_PIN_LAYOUT(sizeof(Filename) == sizeof(String),
               "Filename and String must be layout-identical: retail casts between them");
 
 // TRANSITIONAL: dies with the step-1 shims.

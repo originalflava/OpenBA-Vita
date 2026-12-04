@@ -12,6 +12,7 @@
 // D4_RULES C1: namespace `Platform`, free functions, NO OS header here.
 // ============================================================================
 
+#include <cstddef>
 #include <cstdint>
 
 namespace Platform {
@@ -29,6 +30,20 @@ constexpr bool IsLowMemory(uint64_t totalBytes) {
 
 // This device, by the rule above (the platforms that do not ask: false).
 bool LowMemoryDevice();
+
+// The engine allocator's minimum range size in megabytes, given retail's (Engine::Startup's
+// minRangeMB, 0x200 = 512 MB from GameMain: src/game/Game/game_main.cpp). Every platform with
+// reserve-then-commit address space answers `retailMB` unchanged, so retail's call is retail's.
+// The PS Vita (src/platform/vita/memory_vita.cpp) has no reserve: a range is committed memory
+// from its first byte, so it answers 32 (docs/PORTING_VITA_DESIGN.md Appendix B.4) and the
+// arena grows range by range instead.
+uint32_t AllocatorRangeMB(uint32_t retailMB);
+
+// `bytes` of zeroed, read-write OS pages, from neither the engine allocator nor the C heap, never
+// returned; null on failure. A diagnostic's tables (src/diag/alloc_stats.cpp, BANISHED_ALLOC_STATS),
+// which must not count themselves. POSIX-family bodies only: that file's Windows arm calls
+// VirtualAlloc itself. Linux / macOS / Android: anonymous mmap; the Vita: a memblock.
+void* MapDiagnosticPages(size_t bytes);
 
 }  // namespace Memory
 }  // namespace Platform

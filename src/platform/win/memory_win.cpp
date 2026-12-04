@@ -13,5 +13,10 @@ bool LowMemoryDevice() {
     return false;
 }
 
+// VirtualAlloc reserves without committing: retail's 512 MB range is retail's.
+uint32_t AllocatorRangeMB(uint32_t retailMB) {
+    return retailMB;
+}
+
 }  // namespace Memory
 }  // namespace Platform

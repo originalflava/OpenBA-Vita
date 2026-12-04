@@ -56,14 +56,14 @@ public:
     UI::EditElement*            noiseGradient = nullptr;     // +0x68
 };
 
-static_assert(offsetof(NoiseUI, imageBuffer) == 0x30, "NoiseUI +0x30");
-static_assert(offsetof(NoiseUI, material) == 0x38, "NoiseUI +0x38");
-static_assert(offsetof(NoiseUI, spriteSheet) == 0x40, "NoiseUI +0x40");
-static_assert(offsetof(NoiseUI, noisePersistance) == 0x48, "NoiseUI +0x48");
-static_assert(offsetof(NoiseUI, noiseOctaves) == 0x50, "NoiseUI +0x50");
-static_assert(offsetof(NoiseUI, noiseScale) == 0x58, "NoiseUI +0x58");
-static_assert(offsetof(NoiseUI, noiseCutOff) == 0x60, "NoiseUI +0x60");
-static_assert(offsetof(NoiseUI, noiseGradient) == 0x68, "NoiseUI +0x68");
+RT_PIN_LAYOUT(offsetof(NoiseUI, imageBuffer) == 0x30, "NoiseUI +0x30");
+RT_PIN_LAYOUT(offsetof(NoiseUI, material) == 0x38, "NoiseUI +0x38");
+RT_PIN_LAYOUT(offsetof(NoiseUI, spriteSheet) == 0x40, "NoiseUI +0x40");
+RT_PIN_LAYOUT(offsetof(NoiseUI, noisePersistance) == 0x48, "NoiseUI +0x48");
+RT_PIN_LAYOUT(offsetof(NoiseUI, noiseOctaves) == 0x50, "NoiseUI +0x50");
+RT_PIN_LAYOUT(offsetof(NoiseUI, noiseScale) == 0x58, "NoiseUI +0x58");
+RT_PIN_LAYOUT(offsetof(NoiseUI, noiseCutOff) == 0x60, "NoiseUI +0x60");
+RT_PIN_LAYOUT(offsetof(NoiseUI, noiseGradient) == 0x68, "NoiseUI +0x68");
 
-static_assert(sizeof(NoiseUI) == 0x70, "NoiseUI is 0x70 (create 0x140012d30 MemAlloc(0x70))");
-static_assert(alignof(NoiseUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(NoiseUI), 0x70, "NoiseUI is 0x70 (create 0x140012d30 MemAlloc(0x70))");
+RT_PIN_LAYOUT(alignof(NoiseUI) == 8, "qword-aligned (the vptr)");

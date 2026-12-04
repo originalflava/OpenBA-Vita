@@ -40,7 +40,7 @@ public:
     uint8_t  _pad34[4];          // +0x34: padding
 };
 
-static_assert(offsetof(PopulationGoal, targetPop) == 0x30, "PopulationGoal +0x30 targetPop");
-static_assert(sizeof(PopulationGoal) == 0x38, "PopulationGoal is 0x38 (create 0x140025f00 MemAlloc(0x38))");
-static_assert(offsetof(PopulationGoal, _pad34) == 0x34, "PopulationGoal::_pad34");
-static_assert(alignof(PopulationGoal) == 8, "PopulationGoal is qword-aligned");
+RT_PIN_LAYOUT(offsetof(PopulationGoal, targetPop) == 0x30, "PopulationGoal +0x30 targetPop");
+RT_PIN_SIZE(sizeof(PopulationGoal), 0x38, "PopulationGoal is 0x38 (create 0x140025f00 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(PopulationGoal, _pad34) == 0x34, "PopulationGoal::_pad34");
+RT_PIN_LAYOUT(alignof(PopulationGoal) == 8, "PopulationGoal is qword-aligned");

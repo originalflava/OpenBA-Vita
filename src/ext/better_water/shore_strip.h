@@ -47,7 +47,7 @@ struct Vertex {
     int16_t uv[2];         // x * 48, y * 48 (planar)
     uint8_t normal[4];     // 0x7f, 0x7f, the height byte, 0
 };
-static_assert(sizeof(Vertex) == 16, "the water's vertex stride");
+RT_PIN_SIZE(sizeof(Vertex), 16, "the water's vertex stride");
 
 struct Chunk {
     int32_t vertexStart;

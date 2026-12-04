@@ -332,12 +332,10 @@ using GraphicsInterface = ::Video::Device::GraphicsInterface;
 // Re-stated here, from THIS file's own instruments, so the collapse is checked
 // rather than assumed: if Device.h ever disagreed with the strides dx11 walks,
 // the build breaks here.
-static_assert(sizeof(Adapter) == 0x38,
-              "Video::Device::Adapter stride — dx11's array grower at 0x180004c43");
-static_assert(sizeof(GraphicsInterface) == 0x18,
-              "GraphicsInterface stride — dx11 at 0x180005b00");
-static_assert(sizeof(DisplayMode) == 0x18, "Video::Device::DisplayMode stride");
-static_assert(sizeof(RefreshRate) == 8, "RefreshRate stride (Device+0x10 scales by 8)");
+RT_PIN_SIZE(sizeof(Adapter), 0x38, "Video::Device::Adapter stride — dx11's array grower at 0x180004c43");
+RT_PIN_SIZE(sizeof(GraphicsInterface), 0x18, "GraphicsInterface stride — dx11 at 0x180005b00");
+RT_PIN_SIZE(sizeof(DisplayMode), 0x18, "Video::Device::DisplayMode stride");
+RT_PIN_SIZE(sizeof(RefreshRate), 8, "RefreshRate stride (Device+0x10 scales by 8)");
 
 // The three OS/DXGI structure offsets slot 1 and slot 2 depend on. The original
 // hard-codes them as displacements, so if the SDK headers ever disagreed the
@@ -355,14 +353,12 @@ static_assert(sizeof(RefreshRate) == 8, "RefreshRate stride (Device+0x10 scales 
 // DXGI_OUTPUT_DESC::DeviceName instead (the same GDI name), so the
 // MONITORINFOEXW size assert that guarded the cbSize literal is gone with the
 // call.
-static_assert(offsetof(DXGI_OUTPUT_DESC, Monitor) == 0x58,
+RT_PIN_LAYOUT(offsetof(DXGI_OUTPUT_DESC, Monitor) == 0x58,
               "DXGI_OUTPUT_DESC::Monitor offset (0x180004f59)");
-static_assert(offsetof(DXGI_OUTPUT_DESC, DeviceName) == 0 && sizeof(DXGI_OUTPUT_DESC::DeviceName) == 64,
+RT_PIN_LAYOUT(offsetof(DXGI_OUTPUT_DESC, DeviceName) == 0 && sizeof(DXGI_OUTPUT_DESC::DeviceName) == 64,
               "DXGI_OUTPUT_DESC::DeviceName is WCHAR[32] at +0x0 (slot 1's name suffix)");
-static_assert(sizeof(DXGI_SWAP_CHAIN_DESC) == 0x48,
-              "DXGI_SWAP_CHAIN_DESC is the 9 qwords FillSwapChainDesc zeroes");
-static_assert(sizeof(DXGI_MODE_DESC) == 0x1c,
-              "DXGI_MODE_DESC stride — slot 1 allocates count*0x1c (0x180004941)");
+RT_PIN_SIZE(sizeof(DXGI_SWAP_CHAIN_DESC), 0x48, "DXGI_SWAP_CHAIN_DESC is the 9 qwords FillSwapChainDesc zeroes");
+RT_PIN_SIZE(sizeof(DXGI_MODE_DESC), 0x1c, "DXGI_MODE_DESC stride — slot 1 allocates count*0x1c (0x180004941)");
 
 // Forward decl — the WM_ACTIVATE handler and the resize helper are mutually
 // referenced through RegisterMessageCallback.

@@ -128,9 +128,9 @@ void* const* VtableOf(const void* p) { return *reinterpret_cast<void* const* con
 // ===========================================================================
 
 UNIT_TEST(internal_layout_matches_the_alias_pod) {
-    static_assert(sizeof(::Object::Internal) == 0x10, "Object::Internal is 16 bytes");
-    static_assert(offsetof(::Object::Internal, _factoryIndex) == 0x08, "+0x08");
-    static_assert(offsetof(::Object::Internal, _generation)   == 0x0c, "+0x0c");
+    RT_PIN_SIZE(sizeof(::Object::Internal), 0x10, "Object::Internal is 16 bytes");
+    RT_PIN_LAYOUT(offsetof(::Object::Internal, _factoryIndex) == 0x08, "+0x08");
+    RT_PIN_LAYOUT(offsetof(::Object::Internal, _generation)   == 0x0c, "+0x0c");
 
     // B3X W1: a virtual destructor on every level of the chain. GCC spends two
     // slots on it and shifts Type/TypeName/Persist by one — RetailSlot<T>

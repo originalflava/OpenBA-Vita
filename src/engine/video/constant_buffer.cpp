@@ -116,7 +116,7 @@ using ConstantInfo = Video::ConstantBuffer::ConstantInfo;
 // same applies to the BUFFER's own two Strings — and there the accessors settle
 // it outright: see the banner at the top of this file.
 
-static_assert(offsetof(Video::ConstantBuffer, _constantData) == 0x28,
+RT_PIN_LAYOUT(offsetof(Video::ConstantBuffer, _constantData) == 0x28,
               "the Array<ConstantInfo> triple starts at +0x28");
 
 // ---------------------------------------------------------------------------
@@ -671,13 +671,13 @@ const DeclRow kBoneDecls[] = {
 //   +0x2098 _lightConstants
 // (bc_'s is the one that is easy to get wrong: MSVC does `ADD R15,0x2008` and
 // then passes R15 itself, which reads like `this`.)
-static_assert(offsetof(Video::Context, _materialConstants)  == 0x0298, "mc_");
-static_assert(offsetof(Video::Context, _pixelConstants)     == 0x02e0, "pc_");
-static_assert(offsetof(Video::Context, _globalConstants)    == 0x1f78, "gc_");
-static_assert(offsetof(Video::Context, _instanceConstants)  == 0x1fc0, "ic_");
-static_assert(offsetof(Video::Context, _boneConstants)      == 0x2008, "bc_");
-static_assert(offsetof(Video::Context, _transformConstants) == 0x2050, "tc_");
-static_assert(offsetof(Video::Context, _lightConstants)     == 0x2098, "lc_");
+RT_PIN_LAYOUT(offsetof(Video::Context, _materialConstants)  == 0x0298, "mc_");
+RT_PIN_LAYOUT(offsetof(Video::Context, _pixelConstants)     == 0x02e0, "pc_");
+RT_PIN_LAYOUT(offsetof(Video::Context, _globalConstants)    == 0x1f78, "gc_");
+RT_PIN_LAYOUT(offsetof(Video::Context, _instanceConstants)  == 0x1fc0, "ic_");
+RT_PIN_LAYOUT(offsetof(Video::Context, _boneConstants)      == 0x2008, "bc_");
+RT_PIN_LAYOUT(offsetof(Video::Context, _transformConstants) == 0x2050, "tc_");
+RT_PIN_LAYOUT(offsetof(Video::Context, _lightConstants)     == 0x2098, "lc_");
 
 // The five buffers whose constants are all plain literals, in retail's order.
 // tc_ and bc_ follow separately: tc_'s only constant is String::Format'ed and

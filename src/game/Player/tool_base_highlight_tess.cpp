@@ -85,7 +85,7 @@ struct TessCornerBlock {
     GeometryBatchVertex corner[4];    // +0x00 / +0x14 / +0x28 / +0x3C
     uint8_t             _tail[0x10];  // +0x50
 };
-static_assert(sizeof(TessCornerBlock) == 0x60, "the ace40 corner block is 0x60 bytes");
+RT_PIN_SIZE(sizeof(TessCornerBlock), 0x60, "the ace40 corner block is 0x60 bytes");
 
 // AppendIndex — inlined "append one short index to the growable index buffer at
 // slot+0x18/+0x20/+0x24" block (orig emits it verbatim per triangle vertex).

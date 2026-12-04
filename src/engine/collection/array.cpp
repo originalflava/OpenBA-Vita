@@ -136,10 +136,10 @@ namespace rtcoll {
 // The 16-byte container header (aliased in Collection.h). sizeof(Array<T>)
 // is T-independent and Collection.h static_asserts that; `uint8_t` is chosen so
 // `_data` is already the byte cursor every body below wants.
-static_assert(sizeof(ArrayHdr) == 0x10, "Collection::Array is 16 bytes");
-static_assert(offsetof(ArrayHdr, _data)     == 0x00, "Array::_data @ +0x00");
-static_assert(offsetof(ArrayHdr, _size)     == 0x08, "Array::_size @ +0x08");
-static_assert(offsetof(ArrayHdr, _capacity) == 0x0c, "Array::_capacity @ +0x0c");
+RT_PIN_SIZE(sizeof(ArrayHdr), 0x10, "Collection::Array is 16 bytes");
+RT_PIN_LAYOUT(offsetof(ArrayHdr, _data)     == 0x00, "Array::_data @ +0x00");
+RT_PIN_LAYOUT(offsetof(ArrayHdr, _size)     == 0x08, "Array::_size @ +0x08");
+RT_PIN_LAYOUT(offsetof(ArrayHdr, _capacity) == 0x0c, "Array::_capacity @ +0x0c");
 
 // ============================================================================
 // The allocator boundary: System::MemoryAllocator by name (std::malloc / free in the unit test).

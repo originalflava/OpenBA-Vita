@@ -77,19 +77,19 @@ public:
     SlotFlags _slotsAvailable;
 };
 
-static_assert(sizeof(HarvestArea::Claim) == 0x10, "HarvestArea claim element 0x10");
-static_assert(offsetof(HarvestArea::Claim, slot) == 0x0, "Claim::slot");
-static_assert(offsetof(HarvestArea::Claim, _pad04) == 0x4, "Claim::_pad04");
-static_assert(offsetof(HarvestArea::Claim, citizen) == 0x8, "Claim::citizen");
-static_assert(sizeof(HarvestArea::ClaimNode) == 0x30, "HarvestArea claim node 0x30");
-static_assert(offsetof(HarvestArea::ClaimNode, parent) == 0x10, "claim node parent @ +0x10");
-static_assert(offsetof(HarvestArea::ClaimNode, left) == 0x18, "claim node left @ +0x18");
-static_assert(offsetof(HarvestArea::ClaimNode, right) == 0x20, "claim node right @ +0x20");
+RT_PIN_SIZE(sizeof(HarvestArea::Claim), 0x10, "HarvestArea claim element 0x10");
+RT_PIN_LAYOUT(offsetof(HarvestArea::Claim, slot) == 0x0, "Claim::slot");
+RT_PIN_LAYOUT(offsetof(HarvestArea::Claim, _pad04) == 0x4, "Claim::_pad04");
+RT_PIN_LAYOUT(offsetof(HarvestArea::Claim, citizen) == 0x8, "Claim::citizen");
+RT_PIN_SIZE(sizeof(HarvestArea::ClaimNode), 0x30, "HarvestArea claim node 0x30");
+RT_PIN_LAYOUT(offsetof(HarvestArea::ClaimNode, parent) == 0x10, "claim node parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(HarvestArea::ClaimNode, left) == 0x18, "claim node left @ +0x18");
+RT_PIN_LAYOUT(offsetof(HarvestArea::ClaimNode, right) == 0x20, "claim node right @ +0x20");
 
-static_assert(sizeof(HarvestArea) == 0x68, "HarvestArea is 0x68 (retail create MemAlloc)");
-static_assert(alignof(HarvestArea) == 8, "HarvestArea is 8-aligned");
-static_assert(offsetof(HarvestArea, _cells) == 0x48, "HarvestArea +0x48");
-static_assert(offsetof(HarvestArea, _cells) + offsetof(HarvestArea::CellSet, _count) == 0x50, "HarvestArea +0x50");
-static_assert(offsetof(HarvestArea, _slotsAvailable) == 0x58, "HarvestArea +0x58");
-static_assert(offsetof(HarvestArea, _slotsAvailable) + offsetof(HarvestArea::SlotFlags, _size) == 0x60, "HarvestArea +0x60");
-static_assert(offsetof(HarvestArea, _slotsAvailable) + offsetof(HarvestArea::SlotFlags, _capacity) == 0x64, "HarvestArea +0x64");
+RT_PIN_SIZE(sizeof(HarvestArea), 0x68, "HarvestArea is 0x68 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(HarvestArea) == 8, "HarvestArea is 8-aligned");
+RT_PIN_LAYOUT(offsetof(HarvestArea, _cells) == 0x48, "HarvestArea +0x48");
+RT_PIN_LAYOUT(offsetof(HarvestArea, _cells) + offsetof(HarvestArea::CellSet, _count) == 0x50, "HarvestArea +0x50");
+RT_PIN_LAYOUT(offsetof(HarvestArea, _slotsAvailable) == 0x58, "HarvestArea +0x58");
+RT_PIN_LAYOUT(offsetof(HarvestArea, _slotsAvailable) + offsetof(HarvestArea::SlotFlags, _size) == 0x60, "HarvestArea +0x60");
+RT_PIN_LAYOUT(offsetof(HarvestArea, _slotsAvailable) + offsetof(HarvestArea::SlotFlags, _capacity) == 0x64, "HarvestArea +0x64");

@@ -53,9 +53,9 @@ public:
     System::String& DialogName();
 };
 
-static_assert(offsetof(TutorialGoalDialog, dialogName) == 0x20, "dialogName offset");
-static_assert(offsetof(TutorialGoalDialog, target) == 0x28, "+0x28");
-static_assert(offsetof(TutorialGoalDialog, target) + offsetof(NamedExternalRef, generation) == 0x30, "+0x30");
-static_assert(offsetof(TutorialGoalDialog, target) + offsetof(NamedExternalRef, resolved) == 0x38, "+0x38");
-static_assert(sizeof(TutorialGoalDialog) == 0x40, "TutorialGoalDialog is 0x40 (create 0x140027440)");
-static_assert(alignof(TutorialGoalDialog) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialGoalDialog, dialogName) == 0x20, "dialogName offset");
+RT_PIN_LAYOUT(offsetof(TutorialGoalDialog, target) == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(TutorialGoalDialog, target) + offsetof(NamedExternalRef, generation) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TutorialGoalDialog, target) + offsetof(NamedExternalRef, resolved) == 0x38, "+0x38");
+RT_PIN_SIZE(sizeof(TutorialGoalDialog), 0x40, "TutorialGoalDialog is 0x40 (create 0x140027440)");
+RT_PIN_LAYOUT(alignof(TutorialGoalDialog) == 8, "qword-aligned");

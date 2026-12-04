@@ -80,11 +80,11 @@ struct FontGlyph {
     int32_t _postAdvance;   // +0x08
     int32_t _offsetY;       // +0x0c
 };
-static_assert(sizeof(FontGlyph) == 0x10, "UI::Font glyph stride 0x10 (SHL RBX,4)");
-static_assert(offsetof(FontGlyph, _preAdvance) == 0x0, "FontGlyph::_preAdvance");
-static_assert(offsetof(FontGlyph, _postKern) == 0x4, "FontGlyph::_postKern");
-static_assert(offsetof(FontGlyph, _postAdvance) == 0x8, "FontGlyph::_postAdvance");
-static_assert(offsetof(FontGlyph, _offsetY) == 0xC, "FontGlyph::_offsetY");
+RT_PIN_SIZE(sizeof(FontGlyph), 0x10, "UI::Font glyph stride 0x10 (SHL RBX,4)");
+RT_PIN_LAYOUT(offsetof(FontGlyph, _preAdvance) == 0x0, "FontGlyph::_preAdvance");
+RT_PIN_LAYOUT(offsetof(FontGlyph, _postKern) == 0x4, "FontGlyph::_postKern");
+RT_PIN_LAYOUT(offsetof(FontGlyph, _postAdvance) == 0x8, "FontGlyph::_postAdvance");
+RT_PIN_LAYOUT(offsetof(FontGlyph, _offsetY) == 0xC, "FontGlyph::_offsetY");
 
 // One placed glyph in a UI::Font::Layout, 16 bytes. Built on the stack at
 // [RSP+0x58] in ComputeLineLayout (0x180116d99..0x180116dc0) and appended by
@@ -100,11 +100,11 @@ struct FontLayoutEntry {
     int32_t _y;             // +0x08
     int32_t _line;          // +0x0c  index into Layout::_lineWidths
 };
-static_assert(sizeof(FontLayoutEntry) == 0x10, "Layout entry stride 0x10");
-static_assert(offsetof(FontLayoutEntry, _glyph) == 0x0, "FontLayoutEntry::_glyph");
-static_assert(offsetof(FontLayoutEntry, _x) == 0x4, "FontLayoutEntry::_x");
-static_assert(offsetof(FontLayoutEntry, _y) == 0x8, "FontLayoutEntry::_y");
-static_assert(offsetof(FontLayoutEntry, _line) == 0xC, "FontLayoutEntry::_line");
+RT_PIN_SIZE(sizeof(FontLayoutEntry), 0x10, "Layout entry stride 0x10");
+RT_PIN_LAYOUT(offsetof(FontLayoutEntry, _glyph) == 0x0, "FontLayoutEntry::_glyph");
+RT_PIN_LAYOUT(offsetof(FontLayoutEntry, _x) == 0x4, "FontLayoutEntry::_x");
+RT_PIN_LAYOUT(offsetof(FontLayoutEntry, _y) == 0x8, "FontLayoutEntry::_y");
+RT_PIN_LAYOUT(offsetof(FontLayoutEntry, _line) == 0xC, "FontLayoutEntry::_line");
 
 // UI::Font::Layout, 0x28 bytes — the out-parameter of ComputeStringLayout.
 // ComputeStringLayout's own prologue names every field: it clears +0x18 with
@@ -118,15 +118,15 @@ struct FontLayout {
     Collection::Array<FontLayoutEntry>   _entries;      // +0x08
     Collection::Array<int32_t>           _lineWidths;   // +0x18
 };
-static_assert(offsetof(FontLayout, _entries) == 0x08, "Layout::_entries @ +0x08");
-static_assert(offsetof(FontLayout, _entries._size) == 0x10,
+RT_PIN_LAYOUT(offsetof(FontLayout, _entries) == 0x08, "Layout::_entries @ +0x08");
+RT_PIN_LAYOUT(offsetof(FontLayout, _entries._size) == 0x10,
               "Layout::_entries._size @ +0x10 (MOV EDX,[RDI+0x10] at 0x18011718a)");
-static_assert(offsetof(FontLayout, _lineWidths) == 0x18, "Layout::_lineWidths @ +0x18");
-static_assert(offsetof(FontLayout, _lineWidths._size) == 0x20,
+RT_PIN_LAYOUT(offsetof(FontLayout, _lineWidths) == 0x18, "Layout::_lineWidths @ +0x18");
+RT_PIN_LAYOUT(offsetof(FontLayout, _lineWidths._size) == 0x20,
               "Layout::_lineWidths._size @ +0x20 (MOV EDX,[RDI+0x20] at 0x180117190)");
-static_assert(sizeof(FontLayout) == 0x28, "sizeof(UI::Font::Layout) == 0x28");
-static_assert(offsetof(FontLayout, _width) == 0x0, "FontLayout::_width");
-static_assert(offsetof(FontLayout, _height) == 0x4, "FontLayout::_height");
+RT_PIN_SIZE(sizeof(FontLayout), 0x28, "sizeof(UI::Font::Layout) == 0x28");
+RT_PIN_LAYOUT(offsetof(FontLayout, _width) == 0x0, "FontLayout::_width");
+RT_PIN_LAYOUT(offsetof(FontLayout, _height) == 0x4, "FontLayout::_height");
 
 // UI::Font::Justify, the W4 enum ComputeStringLayout's fifth parameter carries.
 // Only two values are ever tested (0x1801174c5 and 0x1801174d8); 0 is every
@@ -290,28 +290,28 @@ public:
     System::String                     _materialName;      // +0x88  ctor 180031d60, dtor 1801175c5
 };
 
-static_assert(sizeof(Font) == 0x90, "sizeof(UI::Font) == 0x90 (MOV EDX,0x90 at 0x18003214f)");
-static_assert(alignof(Font) == 8, "UI::Font aligns to 8 (the vptr)");
-static_assert(offsetof(Font, _fontName)      == 0x20, "Font::_fontName @ +0x20");
-static_assert(offsetof(Font, _characterSet)       == 0x28, "Font::_characterSet @ +0x28");
-static_assert(offsetof(Font, _charToGlyph)   == 0x30, "Font::_charToGlyph @ +0x30");
-static_assert(offsetof(Font, _charToGlyph._size) == 0x38,
+RT_PIN_SIZE(sizeof(Font), 0x90, "sizeof(UI::Font) == 0x90 (MOV EDX,0x90 at 0x18003214f)");
+RT_PIN_LAYOUT(alignof(Font) == 8, "UI::Font aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(Font, _fontName)      == 0x20, "Font::_fontName @ +0x20");
+RT_PIN_LAYOUT(offsetof(Font, _characterSet)       == 0x28, "Font::_characterSet @ +0x28");
+RT_PIN_LAYOUT(offsetof(Font, _charToGlyph)   == 0x30, "Font::_charToGlyph @ +0x30");
+RT_PIN_LAYOUT(offsetof(Font, _charToGlyph._size) == 0x38,
               "Font::_charToGlyph._size @ +0x38 (CMP EAX,[RBP+0x38] at 0x180116d0a)");
-static_assert(offsetof(Font, _glyphs)        == 0x40, "Font::_glyphs @ +0x40");
-static_assert(offsetof(Font, _glyphs._size)  == 0x48,
+RT_PIN_LAYOUT(offsetof(Font, _glyphs)        == 0x40, "Font::_glyphs @ +0x40");
+RT_PIN_LAYOUT(offsetof(Font, _glyphs._size)  == 0x48,
               "Font::_glyphs._size @ +0x48 (MOV EAX,[RSI+0x48] at 0x1801178f2)");
-static_assert(offsetof(Font, _lineHeight)    == 0x50, "GetHeight 0x180031de0 reads +0x50");
-static_assert(offsetof(Font, _baseLine)      == 0x54, "GetBaseLine 0x180031df0 reads +0x54");
-static_assert(offsetof(Font, _ellipsisWidth) == 0x58, "Font::_ellipsisWidth @ +0x58");
-static_assert(offsetof(Font, _spaceWidth)    == 0x5c, "GetSpaceWidth 0x180031e00 reads +0x5c");
-static_assert(offsetof(Font, _spriteSheet)   == 0x60, "GetSpriteSheet 0x180031d90 reads +0x60");
-static_assert(offsetof(Font, _material)      == 0x68, "Font::_material @ +0x68");
-static_assert(offsetof(Font, _sheetWidth)       == 0x70, "Font::_sheetWidth @ +0x70");
-static_assert(offsetof(Font, _sheetHeight)       == 0x74, "Font::_sheetHeight @ +0x74");
-static_assert(offsetof(Font, _imageName)      == 0x78, "Font::_imageName @ +0x78");
-static_assert(offsetof(Font, _sheetName)      == 0x80, "Font::_sheetName @ +0x80");
-static_assert(offsetof(Font, _materialName)      == 0x88, "Font::_materialName @ +0x88");
-static_assert(offsetof(Font, _fontName) == sizeof(Object::External),
+RT_PIN_LAYOUT(offsetof(Font, _lineHeight)    == 0x50, "GetHeight 0x180031de0 reads +0x50");
+RT_PIN_LAYOUT(offsetof(Font, _baseLine)      == 0x54, "GetBaseLine 0x180031df0 reads +0x54");
+RT_PIN_LAYOUT(offsetof(Font, _ellipsisWidth) == 0x58, "Font::_ellipsisWidth @ +0x58");
+RT_PIN_LAYOUT(offsetof(Font, _spaceWidth)    == 0x5c, "GetSpaceWidth 0x180031e00 reads +0x5c");
+RT_PIN_LAYOUT(offsetof(Font, _spriteSheet)   == 0x60, "GetSpriteSheet 0x180031d90 reads +0x60");
+RT_PIN_LAYOUT(offsetof(Font, _material)      == 0x68, "Font::_material @ +0x68");
+RT_PIN_LAYOUT(offsetof(Font, _sheetWidth)       == 0x70, "Font::_sheetWidth @ +0x70");
+RT_PIN_LAYOUT(offsetof(Font, _sheetHeight)       == 0x74, "Font::_sheetHeight @ +0x74");
+RT_PIN_LAYOUT(offsetof(Font, _imageName)      == 0x78, "Font::_imageName @ +0x78");
+RT_PIN_LAYOUT(offsetof(Font, _sheetName)      == 0x80, "Font::_sheetName @ +0x80");
+RT_PIN_LAYOUT(offsetof(Font, _materialName)      == 0x88, "Font::_materialName @ +0x88");
+RT_PIN_LAYOUT(offsetof(Font, _fontName) == sizeof(Object::External),
               "Font's own bytes begin right after Object::External");
 
 }  // namespace UI

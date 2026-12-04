@@ -42,9 +42,9 @@ public:
     float _boostRate;                           // +0x2c growth added per boost (OnMessage 2); ctor stores int 0
 };
 
-static_assert(sizeof(OrchardDescription) == 0x30, "OrchardDescription is 0x30 (create 0x1400098d0 MemAlloc(0x30))");
-static_assert(alignof(OrchardDescription) == 8, "OrchardDescription alignment");
-static_assert(offsetof(OrchardDescription, _type) == 0x20, "OrchardDescription::_type @ +0x20");
-static_assert(offsetof(OrchardDescription, _spacingX) == 0x24, "OrchardDescription::_spacingX @ +0x24");
-static_assert(offsetof(OrchardDescription, _spacingY) == 0x28, "OrchardDescription::_spacingY @ +0x28");
-static_assert(offsetof(OrchardDescription, _boostRate) == 0x2c, "OrchardDescription::_boostRate @ +0x2c");
+RT_PIN_SIZE(sizeof(OrchardDescription), 0x30, "OrchardDescription is 0x30 (create 0x1400098d0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(OrchardDescription) == 8, "OrchardDescription alignment");
+RT_PIN_LAYOUT(offsetof(OrchardDescription, _type) == 0x20, "OrchardDescription::_type @ +0x20");
+RT_PIN_LAYOUT(offsetof(OrchardDescription, _spacingX) == 0x24, "OrchardDescription::_spacingX @ +0x24");
+RT_PIN_LAYOUT(offsetof(OrchardDescription, _spacingY) == 0x28, "OrchardDescription::_spacingY @ +0x28");
+RT_PIN_LAYOUT(offsetof(OrchardDescription, _boostRate) == 0x2c, "OrchardDescription::_boostRate @ +0x2c");

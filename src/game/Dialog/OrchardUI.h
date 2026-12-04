@@ -40,7 +40,7 @@ public:
     uint64_t unusedElement = 0;           // +0x40
 };
 
-static_assert(sizeof(OrchardUI) == 0x48, "OrchardUI is 0x48 (create 0x140012ff0 MemAlloc(0x48))");
-static_assert(alignof(OrchardUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(OrchardUI, yield) == 0x38, "yield @ +0x38 (0x1400755b0)");
-static_assert(offsetof(OrchardUI, unusedElement) == 0x40, "OrchardUI +0x40");
+RT_PIN_SIZE(sizeof(OrchardUI), 0x48, "OrchardUI is 0x48 (create 0x140012ff0 MemAlloc(0x48))");
+RT_PIN_LAYOUT(alignof(OrchardUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(OrchardUI, yield) == 0x38, "yield @ +0x38 (0x1400755b0)");
+RT_PIN_LAYOUT(offsetof(OrchardUI, unusedElement) == 0x40, "OrchardUI +0x40");

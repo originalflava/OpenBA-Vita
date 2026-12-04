@@ -41,8 +41,8 @@ public:
     uint8_t  _pad52[6];         // +0x52
 };
 
-static_assert(sizeof(ForesterComponent) == 0x58, "ForesterComponent is 0x58 (create 0x140034870)");
-static_assert(offsetof(ForesterComponent, _pad52) == 0x52, "ForesterComponent::_pad52");
-static_assert(alignof(ForesterComponent) == 8, "ForesterComponent alignment");
-static_assert(offsetof(ForesterComponent, plantTrees) == 0x50, "ForesterComponent +0x50");
-static_assert(offsetof(ForesterComponent, cutTrees) == 0x51, "ForesterComponent +0x51");
+RT_PIN_SIZE(sizeof(ForesterComponent), 0x58, "ForesterComponent is 0x58 (create 0x140034870)");
+RT_PIN_LAYOUT(offsetof(ForesterComponent, _pad52) == 0x52, "ForesterComponent::_pad52");
+RT_PIN_LAYOUT(alignof(ForesterComponent) == 8, "ForesterComponent alignment");
+RT_PIN_LAYOUT(offsetof(ForesterComponent, plantTrees) == 0x50, "ForesterComponent +0x50");
+RT_PIN_LAYOUT(offsetof(ForesterComponent, cutTrees) == 0x51, "ForesterComponent +0x51");

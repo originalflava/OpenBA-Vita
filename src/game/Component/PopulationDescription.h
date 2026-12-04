@@ -56,18 +56,18 @@ public:
     ComponentDescription* _herdTemplate;        // +0x50 ExternalPtr<ComponentDescription> (Serialize 0x1400548b2 -> 0x140002340)
 };
 
-static_assert(sizeof(PopulationDescription) == 0x58, "PopulationDescription is 0x58 (create 0x14000afb0 MemAlloc(0x58))");
-static_assert(offsetof(PopulationDescription, _pad39) == 0x39, "PopulationDescription::_pad39");
-static_assert(offsetof(PopulationDescription, _pad49) == 0x49, "PopulationDescription::_pad49");
-static_assert(alignof(PopulationDescription) == 8, "PopulationDescription alignment");
-static_assert(offsetof(PopulationDescription, _name) == 0x20, "PopulationDescription::_name @ +0x20");
-static_assert(offsetof(PopulationDescription, _habitatBlock) == 0x28, "PopulationDescription::_habitatBlock @ +0x28");
-static_assert(offsetof(PopulationDescription, _herdBlock) == 0x2c, "PopulationDescription::_herdBlock @ +0x2c");
-static_assert(offsetof(PopulationDescription, _habitatTerrain) == 0x30, "PopulationDescription::_habitatTerrain @ +0x30");
-static_assert(offsetof(PopulationDescription, _blockingTerrain) == 0x34, "PopulationDescription::_blockingTerrain @ +0x34");
-static_assert(offsetof(PopulationDescription, _blockedByEntity) == 0x38, "PopulationDescription::_blockedByEntity @ +0x38");
-static_assert(offsetof(PopulationDescription, _habitatDensity) == 0x3c, "PopulationDescription::_habitatDensity @ +0x3c");
-static_assert(offsetof(PopulationDescription, _densityGrowth) == 0x40, "PopulationDescription::_densityGrowth @ +0x40");
-static_assert(offsetof(PopulationDescription, _populationDecreasePerHarvest) == 0x44, "PopulationDescription::_populationDecreasePerHarvest @ +0x44");
-static_assert(offsetof(PopulationDescription, _rescan) == 0x48, "PopulationDescription::_rescan @ +0x48");
-static_assert(offsetof(PopulationDescription, _herdTemplate) == 0x50, "PopulationDescription::_herdTemplate @ +0x50");
+RT_PIN_SIZE(sizeof(PopulationDescription), 0x58, "PopulationDescription is 0x58 (create 0x14000afb0 MemAlloc(0x58))");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _pad39) == 0x39, "PopulationDescription::_pad39");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _pad49) == 0x49, "PopulationDescription::_pad49");
+RT_PIN_LAYOUT(alignof(PopulationDescription) == 8, "PopulationDescription alignment");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _name) == 0x20, "PopulationDescription::_name @ +0x20");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _habitatBlock) == 0x28, "PopulationDescription::_habitatBlock @ +0x28");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _herdBlock) == 0x2c, "PopulationDescription::_herdBlock @ +0x2c");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _habitatTerrain) == 0x30, "PopulationDescription::_habitatTerrain @ +0x30");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _blockingTerrain) == 0x34, "PopulationDescription::_blockingTerrain @ +0x34");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _blockedByEntity) == 0x38, "PopulationDescription::_blockedByEntity @ +0x38");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _habitatDensity) == 0x3c, "PopulationDescription::_habitatDensity @ +0x3c");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _densityGrowth) == 0x40, "PopulationDescription::_densityGrowth @ +0x40");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _populationDecreasePerHarvest) == 0x44, "PopulationDescription::_populationDecreasePerHarvest @ +0x44");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _rescan) == 0x48, "PopulationDescription::_rescan @ +0x48");
+RT_PIN_LAYOUT(offsetof(PopulationDescription, _herdTemplate) == 0x50, "PopulationDescription::_herdTemplate @ +0x50");

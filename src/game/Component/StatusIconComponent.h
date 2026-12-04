@@ -66,13 +66,13 @@ public:
     UI::SpriteSheet* spriteSheet;   // +0xd0 (component +0xf8) StatusIconDescription::_spriteSheet
 };
 
-static_assert(sizeof(StatusIconGeometry) == 0xd8, "the billboard spans component +0x28..+0x100");
-static_assert(offsetof(StatusIconGeometry, spriteCount) == 0xC4, "StatusIconGeometry::spriteCount");
-static_assert(offsetof(StatusIconGeometry, _padCD) == 0xCD, "StatusIconGeometry::_padCD");
-static_assert(offsetof(StatusIconGeometry, iconSize) == 0xc0, "billboard +0xc0 (0x14012c10a)");
-static_assert(offsetof(StatusIconGeometry, activeMask) == 0xc8, "billboard +0xc8 (0x14012c111)");
-static_assert(offsetof(StatusIconGeometry, constantSize) == 0xcc, "billboard +0xcc (0x14012c117)");
-static_assert(offsetof(StatusIconGeometry, spriteSheet) == 0xd0, "billboard +0xd0 (0x14012c11d)");
+RT_PIN_SIZE(sizeof(StatusIconGeometry), 0xd8, "the billboard spans component +0x28..+0x100");
+RT_PIN_LAYOUT(offsetof(StatusIconGeometry, spriteCount) == 0xC4, "StatusIconGeometry::spriteCount");
+RT_PIN_LAYOUT(offsetof(StatusIconGeometry, _padCD) == 0xCD, "StatusIconGeometry::_padCD");
+RT_PIN_LAYOUT(offsetof(StatusIconGeometry, iconSize) == 0xc0, "billboard +0xc0 (0x14012c10a)");
+RT_PIN_LAYOUT(offsetof(StatusIconGeometry, activeMask) == 0xc8, "billboard +0xc8 (0x14012c111)");
+RT_PIN_LAYOUT(offsetof(StatusIconGeometry, constantSize) == 0xcc, "billboard +0xcc (0x14012c117)");
+RT_PIN_LAYOUT(offsetof(StatusIconGeometry, spriteSheet) == 0xd0, "billboard +0xd0 (0x14012c11d)");
 
 class StatusIconComponent final : public Component {
     DECLARE_EXE_TYPE(StatusIconComponent)
@@ -107,8 +107,8 @@ public:
     uint8_t  _pad104[4];           // +0x104
 };
 
-static_assert(sizeof(StatusIconComponent) == 0x108, "StatusIconComponent is 0x108 (create 0x1400388c0)");
-static_assert(offsetof(StatusIconComponent, _pad104) == 0x104, "StatusIconComponent::_pad104");
-static_assert(alignof(StatusIconComponent) == 8, "StatusIconComponent alignment");
-static_assert(offsetof(StatusIconComponent, _geometry) == 0x28, "member billboard at +0x28 (0x14012c0eb)");
-static_assert(offsetof(StatusIconComponent, iconId) == 0x100, "scene id +0x100 (0x14012c124)");
+RT_PIN_SIZE(sizeof(StatusIconComponent), 0x108, "StatusIconComponent is 0x108 (create 0x1400388c0)");
+RT_PIN_LAYOUT(offsetof(StatusIconComponent, _pad104) == 0x104, "StatusIconComponent::_pad104");
+RT_PIN_LAYOUT(alignof(StatusIconComponent) == 8, "StatusIconComponent alignment");
+RT_PIN_LAYOUT(offsetof(StatusIconComponent, _geometry) == 0x28, "member billboard at +0x28 (0x14012c0eb)");
+RT_PIN_LAYOUT(offsetof(StatusIconComponent, iconId) == 0x100, "scene id +0x100 (0x14012c124)");

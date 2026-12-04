@@ -45,10 +45,10 @@ public:
     uint8_t _pad34[4];                          // +0x34 never written by the ctor
 };
 
-static_assert(sizeof(DestroyDescription) == 0x38, "DestroyDescription is 0x38 (create 0x140033c30 MemAlloc(0x38))");
-static_assert(offsetof(DestroyDescription, _pad34) == 0x34, "DestroyDescription::_pad34");
-static_assert(alignof(DestroyDescription) == 8, "DestroyDescription alignment");
-static_assert(offsetof(DestroyDescription, _replaceEntity) == 0x20, "DestroyDescription::_replaceEntity @ +0x20");
-static_assert(offsetof(DestroyDescription, _damagedSkin) == 0x28, "DestroyDescription::_damagedSkin @ +0x28");
-static_assert(offsetof(DestroyDescription, _damagedDecal) == 0x2c, "DestroyDescription::_damagedDecal @ +0x2c");
-static_assert(offsetof(DestroyDescription, _minDamageLevel) == 0x30, "DestroyDescription::_minDamageLevel @ +0x30");
+RT_PIN_SIZE(sizeof(DestroyDescription), 0x38, "DestroyDescription is 0x38 (create 0x140033c30 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(DestroyDescription, _pad34) == 0x34, "DestroyDescription::_pad34");
+RT_PIN_LAYOUT(alignof(DestroyDescription) == 8, "DestroyDescription alignment");
+RT_PIN_LAYOUT(offsetof(DestroyDescription, _replaceEntity) == 0x20, "DestroyDescription::_replaceEntity @ +0x20");
+RT_PIN_LAYOUT(offsetof(DestroyDescription, _damagedSkin) == 0x28, "DestroyDescription::_damagedSkin @ +0x28");
+RT_PIN_LAYOUT(offsetof(DestroyDescription, _damagedDecal) == 0x2c, "DestroyDescription::_damagedDecal @ +0x2c");
+RT_PIN_LAYOUT(offsetof(DestroyDescription, _minDamageLevel) == 0x30, "DestroyDescription::_minDamageLevel @ +0x30");

@@ -98,18 +98,18 @@ public:
     uint32_t _flags;                            // +0x5c RawMaterialFlags bitfield (.rsc _flags)
 };
 
-static_assert(sizeof(RawMaterialDescription) == 0x60, "RawMaterialDescription is 0x60 (create 0x1400372d0 MemAlloc(0x60))");
-static_assert(offsetof(RawMaterialDescription, _pad59) == 0x59, "RawMaterialDescription::_pad59");
-static_assert(alignof(RawMaterialDescription) == 8, "RawMaterialDescription alignment");
-static_assert(offsetof(RawMaterialDescription, _spriteSheet) == 0x20, "RawMaterialDescription::_spriteSheet @ +0x20");
-static_assert(offsetof(RawMaterialDescription, _stringTable) == 0x28, "RawMaterialDescription::_stringTable @ +0x28");
-static_assert(offsetof(RawMaterialDescription, _name) == 0x30, "RawMaterialDescription::_name @ +0x30");
-static_assert(offsetof(RawMaterialDescription, _nameSmall) == 0x38, "RawMaterialDescription::_nameSmall @ +0x38");
-static_assert(offsetof(RawMaterialDescription, _lowCreateCount) == 0x40, "RawMaterialDescription::_lowCreateCount @ +0x40");
-static_assert(offsetof(RawMaterialDescription, _highCreateCount) == 0x44, "RawMaterialDescription::_highCreateCount @ +0x44");
-static_assert(offsetof(RawMaterialDescription, _weight) == 0x48, "RawMaterialDescription::_weight @ +0x48");
-static_assert(offsetof(RawMaterialDescription, _createChance) == 0x4c, "RawMaterialDescription::_createChance @ +0x4c");
-static_assert(offsetof(RawMaterialDescription, _carryScale) == 0x50, "RawMaterialDescription::_carryScale @ +0x50");
-static_assert(offsetof(RawMaterialDescription, _useValue) == 0x54, "RawMaterialDescription::_useValue @ +0x54");
-static_assert(offsetof(RawMaterialDescription, _preferred) == 0x58, "RawMaterialDescription::_preferred @ +0x58");
-static_assert(offsetof(RawMaterialDescription, _flags) == 0x5c, "RawMaterialDescription::_flags @ +0x5c");
+RT_PIN_SIZE(sizeof(RawMaterialDescription), 0x60, "RawMaterialDescription is 0x60 (create 0x1400372d0 MemAlloc(0x60))");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _pad59) == 0x59, "RawMaterialDescription::_pad59");
+RT_PIN_LAYOUT(alignof(RawMaterialDescription) == 8, "RawMaterialDescription alignment");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _spriteSheet) == 0x20, "RawMaterialDescription::_spriteSheet @ +0x20");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _stringTable) == 0x28, "RawMaterialDescription::_stringTable @ +0x28");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _name) == 0x30, "RawMaterialDescription::_name @ +0x30");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _nameSmall) == 0x38, "RawMaterialDescription::_nameSmall @ +0x38");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _lowCreateCount) == 0x40, "RawMaterialDescription::_lowCreateCount @ +0x40");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _highCreateCount) == 0x44, "RawMaterialDescription::_highCreateCount @ +0x44");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _weight) == 0x48, "RawMaterialDescription::_weight @ +0x48");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _createChance) == 0x4c, "RawMaterialDescription::_createChance @ +0x4c");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _carryScale) == 0x50, "RawMaterialDescription::_carryScale @ +0x50");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _useValue) == 0x54, "RawMaterialDescription::_useValue @ +0x54");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _preferred) == 0x58, "RawMaterialDescription::_preferred @ +0x58");
+RT_PIN_LAYOUT(offsetof(RawMaterialDescription, _flags) == 0x5c, "RawMaterialDescription::_flags @ +0x5c");

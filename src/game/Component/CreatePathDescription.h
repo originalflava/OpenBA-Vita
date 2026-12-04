@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x140004c90
 };
 
-static_assert(sizeof(CreatePathDescription) == 0x20, "CreatePathDescription is 0x20 (create 0x140004c30 MemAlloc(0x20))");
-static_assert(alignof(CreatePathDescription) == 8, "CreatePathDescription alignment");
+RT_PIN_SIZE(sizeof(CreatePathDescription), 0x20, "CreatePathDescription is 0x20 (create 0x140004c30 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(CreatePathDescription) == 8, "CreatePathDescription alignment");

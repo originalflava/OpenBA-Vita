@@ -79,16 +79,16 @@ public:
     System::Time          spawnTimer;     // +0x58 accumulates to the description's interval
 };
 
-static_assert(sizeof(HerdComponent) == 0x60, "HerdComponent is 0x60 (create 0x140034cd0)");
-static_assert(offsetof(HerdComponent, _pad49) == 0x49, "HerdComponent::_pad49");
-static_assert(alignof(HerdComponent) == 8, "HerdComponent alignment");
-static_assert(offsetof(HerdComponent, population) == 0x28, "");
-static_assert(offsetof(HerdComponent, populationCell) == 0x30, "");
-static_assert(offsetof(HerdComponent, _pad34) == 0x34, "");
-static_assert(offsetof(HerdComponent, members) == 0x38, "");
-static_assert(offsetof(HerdComponent, members) + offsetof(HerdComponent::MemberList, _size) == 0x40, "");
-static_assert(offsetof(HerdComponent, members) + offsetof(HerdComponent::MemberList, _capacity) == 0x44, "");
-static_assert(offsetof(HerdComponent, migrating) == 0x48, "");
-static_assert(offsetof(HerdComponent, tile) == 0x4C, "");
-static_assert(offsetof(HerdComponent, grazeTimer) == 0x50, "");
-static_assert(offsetof(HerdComponent, spawnTimer) == 0x58, "");
+RT_PIN_SIZE(sizeof(HerdComponent), 0x60, "HerdComponent is 0x60 (create 0x140034cd0)");
+RT_PIN_LAYOUT(offsetof(HerdComponent, _pad49) == 0x49, "HerdComponent::_pad49");
+RT_PIN_LAYOUT(alignof(HerdComponent) == 8, "HerdComponent alignment");
+RT_PIN_LAYOUT(offsetof(HerdComponent, population) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, populationCell) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, _pad34) == 0x34, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, members) == 0x38, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, members) + offsetof(HerdComponent::MemberList, _size) == 0x40, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, members) + offsetof(HerdComponent::MemberList, _capacity) == 0x44, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, migrating) == 0x48, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, tile) == 0x4C, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, grazeTimer) == 0x50, "");
+RT_PIN_LAYOUT(offsetof(HerdComponent, spawnTimer) == 0x58, "");

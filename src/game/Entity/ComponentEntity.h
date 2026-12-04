@@ -146,17 +146,17 @@ public:
     uint8_t               _pad44[4];        // +0x44
 };
 
-static_assert(sizeof(ComponentEntity) == 0x48, "ComponentEntity is 0x48 (create 0x1400219c0 MemAlloc(0x48))");
-static_assert(offsetof(ComponentEntity, _pad44) == 0x44, "ComponentEntity::_pad44");
-static_assert(alignof(ComponentEntity) == 8, "ComponentEntity alignment");
-static_assert(offsetof(ComponentEntity, _entityList)     == 0x10, "ComponentEntity::_entityList @ +0x10");
-static_assert(offsetof(ComponentEntity, _entityId)       == 0x18, "ComponentEntity::_entityId @ +0x18");
-static_assert(offsetof(ComponentEntity, _handle)         == 0x1C, "ComponentEntity::_handle @ +0x1C");
-static_assert(offsetof(ComponentEntity, _handleBytes)    == 0x1C, "ComponentEntity::_handleBytes @ +0x1C (category byte +0x1F)");
-static_assert(offsetof(ComponentEntity, _lastUpdateTime) == 0x20, "ComponentEntity::_lastUpdateTime @ +0x20");
-static_assert(sizeof(System::Time) == 8, "+0x20 is one 8-byte System::Time");
-static_assert(offsetof(ComponentEntity, _description)    == 0x28, "ComponentEntity::_description @ +0x28");
-static_assert(offsetof(ComponentEntity, _components)     == 0x30, "ComponentEntity::_components @ +0x30");
-static_assert(offsetof(ComponentEntity, _components) + offsetof(ComponentEntity::ComponentArray, _size) == 0x38, "ComponentEntity component count @ +0x38");
-static_assert(offsetof(ComponentEntity, _components) + offsetof(ComponentEntity::ComponentArray, _capacity) == 0x3C, "ComponentEntity component capacity @ +0x3C");
-static_assert(offsetof(ComponentEntity, _entityFlags)    == 0x40, "ComponentEntity::_entityFlags @ +0x40");
+RT_PIN_SIZE(sizeof(ComponentEntity), 0x48, "ComponentEntity is 0x48 (create 0x1400219c0 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _pad44) == 0x44, "ComponentEntity::_pad44");
+RT_PIN_LAYOUT(alignof(ComponentEntity) == 8, "ComponentEntity alignment");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _entityList)     == 0x10, "ComponentEntity::_entityList @ +0x10");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _entityId)       == 0x18, "ComponentEntity::_entityId @ +0x18");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _handle)         == 0x1C, "ComponentEntity::_handle @ +0x1C");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _handleBytes)    == 0x1C, "ComponentEntity::_handleBytes @ +0x1C (category byte +0x1F)");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _lastUpdateTime) == 0x20, "ComponentEntity::_lastUpdateTime @ +0x20");
+RT_PIN_SIZE(sizeof(System::Time), 8, "+0x20 is one 8-byte System::Time");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _description)    == 0x28, "ComponentEntity::_description @ +0x28");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _components)     == 0x30, "ComponentEntity::_components @ +0x30");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _components) + offsetof(ComponentEntity::ComponentArray, _size) == 0x38, "ComponentEntity component count @ +0x38");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _components) + offsetof(ComponentEntity::ComponentArray, _capacity) == 0x3C, "ComponentEntity component capacity @ +0x3C");
+RT_PIN_LAYOUT(offsetof(ComponentEntity, _entityFlags)    == 0x40, "ComponentEntity::_entityFlags @ +0x40");

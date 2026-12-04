@@ -47,7 +47,7 @@ struct WaterVertex {
     int16_t uv[2];         // x * 48, y * 48
     uint8_t normal[4];     // 0x7f, 0x7f, the shore weight (0 to 255), kEditMarker
 };
-static_assert(sizeof(WaterVertex) == 16, "a water vertex is the game's 16 bytes");
+RT_PIN_SIZE(sizeof(WaterVertex), 16, "a water vertex is the game's 16 bytes");
 
 // What a patch is made like. A lake's quads have planar uv (the position) and make slow ripples, in the lake
 // draw ranges. A river's strips have the uv of the water along the flow: the game's mesh builder lays them

@@ -75,16 +75,16 @@ public:
     Collection::Array<int32_t> _spotStates;   // +0x68 (count +0x70, capacity +0x74)
 };
 
-static_assert(sizeof(ConsumeProduce) == 0x78, "ConsumeProduce is 0x78 (retail create MemAlloc)");
-static_assert(offsetof(ConsumeProduce, _pad49) == 0x49, "ConsumeProduce::_pad49");
-static_assert(alignof(ConsumeProduce) == 8, "ConsumeProduce is 8-aligned");
-static_assert(offsetof(ConsumeProduce, _outputBlocked) == 0x48, "ConsumeProduce +0x48");
-static_assert(offsetof(ConsumeProduce, _completedCycles) == 0x4c, "ConsumeProduce +0x4c");
-static_assert(offsetof(ConsumeProduce, _notifyComponentType) == 0x50, "ConsumeProduce +0x50");
-static_assert(offsetof(ConsumeProduce, _notifyMessage) == 0x54, "ConsumeProduce +0x54");
-static_assert(offsetof(ConsumeProduce, _slotCitizens) == 0x58, "ConsumeProduce +0x58");
-static_assert(offsetof(ConsumeProduce, _slotCitizens) + offsetof(ConsumeProduce::CitizenRefList, _size) == 0x60, "ConsumeProduce +0x60");
-static_assert(offsetof(ConsumeProduce, _slotCitizens) + offsetof(ConsumeProduce::CitizenRefList, _capacity) == 0x64, "ConsumeProduce +0x64");
-static_assert(offsetof(ConsumeProduce, _spotStates) == 0x68, "ConsumeProduce +0x68");
-static_assert(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _size) == 0x70, "ConsumeProduce +0x70");
-static_assert(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _capacity) == 0x74, "ConsumeProduce +0x74");
+RT_PIN_SIZE(sizeof(ConsumeProduce), 0x78, "ConsumeProduce is 0x78 (retail create MemAlloc)");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _pad49) == 0x49, "ConsumeProduce::_pad49");
+RT_PIN_LAYOUT(alignof(ConsumeProduce) == 8, "ConsumeProduce is 8-aligned");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _outputBlocked) == 0x48, "ConsumeProduce +0x48");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _completedCycles) == 0x4c, "ConsumeProduce +0x4c");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _notifyComponentType) == 0x50, "ConsumeProduce +0x50");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _notifyMessage) == 0x54, "ConsumeProduce +0x54");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _slotCitizens) == 0x58, "ConsumeProduce +0x58");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _slotCitizens) + offsetof(ConsumeProduce::CitizenRefList, _size) == 0x60, "ConsumeProduce +0x60");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _slotCitizens) + offsetof(ConsumeProduce::CitizenRefList, _capacity) == 0x64, "ConsumeProduce +0x64");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _spotStates) == 0x68, "ConsumeProduce +0x68");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _size) == 0x70, "ConsumeProduce +0x70");
+RT_PIN_LAYOUT(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _capacity) == 0x74, "ConsumeProduce +0x74");

@@ -89,7 +89,7 @@ struct OverlayVertex {
     float    u, v;      // +0x0C
     uint32_t color;     // +0x14
 };
-static_assert(sizeof(OverlayVertex) == 0x18, "the 0x18-byte overlay vertex (BeginVertices stride)");
+RT_PIN_SIZE(sizeof(OverlayVertex), 0x18, "the 0x18-byte overlay vertex (BeginVertices stride)");
 
 } // namespace
 

@@ -51,11 +51,11 @@ public:
     uint8_t  _pad34[4];    // +0x34
 };
 
-static_assert(sizeof(MapComponent) == 0x38, "MapComponent is 0x38 (create 0x140035700)");
-static_assert(offsetof(MapComponent, _pad34) == 0x34, "MapComponent::_pad34");
-static_assert(alignof(MapComponent) == 8, "MapComponent alignment");
-static_assert(offsetof(MapComponent, tileX0) == 0x28, "");
-static_assert(offsetof(MapComponent, tileY0) == 0x2A, "");
-static_assert(offsetof(MapComponent, tileX1) == 0x2C, "");
-static_assert(offsetof(MapComponent, tileY1) == 0x2E, "");
-static_assert(offsetof(MapComponent, extraField) == 0x30, "");
+RT_PIN_SIZE(sizeof(MapComponent), 0x38, "MapComponent is 0x38 (create 0x140035700)");
+RT_PIN_LAYOUT(offsetof(MapComponent, _pad34) == 0x34, "MapComponent::_pad34");
+RT_PIN_LAYOUT(alignof(MapComponent) == 8, "MapComponent alignment");
+RT_PIN_LAYOUT(offsetof(MapComponent, tileX0) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(MapComponent, tileY0) == 0x2A, "");
+RT_PIN_LAYOUT(offsetof(MapComponent, tileX1) == 0x2C, "");
+RT_PIN_LAYOUT(offsetof(MapComponent, tileY1) == 0x2E, "");
+RT_PIN_LAYOUT(offsetof(MapComponent, extraField) == 0x30, "");

@@ -108,10 +108,10 @@ struct GraphSeries {
     uint32_t pad04;                        // +0x04  NEVER WRITTEN BY ANY ARM
     Collection::Array<int32_t> points;      // +0x08  data / +0x10 size / +0x14 capacity
 };
-static_assert(sizeof(GraphSeries) == GraphElementOffsets::kSeriesStride, "");
-static_assert(offsetof(GraphSeries, pad04) == 0x4, "GraphSeries::pad04");
-static_assert(offsetof(GraphSeries, colour) == GraphElementOffsets::kSeriesColour, "");
-static_assert(offsetof(GraphSeries, points) == GraphElementOffsets::kSeriesPointsArray, "");
+RT_PIN_LAYOUT(sizeof(GraphSeries) == GraphElementOffsets::kSeriesStride, "");
+RT_PIN_LAYOUT(offsetof(GraphSeries, pad04) == 0x4, "GraphSeries::pad04");
+RT_PIN_LAYOUT(offsetof(GraphSeries, colour) == GraphElementOffsets::kSeriesColour, "");
+RT_PIN_LAYOUT(offsetof(GraphSeries, points) == GraphElementOffsets::kSeriesPointsArray, "");
 
 class GraphElement : public Element {
 public:
@@ -183,20 +183,19 @@ public:
     int32_t  _seriesCapacity; // +0xfc
 };
 
-static_assert(sizeof(GraphElement) == 0x100,
-              "UI::GraphElement is 0x100 (MOV EDX,0x100 in 0x1800408b0)");
-static_assert(offsetof(GraphElement, _padEC) == 0xEC, "GraphElement::_padEC");
-static_assert(offsetof(GraphElement, _seriesCapacity) == 0xFC, "GraphElement::_seriesCapacity");
-static_assert(alignof(GraphElement) == 8, "UI::GraphElement aligns to 8");
-static_assert(offsetof(GraphElement, _width)       == 0xc0, "");
-static_assert(offsetof(GraphElement, _height)      == 0xc4, "");
-static_assert(offsetof(GraphElement, _tickSize)    == 0xc8, "");
-static_assert(offsetof(GraphElement, _lineColor)   == 0xcc, "");
-static_assert(offsetof(GraphElement, _lineSprite)  == 0xd0, "");
-static_assert(offsetof(GraphElement, _yRange)      == 0xe0, "");
-static_assert(offsetof(GraphElement, _xDivisions)  == 0xe4, "");
-static_assert(offsetof(GraphElement, _yDivisions)  == 0xe8, "");
-static_assert(offsetof(GraphElement, _seriesData)  == GraphElementOffsets::kGraphsData, "");
-static_assert(offsetof(GraphElement, _seriesCount) == GraphElementOffsets::kGraphsCount, "");
+RT_PIN_SIZE(sizeof(GraphElement), 0x100, "UI::GraphElement is 0x100 (MOV EDX,0x100 in 0x1800408b0)");
+RT_PIN_LAYOUT(offsetof(GraphElement, _padEC) == 0xEC, "GraphElement::_padEC");
+RT_PIN_LAYOUT(offsetof(GraphElement, _seriesCapacity) == 0xFC, "GraphElement::_seriesCapacity");
+RT_PIN_LAYOUT(alignof(GraphElement) == 8, "UI::GraphElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(GraphElement, _width)       == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _height)      == 0xc4, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _tickSize)    == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _lineColor)   == 0xcc, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _lineSprite)  == 0xd0, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _yRange)      == 0xe0, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _xDivisions)  == 0xe4, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _yDivisions)  == 0xe8, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _seriesData)  == GraphElementOffsets::kGraphsData, "");
+RT_PIN_LAYOUT(offsetof(GraphElement, _seriesCount) == GraphElementOffsets::kGraphsCount, "");
 
 }  // namespace UI

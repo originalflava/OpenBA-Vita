@@ -65,23 +65,23 @@ public:
     System::Time  _particleFadeOut;  // +0x88  (Serialize: Time; ctor Time(1.0f))
 };
 
-static_assert(sizeof(Tornado) == 0x90, "Tornado is MemAlloc(0x90)");
-static_assert(offsetof(Tornado, _tornadoHeight) == 0x4C, "Tornado::_tornadoHeight");
-static_assert(offsetof(Tornado, _funnelWidth) == 0x50, "Tornado::_funnelWidth");
-static_assert(offsetof(Tornado, _particleSpinSpeed) == 0x58, "Tornado::_particleSpinSpeed");
-static_assert(offsetof(Tornado, _particleLifeTime) == 0x60, "Tornado::_particleLifeTime");
-static_assert(offsetof(Tornado, _particleLifeTimeTol) == 0x64, "Tornado::_particleLifeTimeTol");
-static_assert(offsetof(Tornado, _particleStartSize) == 0x68, "Tornado::_particleStartSize");
-static_assert(offsetof(Tornado, _particleEndSize) == 0x6C, "Tornado::_particleEndSize");
-static_assert(offsetof(Tornado, _pad7c) == 0x7C, "Tornado::_pad7c");
-static_assert(offsetof(Tornado, _tornadoWidth) == 0x48, "+0x48");
-static_assert(offsetof(Tornado, _funnelSpin) == 0x54, "+0x54");
-static_assert(offsetof(Tornado, _emissionRate) == 0x5c, "+0x5c");
-static_assert(offsetof(Tornado, _particleScaleSize) == 0x70, "+0x70");
-static_assert(offsetof(Tornado, _startColor) == 0x74, "+0x74");
-static_assert(offsetof(Tornado, _endColor) == 0x78, "+0x78");
-static_assert(offsetof(Tornado, _particleFadeIn) == 0x80, "+0x80");
-static_assert(offsetof(Tornado, _particleFadeOut) == 0x88, "+0x88");
+RT_PIN_SIZE(sizeof(Tornado), 0x90, "Tornado is MemAlloc(0x90)");
+RT_PIN_LAYOUT(offsetof(Tornado, _tornadoHeight) == 0x4C, "Tornado::_tornadoHeight");
+RT_PIN_LAYOUT(offsetof(Tornado, _funnelWidth) == 0x50, "Tornado::_funnelWidth");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleSpinSpeed) == 0x58, "Tornado::_particleSpinSpeed");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleLifeTime) == 0x60, "Tornado::_particleLifeTime");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleLifeTimeTol) == 0x64, "Tornado::_particleLifeTimeTol");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleStartSize) == 0x68, "Tornado::_particleStartSize");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleEndSize) == 0x6C, "Tornado::_particleEndSize");
+RT_PIN_LAYOUT(offsetof(Tornado, _pad7c) == 0x7C, "Tornado::_pad7c");
+RT_PIN_LAYOUT(offsetof(Tornado, _tornadoWidth) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(Tornado, _funnelSpin) == 0x54, "+0x54");
+RT_PIN_LAYOUT(offsetof(Tornado, _emissionRate) == 0x5c, "+0x5c");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleScaleSize) == 0x70, "+0x70");
+RT_PIN_LAYOUT(offsetof(Tornado, _startColor) == 0x74, "+0x74");
+RT_PIN_LAYOUT(offsetof(Tornado, _endColor) == 0x78, "+0x78");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleFadeIn) == 0x80, "+0x80");
+RT_PIN_LAYOUT(offsetof(Tornado, _particleFadeOut) == 0x88, "+0x88");
 
 class TornadoInstance final : public Graphics::ParticleInstance {
 public:
@@ -99,6 +99,6 @@ public:
     uint32_t _padDC;                 // +0xdc
 };
 
-static_assert(sizeof(TornadoInstance) == 0xe0, "TornadoInstance is MemAlloc(0xe0)");
-static_assert(offsetof(TornadoInstance, _padDC) == 0xDC, "TornadoInstance::_padDC");
-static_assert(offsetof(TornadoInstance, _funnelSpinDegrees) == 0xd8, "+0xd8");
+RT_PIN_SIZE(sizeof(TornadoInstance), 0xe0, "TornadoInstance is MemAlloc(0xe0)");
+RT_PIN_LAYOUT(offsetof(TornadoInstance, _padDC) == 0xDC, "TornadoInstance::_padDC");
+RT_PIN_LAYOUT(offsetof(TornadoInstance, _funnelSpinDegrees) == 0xd8, "+0xd8");

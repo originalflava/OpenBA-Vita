@@ -92,10 +92,10 @@ private:
     int CommitAssignment(CitizenComponent* const* citizenRef, ComponentDescription* resource, int quantity);
 };
 
-static_assert(sizeof(TradeWork) == 0x58, "TradeWork is 0x58 (retail create MemAlloc)");
-static_assert(alignof(TradeWork) == 8, "TradeWork is 8-aligned");
-static_assert(offsetof(TradeWork, assignments) == 0x48, "TradeWork +0x48");
-static_assert(offsetof(TradeWork, assignments) + offsetof(AvlTreeHead<TradeWork::Node>, count) == 0x50, "TradeWork +0x50");
+RT_PIN_SIZE(sizeof(TradeWork), 0x58, "TradeWork is 0x58 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(TradeWork) == 8, "TradeWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(TradeWork, assignments) == 0x48, "TradeWork +0x48");
+RT_PIN_LAYOUT(offsetof(TradeWork, assignments) + offsetof(AvlTreeHead<TradeWork::Node>, count) == 0x50, "TradeWork +0x50");
 
 // The key the shared set cores compare (Game/PlayerToolManager.h has the others).
 inline CitizenComponent* Avl38KeyOf(const TradeWork::Node* node) { return node->value.citizen.Get(); }
@@ -104,16 +104,16 @@ inline CitizenComponent* Avl38KeyOf(const TradeWork::Node* node) { return node->
 // for the assignment set: one retail body each, the Node's key is value.citizen.
 void Avl38SetRemove(AvlTreeHead<TradeWork::Node>* set, TradeWork::Node* node);                 // 0x140025740
 void Avl38SetFindRemove(AvlTreeHead<TradeWork::Node>* set, CitizenComponent* const* key);      // 0x14002c690
-static_assert(sizeof(TradeWork::Assignment) == 0x18, "the record 0x14002c710 copies is 0x18 bytes");
-static_assert(offsetof(TradeWork::Assignment, _pad14) == 0x14, "Assignment::_pad14");
-static_assert(offsetof(TradeWork::Assignment, citizen) == 0x00, "");
-static_assert(offsetof(TradeWork::Assignment, resource) == 0x08, "");
-static_assert(offsetof(TradeWork::Assignment, quantity) == 0x10, "");
-static_assert(sizeof(TradeWork::Node) == 0x38, "MemAlloc(0x38) in 0x14002c830");
-static_assert(offsetof(TradeWork::Node, value) == 0x0, "Node::value");
-static_assert(offsetof(TradeWork::Node, _pad34) == 0x34, "Node::_pad34");
-static_assert(offsetof(TradeWork::Node, parent) == 0x18, "");
-static_assert(offsetof(TradeWork::Node, left) == 0x20, "");
-static_assert(offsetof(TradeWork::Node, right) == 0x28, "");
-static_assert(offsetof(TradeWork::Node, balance) == 0x30, "");
-static_assert(offsetof(TradeWork::Node, height) == 0x32, "");
+RT_PIN_SIZE(sizeof(TradeWork::Assignment), 0x18, "the record 0x14002c710 copies is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(TradeWork::Assignment, _pad14) == 0x14, "Assignment::_pad14");
+RT_PIN_LAYOUT(offsetof(TradeWork::Assignment, citizen) == 0x00, "");
+RT_PIN_LAYOUT(offsetof(TradeWork::Assignment, resource) == 0x08, "");
+RT_PIN_LAYOUT(offsetof(TradeWork::Assignment, quantity) == 0x10, "");
+RT_PIN_SIZE(sizeof(TradeWork::Node), 0x38, "MemAlloc(0x38) in 0x14002c830");
+RT_PIN_LAYOUT(offsetof(TradeWork::Node, value) == 0x0, "Node::value");
+RT_PIN_LAYOUT(offsetof(TradeWork::Node, _pad34) == 0x34, "Node::_pad34");
+RT_PIN_LAYOUT(offsetof(TradeWork::Node, parent) == 0x18, "");
+RT_PIN_LAYOUT(offsetof(TradeWork::Node, left) == 0x20, "");
+RT_PIN_LAYOUT(offsetof(TradeWork::Node, right) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(TradeWork::Node, balance) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(TradeWork::Node, height) == 0x32, "");

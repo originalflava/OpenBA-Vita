@@ -88,8 +88,7 @@ static_assert(static_cast<int>(DXGI_FORMAT_R8G8B8A8_UNORM)     == 0x1c, "fmt 8")
 // begins at RSP+0x860 — exactly 0x800 bytes, i.e. 64 descriptors of 0x20.
 constexpr int kMaxInputElements = 0x800 / 32;
 static_assert(kMaxInputElements == 64, "0x180003ff0 stack buffer holds 64 descs");
-static_assert(sizeof(D3D11_INPUT_ELEMENT_DESC) == 32,
-              "D3D11_INPUT_ELEMENT_DESC must be 32 bytes for the 0x20 stride "
+RT_PIN_SIZE(sizeof(D3D11_INPUT_ELEMENT_DESC), 32, "D3D11_INPUT_ELEMENT_DESC must be 32 bytes for the 0x20 stride "
               "the original writes with");
 
 // 0x180003f60 — scalar deleting destructor.

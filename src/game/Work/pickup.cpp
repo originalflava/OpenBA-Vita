@@ -145,7 +145,7 @@ struct PickupCandidate {
     ComponentEntity*      entity;   // +0x10
     RawMaterialComponent* rawMat;   // +0x18
 };
-static_assert(sizeof(PickupCandidate) == 0x20, "PickupCandidate must be 32 bytes");
+RT_PIN_SIZE(sizeof(PickupCandidate), 0x20, "PickupCandidate must be 32 bytes");
 
 // The WorkScheduler's per-type work trees (+0x30, 0x10 stride) hold WorkSchedulerIdNode
 // (Game/WorkSchedulerNodes.h: key +0x00, work +0x08, left +0x18, right +0x20, read by the

@@ -35,6 +35,6 @@ public:
     UI::ProgressElement* progress = nullptr;  // +0x30 FindElementType(ProgressElement) (0x14005f090)
 };
 
-static_assert(sizeof(CemeteryUI) == 0x38, "CemeteryUI is 0x38 (create 0x140010900 MemAlloc(0x38))");
-static_assert(alignof(CemeteryUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(CemeteryUI, progress) == 0x30, "CemeteryUI::progress @ +0x30 (0x14005f090)");
+RT_PIN_SIZE(sizeof(CemeteryUI), 0x38, "CemeteryUI is 0x38 (create 0x140010900 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(CemeteryUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(CemeteryUI, progress) == 0x30, "CemeteryUI::progress @ +0x30 (0x14005f090)");

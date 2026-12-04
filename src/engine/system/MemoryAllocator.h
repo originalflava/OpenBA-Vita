@@ -212,10 +212,10 @@ constexpr int32_t  kFreeListBinCount = 0xc0;
 // ---------------------------------------------------------------------------
 struct MemoryTag { uint64_t bits; };
 struct FreeTag   { uint64_t link; };
-static_assert(sizeof(MemoryTag) == 8, "MemoryTag is one packed qword");
-static_assert(offsetof(MemoryTag, bits) == 0x0, "MemoryTag::bits");
-static_assert(sizeof(FreeTag) == 8, "FreeTag is one packed qword");
-static_assert(offsetof(FreeTag, link) == 0x0, "FreeTag::link");
+RT_PIN_SIZE(sizeof(MemoryTag), 8, "MemoryTag is one packed qword");
+RT_PIN_LAYOUT(offsetof(MemoryTag, bits) == 0x0, "MemoryTag::bits");
+RT_PIN_SIZE(sizeof(FreeTag), 8, "FreeTag is one packed qword");
+RT_PIN_LAYOUT(offsetof(FreeTag, link) == 0x0, "FreeTag::link");
 
 // ---------------------------------------------------------------------------
 // MemoryRange — one VirtualAlloc reservation. 0x18 bytes.
@@ -227,10 +227,10 @@ struct MemoryRange {
     uint8_t* end;        // +0x08 base + logical size (NOT base + reserved size)
     uint64_t committed;  // +0x10 bytes committed from base
 };
-static_assert(sizeof(MemoryRange) == 0x18, "MemoryRange is 0x18 bytes");
-static_assert(offsetof(MemoryRange, base) == 0x00, "MemoryRange::base");
-static_assert(offsetof(MemoryRange, end) == 0x08, "MemoryRange::end");
-static_assert(offsetof(MemoryRange, committed) == 0x10, "MemoryRange::committed");
+RT_PIN_SIZE(sizeof(MemoryRange), 0x18, "MemoryRange is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(MemoryRange, base) == 0x00, "MemoryRange::base");
+RT_PIN_LAYOUT(offsetof(MemoryRange, end) == 0x08, "MemoryRange::end");
+RT_PIN_LAYOUT(offsetof(MemoryRange, committed) == 0x10, "MemoryRange::committed");
 
 struct RtSysMemPlatform;
 
@@ -427,21 +427,21 @@ namespace system {
 
 using MemoryAllocator = ::System::MemoryAllocator;
 
-static_assert(sizeof(MemoryAllocator) == 0x670, "MemoryAllocator is 0x670 bytes");
-static_assert(offsetof(MemoryAllocator, binGroups) == 0x62C, "MemoryAllocator::binGroups (retail's pad)");
-static_assert(offsetof(MemoryAllocator, ranges) == 0x000, "ranges");
-static_assert(offsetof(MemoryAllocator, rangeCount) == 0x008, "rangeCount");
-static_assert(offsetof(MemoryAllocator, rangeCapacity) == 0x00c, "rangeCapacity");
-static_assert(offsetof(MemoryAllocator, minRangeSize) == 0x010, "minRangeSize");
-static_assert(offsetof(MemoryAllocator, maxTotalSize) == 0x018, "maxTotalSize");
-static_assert(offsetof(MemoryAllocator, totalReserved) == 0x020, "totalReserved");
-static_assert(offsetof(MemoryAllocator, freeLists) == 0x028, "freeLists");
-static_assert(offsetof(MemoryAllocator, minBin) == 0x628, "minBin");
-static_assert(offsetof(MemoryAllocator, allocatedBytes) == 0x630, "allocatedBytes");
-static_assert(offsetof(MemoryAllocator, allocCount) == 0x638, "allocCount");
-static_assert(offsetof(MemoryAllocator, freeTagCount) == 0x63c, "freeTagCount");
-static_assert(offsetof(MemoryAllocator, lock) == 0x640, "lock");
-static_assert(offsetof(MemoryAllocator, pageSize) == 0x668, "pageSize");
+RT_PIN_SIZE(sizeof(MemoryAllocator), 0x670, "MemoryAllocator is 0x670 bytes");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, binGroups) == 0x62C, "MemoryAllocator::binGroups (retail's pad)");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, ranges) == 0x000, "ranges");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, rangeCount) == 0x008, "rangeCount");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, rangeCapacity) == 0x00c, "rangeCapacity");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, minRangeSize) == 0x010, "minRangeSize");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, maxTotalSize) == 0x018, "maxTotalSize");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, totalReserved) == 0x020, "totalReserved");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, freeLists) == 0x028, "freeLists");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, minBin) == 0x628, "minBin");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, allocatedBytes) == 0x630, "allocatedBytes");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, allocCount) == 0x638, "allocCount");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, freeTagCount) == 0x63c, "freeTagCount");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, lock) == 0x640, "lock");
+RT_PIN_LAYOUT(offsetof(MemoryAllocator, pageSize) == 0x668, "pageSize");
 // The by-value holder (Engine::_allocator) relies on this:
 // no user-declared ctor/dtor, a trivial operator=.
 static_assert(std::is_trivially_copyable<MemoryAllocator>::value &&

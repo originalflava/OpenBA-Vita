@@ -43,6 +43,6 @@ public:
     ComponentDescription* _target = nullptr;                       // +0x20
 };
 
-static_assert(sizeof(UpgradeUIConfig) == 0x28, "UpgradeUIConfig is 0x28 (create 0x140016c00)");
-static_assert(alignof(UpgradeUIConfig) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(UpgradeUIConfig, _target) == 0x20, "target template @ +0x20 (Serialize 0x140086fb0)");
+RT_PIN_SIZE(sizeof(UpgradeUIConfig), 0x28, "UpgradeUIConfig is 0x28 (create 0x140016c00)");
+RT_PIN_LAYOUT(alignof(UpgradeUIConfig) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(UpgradeUIConfig, _target) == 0x20, "target template @ +0x20 (Serialize 0x140086fb0)");

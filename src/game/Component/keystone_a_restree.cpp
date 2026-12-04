@@ -59,20 +59,20 @@ struct Node {
     int16_t     balance;   // +0x30 rightHeight - leftHeight
     int16_t     height;    // +0x32
 };
-static_assert(sizeof(Node) == 0x38, "Node is 0x38 (MemAlloc(0x38) at 0x140017460)");
-static_assert(offsetof(Node, items) == 0x08, "Node +0x08");
-static_assert(offsetof(Node, parent) == 0x18, "Node +0x18");
-static_assert(offsetof(Node, left) == 0x20, "Node +0x20");
-static_assert(offsetof(Node, right) == 0x28, "Node +0x28");
-static_assert(offsetof(Node, balance) == 0x30, "Node +0x30");
-static_assert(offsetof(Node, height) == 0x32, "Node +0x32");
+RT_PIN_SIZE(sizeof(Node), 0x38, "Node is 0x38 (MemAlloc(0x38) at 0x140017460)");
+RT_PIN_LAYOUT(offsetof(Node, items) == 0x08, "Node +0x08");
+RT_PIN_LAYOUT(offsetof(Node, parent) == 0x18, "Node +0x18");
+RT_PIN_LAYOUT(offsetof(Node, left) == 0x20, "Node +0x20");
+RT_PIN_LAYOUT(offsetof(Node, right) == 0x28, "Node +0x28");
+RT_PIN_LAYOUT(offsetof(Node, balance) == 0x30, "Node +0x30");
+RT_PIN_LAYOUT(offsetof(Node, height) == 0x32, "Node +0x32");
 
 // The tree object: the root and the node count.
 struct Tree {
     Node*   root;    // +0x00
     int32_t count;   // +0x08
 };
-static_assert(offsetof(Tree, count) == 0x08, "Tree +0x08");
+RT_PIN_LAYOUT(offsetof(Tree, count) == 0x08, "Tree +0x08");
 
 } // namespace CitizenBucketCore
 
@@ -90,7 +90,7 @@ struct Record {
     uint64_t    key;      // +0x00
     RecordArray items;    // +0x08
 };
-static_assert(sizeof(Record) == 0x18, "Record is 0x18 (0x140017230's stack record)");
+RT_PIN_SIZE(sizeof(Record), 0x18, "Record is 0x18 (0x140017230's stack record)");
 
 // ============================================================
 // 0x140015ec0 — ResidenceComponent_helper_5ec0. Growable-array deep-copy.

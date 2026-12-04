@@ -86,7 +86,7 @@ struct Vertex {
     int16_t texcoord[4];   // atlas uv * 512, then the second set * 8192 (the ambient lookup: a fixed texel)
     uint8_t normal[4];     // n * 127.5 + 127.5
 };
-static_assert(sizeof(Vertex) == 20, "ModelLayout's stride");
+RT_PIN_SIZE(sizeof(Vertex), 20, "ModelLayout's stride");
 // The leaves as camera-facing cards around `origin`: `right` / `up` two unit axes of the view plane,
 // `facing` the normal the cards are lit with. Appends four vertices per leaf; a leaf beyond kReach of the
 // origin is left out.

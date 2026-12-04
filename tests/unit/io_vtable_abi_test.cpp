@@ -786,9 +786,9 @@ UNIT_TEST(the_real_Stream_family_is_layout_identical_to_both_duplicate_PODs) {
     // includes the other. `IO::Stream` replaces both, and both stay alive and
     // trivially destructible until their last user converts. If any of the
     // three ever drifts, this fails here rather than in a save file.
-    static_assert(sizeof(IO::Stream) == sizeof(RtIo::Stream), "RtIo POD agrees");
-    static_assert(sizeof(IO::Stream) == sizeof(rt::io::Stream), "rt::io POD agrees");
-    static_assert(sizeof(IO::MemoryStream) == sizeof(RtIo::MemoryStream), "POD agrees");
+    RT_PIN_LAYOUT(sizeof(IO::Stream) == sizeof(RtIo::Stream), "RtIo POD agrees");
+    RT_PIN_LAYOUT(sizeof(IO::Stream) == sizeof(rt::io::Stream), "rt::io POD agrees");
+    RT_PIN_LAYOUT(sizeof(IO::MemoryStream) == sizeof(RtIo::MemoryStream), "POD agrees");
 
     // A field write through the CLASS is visible through BOTH PODs at the same
     // bytes — the property every `reinterpret_cast` in src/engine/io relies on.
@@ -893,7 +893,7 @@ UNIT_TEST(BinaryFileStream_differs_from_FileStream_in_slot_0_only) {
     // The class adds NO state — which is the whole content of the retail fact
     // that `??_7BinaryFileStream@` and `??_7FileStream@` are byte-identical in
     // slots 1..7 and differ only at slot 0.
-    static_assert(sizeof(IO::BinaryFileStream) == sizeof(IO::FileStream),
+    RT_PIN_LAYOUT(sizeof(IO::BinaryFileStream) == sizeof(IO::FileStream),
                   "BinaryFileStream exists to swap slot 0, not to add a field");
 
     // `this` is unadjusted two levels down: the same pointer is either type.
@@ -911,8 +911,8 @@ UNIT_TEST(BinaryFileStream_differs_from_FileStream_in_slot_0_only) {
 }
 
 UNIT_TEST(the_FileStream_pair_is_layout_identical_to_its_PODs) {
-    static_assert(sizeof(IO::FileStream) == sizeof(RtIo::FileStream), "POD agrees");
-    static_assert(sizeof(IO::BinaryFileStream) == sizeof(RtIo::BinaryFileStream),
+    RT_PIN_LAYOUT(sizeof(IO::FileStream) == sizeof(RtIo::FileStream), "POD agrees");
+    RT_PIN_LAYOUT(sizeof(IO::BinaryFileStream) == sizeof(RtIo::BinaryFileStream),
                   "POD agrees");
     // The three offsets FileStream.h pins THROUGH the embedded FileInfo, which
     // is what identified it at +0x20 in the first place.
@@ -1141,7 +1141,7 @@ struct RwStorage {
     void*   serializer;
     void*   stream;
 };
-static_assert(sizeof(RwStorage) == 0x20, "ReaderWriter storage is 0x20 bytes");
+RT_PIN_SIZE(sizeof(RwStorage), 0x20, "ReaderWriter storage is 0x20 bytes");
 
 }  // namespace ser_int64
 

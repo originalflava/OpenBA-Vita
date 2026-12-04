@@ -42,16 +42,16 @@ struct ParticleEmitterDescription {
     System::Time        prewarm;        // +0x18 ticked forward on Place (default 0)
     System::Time        fadeTime;       // +0x20 fade in / out duration (default 1 s)
 };
-static_assert(sizeof(ParticleEmitterDescription) == 0x28, "ParticleDescription emitter stride 0x28");
-static_assert(offsetof(ParticleEmitterDescription, particle) == 0x0, "ParticleEmitterDescription::particle");
-static_assert(offsetof(ParticleEmitterDescription, _pad14) == 0x14, "ParticleEmitterDescription::_pad14");
-static_assert(offsetof(ParticleEmitterDescription, name) == 0x08, "");
-static_assert(offsetof(ParticleEmitterDescription, followNode) == 0x10, "");
-static_assert(offsetof(ParticleEmitterDescription, autoStart) == 0x11, "");
-static_assert(offsetof(ParticleEmitterDescription, eventToggled) == 0x12, "");
-static_assert(offsetof(ParticleEmitterDescription, noModelTransform) == 0x13, "");
-static_assert(offsetof(ParticleEmitterDescription, prewarm) == 0x18, "");
-static_assert(offsetof(ParticleEmitterDescription, fadeTime) == 0x20, "");
+RT_PIN_SIZE(sizeof(ParticleEmitterDescription), 0x28, "ParticleDescription emitter stride 0x28");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, particle) == 0x0, "ParticleEmitterDescription::particle");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, _pad14) == 0x14, "ParticleEmitterDescription::_pad14");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, name) == 0x08, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, followNode) == 0x10, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, autoStart) == 0x11, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, eventToggled) == 0x12, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, noModelTransform) == 0x13, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, prewarm) == 0x18, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterDescription, fadeTime) == 0x20, "");
 
 class ParticleDescription final : public Description {
     DECLARE_EXE_TYPE(ParticleDescription)
@@ -74,9 +74,9 @@ public:
     int32_t _emitterCap;                        // +0x34
 };
 
-static_assert(sizeof(ParticleDescription) == 0x38, "ParticleDescription is 0x38 (create 0x14000a3c0 MemAlloc(0x38))");
-static_assert(alignof(ParticleDescription) == 8, "ParticleDescription alignment");
-static_assert(offsetof(ParticleDescription, _attachPoints) == 0x20, "ParticleDescription::_attachPoints @ +0x20");
-static_assert(offsetof(ParticleDescription, _emitters) == 0x28, "ParticleDescription::_emitters @ +0x28");
-static_assert(offsetof(ParticleDescription, _emitterCount) == 0x30, "ParticleDescription::_emitterCount @ +0x30");
-static_assert(offsetof(ParticleDescription, _emitterCap) == 0x34, "ParticleDescription::_emitterCap @ +0x34");
+RT_PIN_SIZE(sizeof(ParticleDescription), 0x38, "ParticleDescription is 0x38 (create 0x14000a3c0 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(ParticleDescription) == 8, "ParticleDescription alignment");
+RT_PIN_LAYOUT(offsetof(ParticleDescription, _attachPoints) == 0x20, "ParticleDescription::_attachPoints @ +0x20");
+RT_PIN_LAYOUT(offsetof(ParticleDescription, _emitters) == 0x28, "ParticleDescription::_emitters @ +0x28");
+RT_PIN_LAYOUT(offsetof(ParticleDescription, _emitterCount) == 0x30, "ParticleDescription::_emitterCount @ +0x30");
+RT_PIN_LAYOUT(offsetof(ParticleDescription, _emitterCap) == 0x34, "ParticleDescription::_emitterCap @ +0x34");

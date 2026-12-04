@@ -58,20 +58,20 @@ namespace {
 // reversed Setup, wrote its layout down, and then held the body back on the
 // ground that it "read layouts this lane did not pin".
 // ============================================================================
-static_assert(offsetof(Graphics::MaterialInstance, _material)   == 0x28, "Setup reads this+0x28");
-static_assert(offsetof(Graphics::MaterialInstance, _parameters) == 0x30, "Setup reads this+0x30");
-static_assert(offsetof(Graphics::MaterialInstance, _constants)  == 0x40, "Setup reads this+0x40");
-static_assert(offsetof(Graphics::MaterialInstance, _textures)   == 0x50, "Setup reads this+0x50");
-static_assert(sizeof(MaterialParameterSet) == 0x20, "shl $0x5 on the shader index");
-static_assert(sizeof(MaterialBinding)      == 0x08, "add $0x8 per binding");
-static_assert(sizeof(MaterialTexture)      == 0x10, "2*index then *8 == index*0x10");
-static_assert(sizeof(MaterialConstant)     == 0x18, "lea (rax,rax,2) then *8 == index*0x18");
-static_assert(offsetof(MaterialConstant, value) == 0x08, "float4 at +0x08 of the constant");
+RT_PIN_LAYOUT(offsetof(Graphics::MaterialInstance, _material)   == 0x28, "Setup reads this+0x28");
+RT_PIN_LAYOUT(offsetof(Graphics::MaterialInstance, _parameters) == 0x30, "Setup reads this+0x30");
+RT_PIN_LAYOUT(offsetof(Graphics::MaterialInstance, _constants)  == 0x40, "Setup reads this+0x40");
+RT_PIN_LAYOUT(offsetof(Graphics::MaterialInstance, _textures)   == 0x50, "Setup reads this+0x50");
+RT_PIN_SIZE(sizeof(MaterialParameterSet), 0x20, "shl $0x5 on the shader index");
+RT_PIN_SIZE(sizeof(MaterialBinding), 0x08, "add $0x8 per binding");
+RT_PIN_SIZE(sizeof(MaterialTexture), 0x10, "2*index then *8 == index*0x10");
+RT_PIN_SIZE(sizeof(MaterialConstant), 0x18, "lea (rax,rax,2) then *8 == index*0x18");
+RT_PIN_LAYOUT(offsetof(MaterialConstant, value) == 0x08, "float4 at +0x08 of the constant");
 
-static_assert(offsetof(Context, _dirty)            == 0x0010, "Setup ORs ctx+0x10");
-static_assert(offsetof(Context, _imageBufferDirty) == 0x0018, "Setup ORs ctx+0x18");
-static_assert(offsetof(Context, _imageBuffers)     == 0x0030, "Setup writes ctx+0x30+slot*8");
-static_assert(offsetof(Context, _pixelConstantStaging) == 0x0200,
+RT_PIN_LAYOUT(offsetof(Context, _dirty)            == 0x0010, "Setup ORs ctx+0x10");
+RT_PIN_LAYOUT(offsetof(Context, _imageBufferDirty) == 0x0018, "Setup ORs ctx+0x18");
+RT_PIN_LAYOUT(offsetof(Context, _imageBuffers)     == 0x0030, "Setup writes ctx+0x30+slot*8");
+RT_PIN_LAYOUT(offsetof(Context, _pixelConstantStaging) == 0x0200,
               "Setup writes ctx+0x208+slot*0x10, i.e. staging[0x08 + slot*0x10]");
 
 // The +0x208 staging window is 0x40 bytes = four float4 slots. That is the

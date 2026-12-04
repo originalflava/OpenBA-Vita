@@ -87,7 +87,7 @@ namespace {
 
 // Device::dllSlots (+0xB0), three InterfaceSlots.
 constexpr int kSlotCount = 3;
-static_assert(sizeof(Video::Device::dllSlots) / sizeof(InterfaceSlot) == kSlotCount,
+RT_PIN_LAYOUT(sizeof(Video::Device::dllSlots) / sizeof(InterfaceSlot) == kSlotCount,
               "Device::dllSlots holds the three interface DLL slots");
 
 }  // namespace

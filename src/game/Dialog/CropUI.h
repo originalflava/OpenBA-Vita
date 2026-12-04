@@ -50,8 +50,8 @@ public:
     Collection::Array<uint8_t> soilHalfStars;   // +0x50
 };
 
-static_assert(sizeof(CropUI) == 0x60, "CropUI is 0x60 (create 0x140020b10 MemAlloc(0x60))");
-static_assert(alignof(CropUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(CropUI, yield) == 0x38, "yield @ +0x38 (0x1400b2b50)");
-static_assert(offsetof(CropUI, soilWholeStars) == 0x40, "+0x40");
-static_assert(offsetof(CropUI, soilHalfStars) == 0x50, "+0x50");
+RT_PIN_SIZE(sizeof(CropUI), 0x60, "CropUI is 0x60 (create 0x140020b10 MemAlloc(0x60))");
+RT_PIN_LAYOUT(alignof(CropUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(CropUI, yield) == 0x38, "yield @ +0x38 (0x1400b2b50)");
+RT_PIN_LAYOUT(offsetof(CropUI, soilWholeStars) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(CropUI, soilHalfStars) == 0x50, "+0x50");

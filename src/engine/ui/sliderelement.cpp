@@ -52,15 +52,15 @@ constexpr int kMaximum     = 0x11C;
 constexpr int kSteps       = 0x120;
 constexpr int kHovered     = 0x124;
 constexpr int kValue       = 0x128;
-static_assert(kTrackStart  == offsetof(UI::SliderElement, _trackStart), "");
-static_assert(kThumbHot    == offsetof(UI::SliderElement, _thumbHot), "");
-static_assert(kTrackOffY   == offsetof(UI::SliderElement, _trackOffsetY), "");
-static_assert(kThumbMargin == offsetof(UI::SliderElement, _thumbMargin), "");
-static_assert(kMinimum     == offsetof(UI::SliderElement, _minimum), "");
-static_assert(kMaximum     == offsetof(UI::SliderElement, _maximum), "");
-static_assert(kSteps       == offsetof(UI::SliderElement, _steps), "");
-static_assert(kHovered     == offsetof(UI::SliderElement, _hovered), "");
-static_assert(kValue       == offsetof(UI::SliderElement, _value), "");
+RT_PIN_LAYOUT(kTrackStart  == offsetof(UI::SliderElement, _trackStart), "");
+RT_PIN_LAYOUT(kThumbHot    == offsetof(UI::SliderElement, _thumbHot), "");
+RT_PIN_LAYOUT(kTrackOffY   == offsetof(UI::SliderElement, _trackOffsetY), "");
+RT_PIN_LAYOUT(kThumbMargin == offsetof(UI::SliderElement, _thumbMargin), "");
+RT_PIN_LAYOUT(kMinimum     == offsetof(UI::SliderElement, _minimum), "");
+RT_PIN_LAYOUT(kMaximum     == offsetof(UI::SliderElement, _maximum), "");
+RT_PIN_LAYOUT(kSteps       == offsetof(UI::SliderElement, _steps), "");
+RT_PIN_LAYOUT(kHovered     == offsetof(UI::SliderElement, _hovered), "");
+RT_PIN_LAYOUT(kValue       == offsetof(UI::SliderElement, _value), "");
 
 
 // ?UpdateNumber@SliderElement@UI@@AEAAXXZ (0x1800d6c20) — its body is in

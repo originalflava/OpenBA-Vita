@@ -44,12 +44,12 @@ struct ParticleEmitterSlot {
     float   fadeRate;                      // +0x10 opacity units per second (0 = steady)
     int32_t _pad14;                        // +0x14
 };
-static_assert(sizeof(ParticleEmitterSlot) == 0x18, "ParticleComponent emitter slot stride 0x18");
-static_assert(offsetof(ParticleEmitterSlot, instance) == 0x0, "ParticleEmitterSlot::instance");
-static_assert(offsetof(ParticleEmitterSlot, _pad14) == 0x14, "ParticleEmitterSlot::_pad14");
-static_assert(offsetof(ParticleEmitterSlot, sceneId) == 0x08, "");
-static_assert(offsetof(ParticleEmitterSlot, nodeIndex) == 0x0C, "");
-static_assert(offsetof(ParticleEmitterSlot, fadeRate) == 0x10, "");
+RT_PIN_SIZE(sizeof(ParticleEmitterSlot), 0x18, "ParticleComponent emitter slot stride 0x18");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterSlot, instance) == 0x0, "ParticleEmitterSlot::instance");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterSlot, _pad14) == 0x14, "ParticleEmitterSlot::_pad14");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterSlot, sceneId) == 0x08, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterSlot, nodeIndex) == 0x0C, "");
+RT_PIN_LAYOUT(offsetof(ParticleEmitterSlot, fadeRate) == 0x10, "");
 
 // The emitter array's row, exe 0x14000a640 (particlecomponent.cpp): stride 0x18, align 8;
 // copy = three qword moves; the new tail is {instance 0, sceneId -1, fadeRate 0} (a qword,
@@ -100,14 +100,14 @@ public:
     EmitterList          emitters;      // +0x38 the emitters (count +0x40, capacity +0x44)
 };
 
-static_assert(sizeof(ParticleComponent) == 0x48, "ParticleComponent is 0x48 (create 0x14000a360)");
-static_assert(alignof(ParticleComponent) == 8, "ParticleComponent alignment");
-static_assert(offsetof(ParticleComponent, active) == 0x28, "");
-static_assert(offsetof(ParticleComponent, active) + offsetof(ParticleComponent::ActiveFlags, _size) == 0x30, "");
-static_assert(offsetof(ParticleComponent, active) + offsetof(ParticleComponent::ActiveFlags, _capacity) == 0x34, "");
-static_assert(offsetof(ParticleComponent, emitters) == 0x38, "");
-static_assert(offsetof(ParticleComponent, emitters) + offsetof(ParticleComponent::EmitterList, _size) == 0x40, "");
-static_assert(offsetof(ParticleComponent, emitters) + offsetof(ParticleComponent::EmitterList, _capacity) == 0x44, "");
+RT_PIN_SIZE(sizeof(ParticleComponent), 0x48, "ParticleComponent is 0x48 (create 0x14000a360)");
+RT_PIN_LAYOUT(alignof(ParticleComponent) == 8, "ParticleComponent alignment");
+RT_PIN_LAYOUT(offsetof(ParticleComponent, active) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(ParticleComponent, active) + offsetof(ParticleComponent::ActiveFlags, _size) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(ParticleComponent, active) + offsetof(ParticleComponent::ActiveFlags, _capacity) == 0x34, "");
+RT_PIN_LAYOUT(offsetof(ParticleComponent, emitters) == 0x38, "");
+RT_PIN_LAYOUT(offsetof(ParticleComponent, emitters) + offsetof(ParticleComponent::EmitterList, _size) == 0x40, "");
+RT_PIN_LAYOUT(offsetof(ParticleComponent, emitters) + offsetof(ParticleComponent::EmitterList, _capacity) == 0x44, "");
 
 // UNSTAMP (docs/extensions/handins/UNSTAMP.md, NON-RETAIL counter): the number of
 // `frameTag = fi - 1` lowerings PC_UnstampOwnEmitters (particlecomponent.cpp) has made.

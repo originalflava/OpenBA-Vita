@@ -34,5 +34,5 @@ public:
     void OnRemove() override;                                     // [7] 0x140130080
 };
 
-static_assert(sizeof(ZoneComponent) == 0x28, "ZoneComponent is 0x28 (create 0x14003a6a0)");
-static_assert(alignof(ZoneComponent) == 8, "ZoneComponent alignment");
+RT_PIN_SIZE(sizeof(ZoneComponent), 0x28, "ZoneComponent is 0x28 (create 0x14003a6a0)");
+RT_PIN_LAYOUT(alignof(ZoneComponent) == 8, "ZoneComponent alignment");

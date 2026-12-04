@@ -63,12 +63,12 @@ public:
     Collection::Array<Entry> entries;   // +0xC0 (stride 0x20)
 };
 
-static_assert(sizeof(AchievementDialog::Entry) == 0x20, "AchievementDialog::Entry stride 0x20");
-static_assert(offsetof(AchievementDialog::Entry, icon) == 0x0, "Entry::icon");
-static_assert(offsetof(AchievementDialog::Entry, star) == 0x08, "Entry::star @ +0x08");
-static_assert(offsetof(AchievementDialog::Entry, title) == 0x10, "Entry::title @ +0x10");
-static_assert(offsetof(AchievementDialog::Entry, description) == 0x18, "Entry::description @ +0x18");
-static_assert(offsetof(AchievementDialog, textComplete) == 0xB8, "AchievementDialog +0xb8");
-static_assert(offsetof(AchievementDialog, entries) == 0xC0, "AchievementDialog +0xc0");
-static_assert(sizeof(AchievementDialog) == 0xD0, "AchievementDialog is 0xd0 (create 0x140010320)");
-static_assert(alignof(AchievementDialog) == 8, "AchievementDialog is qword-aligned");
+RT_PIN_SIZE(sizeof(AchievementDialog::Entry), 0x20, "AchievementDialog::Entry stride 0x20");
+RT_PIN_LAYOUT(offsetof(AchievementDialog::Entry, icon) == 0x0, "Entry::icon");
+RT_PIN_LAYOUT(offsetof(AchievementDialog::Entry, star) == 0x08, "Entry::star @ +0x08");
+RT_PIN_LAYOUT(offsetof(AchievementDialog::Entry, title) == 0x10, "Entry::title @ +0x10");
+RT_PIN_LAYOUT(offsetof(AchievementDialog::Entry, description) == 0x18, "Entry::description @ +0x18");
+RT_PIN_LAYOUT(offsetof(AchievementDialog, textComplete) == 0xB8, "AchievementDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(AchievementDialog, entries) == 0xC0, "AchievementDialog +0xc0");
+RT_PIN_SIZE(sizeof(AchievementDialog), 0xD0, "AchievementDialog is 0xd0 (create 0x140010320)");
+RT_PIN_LAYOUT(alignof(AchievementDialog) == 8, "AchievementDialog is qword-aligned");

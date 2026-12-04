@@ -49,8 +49,8 @@ struct NamedExternalRef {
     // 0x14001b1d0: the by-name resolver every owner calls (Component/componentdescription.cpp).
     void ResolveDescription();
 };
-static_assert(sizeof(NamedExternalRef) == 0x18, "the by-name reference is 0x18");
-static_assert(offsetof(NamedExternalRef, name) == 0x00, "NamedExternalRef +0x00 name");
-static_assert(offsetof(NamedExternalRef, generation) == 0x08, "NamedExternalRef +0x08 generation");
-static_assert(offsetof(NamedExternalRef, _pad0C) == 0xC, "NamedExternalRef::_pad0C");
-static_assert(offsetof(NamedExternalRef, resolved) == 0x10, "NamedExternalRef +0x10 resolved");
+RT_PIN_SIZE(sizeof(NamedExternalRef), 0x18, "the by-name reference is 0x18");
+RT_PIN_LAYOUT(offsetof(NamedExternalRef, name) == 0x00, "NamedExternalRef +0x00 name");
+RT_PIN_LAYOUT(offsetof(NamedExternalRef, generation) == 0x08, "NamedExternalRef +0x08 generation");
+RT_PIN_LAYOUT(offsetof(NamedExternalRef, _pad0C) == 0xC, "NamedExternalRef::_pad0C");
+RT_PIN_LAYOUT(offsetof(NamedExternalRef, resolved) == 0x10, "NamedExternalRef +0x10 resolved");

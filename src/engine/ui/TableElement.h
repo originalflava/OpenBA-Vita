@@ -143,17 +143,16 @@ public:
     Collection::Array<int32_t> _columnSizes;   // +0xe0  per-column extent, ComputeSize
 };
 
-static_assert(sizeof(TableElement) == 0xf0,
-              "UI::TableElement is 0xf0 bytes (MOV EDX,0xf0 in its slot-0 "
+RT_PIN_SIZE(sizeof(TableElement), 0xf0, "UI::TableElement is 0xf0 bytes (MOV EDX,0xf0 in its slot-0 "
               "vector deleting destructor 0x180079600)");
-static_assert(offsetof(TableElement, _padcc) == 0xCC, "TableElement::_padcc");
-static_assert(alignof(TableElement) == 8, "UI::TableElement aligns to 8");
-static_assert(offsetof(TableElement, _rowCount) == sizeof(Element), "");
-static_assert(offsetof(TableElement, _rowCount)    == TableElementOffsets::kRowCount, "");
-static_assert(offsetof(TableElement, _columnCount) == TableElementOffsets::kColCount, "");
-static_assert(offsetof(TableElement, _spacing)     == 0xc8, "");
-static_assert(offsetof(TableElement, _rowSizes)    == TableElementOffsets::kRowSizes, "");
-static_assert(offsetof(TableElement, _columnSizes) == TableElementOffsets::kColSizes, "");
-static_assert(offsetof(TableElement, _children)    == TableElementOffsets::kCells, "");
+RT_PIN_LAYOUT(offsetof(TableElement, _padcc) == 0xCC, "TableElement::_padcc");
+RT_PIN_LAYOUT(alignof(TableElement) == 8, "UI::TableElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(TableElement, _rowCount) == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(TableElement, _rowCount)    == TableElementOffsets::kRowCount, "");
+RT_PIN_LAYOUT(offsetof(TableElement, _columnCount) == TableElementOffsets::kColCount, "");
+RT_PIN_LAYOUT(offsetof(TableElement, _spacing)     == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(TableElement, _rowSizes)    == TableElementOffsets::kRowSizes, "");
+RT_PIN_LAYOUT(offsetof(TableElement, _columnSizes) == TableElementOffsets::kColSizes, "");
+RT_PIN_LAYOUT(offsetof(TableElement, _children)    == TableElementOffsets::kCells, "");
 
 }  // namespace UI

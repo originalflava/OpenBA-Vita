@@ -106,18 +106,17 @@ public:
     uint8_t  _pad7d[11];  // +0x7d  never written
 };
 
-static_assert(sizeof(NumberDescription) == 0x88,
-              "UI::NumberDescription is 0x88 (MOV EDX,0x88 at 0x18004a77f)");
-static_assert(offsetof(NumberDescription, _pad7d) == 0x7D, "NumberDescription::_pad7d");
-static_assert(alignof(NumberDescription) == 8, "UI::NumberDescription aligns to 8");
+RT_PIN_SIZE(sizeof(NumberDescription), 0x88, "UI::NumberDescription is 0x88 (MOV EDX,0x88 at 0x18004a77f)");
+RT_PIN_LAYOUT(offsetof(NumberDescription, _pad7d) == 0x7D, "NumberDescription::_pad7d");
+RT_PIN_LAYOUT(alignof(NumberDescription) == 8, "UI::NumberDescription aligns to 8");
 static_assert(std::has_virtual_destructor<NumberDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<NumberDescription>::value, "B39 D1: concrete");
-static_assert(sizeof(NumberDescription::NumberType) == 4, "a W4 enum is four bytes");
-static_assert(offsetof(NumberDescription, _font) == sizeof(ElementDescription), "");
-static_assert(offsetof(NumberDescription, _font) == 0x68, "");
-static_assert(offsetof(NumberDescription, _numberType)  == 0x70, "");
-static_assert(offsetof(NumberDescription, _ivalue)  == 0x74, "");
-static_assert(offsetof(NumberDescription, _fvalue)  == 0x78, "");
-static_assert(offsetof(NumberDescription, _showSign)  == 0x7c, "");
+RT_PIN_SIZE(sizeof(NumberDescription::NumberType), 4, "a W4 enum is four bytes");
+RT_PIN_LAYOUT(offsetof(NumberDescription, _font) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(NumberDescription, _font) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(NumberDescription, _numberType)  == 0x70, "");
+RT_PIN_LAYOUT(offsetof(NumberDescription, _ivalue)  == 0x74, "");
+RT_PIN_LAYOUT(offsetof(NumberDescription, _fvalue)  == 0x78, "");
+RT_PIN_LAYOUT(offsetof(NumberDescription, _showSign)  == 0x7c, "");
 
 }  // namespace UI

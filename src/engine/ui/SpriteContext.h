@@ -208,17 +208,17 @@ struct SpriteDraw {
     uint8_t  isLine;        // +0x24  1 from AddLine, 0 from every other writer
     uint8_t  _pad25[3];     // +0x25  never written by the default-init arm
 };
-static_assert(sizeof(SpriteDraw) == 0x28, "SpriteDraw stride is 0x28");
-static_assert(offsetof(SpriteDraw, _pad25) == 0x25, "SpriteDraw::_pad25");
-static_assert(offsetof(SpriteDraw, sheet)       == 0x00, "sheet at +0x00");
-static_assert(offsetof(SpriteDraw, spriteIndex) == 0x08, "spriteIndex at +0x08");
-static_assert(offsetof(SpriteDraw, x1)          == 0x0c, "x1 at +0x0c");
-static_assert(offsetof(SpriteDraw, y1)          == 0x10, "y1 at +0x10");
-static_assert(offsetof(SpriteDraw, x2)          == 0x14, "x2 at +0x14");
-static_assert(offsetof(SpriteDraw, y2)          == 0x18, "y2 at +0x18");
-static_assert(offsetof(SpriteDraw, rotation)    == 0x1c, "rotation at +0x1c");
-static_assert(offsetof(SpriteDraw, color)       == 0x20, "color at +0x20");
-static_assert(offsetof(SpriteDraw, isLine)      == 0x24, "isLine at +0x24");
+RT_PIN_SIZE(sizeof(SpriteDraw), 0x28, "SpriteDraw stride is 0x28");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, _pad25) == 0x25, "SpriteDraw::_pad25");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, sheet)       == 0x00, "sheet at +0x00");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, spriteIndex) == 0x08, "spriteIndex at +0x08");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, x1)          == 0x0c, "x1 at +0x0c");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, y1)          == 0x10, "y1 at +0x10");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, x2)          == 0x14, "x2 at +0x14");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, y2)          == 0x18, "y2 at +0x18");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, rotation)    == 0x1c, "rotation at +0x1c");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, color)       == 0x20, "color at +0x20");
+RT_PIN_LAYOUT(offsetof(SpriteDraw, isLine)      == 0x24, "isLine at +0x24");
 
 // ============================================================================
 // UI::SpriteContext — 0x88 bytes, no vtable, CONCRETE (RULE B6-4.5).
@@ -363,33 +363,31 @@ public:
     static SpriteRecord* _extRecord;
 };
 
-static_assert(sizeof(SpriteContext) == 0x88,
-              "UI::SpriteContext is 0x88 bytes (the copy ctor 0x1800321c0's last "
+RT_PIN_SIZE(sizeof(SpriteContext), 0x88, "UI::SpriteContext is 0x88 bytes (the copy ctor 0x1800321c0's last "
               "member store is the qword at +0x80; B36_RULES section 13 item 2)");
-static_assert(offsetof(SpriteContext, _pad04) == 0x4, "SpriteContext::_pad04");
-static_assert(offsetof(SpriteContext, _pad39) == 0x39, "SpriteContext::_pad39");
-static_assert(alignof(SpriteContext) == 8, "UI::SpriteContext aligns to 8");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _pad04) == 0x4, "SpriteContext::_pad04");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _pad39) == 0x39, "SpriteContext::_pad39");
+RT_PIN_LAYOUT(alignof(SpriteContext) == 8, "UI::SpriteContext aligns to 8");
 static_assert(!std::is_polymorphic<SpriteContext>::value,
               "no vtable: Begin's first store to +0x00 is a MOVSS (0x18011d393)");
-static_assert(offsetof(SpriteContext, _scale)         == 0x00, "_scale at +0x00");
-static_assert(offsetof(SpriteContext, _currentSheet)  == 0x08, "_currentSheet at +0x08");
-static_assert(offsetof(SpriteContext, _draws)         == 0x10, "_draws at +0x10");
-static_assert(offsetof(SpriteContext, _scissorX)      == 0x20, "_scissorX at +0x20");
-static_assert(offsetof(SpriteContext, _scissorY)      == 0x24, "_scissorY at +0x24");
-static_assert(offsetof(SpriteContext, _scissorW)      == 0x28, "_scissorW at +0x28");
-static_assert(offsetof(SpriteContext, _scissorH)      == 0x2c, "_scissorH at +0x2c");
-static_assert(offsetof(SpriteContext, _context)       == 0x30, "_context at +0x30");
-static_assert(offsetof(SpriteContext, _deferring)     == 0x38, "_deferring at +0x38");
-static_assert(offsetof(SpriteContext, _deferred)      == 0x40, "_deferred at +0x40");
-static_assert(offsetof(SpriteContext, _layout)        == 0x50, "_layout at +0x50");
-static_assert(offsetof(SpriteContext, _layout) + offsetof(RtUI::FontLayout, _entries) == 0x58,
+RT_PIN_LAYOUT(offsetof(SpriteContext, _scale)         == 0x00, "_scale at +0x00");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _currentSheet)  == 0x08, "_currentSheet at +0x08");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _draws)         == 0x10, "_draws at +0x10");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _scissorX)      == 0x20, "_scissorX at +0x20");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _scissorY)      == 0x24, "_scissorY at +0x24");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _scissorW)      == 0x28, "_scissorW at +0x28");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _scissorH)      == 0x2c, "_scissorH at +0x2c");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _context)       == 0x30, "_context at +0x30");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _deferring)     == 0x38, "_deferring at +0x38");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _deferred)      == 0x40, "_deferred at +0x40");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _layout)        == 0x50, "_layout at +0x50");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _layout) + offsetof(RtUI::FontLayout, _entries) == 0x58,
               "the glyph array AddFont walks is at +0x58 (size at +0x60)");
-static_assert(offsetof(SpriteContext, _layout) + offsetof(RtUI::FontLayout, _lineWidths) == 0x68,
+RT_PIN_LAYOUT(offsetof(SpriteContext, _layout) + offsetof(RtUI::FontLayout, _lineWidths) == 0x68,
               "the line array the dtor frees first is at +0x68");
-static_assert(offsetof(SpriteContext, _clipRegion)    == 0x78, "_clipRegion at +0x78");
-static_assert(offsetof(SpriteContext, _spriteCapture) == 0x80, "_spriteCapture at +0x80");
-static_assert(sizeof(Collection::Array<SpriteDraw>) == 0x10,
-              "Array<T> is data/size/capacity = 0x10");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _clipRegion)    == 0x78, "_clipRegion at +0x78");
+RT_PIN_LAYOUT(offsetof(SpriteContext, _spriteCapture) == 0x80, "_spriteCapture at +0x80");
+RT_PIN_SIZE(sizeof(Collection::Array<SpriteDraw>), 0x10, "Array<T> is data/size/capacity = 0x10");
 
 }  // namespace UI
 

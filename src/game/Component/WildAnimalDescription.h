@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x140039ce0
 };
 
-static_assert(sizeof(WildAnimalDescription) == 0x20, "WildAnimalDescription is 0x20 (create 0x140039c80 MemAlloc(0x20))");
-static_assert(alignof(WildAnimalDescription) == 8, "WildAnimalDescription alignment");
+RT_PIN_SIZE(sizeof(WildAnimalDescription), 0x20, "WildAnimalDescription is 0x20 (create 0x140039c80 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(WildAnimalDescription) == 8, "WildAnimalDescription alignment");

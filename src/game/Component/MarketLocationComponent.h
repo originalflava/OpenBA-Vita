@@ -50,9 +50,9 @@ public:
     StateController _controller;   // +0x28 the embedded controller (D6)
 };
 
-static_assert(sizeof(MarketLocationComponent) == 0x48, "MarketLocationComponent is 0x48 (create 0x1400086c0)");
-static_assert(alignof(MarketLocationComponent) == 8, "MarketLocationComponent alignment");
-static_assert(offsetof(MarketLocationComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(MarketLocationComponent), 0x48, "MarketLocationComponent is 0x48 (create 0x1400086c0)");
+RT_PIN_LAYOUT(alignof(MarketLocationComponent) == 8, "MarketLocationComponent alignment");
+RT_PIN_LAYOUT(offsetof(MarketLocationComponent, _controller) == 0x28,
               "MarketLocationComponent's controller member at +0x28 (slot 17 0x140004080)");
-static_assert(offsetof(MarketLocationComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(MarketLocationComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14004f0bc)");

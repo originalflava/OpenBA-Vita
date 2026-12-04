@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x140031660
 };
 
-static_assert(sizeof(ClearResourceDescription) == 0x20, "ClearResourceDescription is 0x20 (create 0x140031600 MemAlloc(0x20))");
-static_assert(alignof(ClearResourceDescription) == 8, "ClearResourceDescription alignment");
+RT_PIN_SIZE(sizeof(ClearResourceDescription), 0x20, "ClearResourceDescription is 0x20 (create 0x140031600 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(ClearResourceDescription) == 8, "ClearResourceDescription alignment");

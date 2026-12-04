@@ -26,9 +26,9 @@ struct MarketRatio {
     uint32_t resourceMask;   // +0x00 enum (serialized as unsigned int)
     float    ratio;          // +0x04
 };
-static_assert(sizeof(MarketRatio) == 8, "MarketRatio stride 8");
-static_assert(offsetof(MarketRatio, resourceMask) == 0x0, "MarketRatio::resourceMask");
-static_assert(offsetof(MarketRatio, ratio) == 0x4, "MarketRatio::ratio");
+RT_PIN_SIZE(sizeof(MarketRatio), 8, "MarketRatio stride 8");
+RT_PIN_LAYOUT(offsetof(MarketRatio, resourceMask) == 0x0, "MarketRatio::resourceMask");
+RT_PIN_LAYOUT(offsetof(MarketRatio, ratio) == 0x4, "MarketRatio::ratio");
 
 class MarketDescription final : public Description {
     DECLARE_EXE_TYPE(MarketDescription)
@@ -51,9 +51,9 @@ public:
     int32_t _ratioCap;                          // +0x34
 };
 
-static_assert(sizeof(MarketDescription) == 0x38, "MarketDescription is 0x38 (create 0x140008290 MemAlloc(0x38))");
-static_assert(alignof(MarketDescription) == 8, "MarketDescription alignment");
-static_assert(offsetof(MarketDescription, _fillRatio) == 0x20, "MarketDescription::_fillRatio @ +0x20");
-static_assert(offsetof(MarketDescription, _ratios) == 0x28, "MarketDescription::_ratios @ +0x28");
-static_assert(offsetof(MarketDescription, _ratioCount) == 0x30, "MarketDescription::_ratioCount @ +0x30");
-static_assert(offsetof(MarketDescription, _ratioCap) == 0x34, "MarketDescription::_ratioCap @ +0x34");
+RT_PIN_SIZE(sizeof(MarketDescription), 0x38, "MarketDescription is 0x38 (create 0x140008290 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(MarketDescription) == 8, "MarketDescription alignment");
+RT_PIN_LAYOUT(offsetof(MarketDescription, _fillRatio) == 0x20, "MarketDescription::_fillRatio @ +0x20");
+RT_PIN_LAYOUT(offsetof(MarketDescription, _ratios) == 0x28, "MarketDescription::_ratios @ +0x28");
+RT_PIN_LAYOUT(offsetof(MarketDescription, _ratioCount) == 0x30, "MarketDescription::_ratioCount @ +0x30");
+RT_PIN_LAYOUT(offsetof(MarketDescription, _ratioCap) == 0x34, "MarketDescription::_ratioCap @ +0x34");

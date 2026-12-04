@@ -56,19 +56,19 @@ struct ParticleRecord {
     float         _size;        // +0x50  current
     float         _sizePrev;    // +0x54
 };
-static_assert(sizeof(ParticleRecord) == 0x58, "the live-particle stride is 0x58");
-static_assert(offsetof(ParticleRecord, _lifetime) == 0x0, "ParticleRecord::_lifetime");
-static_assert(offsetof(ParticleRecord, _age) == 0x8, "ParticleRecord::_age");
-static_assert(offsetof(ParticleRecord, _pos)       == 0x10, "ParticleRecord::_pos @ +0x10");
-static_assert(offsetof(ParticleRecord, _posPrev)   == 0x1c, "ParticleRecord::_posPrev @ +0x1c");
-static_assert(offsetof(ParticleRecord, _color)     == 0x28, "ParticleRecord::_color @ +0x28");
-static_assert(offsetof(ParticleRecord, _colorPrev) == 0x34, "ParticleRecord::_colorPrev @ +0x34");
-static_assert(offsetof(ParticleRecord, _alpha)     == 0x40, "ParticleRecord::_alpha @ +0x40");
-static_assert(offsetof(ParticleRecord, _alphaPrev) == 0x44, "ParticleRecord::_alphaPrev @ +0x44");
-static_assert(offsetof(ParticleRecord, _rot)       == 0x48, "ParticleRecord::_rot @ +0x48");
-static_assert(offsetof(ParticleRecord, _rotPrev)   == 0x4c, "ParticleRecord::_rotPrev @ +0x4c");
-static_assert(offsetof(ParticleRecord, _size)      == 0x50, "ParticleRecord::_size @ +0x50");
-static_assert(offsetof(ParticleRecord, _sizePrev)  == 0x54, "ParticleRecord::_sizePrev @ +0x54");
+RT_PIN_SIZE(sizeof(ParticleRecord), 0x58, "the live-particle stride is 0x58");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _lifetime) == 0x0, "ParticleRecord::_lifetime");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _age) == 0x8, "ParticleRecord::_age");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _pos)       == 0x10, "ParticleRecord::_pos @ +0x10");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _posPrev)   == 0x1c, "ParticleRecord::_posPrev @ +0x1c");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _color)     == 0x28, "ParticleRecord::_color @ +0x28");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _colorPrev) == 0x34, "ParticleRecord::_colorPrev @ +0x34");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _alpha)     == 0x40, "ParticleRecord::_alpha @ +0x40");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _alphaPrev) == 0x44, "ParticleRecord::_alphaPrev @ +0x44");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _rot)       == 0x48, "ParticleRecord::_rot @ +0x48");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _rotPrev)   == 0x4c, "ParticleRecord::_rotPrev @ +0x4c");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _size)      == 0x50, "ParticleRecord::_size @ +0x50");
+RT_PIN_LAYOUT(offsetof(ParticleRecord, _sizePrev)  == 0x54, "ParticleRecord::_sizePrev @ +0x54");
 
 // The 0x40-byte POOL RECORD (`ParticleInstance::_boundsPtr`, element of
 // `Particle::_records`). Built by the unexported C++ ctor 0x180103bf0 (it
@@ -86,13 +86,13 @@ struct ParticleBoundsRecord {
     int64_t  _spawnAccum;                         // +0x30  ticks (Update)
     int64_t  _totalTicks;                         // +0x38  ticks (Update)
 };
-static_assert(sizeof(ParticleBoundsRecord) == 0x40, "both allocation sites ask for 0x40");
-static_assert(offsetof(ParticleBoundsRecord, _bounds) == 0x0, "ParticleBoundsRecord::_bounds");
-static_assert(offsetof(ParticleBoundsRecord, _records)    == 0x18, "ParticleBoundsRecord::_records @ +0x18");
-static_assert(offsetof(ParticleBoundsRecord, _liveCount)  == 0x28, "ParticleBoundsRecord::_liveCount @ +0x28");
-static_assert(offsetof(ParticleBoundsRecord, frameTag)    == 0x2c, "ParticleBoundsRecord::frameTag @ +0x2c");
-static_assert(offsetof(ParticleBoundsRecord, _spawnAccum) == 0x30, "ParticleBoundsRecord::_spawnAccum @ +0x30");
-static_assert(offsetof(ParticleBoundsRecord, _totalTicks) == 0x38, "ParticleBoundsRecord::_totalTicks @ +0x38");
+RT_PIN_SIZE(sizeof(ParticleBoundsRecord), 0x40, "both allocation sites ask for 0x40");
+RT_PIN_LAYOUT(offsetof(ParticleBoundsRecord, _bounds) == 0x0, "ParticleBoundsRecord::_bounds");
+RT_PIN_LAYOUT(offsetof(ParticleBoundsRecord, _records)    == 0x18, "ParticleBoundsRecord::_records @ +0x18");
+RT_PIN_LAYOUT(offsetof(ParticleBoundsRecord, _liveCount)  == 0x28, "ParticleBoundsRecord::_liveCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(ParticleBoundsRecord, frameTag)    == 0x2c, "ParticleBoundsRecord::frameTag @ +0x2c");
+RT_PIN_LAYOUT(offsetof(ParticleBoundsRecord, _spawnAccum) == 0x30, "ParticleBoundsRecord::_spawnAccum @ +0x30");
+RT_PIN_LAYOUT(offsetof(ParticleBoundsRecord, _totalTicks) == 0x38, "ParticleBoundsRecord::_totalTicks @ +0x38");
 
 }  // namespace RtGraphics
 
@@ -251,15 +251,14 @@ public:
     int32_t                           _pad_d4;     // +0xd4  not written by the ctor
 };
 
-static_assert(sizeof(ParticleInstance) == 0xd8,
-              "Graphics::ParticleInstance is 0xd8 bytes (MOV EDX,0xd8 in its own "
+RT_PIN_SIZE(sizeof(ParticleInstance), 0xd8, "Graphics::ParticleInstance is 0xd8 bytes (MOV EDX,0xd8 in its own "
               "slot-0 vector deleting destructor 0x180020310)");
-static_assert(offsetof(ParticleInstance, _pad_d4) == 0xD4, "ParticleInstance::_pad_d4");
-static_assert(alignof(ParticleInstance) == 8, "qword aligned (the vptr)");
-static_assert(offsetof(ParticleInstance, _resource)  == 0xc0, "ParticleInstance::_resource @ +0xc0 (??0 0x180104130)");
-static_assert(offsetof(ParticleInstance, _boundsPtr) == 0xc8, "ParticleInstance::_boundsPtr @ +0xc8 (Update 0x180104180)");
-static_assert(offsetof(ParticleInstance, _index)     == 0xd0, "ParticleInstance::_index @ +0xd0 (ctor -1)");
-static_assert(offsetof(ParticleInstance, _resource) == sizeof(Geometry),
+RT_PIN_LAYOUT(offsetof(ParticleInstance, _pad_d4) == 0xD4, "ParticleInstance::_pad_d4");
+RT_PIN_LAYOUT(alignof(ParticleInstance) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ParticleInstance, _resource)  == 0xc0, "ParticleInstance::_resource @ +0xc0 (??0 0x180104130)");
+RT_PIN_LAYOUT(offsetof(ParticleInstance, _boundsPtr) == 0xc8, "ParticleInstance::_boundsPtr @ +0xc8 (Update 0x180104180)");
+RT_PIN_LAYOUT(offsetof(ParticleInstance, _index)     == 0xd0, "ParticleInstance::_index @ +0xd0 (ctor -1)");
+RT_PIN_LAYOUT(offsetof(ParticleInstance, _resource) == sizeof(Geometry),
               "ParticleInstance's own fields begin at the end of the Geometry base: "
               "both ctors call Geometry::Geometry and then write +0xc0 with no gap");
 
@@ -318,13 +317,12 @@ public:
     RtGraphics::ParticleEmitter* _emitter;
 };
 
-static_assert(sizeof(ParticleSystemInstance) == 0xe0,
-              "Graphics::ParticleSystemInstance is 0xe0 bytes (MOV EDX,0xe0 in "
+RT_PIN_SIZE(sizeof(ParticleSystemInstance), 0xe0, "Graphics::ParticleSystemInstance is 0xe0 bytes (MOV EDX,0xe0 in "
               "its own slot-0 vector deleting destructor 0x180020ce0)");
-static_assert(alignof(ParticleSystemInstance) == 8, "qword aligned (the vptr)");
-static_assert(offsetof(ParticleSystemInstance, _emitter) == 0xd8,
+RT_PIN_LAYOUT(alignof(ParticleSystemInstance) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ParticleSystemInstance, _emitter) == 0xd8,
               "ParticleSystemInstance::_emitter @ +0xd8 (the one extra field its ctor zeroes)");
-static_assert(offsetof(ParticleSystemInstance, _emitter) == sizeof(ParticleInstance),
+RT_PIN_LAYOUT(offsetof(ParticleSystemInstance, _emitter) == sizeof(ParticleInstance),
               "its own field begins at the end of the ParticleInstance base");
 
 }  // namespace Graphics

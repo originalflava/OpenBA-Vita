@@ -91,14 +91,13 @@ public:
     uint32_t _pad84;             // +0x84  written by nothing
 };
 
-static_assert(sizeof(SpinnerDescription) == 0x88,
-              "UI::SpinnerDescription is 0x88 (MOV EDX,0x88 in 0x18004b050)");
-static_assert(offsetof(SpinnerDescription, _pad84) == 0x84, "SpinnerDescription::_pad84");
-static_assert(alignof(SpinnerDescription) == 8, "UI::SpinnerDescription aligns to 8");
-static_assert(offsetof(SpinnerDescription, _editDescription) == sizeof(ElementDescription), "");
-static_assert(offsetof(SpinnerDescription, _editDescription) == 0x68, "");
-static_assert(offsetof(SpinnerDescription, _upDescription)   == 0x70, "");
-static_assert(offsetof(SpinnerDescription, _downDescription) == 0x78, "");
-static_assert(offsetof(SpinnerDescription, _increment)       == 0x80, "");
+RT_PIN_SIZE(sizeof(SpinnerDescription), 0x88, "UI::SpinnerDescription is 0x88 (MOV EDX,0x88 in 0x18004b050)");
+RT_PIN_LAYOUT(offsetof(SpinnerDescription, _pad84) == 0x84, "SpinnerDescription::_pad84");
+RT_PIN_LAYOUT(alignof(SpinnerDescription) == 8, "UI::SpinnerDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(SpinnerDescription, _editDescription) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(SpinnerDescription, _editDescription) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(SpinnerDescription, _upDescription)   == 0x70, "");
+RT_PIN_LAYOUT(offsetof(SpinnerDescription, _downDescription) == 0x78, "");
+RT_PIN_LAYOUT(offsetof(SpinnerDescription, _increment)       == 0x80, "");
 
 }  // namespace UI

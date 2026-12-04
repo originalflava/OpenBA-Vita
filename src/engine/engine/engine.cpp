@@ -383,8 +383,8 @@ extern "C" MainLoop* RtEngine_MainLoop_Ctor(MainLoop* self, ::Engine::Engine* en
     // Video::Device::_singleton's +0x50 / +0x58 -- the profile build's setter
     // `Video::Device::SetVideoErrorFuncs` (0x1800fd860), inlined by retail.
     // B5 CTX (B5_RULES C4): Device.h names the two callback slots.
-    static_assert(MainLoopAddr::DeviceErrorFuncSlot   == offsetof(::Video::Device, onVideoError), "error callback @ +0x50");
-    static_assert(MainLoopAddr::DeviceRestartFuncSlot == offsetof(::Video::Device, onVideoRestart), "restart callback @ +0x58");
+    RT_PIN_LAYOUT(MainLoopAddr::DeviceErrorFuncSlot   == offsetof(::Video::Device, onVideoError), "error callback @ +0x50");
+    RT_PIN_LAYOUT(MainLoopAddr::DeviceRestartFuncSlot == offsetof(::Video::Device, onVideoRestart), "restart callback @ +0x58");
     ::Video::Device::_singleton->onVideoError   = &RtEngine_MainLoop_OnVideoError_static;     // +0x50
     ::Video::Device::_singleton->onVideoRestart = &RtEngine_MainLoop_OnVideoRestart_static;   // +0x58
 

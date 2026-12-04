@@ -37,11 +37,11 @@ struct ModelMeshGroup {
     int32_t                  meshCount;    // +0x10
     int32_t                  meshCapacity; // +0x14
 };
-static_assert(sizeof(ModelMeshGroup) == 0x18, "ModelDescription mesh group stride 0x18");
-static_assert(offsetof(ModelMeshGroup, animations) == 0x0, "ModelMeshGroup::animations");
-static_assert(offsetof(ModelMeshGroup, meshes) == 0x08, "");
-static_assert(offsetof(ModelMeshGroup, meshCount) == 0x10, "");
-static_assert(offsetof(ModelMeshGroup, meshCapacity) == 0x14, "");
+RT_PIN_SIZE(sizeof(ModelMeshGroup), 0x18, "ModelDescription mesh group stride 0x18");
+RT_PIN_LAYOUT(offsetof(ModelMeshGroup, animations) == 0x0, "ModelMeshGroup::animations");
+RT_PIN_LAYOUT(offsetof(ModelMeshGroup, meshes) == 0x08, "");
+RT_PIN_LAYOUT(offsetof(ModelMeshGroup, meshCount) == 0x10, "");
+RT_PIN_LAYOUT(offsetof(ModelMeshGroup, meshCapacity) == 0x14, "");
 
 class ModelDescription final : public Description {
     DECLARE_EXE_TYPE(ModelDescription)
@@ -67,15 +67,15 @@ public:
     uint8_t _pad39[7];                          // +0x39 never written by the ctor
 };
 
-static_assert(sizeof(ModelDescription) == 0x40, "ModelDescription is 0x40 (create 0x140035930 MemAlloc(0x40))");
-static_assert(offsetof(ModelDescription, _pad39) == 0x39, "ModelDescription::_pad39");
-static_assert(alignof(ModelDescription) == 8, "ModelDescription alignment");
-static_assert(offsetof(ModelDescription, _meshGroups) == 0x20, "ModelDescription::_meshGroups @ +0x20");
-static_assert(offsetof(ModelDescription, _meshGroupCount) == 0x28, "ModelDescription::_meshGroupCount @ +0x28");
-static_assert(offsetof(ModelDescription, _meshGroupCap) == 0x2c, "ModelDescription::_meshGroupCap @ +0x2c");
-static_assert(offsetof(ModelDescription, _defaultMeshGroup) == 0x30, "ModelDescription::_defaultMeshGroup @ +0x30");
-static_assert(offsetof(ModelDescription, _defaultMeshIndex) == 0x34, "ModelDescription::_defaultMeshIndex @ +0x34");
-static_assert(offsetof(ModelDescription, _randomMeshGroup) == 0x38, "ModelDescription::_randomMeshGroup @ +0x38");
+RT_PIN_SIZE(sizeof(ModelDescription), 0x40, "ModelDescription is 0x40 (create 0x140035930 MemAlloc(0x40))");
+RT_PIN_LAYOUT(offsetof(ModelDescription, _pad39) == 0x39, "ModelDescription::_pad39");
+RT_PIN_LAYOUT(alignof(ModelDescription) == 8, "ModelDescription alignment");
+RT_PIN_LAYOUT(offsetof(ModelDescription, _meshGroups) == 0x20, "ModelDescription::_meshGroups @ +0x20");
+RT_PIN_LAYOUT(offsetof(ModelDescription, _meshGroupCount) == 0x28, "ModelDescription::_meshGroupCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(ModelDescription, _meshGroupCap) == 0x2c, "ModelDescription::_meshGroupCap @ +0x2c");
+RT_PIN_LAYOUT(offsetof(ModelDescription, _defaultMeshGroup) == 0x30, "ModelDescription::_defaultMeshGroup @ +0x30");
+RT_PIN_LAYOUT(offsetof(ModelDescription, _defaultMeshIndex) == 0x34, "ModelDescription::_defaultMeshIndex @ +0x34");
+RT_PIN_LAYOUT(offsetof(ModelDescription, _randomMeshGroup) == 0x38, "ModelDescription::_randomMeshGroup @ +0x38");
 
 // The mesh a ModelComponent's (meshGroup, meshIndex) names in a description's mesh-group
 // array: `groups[meshGroup].meshes[meshIndex]`, or null when there is none. Port-written (no

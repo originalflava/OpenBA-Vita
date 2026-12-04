@@ -41,15 +41,15 @@ struct ToolRegistryNode {
     int16_t           height;          // +0x32 (0x140014b40)
     uint32_t          _pad34;          // +0x34
 };
-static_assert(sizeof(ToolRegistryNode) == 0x38, "the tool registry node is MemAlloc(0x38, 8) (0x14002df10)");
-static_assert(offsetof(ToolRegistryNode, typeId) == 0x00, "ToolRegistryNode +0x00");
-static_assert(offsetof(ToolRegistryNode, _pad04) == 0x04, "ToolRegistryNode +0x04");
-static_assert(offsetof(ToolRegistryNode, factoryTypeId) == 0x08, "ToolRegistryNode +0x08");
-static_assert(offsetof(ToolRegistryNode, _pad0C) == 0x0C, "ToolRegistryNode +0x0C");
-static_assert(offsetof(ToolRegistryNode, toolSetting) == 0x10, "ToolRegistryNode +0x10");
-static_assert(offsetof(ToolRegistryNode, parent) == 0x18, "ToolRegistryNode +0x18");
-static_assert(offsetof(ToolRegistryNode, left) == 0x20, "ToolRegistryNode +0x20");
-static_assert(offsetof(ToolRegistryNode, right) == 0x28, "ToolRegistryNode +0x28");
-static_assert(offsetof(ToolRegistryNode, balance) == 0x30, "ToolRegistryNode +0x30");
-static_assert(offsetof(ToolRegistryNode, height) == 0x32, "ToolRegistryNode +0x32");
-static_assert(offsetof(ToolRegistryNode, _pad34) == 0x34, "ToolRegistryNode +0x34");
+RT_PIN_SIZE(sizeof(ToolRegistryNode), 0x38, "the tool registry node is MemAlloc(0x38, 8) (0x14002df10)");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, typeId) == 0x00, "ToolRegistryNode +0x00");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, _pad04) == 0x04, "ToolRegistryNode +0x04");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, factoryTypeId) == 0x08, "ToolRegistryNode +0x08");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, _pad0C) == 0x0C, "ToolRegistryNode +0x0C");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, toolSetting) == 0x10, "ToolRegistryNode +0x10");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, parent) == 0x18, "ToolRegistryNode +0x18");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, left) == 0x20, "ToolRegistryNode +0x20");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, right) == 0x28, "ToolRegistryNode +0x28");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, balance) == 0x30, "ToolRegistryNode +0x30");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, height) == 0x32, "ToolRegistryNode +0x32");
+RT_PIN_LAYOUT(offsetof(ToolRegistryNode, _pad34) == 0x34, "ToolRegistryNode +0x34");

@@ -42,7 +42,7 @@ public:
     uint8_t  _pad34[4];          // +0x34: padding
 };
 
-static_assert(offsetof(TutorialImageInputKey, _inputId) == 0x30, "+0x30");
-static_assert(sizeof(TutorialImageInputKey) == 0x38, "TutorialImageInputKey is 0x38 (create 0x140027ea0)");
-static_assert(offsetof(TutorialImageInputKey, _pad34) == 0x34, "TutorialImageInputKey::_pad34");
-static_assert(alignof(TutorialImageInputKey) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialImageInputKey, _inputId) == 0x30, "+0x30");
+RT_PIN_SIZE(sizeof(TutorialImageInputKey), 0x38, "TutorialImageInputKey is 0x38 (create 0x140027ea0)");
+RT_PIN_LAYOUT(offsetof(TutorialImageInputKey, _pad34) == 0x34, "TutorialImageInputKey::_pad34");
+RT_PIN_LAYOUT(alignof(TutorialImageInputKey) == 8, "qword-aligned");

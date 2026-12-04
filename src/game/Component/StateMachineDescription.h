@@ -40,6 +40,6 @@ public:
 
 };
 
-static_assert(sizeof(StateMachineDescription) == 0x20, "StateMachineDescription is 0x20 (create 0x140038330 MemAlloc(0x20))");
-static_assert(alignof(StateMachineDescription) == 8, "StateMachineDescription alignment");
+RT_PIN_SIZE(sizeof(StateMachineDescription), 0x20, "StateMachineDescription is 0x20 (create 0x140038330 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(StateMachineDescription) == 8, "StateMachineDescription alignment");
 

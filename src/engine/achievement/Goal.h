@@ -201,12 +201,12 @@ public:
     Object::ExternalPtr<UI::StringTable> _stringTable;   // +0x20
     System::String                       _text;          // +0x28  the goal's display text
 };
-static_assert(sizeof(Goal) == 0x30, "Achievement::Goal is 0x30 bytes (slot 0 MOV EDX,0x30; ctor 0x18009ed50)");
-static_assert(alignof(Goal) == 8, "Achievement::Goal aligns to 8");
-static_assert(offsetof(Goal, _stringTable) == 0x20, "Goal::_stringTable @ +0x20 (GetStringTable 0x180001b90)");
-static_assert(offsetof(Goal, _text)        == 0x28, "Goal::_text @ +0x28 (GetText 0x180001ba0, ~Goal 0x18009edb0)");
-static_assert(sizeof(Object::ExternalPtr<UI::StringTable>) == 8, "one pointer");
-static_assert(sizeof(System::String) == 8, "one pointer");
+RT_PIN_SIZE(sizeof(Goal), 0x30, "Achievement::Goal is 0x30 bytes (slot 0 MOV EDX,0x30; ctor 0x18009ed50)");
+RT_PIN_LAYOUT(alignof(Goal) == 8, "Achievement::Goal aligns to 8");
+RT_PIN_LAYOUT(offsetof(Goal, _stringTable) == 0x20, "Goal::_stringTable @ +0x20 (GetStringTable 0x180001b90)");
+RT_PIN_LAYOUT(offsetof(Goal, _text)        == 0x28, "Goal::_text @ +0x28 (GetText 0x180001ba0, ~Goal 0x18009edb0)");
+RT_PIN_SIZE(sizeof(Object::ExternalPtr<UI::StringTable>), 8, "one pointer");
+RT_PIN_SIZE(sizeof(System::String), 8, "one pointer");
 
 // ============================================================================
 // Achievement::GoalInstance — 0x20 bytes = Object::Internal (0x10) + 0x10.
@@ -287,11 +287,11 @@ public:
     uint32_t                  _pad14;   // +0x14  NEVER written — real padding
     Object::ExternalPtr<Goal> _goal;    // +0x18
 };
-static_assert(sizeof(GoalInstance) == 0x20, "Achievement::GoalInstance is 0x20 bytes (slot 0 MOV EDX,0x20)");
-static_assert(alignof(GoalInstance) == 8, "Achievement::GoalInstance aligns to 8");
-static_assert(offsetof(GoalInstance, _flags) == 0x10, "GoalInstance::_flags @ +0x10 (IsMet 0x18009eed0)");
-static_assert(offsetof(GoalInstance, _pad14) == 0x14, "GoalInstance::_pad14 @ +0x14");
-static_assert(offsetof(GoalInstance, _goal)  == 0x18, "GoalInstance::_goal @ +0x18 (GetGoal 0x180001fe0)");
+RT_PIN_SIZE(sizeof(GoalInstance), 0x20, "Achievement::GoalInstance is 0x20 bytes (slot 0 MOV EDX,0x20)");
+RT_PIN_LAYOUT(alignof(GoalInstance) == 8, "Achievement::GoalInstance aligns to 8");
+RT_PIN_LAYOUT(offsetof(GoalInstance, _flags) == 0x10, "GoalInstance::_flags @ +0x10 (IsMet 0x18009eed0)");
+RT_PIN_LAYOUT(offsetof(GoalInstance, _pad14) == 0x14, "GoalInstance::_pad14 @ +0x14");
+RT_PIN_LAYOUT(offsetof(GoalInstance, _goal)  == 0x18, "GoalInstance::_goal @ +0x18 (GetGoal 0x180001fe0)");
 
 // ============================================================================
 // Achievement::GoalList — 0x10 bytes, EXACTLY one Collection::Array.
@@ -355,10 +355,10 @@ public:
 
     GoalInstanceArray _goals;   // +0x00 data, +0x08 size, +0x0c capacity
 };
-static_assert(sizeof(GoalList) == 0x10, "Achievement::GoalList is one Collection::Array (AchievementInstance+0x10..+0x1f)");
-static_assert(alignof(GoalList) == 8, "Achievement::GoalList aligns to 8");
-static_assert(offsetof(GoalList, _goals) == 0x00, "GoalList::_goals @ +0x00");
-static_assert(sizeof(Object::InternalPtr<GoalInstance>) == 8, "GetGoal's 8-byte stride");
+RT_PIN_SIZE(sizeof(GoalList), 0x10, "Achievement::GoalList is one Collection::Array (AchievementInstance+0x10..+0x1f)");
+RT_PIN_LAYOUT(alignof(GoalList) == 8, "Achievement::GoalList aligns to 8");
+RT_PIN_LAYOUT(offsetof(GoalList, _goals) == 0x00, "GoalList::_goals @ +0x00");
+RT_PIN_SIZE(sizeof(Object::InternalPtr<GoalInstance>), 8, "GetGoal's 8-byte stride");
 static_assert(!std::is_polymorphic<GoalList>::value, "GoalList has no vtable (QEAA dtor)");
 static_assert(!std::is_trivially_copyable<GoalList>::value,
               "B7-8: the copy is DEEP (0x180001730 -> 0x180003a30) — never memcpy a GoalList");

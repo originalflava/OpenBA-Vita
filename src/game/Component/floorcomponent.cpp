@@ -152,7 +152,7 @@ void FloorComponent::PlaceFloor() {
 
     // Copy the 7-uint transform block from ModelComponent +0x148..+0x160.
     Math::Transform xform;
-    static_assert(sizeof(xform) == sizeof(model->transform), "Math::Transform is 0x1C");
+    RT_PIN_LAYOUT(sizeof(xform) == sizeof(model->transform), "Math::Transform is 0x1C");
     const Math::Transform& modelTransform = model->transform;
     std::memcpy(&xform, &modelTransform, sizeof(xform));
 

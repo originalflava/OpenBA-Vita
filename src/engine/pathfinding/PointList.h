@@ -160,19 +160,18 @@ public:
     Collection::Array<Point> _pathPoints;  // +0x40  PathPoints 0x1800711a0
 };
 
-static_assert(sizeof(PointList::Point) == 0x18, "Pathfinding::PointList::Point is 0x18 bytes");
-static_assert(offsetof(PointList::Point, name)   == 0x00, "Point::name @ +0x00 (String::Serialize at elem+0)");
-static_assert(offsetof(PointList::Point, pos)    == 0x08, "Point::pos @ +0x08 (kArrayFloat n=3)");
-static_assert(offsetof(PointList::Point, radius) == 0x14, "Point::radius @ +0x14 (kScalarFloat)");
+RT_PIN_SIZE(sizeof(PointList::Point), 0x18, "Pathfinding::PointList::Point is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(PointList::Point, name)   == 0x00, "Point::name @ +0x00 (String::Serialize at elem+0)");
+RT_PIN_LAYOUT(offsetof(PointList::Point, pos)    == 0x08, "Point::pos @ +0x08 (kArrayFloat n=3)");
+RT_PIN_LAYOUT(offsetof(PointList::Point, radius) == 0x14, "Point::radius @ +0x14 (kScalarFloat)");
 
-static_assert(sizeof(PointList) == 0x50,
-              "Pathfinding::PointList is 0x50 bytes (MOV EDX,0x50 in slot 0, 0x1800713b0)");
-static_assert(alignof(PointList) == 8, "Pathfinding::PointList aligns to 8 (the vptr)");
-static_assert(offsetof(PointList, _meshName)   == 0x20, "GetMeshName 0x1800711b0 reads +0x20");
-static_assert(offsetof(PointList, _subObject)   == 0x28, "Serialize's second String @ +0x28");
-static_assert(offsetof(PointList, _points)     == 0x30, "Points 0x180071190 is LEA [RCX+0x30]");
-static_assert(offsetof(PointList, _pathPoints) == 0x40, "PathPoints 0x1800711a0 is LEA [RCX+0x40]");
-static_assert(offsetof(PointList, _meshName) == sizeof(Object::External),
+RT_PIN_SIZE(sizeof(PointList), 0x50, "Pathfinding::PointList is 0x50 bytes (MOV EDX,0x50 in slot 0, 0x1800713b0)");
+RT_PIN_LAYOUT(alignof(PointList) == 8, "Pathfinding::PointList aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(PointList, _meshName)   == 0x20, "GetMeshName 0x1800711b0 reads +0x20");
+RT_PIN_LAYOUT(offsetof(PointList, _subObject)   == 0x28, "Serialize's second String @ +0x28");
+RT_PIN_LAYOUT(offsetof(PointList, _points)     == 0x30, "Points 0x180071190 is LEA [RCX+0x30]");
+RT_PIN_LAYOUT(offsetof(PointList, _pathPoints) == 0x40, "PathPoints 0x1800711a0 is LEA [RCX+0x40]");
+RT_PIN_LAYOUT(offsetof(PointList, _meshName) == sizeof(Object::External),
               "PointList's own bytes begin right after Object::External");
 
 }  // namespace Pathfinding

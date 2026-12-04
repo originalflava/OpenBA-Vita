@@ -80,21 +80,21 @@ constexpr uint32_t kPixelShadowLen = 0x10;
 constexpr uint32_t kDirtyBits     = RtVideo::kDirtyLightConstants |
                                     RtVideo::kDirtyPixelConstants;   // OR dword [this+0x10],0x12000
 
-static_assert(offsetof(Context, _lightStaging) == kLightStage,
+RT_PIN_LAYOUT(offsetof(Context, _lightStaging) == kLightStage,
               "SetLight writes Context::_lightStaging");
-static_assert(kLightStageLen == offsetof(Context::LightStaging, _unwritten60),
+RT_PIN_LAYOUT(kLightStageLen == offsetof(Context::LightStaging, _unwritten60),
               "the light window is LightStaging's named head");
-static_assert(kPixelShadow >= offsetof(Context, _pixelConstantStaging) &&
+RT_PIN_LAYOUT(kPixelShadow >= offsetof(Context, _pixelConstantStaging) &&
                   kPixelColour + kPixelColourLen <=
                       offsetof(Context, _pixelConstantStaging) +
                           sizeof(Context::_pixelConstantStaging),
               "both published windows must stay inside _pixelConstantStaging");
-static_assert(kPixelShadowLen == sizeof(Context::LightStaging::shadow),
+RT_PIN_LAYOUT(kPixelShadowLen == sizeof(Context::LightStaging::shadow),
               "the shadow window is LightStaging::shadow");
-static_assert(kPixelColourLen == sizeof(Context::LightStaging::colour) +
+RT_PIN_LAYOUT(kPixelColourLen == sizeof(Context::LightStaging::colour) +
                                      sizeof(Context::LightStaging::position),
               "the colour window is LightStaging::colour + position");
-static_assert(offsetof(Context, _dirty) == 0x10, "SetLight ORs Context::_dirty");
+RT_PIN_LAYOUT(offsetof(Context, _dirty) == 0x10, "SetLight ORs Context::_dirty");
 
 // The immediates, as BIT PATTERNS read out of the image (lights_vtable.cpp's
 // rule) rather than converted from decimal:

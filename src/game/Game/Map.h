@@ -96,23 +96,23 @@ struct MapCell {
     uint8_t  _pad2E[2];              // +0x2E written by neither resize arm
 };
 
-static_assert(sizeof(MapCell) == 0x30, "MapCell stride 0x30 (0x14001aa90 / 0x14001ac10)");
-static_assert(alignof(MapCell) == 8, "MapCell is qword-aligned");
-static_assert(offsetof(MapCell, blocker) == 0x00, "MapCell::blocker @ +0x00");
-static_assert(offsetof(MapCell, occupant) == 0x08, "MapCell::occupant @ +0x08");
-static_assert(offsetof(MapCell, lastGrownDescription) == 0x10, "MapCell +0x10");
-static_assert(offsetof(MapCell, regionId) == 0x18, "MapCell::regionId @ +0x18");
-static_assert(offsetof(MapCell, influenceCounts) == 0x1C, "MapCell +0x1C");
-static_assert(sizeof(std::array<uint8_t, 9>) == 9, "MapCell +0x1C is nine bytes (+0x1C..+0x24)");
-static_assert(offsetof(MapCell, _pad25) == 0x25, "MapCell +0x25");
-static_assert(offsetof(MapCell, zone) == 0x26, "MapCell::zone @ +0x26");
-static_assert(offsetof(MapCell, footprintCount) == 0x28, "MapCell::footprintCount @ +0x28");
-static_assert(offsetof(MapCell, terrainType) == 0x29, "MapCell::terrainType @ +0x29");
-static_assert(offsetof(MapCell, roadType) == 0x2A, "MapCell +0x2A");
-static_assert(offsetof(MapCell, roadAlpha) == 0x2B, "MapCell +0x2B");
-static_assert(offsetof(MapCell, soilQuality) == 0x2C, "MapCell +0x2C");
-static_assert(offsetof(MapCell, floorCount) == 0x2D, "MapCell::floorCount @ +0x2D");
-static_assert(offsetof(MapCell, _pad2E) == 0x2E, "MapCell +0x2E");
+RT_PIN_SIZE(sizeof(MapCell), 0x30, "MapCell stride 0x30 (0x14001aa90 / 0x14001ac10)");
+RT_PIN_LAYOUT(alignof(MapCell) == 8, "MapCell is qword-aligned");
+RT_PIN_LAYOUT(offsetof(MapCell, blocker) == 0x00, "MapCell::blocker @ +0x00");
+RT_PIN_LAYOUT(offsetof(MapCell, occupant) == 0x08, "MapCell::occupant @ +0x08");
+RT_PIN_LAYOUT(offsetof(MapCell, lastGrownDescription) == 0x10, "MapCell +0x10");
+RT_PIN_LAYOUT(offsetof(MapCell, regionId) == 0x18, "MapCell::regionId @ +0x18");
+RT_PIN_LAYOUT(offsetof(MapCell, influenceCounts) == 0x1C, "MapCell +0x1C");
+RT_PIN_SIZE(sizeof(std::array<uint8_t, 9>), 9, "MapCell +0x1C is nine bytes (+0x1C..+0x24)");
+RT_PIN_LAYOUT(offsetof(MapCell, _pad25) == 0x25, "MapCell +0x25");
+RT_PIN_LAYOUT(offsetof(MapCell, zone) == 0x26, "MapCell::zone @ +0x26");
+RT_PIN_LAYOUT(offsetof(MapCell, footprintCount) == 0x28, "MapCell::footprintCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(MapCell, terrainType) == 0x29, "MapCell::terrainType @ +0x29");
+RT_PIN_LAYOUT(offsetof(MapCell, roadType) == 0x2A, "MapCell +0x2A");
+RT_PIN_LAYOUT(offsetof(MapCell, roadAlpha) == 0x2B, "MapCell +0x2B");
+RT_PIN_LAYOUT(offsetof(MapCell, soilQuality) == 0x2C, "MapCell +0x2C");
+RT_PIN_LAYOUT(offsetof(MapCell, floorCount) == 0x2D, "MapCell::floorCount @ +0x2D");
+RT_PIN_LAYOUT(offsetof(MapCell, _pad2E) == 0x2E, "MapCell +0x2E");
 
 // The cell Array's element row (0x14001aa90's two arms: the partial assign and
 // the patterned init; defined in gamegrid_serialize.cpp). Map::cells is a
@@ -215,22 +215,22 @@ public:
 // read only, no side effect. False = the query is {inX, inZ, heightmap height}. (Game/mapquery.cpp)
 bool MapQuery_MayReachFloor(const Map* map, float inX, float inZ);
 
-static_assert(sizeof(Map) == 0xF8, "Map is 0xF8 (Load MemAlloc(0xf8, 8))");
-static_assert(alignof(Map) == 8, "Map is qword-aligned");
-static_assert(offsetof(Map, size) == 0x00, "Map::size @ +0x00");
-static_assert(offsetof(Map, _pad04) == 0x04, "Map +0x04");
-static_assert(offsetof(Map, pickingScene) == 0x08, "Map::pickingScene @ +0x08");
-static_assert(offsetof(Map, pathfinder) == 0x68, "Map::pathfinder @ +0x68");
-static_assert(offsetof(Map, regionGraph) == 0x70, "Map::regionGraph @ +0x70");
-static_assert(offsetof(Map, regionPairCache) == 0x78, "Map::regionPairCache @ +0x78");
-static_assert(offsetof(Map, cells) == 0x80, "Map::cells @ +0x80");
-static_assert(sizeof(MapCellArray) == 0x10, "Map::cells is the 0x10 Array header (+0x80..+0x90)");
-static_assert(offsetof(Map, influenceTotals) == 0x90, "Map +0x90");
-static_assert(offsetof(Map, zonesStale) == 0xA2, "Map +0xA2");
-static_assert(offsetof(Map, _padA3) == 0xA3, "Map +0xA3");
-static_assert(offsetof(Map, cellQueue) == 0xA8, "Map::cellQueue @ +0xA8");
-static_assert(offsetof(Map, cellQueue) + offsetof(MapCellQueue, pool) +
+RT_PIN_SIZE(sizeof(Map), 0xF8, "Map is 0xF8 (Load MemAlloc(0xf8, 8))");
+RT_PIN_LAYOUT(alignof(Map) == 8, "Map is qword-aligned");
+RT_PIN_LAYOUT(offsetof(Map, size) == 0x00, "Map::size @ +0x00");
+RT_PIN_LAYOUT(offsetof(Map, _pad04) == 0x04, "Map +0x04");
+RT_PIN_LAYOUT(offsetof(Map, pickingScene) == 0x08, "Map::pickingScene @ +0x08");
+RT_PIN_LAYOUT(offsetof(Map, pathfinder) == 0x68, "Map::pathfinder @ +0x68");
+RT_PIN_LAYOUT(offsetof(Map, regionGraph) == 0x70, "Map::regionGraph @ +0x70");
+RT_PIN_LAYOUT(offsetof(Map, regionPairCache) == 0x78, "Map::regionPairCache @ +0x78");
+RT_PIN_LAYOUT(offsetof(Map, cells) == 0x80, "Map::cells @ +0x80");
+RT_PIN_SIZE(sizeof(MapCellArray), 0x10, "Map::cells is the 0x10 Array header (+0x80..+0x90)");
+RT_PIN_LAYOUT(offsetof(Map, influenceTotals) == 0x90, "Map +0x90");
+RT_PIN_LAYOUT(offsetof(Map, zonesStale) == 0xA2, "Map +0xA2");
+RT_PIN_LAYOUT(offsetof(Map, _padA3) == 0xA3, "Map +0xA3");
+RT_PIN_LAYOUT(offsetof(Map, cellQueue) == 0xA8, "Map::cellQueue @ +0xA8");
+RT_PIN_LAYOUT(offsetof(Map, cellQueue) + offsetof(MapCellQueue, pool) +
               offsetof(PathNodePool, growCount) == 0xD0, "Map +0xD0 (ctor 8) is the queue pool's growCount");
-static_assert(offsetof(Map, pendingRoadCells) == 0xE8, "Map +0xE8");
-static_assert(offsetof(Map, pendingRoadCells) + offsetof(AvlTreeHead<AvlNode28>, count) == 0xF0, "Map +0xF0 (the tree's count)");
+RT_PIN_LAYOUT(offsetof(Map, pendingRoadCells) == 0xE8, "Map +0xE8");
+RT_PIN_LAYOUT(offsetof(Map, pendingRoadCells) + offsetof(AvlTreeHead<AvlNode28>, count) == 0xF0, "Map +0xF0 (the tree's count)");
 static_assert(std::is_trivially_destructible<AvlTreeHead<AvlNode28>>::value, "the +0xE8 header is a POD");

@@ -43,8 +43,8 @@ public:
     NamedExternalRef _toolbarRef;
 };
 
-static_assert(offsetof(TutorialImageToolbarIcon, _toolbarRef) == 0x30, "+0x30");
-static_assert(offsetof(TutorialImageToolbarIcon, _toolbarRef) + offsetof(NamedExternalRef, generation) == 0x38, "+0x38");
-static_assert(offsetof(TutorialImageToolbarIcon, _toolbarRef) + offsetof(NamedExternalRef, resolved) == 0x40, "+0x40");
-static_assert(sizeof(TutorialImageToolbarIcon) == 0x48, "TutorialImageToolbarIcon is 0x48 (create 0x140028020)");
-static_assert(alignof(TutorialImageToolbarIcon) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialImageToolbarIcon, _toolbarRef) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TutorialImageToolbarIcon, _toolbarRef) + offsetof(NamedExternalRef, generation) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(TutorialImageToolbarIcon, _toolbarRef) + offsetof(NamedExternalRef, resolved) == 0x40, "+0x40");
+RT_PIN_SIZE(sizeof(TutorialImageToolbarIcon), 0x48, "TutorialImageToolbarIcon is 0x48 (create 0x140028020)");
+RT_PIN_LAYOUT(alignof(TutorialImageToolbarIcon) == 8, "qword-aligned");

@@ -58,17 +58,17 @@ public:
     float    _tornadoRarity;          // +0x10C: 1.0f
 };
 
-static_assert(sizeof(ClimateGenerator) == 0x110, "ClimateGenerator is 0x110");
-static_assert(offsetof(ClimateGenerator, _pad31) == 0x31, "ClimateGenerator::_pad31");
-static_assert(offsetof(ClimateGenerator, tempVariation) == 0x38, "ClimateGenerator::tempVariation");
-static_assert(offsetof(ClimateGenerator, precipitation) == 0x3C, "ClimateGenerator::precipitation");
-static_assert(alignof(ClimateGenerator) == 8, "qword-aligned");
-static_assert(offsetof(ClimateGenerator, _stringTable) == 0x20, "+0x20");
-static_assert(offsetof(ClimateGenerator, _text) == 0x28, "+0x28");
-static_assert(offsetof(ClimateGenerator, _exposed) == 0x30, "+0x30");
-static_assert(offsetof(ClimateGenerator, temperatureBase) == 0x34, "+0x34");
-static_assert(offsetof(ClimateGenerator, windSpeed) == 0x40, "+0x40");
-static_assert(offsetof(ClimateGenerator, _climateData) == 0x44, "+0x44");
-static_assert(offsetof(ClimateGenerator, _rainBiasScale) == 0x104, "+0x104");
-static_assert(offsetof(ClimateGenerator, _tornadoIntervalYears) == 0x108, "+0x108");
-static_assert(offsetof(ClimateGenerator, _tornadoRarity) == 0x10C, "+0x10C");
+RT_PIN_SIZE(sizeof(ClimateGenerator), 0x110, "ClimateGenerator is 0x110");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _pad31) == 0x31, "ClimateGenerator::_pad31");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, tempVariation) == 0x38, "ClimateGenerator::tempVariation");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, precipitation) == 0x3C, "ClimateGenerator::precipitation");
+RT_PIN_LAYOUT(alignof(ClimateGenerator) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _stringTable) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _text) == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _exposed) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, temperatureBase) == 0x34, "+0x34");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, windSpeed) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _climateData) == 0x44, "+0x44");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _rainBiasScale) == 0x104, "+0x104");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _tornadoIntervalYears) == 0x108, "+0x108");
+RT_PIN_LAYOUT(offsetof(ClimateGenerator, _tornadoRarity) == 0x10C, "+0x10C");

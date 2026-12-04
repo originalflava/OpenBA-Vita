@@ -50,7 +50,7 @@ constexpr uint32_t kSetsPerSlot = 8;          // a frame draws the pass once
 constexpr VkDeviceSize kRingSlots = 8;
 constexpr VkDeviceSize kSlotBytes = 256;      // one block, at the strictest uniform offset alignment
 constexpr uint32_t kMapTextures = 3;          // t1..t3
-static_assert(sizeof(TerrainLightBackend::Frame) <= kSlotBytes, "one constants block per ring slot");
+RT_PIN_LAYOUT(sizeof(TerrainLightBackend::Frame) <= kSlotBytes, "one constants block per ring slot");
 
 enum Program : int {
     kVsFullscreen,

@@ -39,19 +39,19 @@
 class ComponentEntity;
 
 using LeisureHomeNode = Collection::Set<ComponentEntity*>::Node;
-static_assert(sizeof(LeisureHomeNode) == 0x28, "MemAlloc(0x28, 8) at 0x14010a9d8");
-static_assert(offsetof(LeisureHomeNode, element) == 0x00, "LeisureHomeNode::element @ +0x00 (0x14010a9f1)");
-static_assert(offsetof(LeisureHomeNode, parent) == 0x08, "LeisureHomeNode::parent @ +0x08 (0x14010aa92)");
-static_assert(offsetof(LeisureHomeNode, left) == 0x10, "LeisureHomeNode::left @ +0x10 (0x14010aa5b)");
-static_assert(offsetof(LeisureHomeNode, right) == 0x18, "LeisureHomeNode::right @ +0x18 (0x14010aa49)");
-static_assert(offsetof(LeisureHomeNode, balance) == 0x20, "LeisureHomeNode::balance @ +0x20 (0x14010aa9e)");
-static_assert(offsetof(LeisureHomeNode, height) == 0x22, "LeisureHomeNode::height @ +0x22 (0x14010aa9e)");
+RT_PIN_SIZE(sizeof(LeisureHomeNode), 0x28, "MemAlloc(0x28, 8) at 0x14010a9d8");
+RT_PIN_LAYOUT(offsetof(LeisureHomeNode, element) == 0x00, "LeisureHomeNode::element @ +0x00 (0x14010a9f1)");
+RT_PIN_LAYOUT(offsetof(LeisureHomeNode, parent) == 0x08, "LeisureHomeNode::parent @ +0x08 (0x14010aa92)");
+RT_PIN_LAYOUT(offsetof(LeisureHomeNode, left) == 0x10, "LeisureHomeNode::left @ +0x10 (0x14010aa5b)");
+RT_PIN_LAYOUT(offsetof(LeisureHomeNode, right) == 0x18, "LeisureHomeNode::right @ +0x18 (0x14010aa49)");
+RT_PIN_LAYOUT(offsetof(LeisureHomeNode, balance) == 0x20, "LeisureHomeNode::balance @ +0x20 (0x14010aa9e)");
+RT_PIN_LAYOUT(offsetof(LeisureHomeNode, height) == 0x22, "LeisureHomeNode::height @ +0x22 (0x14010aa9e)");
 
 using LeisureCellNode = AvlNode28;
-static_assert(sizeof(LeisureCellNode) == 0x28, "MemAlloc(0x28, 8) at 0x14010af95");
-static_assert(offsetof(LeisureCellNode, key) == 0x00, "LeisureCellNode::key @ +0x00 (0x14010afa6)");
-static_assert(offsetof(LeisureCellNode, parent) == 0x08, "LeisureCellNode::parent @ +0x08 (0x14010afaa)");
-static_assert(offsetof(LeisureCellNode, left) == 0x10, "LeisureCellNode::left @ +0x10 (0x14010aff0)");
-static_assert(offsetof(LeisureCellNode, right) == 0x18, "LeisureCellNode::right @ +0x18 (0x14010afde)");
-static_assert(offsetof(LeisureCellNode, balance) == 0x20, "LeisureCellNode::balance @ +0x20 (0x14010afb6)");
-static_assert(offsetof(LeisureCellNode, height) == 0x22, "LeisureCellNode::height @ +0x22 (0x14010afb6)");
+RT_PIN_SIZE(sizeof(LeisureCellNode), 0x28, "MemAlloc(0x28, 8) at 0x14010af95");
+RT_PIN_LAYOUT(offsetof(LeisureCellNode, key) == 0x00, "LeisureCellNode::key @ +0x00 (0x14010afa6)");
+RT_PIN_LAYOUT(offsetof(LeisureCellNode, parent) == 0x08, "LeisureCellNode::parent @ +0x08 (0x14010afaa)");
+RT_PIN_LAYOUT(offsetof(LeisureCellNode, left) == 0x10, "LeisureCellNode::left @ +0x10 (0x14010aff0)");
+RT_PIN_LAYOUT(offsetof(LeisureCellNode, right) == 0x18, "LeisureCellNode::right @ +0x18 (0x14010afde)");
+RT_PIN_LAYOUT(offsetof(LeisureCellNode, balance) == 0x20, "LeisureCellNode::balance @ +0x20 (0x14010afb6)");
+RT_PIN_LAYOUT(offsetof(LeisureCellNode, height) == 0x22, "LeisureCellNode::height @ +0x22 (0x14010afb6)");

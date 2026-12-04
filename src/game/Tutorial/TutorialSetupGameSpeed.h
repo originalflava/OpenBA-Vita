@@ -46,8 +46,8 @@ public:
     uint8_t  _pad25[3];          // +0x25: padding
 };
 
-static_assert(offsetof(TutorialSetupGameSpeed, speed) == 0x20, "speed offset");
-static_assert(offsetof(TutorialSetupGameSpeed, unpause) == 0x24, "_field24 offset");
-static_assert(sizeof(TutorialSetupGameSpeed) == 0x28, "TutorialSetupGameSpeed is 0x28 (create 0x1400289c0)");
-static_assert(offsetof(TutorialSetupGameSpeed, _pad25) == 0x25, "TutorialSetupGameSpeed::_pad25");
-static_assert(alignof(TutorialSetupGameSpeed) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialSetupGameSpeed, speed) == 0x20, "speed offset");
+RT_PIN_LAYOUT(offsetof(TutorialSetupGameSpeed, unpause) == 0x24, "_field24 offset");
+RT_PIN_SIZE(sizeof(TutorialSetupGameSpeed), 0x28, "TutorialSetupGameSpeed is 0x28 (create 0x1400289c0)");
+RT_PIN_LAYOUT(offsetof(TutorialSetupGameSpeed, _pad25) == 0x25, "TutorialSetupGameSpeed::_pad25");
+RT_PIN_LAYOUT(alignof(TutorialSetupGameSpeed) == 8, "qword-aligned");

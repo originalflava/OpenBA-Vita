@@ -58,7 +58,7 @@ public:
     System::String _spriteName;    // +0x70
 };
 
-static_assert(sizeof(CaptureBoxDescription) == 0x78, "CaptureBoxDescription is 0x78 (create 0x140013d90)");
-static_assert(alignof(CaptureBoxDescription) == 8, "CaptureBoxDescription alignment");
-static_assert(offsetof(CaptureBoxDescription, _spriteSheet) == 0x68, "+0x68 ExternalPtr");
-static_assert(offsetof(CaptureBoxDescription, _spriteName) == 0x70, "+0x70 String");
+RT_PIN_SIZE(sizeof(CaptureBoxDescription), 0x78, "CaptureBoxDescription is 0x78 (create 0x140013d90)");
+RT_PIN_LAYOUT(alignof(CaptureBoxDescription) == 8, "CaptureBoxDescription alignment");
+RT_PIN_LAYOUT(offsetof(CaptureBoxDescription, _spriteSheet) == 0x68, "+0x68 ExternalPtr");
+RT_PIN_LAYOUT(offsetof(CaptureBoxDescription, _spriteName) == 0x70, "+0x70 String");

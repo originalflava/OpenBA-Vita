@@ -310,7 +310,7 @@ protected:
     Internal* _ptr;   // +0x00
 };
 
-static_assert(sizeof(InternalBasePtr) == 0x08, "Object::InternalBasePtr is 8 bytes");
+RT_PIN_SIZE(sizeof(InternalBasePtr), 0x08, "Object::InternalBasePtr is 8 bytes");
 static_assert(std::is_trivially_copyable<InternalBasePtr>::value,
               "Copy (0x1800062b0) is a bare qword move and the array/list bulk "
               "paths memcpy these; a real copy ctor would be silently skipped");
@@ -538,7 +538,7 @@ public:
     uint32_t _generation;     // +0x0c  InternalFactory::_random.Rand() at birth
 };
 
-static_assert(sizeof(Internal) == 0x10, "Object::Internal is 16 bytes");
+RT_PIN_SIZE(sizeof(Internal), 0x10, "Object::Internal is 16 bytes");
 
 // ?DeletePtr@InternalBasePtr@Object@@QEAAXXZ 0x1800c0150 -- see the
 // declaration. Slot 0, flags 1, by name (B3X W0).
@@ -549,8 +549,8 @@ inline void InternalBasePtr::DeletePtr() {
         _ptr = nullptr;
     }
 }
-static_assert(offsetof(Internal, _factoryIndex) == 0x08, "Internal::_factoryIndex at +0x08");
-static_assert(offsetof(Internal, _generation)   == 0x0c, "Internal::_generation at +0x0c");
+RT_PIN_LAYOUT(offsetof(Internal, _factoryIndex) == 0x08, "Internal::_factoryIndex at +0x08");
+RT_PIN_LAYOUT(offsetof(Internal, _generation)   == 0x0c, "Internal::_generation at +0x0c");
 
 // `IsDerivedFromNullSafe` over a pointer FIELD: the type test runs on the held
 // Internal*, before any downcast. NOT RETAIL (review F-143): the game's type tests
@@ -640,11 +640,10 @@ public:
     System::Random               _random;       // +0x20
 };
 
-static_assert(sizeof(InternalFactory) == 0x9e8,
-              "Object::InternalFactory: 0x9e4 bytes of fields, padded to 0x9e8 by alignof 8");
-static_assert(offsetof(InternalFactory, _objects)    == 0x00, "_objects at +0x00");
-static_assert(offsetof(InternalFactory, _persistIds) == 0x10, "_persistIds at +0x10");
-static_assert(offsetof(InternalFactory, _random)     == 0x20, "_random at +0x20");
+RT_PIN_SIZE(sizeof(InternalFactory), 0x9e8, "Object::InternalFactory: 0x9e4 bytes of fields, padded to 0x9e8 by alignof 8");
+RT_PIN_LAYOUT(offsetof(InternalFactory, _objects)    == 0x00, "_objects at +0x00");
+RT_PIN_LAYOUT(offsetof(InternalFactory, _persistIds) == 0x10, "_persistIds at +0x10");
+RT_PIN_LAYOUT(offsetof(InternalFactory, _random)     == 0x20, "_random at +0x20");
 
 }  // namespace Object
 

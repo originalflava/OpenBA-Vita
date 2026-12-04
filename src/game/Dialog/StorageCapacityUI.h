@@ -42,6 +42,6 @@ public:
     UI::ProgressElement* progress = nullptr;
 };
 
-static_assert(offsetof(StorageCapacityUI, progress) == 0x30, "StorageCapacityUI::progress @ +0x30 (0x14007b600)");
-static_assert(sizeof(StorageCapacityUI) == 0x38, "StorageCapacityUI is 0x38 (create 0x1400143f0 MemAlloc(0x38))");
-static_assert(alignof(StorageCapacityUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(StorageCapacityUI, progress) == 0x30, "StorageCapacityUI::progress @ +0x30 (0x14007b600)");
+RT_PIN_SIZE(sizeof(StorageCapacityUI), 0x38, "StorageCapacityUI is 0x38 (create 0x1400143f0 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(StorageCapacityUI) == 8, "qword-aligned (the vptr)");

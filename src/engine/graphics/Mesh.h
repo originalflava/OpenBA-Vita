@@ -123,11 +123,11 @@ struct MeshNode {
     Transform   _local;       // +0x0c .. +0x27
     uint8_t     _unpinned[0x20];  // +0x28 .. +0x47
 };
-static_assert(sizeof(MeshNode) == 0x48, "GraphicsMesh::Node must be 0x48 bytes");
-static_assert(offsetof(MeshNode, _name) == 0x0, "MeshNode::_name");
-static_assert(offsetof(MeshNode, _unpinned) == 0x28, "MeshNode::_unpinned");
-static_assert(offsetof(MeshNode, _parent) == 0x08, "GraphicsMesh::Node::_parent @ +0x08");
-static_assert(offsetof(MeshNode, _local)  == 0x0c, "GraphicsMesh::Node::_local @ +0x0c");
+RT_PIN_SIZE(sizeof(MeshNode), 0x48, "GraphicsMesh::Node must be 0x48 bytes");
+RT_PIN_LAYOUT(offsetof(MeshNode, _name) == 0x0, "MeshNode::_name");
+RT_PIN_LAYOUT(offsetof(MeshNode, _unpinned) == 0x28, "MeshNode::_unpinned");
+RT_PIN_LAYOUT(offsetof(MeshNode, _parent) == 0x08, "GraphicsMesh::Node::_parent @ +0x08");
+RT_PIN_LAYOUT(offsetof(MeshNode, _local)  == 0x0c, "GraphicsMesh::Node::_local @ +0x0c");
 
 // ============================================================================
 // Graphics::GraphicsMesh — PARTIAL. Only the fields lane E reads are declared;
@@ -165,12 +165,12 @@ struct GraphicsMeshView {
     uint8_t _pad78[0x08];                       // +0x78 .. +0x7f
     Box         _aabb;                          // +0x80 .. +0x97
 };
-static_assert(offsetof(GraphicsMeshView, _head) == 0x0, "GraphicsMeshView::_head");
-static_assert(offsetof(GraphicsMeshView, _pad78) == 0x78, "GraphicsMeshView::_pad78");
-static_assert(offsetof(GraphicsMeshView, _detailLevels)  == 0x50, "GraphicsMesh detail levels @ +0x50");
-static_assert(offsetof(GraphicsMeshView, _nodes)         == 0x60, "GraphicsMesh nodes @ +0x60");
-static_assert(offsetof(GraphicsMeshView, _materialLists) == 0x70, "GraphicsMesh material lists @ +0x70");
-static_assert(offsetof(GraphicsMeshView, _aabb)          == 0x80, "GraphicsMesh AABB @ +0x80");
+RT_PIN_LAYOUT(offsetof(GraphicsMeshView, _head) == 0x0, "GraphicsMeshView::_head");
+RT_PIN_LAYOUT(offsetof(GraphicsMeshView, _pad78) == 0x78, "GraphicsMeshView::_pad78");
+RT_PIN_LAYOUT(offsetof(GraphicsMeshView, _detailLevels)  == 0x50, "GraphicsMesh detail levels @ +0x50");
+RT_PIN_LAYOUT(offsetof(GraphicsMeshView, _nodes)         == 0x60, "GraphicsMesh nodes @ +0x60");
+RT_PIN_LAYOUT(offsetof(GraphicsMeshView, _materialLists) == 0x70, "GraphicsMesh material lists @ +0x70");
+RT_PIN_LAYOUT(offsetof(GraphicsMeshView, _aabb)          == 0x80, "GraphicsMesh AABB @ +0x80");
 
 // ============================================================================
 // Graphics::EdgeMesh::TriangleVertex — 8 bytes, and EdgeMesh::EdgeVertex — 16.
@@ -189,19 +189,19 @@ struct TriangleVertex {
     int16_t x, y, z;
     int16_t w;         // ctor: 0
 };
-static_assert(sizeof(TriangleVertex) == 8, "EdgeMesh::TriangleVertex must be 8 bytes");
-static_assert(offsetof(TriangleVertex, x) == 0x0, "TriangleVertex::x");
-static_assert(offsetof(TriangleVertex, y) == 0x2, "TriangleVertex::y");
-static_assert(offsetof(TriangleVertex, z) == 0x4, "TriangleVertex::z");
-static_assert(offsetof(TriangleVertex, w) == 0x6, "TriangleVertex::w");
+RT_PIN_SIZE(sizeof(TriangleVertex), 8, "EdgeMesh::TriangleVertex must be 8 bytes");
+RT_PIN_LAYOUT(offsetof(TriangleVertex, x) == 0x0, "TriangleVertex::x");
+RT_PIN_LAYOUT(offsetof(TriangleVertex, y) == 0x2, "TriangleVertex::y");
+RT_PIN_LAYOUT(offsetof(TriangleVertex, z) == 0x4, "TriangleVertex::z");
+RT_PIN_LAYOUT(offsetof(TriangleVertex, w) == 0x6, "TriangleVertex::w");
 
 struct EdgeVertex {
     TriangleVertex a;  // +0x00, a.w = the int argument truncated to int16
     TriangleVertex b;  // +0x08, b.w = 0
 };
-static_assert(sizeof(EdgeVertex) == 16, "EdgeMesh::EdgeVertex must be 16 bytes");
-static_assert(offsetof(EdgeVertex, a) == 0x0, "EdgeVertex::a");
-static_assert(offsetof(EdgeVertex, b) == 0x8, "EdgeVertex::b");
+RT_PIN_SIZE(sizeof(EdgeVertex), 16, "EdgeMesh::EdgeVertex must be 16 bytes");
+RT_PIN_LAYOUT(offsetof(EdgeVertex, a) == 0x0, "EdgeVertex::a");
+RT_PIN_LAYOUT(offsetof(EdgeVertex, b) == 0x8, "EdgeVertex::b");
 
 // The fixed-point scale the TriangleVertex ctor applies. Read from the shipped
 // Runtime-x64.dll at 0x180161728 (bytes 00 00 00 44), not guessed.
@@ -234,13 +234,13 @@ struct VideoBufferHeader {
     void*   _listPrev;    // +0x10  device global buffer list
     void*   _listNext;    // +0x18
 };
-static_assert(sizeof(VideoBufferHeader) == 0x20, "Video vertex/index buffer header must be 0x20 bytes");
-static_assert(offsetof(VideoBufferHeader, _size) == 0x0, "VideoBufferHeader::_size");
-static_assert(offsetof(VideoBufferHeader, _flags) == 0x4, "VideoBufferHeader::_flags");
-static_assert(offsetof(VideoBufferHeader, _pad05) == 0x5, "VideoBufferHeader::_pad05");
-static_assert(offsetof(VideoBufferHeader, _listPrev) == 0x10, "VideoBufferHeader::_listPrev");
-static_assert(offsetof(VideoBufferHeader, _listNext) == 0x18, "VideoBufferHeader::_listNext");
-static_assert(offsetof(VideoBufferHeader, _deviceData) == 0x08, "Video buffer _deviceData @ +0x08");
+RT_PIN_SIZE(sizeof(VideoBufferHeader), 0x20, "Video vertex/index buffer header must be 0x20 bytes");
+RT_PIN_LAYOUT(offsetof(VideoBufferHeader, _size) == 0x0, "VideoBufferHeader::_size");
+RT_PIN_LAYOUT(offsetof(VideoBufferHeader, _flags) == 0x4, "VideoBufferHeader::_flags");
+RT_PIN_LAYOUT(offsetof(VideoBufferHeader, _pad05) == 0x5, "VideoBufferHeader::_pad05");
+RT_PIN_LAYOUT(offsetof(VideoBufferHeader, _listPrev) == 0x10, "VideoBufferHeader::_listPrev");
+RT_PIN_LAYOUT(offsetof(VideoBufferHeader, _listNext) == 0x18, "VideoBufferHeader::_listNext");
+RT_PIN_LAYOUT(offsetof(VideoBufferHeader, _deviceData) == 0x08, "Video buffer _deviceData @ +0x08");
 
 
 // NOTE on the material slot order, because it looks like a transcription bug
@@ -508,23 +508,22 @@ public:
     int16_t                                        _pad11e;       // +0x11e
 };
 
-static_assert(sizeof(MeshInstance) == 0x120,
-              "Graphics::MeshInstance is 0x120 bytes (MOV EDX,0x120 in its own "
+RT_PIN_SIZE(sizeof(MeshInstance), 0x120, "Graphics::MeshInstance is 0x120 bytes (MOV EDX,0x120 in its own "
               "slot-0 vector deleting destructor 0x180017330)");
-static_assert(offsetof(MeshInstance, _pad11e) == 0x11E, "MeshInstance::_pad11e");
-static_assert(alignof(MeshInstance) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _pad11e) == 0x11E, "MeshInstance::_pad11e");
+RT_PIN_LAYOUT(alignof(MeshInstance) == 8, "qword aligned (the vptr)");
 
-static_assert(offsetof(MeshInstance, _mesh)                == 0xc0,  "MeshInstance::_mesh @ +0xc0 (??0 0x1800fffc0)");
-static_assert(offsetof(MeshInstance, _materials)           == 0xc8,  "MeshInstance::_materials @ +0xc8");
-static_assert(offsetof(MeshInstance, _animation)           == 0xd8,  "MeshInstance::_animation @ +0xd8 (the BYTE store at 0x180100009)");
-static_assert(offsetof(MeshInstance, _nodes)               == 0xf0,  "MeshInstance::_nodes @ +0xf0");
-static_assert(offsetof(MeshInstance, _rootAnimationOffset) == 0x100, "MeshInstance::_rootAnimationOffset @ +0x100");
-static_assert(offsetof(MeshInstance, _color)               == 0x10c, "MeshInstance::_color @ +0x10c (four 0x3f800000 dwords)");
-static_assert(offsetof(MeshInstance, _sortBias)            == 0x11c, "MeshInstance::_sortBias @ +0x11c (a WORD store, which is why sizeof is 0x120)");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _mesh)                == 0xc0,  "MeshInstance::_mesh @ +0xc0 (??0 0x1800fffc0)");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _materials)           == 0xc8,  "MeshInstance::_materials @ +0xc8");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _animation)           == 0xd8,  "MeshInstance::_animation @ +0xd8 (the BYTE store at 0x180100009)");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _nodes)               == 0xf0,  "MeshInstance::_nodes @ +0xf0");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _rootAnimationOffset) == 0x100, "MeshInstance::_rootAnimationOffset @ +0x100");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _color)               == 0x10c, "MeshInstance::_color @ +0x10c (four 0x3f800000 dwords)");
+RT_PIN_LAYOUT(offsetof(MeshInstance, _sortBias)            == 0x11c, "MeshInstance::_sortBias @ +0x11c (a WORD store, which is why sizeof is 0x120)");
 
 // The base subobject must start at zero and the derived fields must start at
 // exactly sizeof(Geometry) — no tail-padding reuse, no vptr duplication.
-static_assert(offsetof(MeshInstance, _mesh) == sizeof(Geometry),
+RT_PIN_LAYOUT(offsetof(MeshInstance, _mesh) == sizeof(Geometry),
               "MeshInstance's own fields begin at the end of the Geometry base, "
               "with no gap: retail's ctor writes +0xc0 immediately after the base ctor");
 
@@ -609,13 +608,12 @@ public:
     MeshInstance*           _followed;  // +0xc8  default ctor LEAVES IT UNSET
 };
 
-static_assert(sizeof(EdgeMeshInstance) == 0xd0,
-              "Graphics::EdgeMeshInstance is 0xd0 bytes (MOV EDX,0xd0 in its own "
+RT_PIN_SIZE(sizeof(EdgeMeshInstance), 0xd0, "Graphics::EdgeMeshInstance is 0xd0 bytes (MOV EDX,0xd0 in its own "
               "slot-0 vector deleting destructor 0x1800175d0)");
-static_assert(alignof(EdgeMeshInstance) == 8, "qword aligned (the vptr)");
-static_assert(offsetof(EdgeMeshInstance, _mesh)     == 0xc0, "EdgeMeshInstance::_mesh @ +0xc0");
-static_assert(offsetof(EdgeMeshInstance, _followed) == 0xc8, "EdgeMeshInstance::_followed @ +0xc8");
-static_assert(offsetof(EdgeMeshInstance, _mesh) == sizeof(Geometry),
+RT_PIN_LAYOUT(alignof(EdgeMeshInstance) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(EdgeMeshInstance, _mesh)     == 0xc0, "EdgeMeshInstance::_mesh @ +0xc0");
+RT_PIN_LAYOUT(offsetof(EdgeMeshInstance, _followed) == 0xc8, "EdgeMeshInstance::_followed @ +0xc8");
+RT_PIN_LAYOUT(offsetof(EdgeMeshInstance, _mesh) == sizeof(Geometry),
               "EdgeMeshInstance's own fields begin at the end of the Geometry base");
 
 }  // namespace Graphics
@@ -868,32 +866,31 @@ public:
     ::Box _aabb;                                          // +0x168  ?GetAABB@; ctor +/-1e8
 };
 
-static_assert(sizeof(EdgeMesh) == 0x180,
-              "Graphics::EdgeMesh is 0x180 bytes (the MOV EDX,0x180 in its own "
+RT_PIN_SIZE(sizeof(EdgeMesh), 0x180, "Graphics::EdgeMesh is 0x180 bytes (the MOV EDX,0x180 in its own "
               "slot-0 vector deleting destructor 0x1800134b0)");
-static_assert(alignof(EdgeMesh) == 8, "Graphics::EdgeMesh aligns to 8 (the vptr)");
-static_assert(offsetof(EdgeMesh, _reserved20) == sizeof(Object::External),
+RT_PIN_LAYOUT(alignof(EdgeMesh) == 8, "Graphics::EdgeMesh aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _reserved20) == sizeof(Object::External),
               "EdgeMesh's own fields begin at the end of the Object::External base");
 
 // Every offset, asserted against its retail getter directly.
-static_assert(offsetof(EdgeMesh, _maskMaterial)         == 0x28,  "EdgeMesh::_maskMaterial @ +0x28 (0x180012ef0)");
-static_assert(offsetof(EdgeMesh, _skinMaskMaterial)     == 0x30,  "EdgeMesh::_skinMaskMaterial @ +0x30 (0x180012f10)");
-static_assert(offsetof(EdgeMesh, _edgeMaterial)         == 0x38,  "EdgeMesh::_edgeMaterial @ +0x38 (0x180012f00)");
-static_assert(offsetof(EdgeMesh, _skinEdgeMaterial)     == 0x40,  "EdgeMesh::_skinEdgeMaterial @ +0x40 (0x180012f20)");
-static_assert(offsetof(EdgeMesh, _vertexBuffer)         == 0x48,  "EdgeMesh::_vertexBuffer @ +0x48 (0x180012e60)");
-static_assert(offsetof(EdgeMesh, _indexBuffer)          == 0x68,  "EdgeMesh::_indexBuffer @ +0x68 (0x180012e50)");
-static_assert(offsetof(EdgeMesh, _skinVertexBuffer)     == 0x88,  "EdgeMesh::_skinVertexBuffer @ +0x88 (0x180012e80)");
-static_assert(offsetof(EdgeMesh, _skinIndexBuffer)      == 0xa8,  "EdgeMesh::_skinIndexBuffer @ +0xa8 (0x180012e70)");
-static_assert(offsetof(EdgeMesh, _edgeVertexBuffer)     == 0xc8,  "EdgeMesh::_edgeVertexBuffer @ +0xc8 (0x180012ea0)");
-static_assert(offsetof(EdgeMesh, _edgeIndexBuffer)      == 0xe8,  "EdgeMesh::_edgeIndexBuffer @ +0xe8 (0x180012e90)");
-static_assert(offsetof(EdgeMesh, _edgeSkinVertexBuffer) == 0x108, "EdgeMesh::_edgeSkinVertexBuffer @ +0x108 (0x180012ec0)");
-static_assert(offsetof(EdgeMesh, _edgeSkinIndexBuffer)  == 0x128, "EdgeMesh::_edgeSkinIndexBuffer @ +0x128 (0x180012eb0)");
-static_assert(offsetof(EdgeMesh, _triangleLists)        == 0x148, "EdgeMesh::_triangleLists @ +0x148 (0x180012ed0)");
-static_assert(offsetof(EdgeMesh, _edgeLists)            == 0x158, "EdgeMesh::_edgeLists @ +0x158 (0x180012ee0)");
-static_assert(offsetof(EdgeMesh, _aabb)                 == 0x168, "EdgeMesh::_aabb @ +0x168 (0x180012f30)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _maskMaterial)         == 0x28,  "EdgeMesh::_maskMaterial @ +0x28 (0x180012ef0)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _skinMaskMaterial)     == 0x30,  "EdgeMesh::_skinMaskMaterial @ +0x30 (0x180012f10)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _edgeMaterial)         == 0x38,  "EdgeMesh::_edgeMaterial @ +0x38 (0x180012f00)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _skinEdgeMaterial)     == 0x40,  "EdgeMesh::_skinEdgeMaterial @ +0x40 (0x180012f20)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _vertexBuffer)         == 0x48,  "EdgeMesh::_vertexBuffer @ +0x48 (0x180012e60)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _indexBuffer)          == 0x68,  "EdgeMesh::_indexBuffer @ +0x68 (0x180012e50)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _skinVertexBuffer)     == 0x88,  "EdgeMesh::_skinVertexBuffer @ +0x88 (0x180012e80)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _skinIndexBuffer)      == 0xa8,  "EdgeMesh::_skinIndexBuffer @ +0xa8 (0x180012e70)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _edgeVertexBuffer)     == 0xc8,  "EdgeMesh::_edgeVertexBuffer @ +0xc8 (0x180012ea0)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _edgeIndexBuffer)      == 0xe8,  "EdgeMesh::_edgeIndexBuffer @ +0xe8 (0x180012e90)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _edgeSkinVertexBuffer) == 0x108, "EdgeMesh::_edgeSkinVertexBuffer @ +0x108 (0x180012ec0)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _edgeSkinIndexBuffer)  == 0x128, "EdgeMesh::_edgeSkinIndexBuffer @ +0x128 (0x180012eb0)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _triangleLists)        == 0x148, "EdgeMesh::_triangleLists @ +0x148 (0x180012ed0)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _edgeLists)            == 0x158, "EdgeMesh::_edgeLists @ +0x158 (0x180012ee0)");
+RT_PIN_LAYOUT(offsetof(EdgeMesh, _aabb)                 == 0x168, "EdgeMesh::_aabb @ +0x168 (0x180012f30)");
 
-static_assert(sizeof(EdgeMesh::TriangleVertex) == 8,  "EdgeMesh::TriangleVertex is 8 bytes");
-static_assert(sizeof(EdgeMesh::EdgeVertex)     == 16, "EdgeMesh::EdgeVertex is 16 bytes");
+RT_PIN_SIZE(sizeof(EdgeMesh::TriangleVertex), 8, "EdgeMesh::TriangleVertex is 8 bytes");
+RT_PIN_SIZE(sizeof(EdgeMesh::EdgeVertex), 16, "EdgeMesh::EdgeVertex is 16 bytes");
 
 }  // namespace Graphics
 

@@ -37,7 +37,7 @@ public:
     Object::InternalPtr<ComponentEntity>  _pile;   // +0x28 the raw-material pile (Persist checks ComponentEntity)
 };
 
-static_assert(sizeof(PickupRawMaterial) == 0x30, "PickupRawMaterial is 0x30 (create 0x140022c60 MemAlloc)");
-static_assert(alignof(PickupRawMaterial) == 8, "PickupRawMaterial is 8-aligned");
-static_assert(offsetof(PickupRawMaterial, _citizen) == 0x20, "PickupRawMaterial +0x20");
-static_assert(offsetof(PickupRawMaterial, _pile) == 0x28, "PickupRawMaterial +0x28");
+RT_PIN_SIZE(sizeof(PickupRawMaterial), 0x30, "PickupRawMaterial is 0x30 (create 0x140022c60 MemAlloc)");
+RT_PIN_LAYOUT(alignof(PickupRawMaterial) == 8, "PickupRawMaterial is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PickupRawMaterial, _citizen) == 0x20, "PickupRawMaterial +0x20");
+RT_PIN_LAYOUT(offsetof(PickupRawMaterial, _pile) == 0x28, "PickupRawMaterial +0x28");

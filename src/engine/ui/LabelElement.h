@@ -146,21 +146,20 @@ public:
     int32_t  _textWidth;      // +0x12c  ctor 0
 };
 
-static_assert(sizeof(LabelElement) == 0x130,
-              "UI::LabelElement is 0x130 (MOV EDX,0x130 in 0x180042bb0)");
-static_assert(alignof(LabelElement) == 8, "UI::LabelElement aligns to 8");
+RT_PIN_SIZE(sizeof(LabelElement), 0x130, "UI::LabelElement is 0x130 (MOV EDX,0x130 in 0x180042bb0)");
+RT_PIN_LAYOUT(alignof(LabelElement) == 8, "UI::LabelElement aligns to 8");
 static_assert(std::has_virtual_destructor<LabelElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<LabelElement>::value, "B39 D1: concrete");
-static_assert(offsetof(LabelElement, _sprite) == sizeof(TextElement),
+RT_PIN_LAYOUT(offsetof(LabelElement, _sprite) == sizeof(TextElement),
               "LabelElement's own fields begin at the end of TextElement");
-static_assert(offsetof(LabelElement, _sprite)       == 0x100, "");
-static_assert(offsetof(LabelElement, _align)        == 0x110, "");
-static_assert(offsetof(LabelElement, _mode)         == 0x114, "");
-static_assert(offsetof(LabelElement, _minTextWidth) == 0x118, "");
-static_assert(offsetof(LabelElement, _gap)          == 0x11c, "");
-static_assert(offsetof(LabelElement, _iconWidth)    == 0x120, "");
-static_assert(offsetof(LabelElement, _iconHeight)   == 0x124, "");
-static_assert(offsetof(LabelElement, _iconColor)    == 0x128, "");
-static_assert(offsetof(LabelElement, _textWidth)    == 0x12c, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _sprite)       == 0x100, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _align)        == 0x110, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _mode)         == 0x114, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _minTextWidth) == 0x118, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _gap)          == 0x11c, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _iconWidth)    == 0x120, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _iconHeight)   == 0x124, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _iconColor)    == 0x128, "");
+RT_PIN_LAYOUT(offsetof(LabelElement, _textWidth)    == 0x12c, "");
 
 }  // namespace UI

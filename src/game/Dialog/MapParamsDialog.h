@@ -55,13 +55,13 @@ public:
     UI::ButtonElement* buttonOk;         // +0xF0: "buttonOk"
 };
 
-static_assert(offsetof(MapParamsDialog, editName) == 0xB8, "MapParamsDialog +0xb8");
-static_assert(offsetof(MapParamsDialog, numberSeed) == 0xC0, "MapParamsDialog +0xc0");
-static_assert(offsetof(MapParamsDialog, textTerrain) == 0xC8, "MapParamsDialog +0xc8");
-static_assert(offsetof(MapParamsDialog, textTerrainSize) == 0xD0, "MapParamsDialog +0xd0");
-static_assert(offsetof(MapParamsDialog, textClimate) == 0xD8, "MapParamsDialog +0xd8");
-static_assert(offsetof(MapParamsDialog, textCondition) == 0xE0, "MapParamsDialog +0xe0");
-static_assert(offsetof(MapParamsDialog, textDisaster) == 0xE8, "MapParamsDialog +0xe8");
-static_assert(offsetof(MapParamsDialog, buttonOk) == 0xF0, "MapParamsDialog +0xf0");
-static_assert(sizeof(MapParamsDialog) == 0xF8, "MapParamsDialog is 0xf8 (create 0x140012100)");
-static_assert(alignof(MapParamsDialog) == 8, "MapParamsDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, editName) == 0xB8, "MapParamsDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, numberSeed) == 0xC0, "MapParamsDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, textTerrain) == 0xC8, "MapParamsDialog +0xc8");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, textTerrainSize) == 0xD0, "MapParamsDialog +0xd0");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, textClimate) == 0xD8, "MapParamsDialog +0xd8");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, textCondition) == 0xE0, "MapParamsDialog +0xe0");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, textDisaster) == 0xE8, "MapParamsDialog +0xe8");
+RT_PIN_LAYOUT(offsetof(MapParamsDialog, buttonOk) == 0xF0, "MapParamsDialog +0xf0");
+RT_PIN_SIZE(sizeof(MapParamsDialog), 0xF8, "MapParamsDialog is 0xf8 (create 0x140012100)");
+RT_PIN_LAYOUT(alignof(MapParamsDialog) == 8, "MapParamsDialog is qword-aligned");

@@ -41,7 +41,7 @@ public:
     Profession* _profession1;                   // +0x28 ExternalPtr<Profession> (0x140018020)
 };
 
-static_assert(sizeof(WorkPlaceDescription) == 0x30, "WorkPlaceDescription is 0x30 (create 0x14003a090 MemAlloc(0x30))");
-static_assert(alignof(WorkPlaceDescription) == 8, "WorkPlaceDescription alignment");
-static_assert(offsetof(WorkPlaceDescription, _profession0) == 0x20, "WorkPlaceDescription::_profession0 @ +0x20");
-static_assert(offsetof(WorkPlaceDescription, _profession1) == 0x28, "WorkPlaceDescription::_profession1 @ +0x28");
+RT_PIN_SIZE(sizeof(WorkPlaceDescription), 0x30, "WorkPlaceDescription is 0x30 (create 0x14003a090 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(WorkPlaceDescription) == 8, "WorkPlaceDescription alignment");
+RT_PIN_LAYOUT(offsetof(WorkPlaceDescription, _profession0) == 0x20, "WorkPlaceDescription::_profession0 @ +0x20");
+RT_PIN_LAYOUT(offsetof(WorkPlaceDescription, _profession1) == 0x28, "WorkPlaceDescription::_profession1 @ +0x28");

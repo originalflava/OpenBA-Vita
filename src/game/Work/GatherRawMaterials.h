@@ -68,13 +68,13 @@ public:
     CitizenSet _citizens;                   // +0x68: count +0x70 (GetPriority 0x14002a400 `> 0`)
 };
 
-static_assert(sizeof(GatherRawMaterials) == 0x78, "GatherRawMaterials is 0x78 (retail create MemAlloc)");
-static_assert(alignof(GatherRawMaterials) == 8, "GatherRawMaterials is 8-aligned");
-static_assert(offsetof(GatherRawMaterials, _present) == 0x48, "GatherRawMaterials +0x48");
-static_assert(offsetof(GatherRawMaterials, _present) + offsetof(Collection::Array<int32_t>, _size) == 0x50, "GatherRawMaterials +0x50");
-static_assert(offsetof(GatherRawMaterials, _present) + offsetof(Collection::Array<int32_t>, _capacity) == 0x54, "GatherRawMaterials +0x54");
-static_assert(offsetof(GatherRawMaterials, _inFlight) == 0x58, "GatherRawMaterials +0x58");
-static_assert(offsetof(GatherRawMaterials, _inFlight) + offsetof(Collection::Array<int32_t>, _size) == 0x60, "GatherRawMaterials +0x60");
-static_assert(offsetof(GatherRawMaterials, _inFlight) + offsetof(Collection::Array<int32_t>, _capacity) == 0x64, "GatherRawMaterials +0x64");
-static_assert(offsetof(GatherRawMaterials, _citizens) == 0x68, "GatherRawMaterials +0x68");
-static_assert(offsetof(GatherRawMaterials, _citizens) + offsetof(GatherRawMaterials::CitizenSet, _count) == 0x70, "GatherRawMaterials +0x70");
+RT_PIN_SIZE(sizeof(GatherRawMaterials), 0x78, "GatherRawMaterials is 0x78 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(GatherRawMaterials) == 8, "GatherRawMaterials is 8-aligned");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _present) == 0x48, "GatherRawMaterials +0x48");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _present) + offsetof(Collection::Array<int32_t>, _size) == 0x50, "GatherRawMaterials +0x50");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _present) + offsetof(Collection::Array<int32_t>, _capacity) == 0x54, "GatherRawMaterials +0x54");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _inFlight) == 0x58, "GatherRawMaterials +0x58");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _inFlight) + offsetof(Collection::Array<int32_t>, _size) == 0x60, "GatherRawMaterials +0x60");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _inFlight) + offsetof(Collection::Array<int32_t>, _capacity) == 0x64, "GatherRawMaterials +0x64");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _citizens) == 0x68, "GatherRawMaterials +0x68");
+RT_PIN_LAYOUT(offsetof(GatherRawMaterials, _citizens) + offsetof(GatherRawMaterials::CitizenSet, _count) == 0x70, "GatherRawMaterials +0x70");

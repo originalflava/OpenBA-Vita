@@ -56,19 +56,19 @@ public:
     int32_t _rawMaterialCap;                            // +0x54
 };
 
-static_assert(sizeof(AnimalDescription) == 0x58, "AnimalDescription is 0x58 (create 0x14002f080 MemAlloc(0x58))");
-static_assert(offsetof(AnimalDescription, _pad3d) == 0x3D, "AnimalDescription::_pad3d");
-static_assert(offsetof(AnimalDescription, _pad44) == 0x44, "AnimalDescription::_pad44");
-static_assert(alignof(AnimalDescription) == 8, "AnimalDescription alignment");
-static_assert(offsetof(AnimalDescription, _roamSize) == 0x20, "AnimalDescription::_roamSize @ +0x20");
-static_assert(offsetof(AnimalDescription, _requiredArea) == 0x24, "AnimalDescription::_requiredArea @ +0x24");
-static_assert(offsetof(AnimalDescription, _maxAge) == 0x28, "AnimalDescription::_maxAge @ +0x28");
-static_assert(offsetof(AnimalDescription, _maxAgeTolerance) == 0x2c, "AnimalDescription::_maxAgeTolerance @ +0x2c");
-static_assert(offsetof(AnimalDescription, _ageForOffspring) == 0x30, "AnimalDescription::_ageForOffspring @ +0x30");
-static_assert(offsetof(AnimalDescription, _offspringTerm) == 0x34, "AnimalDescription::_offspringTerm @ +0x34");
-static_assert(offsetof(AnimalDescription, _offspringTermTolerance) == 0x38, "AnimalDescription::_offspringTermTolerance @ +0x38");
-static_assert(offsetof(AnimalDescription, _randomIdleHeading) == 0x3c, "AnimalDescription::_randomIdleHeading @ +0x3c");
-static_assert(offsetof(AnimalDescription, _idleTime) == 0x40, "AnimalDescription::_idleTime @ +0x40");
-static_assert(offsetof(AnimalDescription, _rawMaterials) == 0x48, "AnimalDescription::_rawMaterials @ +0x48");
-static_assert(offsetof(AnimalDescription, _rawMaterialCount) == 0x50, "AnimalDescription::_rawMaterialCount @ +0x50");
-static_assert(offsetof(AnimalDescription, _rawMaterialCap) == 0x54, "AnimalDescription::_rawMaterialCap @ +0x54");
+RT_PIN_SIZE(sizeof(AnimalDescription), 0x58, "AnimalDescription is 0x58 (create 0x14002f080 MemAlloc(0x58))");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _pad3d) == 0x3D, "AnimalDescription::_pad3d");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _pad44) == 0x44, "AnimalDescription::_pad44");
+RT_PIN_LAYOUT(alignof(AnimalDescription) == 8, "AnimalDescription alignment");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _roamSize) == 0x20, "AnimalDescription::_roamSize @ +0x20");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _requiredArea) == 0x24, "AnimalDescription::_requiredArea @ +0x24");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _maxAge) == 0x28, "AnimalDescription::_maxAge @ +0x28");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _maxAgeTolerance) == 0x2c, "AnimalDescription::_maxAgeTolerance @ +0x2c");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _ageForOffspring) == 0x30, "AnimalDescription::_ageForOffspring @ +0x30");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _offspringTerm) == 0x34, "AnimalDescription::_offspringTerm @ +0x34");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _offspringTermTolerance) == 0x38, "AnimalDescription::_offspringTermTolerance @ +0x38");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _randomIdleHeading) == 0x3c, "AnimalDescription::_randomIdleHeading @ +0x3c");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _idleTime) == 0x40, "AnimalDescription::_idleTime @ +0x40");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _rawMaterials) == 0x48, "AnimalDescription::_rawMaterials @ +0x48");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _rawMaterialCount) == 0x50, "AnimalDescription::_rawMaterialCount @ +0x50");
+RT_PIN_LAYOUT(offsetof(AnimalDescription, _rawMaterialCap) == 0x54, "AnimalDescription::_rawMaterialCap @ +0x54");

@@ -64,12 +64,12 @@ public:
                                          //       IsDerivedFrom 0x1401c7318): what grew at the last Cure
 };
 
-static_assert(sizeof(DiseaseComponent) == 0x58, "DiseaseComponent is 0x58 (create 0x140004db0)");
-static_assert(offsetof(DiseaseComponent, _pad4C) == 0x4C, "DiseaseComponent::_pad4C");
-static_assert(alignof(DiseaseComponent) == 8, "DiseaseComponent alignment");
-static_assert(offsetof(DiseaseComponent, rollAccum)     == 0x28, "");
-static_assert(offsetof(DiseaseComponent, duration)      == 0x30, "");
-static_assert(offsetof(DiseaseComponent, killAccum)     == 0x38, "");
-static_assert(offsetof(DiseaseComponent, spreadAccum)   == 0x40, "");
-static_assert(offsetof(DiseaseComponent, isPasture)     == 0x48, "");
-static_assert(offsetof(DiseaseComponent, curedIdentity) == 0x50, "");
+RT_PIN_SIZE(sizeof(DiseaseComponent), 0x58, "DiseaseComponent is 0x58 (create 0x140004db0)");
+RT_PIN_LAYOUT(offsetof(DiseaseComponent, _pad4C) == 0x4C, "DiseaseComponent::_pad4C");
+RT_PIN_LAYOUT(alignof(DiseaseComponent) == 8, "DiseaseComponent alignment");
+RT_PIN_LAYOUT(offsetof(DiseaseComponent, rollAccum)     == 0x28, "");
+RT_PIN_LAYOUT(offsetof(DiseaseComponent, duration)      == 0x30, "");
+RT_PIN_LAYOUT(offsetof(DiseaseComponent, killAccum)     == 0x38, "");
+RT_PIN_LAYOUT(offsetof(DiseaseComponent, spreadAccum)   == 0x40, "");
+RT_PIN_LAYOUT(offsetof(DiseaseComponent, isPasture)     == 0x48, "");
+RT_PIN_LAYOUT(offsetof(DiseaseComponent, curedIdentity) == 0x50, "");

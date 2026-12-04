@@ -41,7 +41,7 @@ public:
     float _lifetimeRange;                       // +0x24 (default 24)
 };
 
-static_assert(sizeof(TombstoneDescription) == 0x28, "TombstoneDescription is 0x28 (create 0x14000d2e0 MemAlloc(0x28))");
-static_assert(alignof(TombstoneDescription) == 8, "TombstoneDescription alignment");
-static_assert(offsetof(TombstoneDescription, _minLifetime) == 0x20, "TombstoneDescription::_minLifetime @ +0x20");
-static_assert(offsetof(TombstoneDescription, _lifetimeRange) == 0x24, "TombstoneDescription::_lifetimeRange @ +0x24");
+RT_PIN_SIZE(sizeof(TombstoneDescription), 0x28, "TombstoneDescription is 0x28 (create 0x14000d2e0 MemAlloc(0x28))");
+RT_PIN_LAYOUT(alignof(TombstoneDescription) == 8, "TombstoneDescription alignment");
+RT_PIN_LAYOUT(offsetof(TombstoneDescription, _minLifetime) == 0x20, "TombstoneDescription::_minLifetime @ +0x20");
+RT_PIN_LAYOUT(offsetof(TombstoneDescription, _lifetimeRange) == 0x24, "TombstoneDescription::_lifetimeRange @ +0x24");

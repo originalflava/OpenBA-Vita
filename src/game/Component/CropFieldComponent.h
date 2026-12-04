@@ -68,13 +68,13 @@ struct CropSlot {
     // does not include.
     inline void Serialize(IO::Serializer& s);
 };
-static_assert(sizeof(CropSlot) == 0x20, "CropSlot stride 0x20 (0x1400335b0 MemAlloc(cap*0x20))");
-static_assert(offsetof(CropSlot, cell) == 0x0, "CropSlot::cell");
-static_assert(offsetof(CropSlot, _pad19) == 0x19, "CropSlot::_pad19");
-static_assert(offsetof(CropSlot, state)     == 0x04, "CropSlot +0x04");
-static_assert(offsetof(CropSlot, entity)    == 0x08, "CropSlot +0x08");
-static_assert(offsetof(CropSlot, resource)  == 0x10, "CropSlot +0x10");
-static_assert(offsetof(CropSlot, plantHere) == 0x18, "CropSlot +0x18");
+RT_PIN_SIZE(sizeof(CropSlot), 0x20, "CropSlot stride 0x20 (0x1400335b0 MemAlloc(cap*0x20))");
+RT_PIN_LAYOUT(offsetof(CropSlot, cell) == 0x0, "CropSlot::cell");
+RT_PIN_LAYOUT(offsetof(CropSlot, _pad19) == 0x19, "CropSlot::_pad19");
+RT_PIN_LAYOUT(offsetof(CropSlot, state)     == 0x04, "CropSlot +0x04");
+RT_PIN_LAYOUT(offsetof(CropSlot, entity)    == 0x08, "CropSlot +0x08");
+RT_PIN_LAYOUT(offsetof(CropSlot, resource)  == 0x10, "CropSlot +0x10");
+RT_PIN_LAYOUT(offsetof(CropSlot, plantHere) == 0x18, "CropSlot +0x18");
 
 // The slot grid: Collection::Array<CropSlot> over retail's row of its SetSize 0x1400335b0
 // (cropfieldcomponent.cpp): copy = cell, state, the two InternalPtrs (each zeroed then copied),
@@ -86,9 +86,9 @@ extern const rtcoll::ArraySpec kSpec_CropSlot;   // exe 0x1400335b0
 }
 using CropSlotArray = Collection::Array<CropSlot, Collection::DefaultAllocator,
                                         Collection::ExplicitSpec<&CropFieldRows::kSpec_CropSlot>>;
-static_assert(sizeof(CropSlotArray) == 0x10, "Array header");
-static_assert(offsetof(CropSlotArray, _data) == 0x0, "CropSlotArray::_data");
-static_assert(offsetof(CropSlotArray, _capacity) == 0xC, "CropSlotArray::_capacity");
+RT_PIN_SIZE(sizeof(CropSlotArray), 0x10, "Array header");
+RT_PIN_LAYOUT(offsetof(CropSlotArray, _data) == 0x0, "CropSlotArray::_data");
+RT_PIN_LAYOUT(offsetof(CropSlotArray, _capacity) == 0xC, "CropSlotArray::_capacity");
 
 class CropFieldComponent final : public ControllerComponent {
     DECLARE_EXE_TYPE(CropFieldComponent)
@@ -138,16 +138,16 @@ public:
     CropSlotArray slots;           // +0x58 the slot grid (Array<CropSlot>)
 };
 
-static_assert(sizeof(CropFieldComponent) == 0x68, "CropFieldComponent is 0x68 (create 0x140032ed0)");
-static_assert(offsetof(CropFieldComponent, _pad4A) == 0x4A, "CropFieldComponent::_pad4A");
-static_assert(alignof(CropFieldComponent) == 8, "CropFieldComponent alignment");
-static_assert(offsetof(CropFieldComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(CropFieldComponent), 0x68, "CropFieldComponent is 0x68 (create 0x140032ed0)");
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, _pad4A) == 0x4A, "CropFieldComponent::_pad4A");
+RT_PIN_LAYOUT(alignof(CropFieldComponent) == 8, "CropFieldComponent alignment");
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, _controller) == 0x28,
               "CropFieldComponent's controller member at +0x28 (slot 17 0x140004080)");
-static_assert(offsetof(CropFieldComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14011b02c)");
-static_assert(offsetof(CropFieldComponent, workEnabled) == 0x48, "CropFieldComponent +0x48 (ctor 0x14011b030)");
-static_assert(offsetof(CropFieldComponent, hasCrop) == 0x49, "CropFieldComponent +0x49");
-static_assert(offsetof(CropFieldComponent, cropDescription) == 0x50, "CropFieldComponent +0x50");
-static_assert(offsetof(CropFieldComponent, slots) == 0x58, "CropFieldComponent +0x58");
-static_assert(offsetof(CropFieldComponent, slots) + offsetof(CropSlotArray, _size) == 0x60,
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, workEnabled) == 0x48, "CropFieldComponent +0x48 (ctor 0x14011b030)");
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, hasCrop) == 0x49, "CropFieldComponent +0x49");
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, cropDescription) == 0x50, "CropFieldComponent +0x50");
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, slots) == 0x58, "CropFieldComponent +0x58");
+RT_PIN_LAYOUT(offsetof(CropFieldComponent, slots) + offsetof(CropSlotArray, _size) == 0x60,
               "CropFieldComponent +0x60 the grid count");

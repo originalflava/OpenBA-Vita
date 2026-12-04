@@ -129,8 +129,8 @@ public:
     char16_t* _data;   // +0x00
 };
 
-static_assert(sizeof(WideString) == 8, "System::WideString is 8 bytes");
-static_assert(offsetof(WideString, _data) == 0x00, "WideString::_data @ +0x00");
+RT_PIN_SIZE(sizeof(WideString), 8, "System::WideString is 8 bytes");
+RT_PIN_LAYOUT(offsetof(WideString, _data) == 0x00, "WideString::_data @ +0x00");
 static_assert(!std::is_polymorphic<WideString>::value,
               "System::WideString must never acquire a vtable: retail has none");
 static_assert(std::is_standard_layout<WideString>::value,

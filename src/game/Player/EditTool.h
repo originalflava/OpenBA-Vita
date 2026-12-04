@@ -70,7 +70,7 @@ public:
 };
 
 
-static_assert(sizeof(EditTool) == 0x38, "EditTool is 0x38 (create 0x14002daa0 MemAlloc(0x38))");
-static_assert(alignof(EditTool) == 8, "EditTool is 8-aligned");
-static_assert(offsetof(EditTool, entityRef)     == 0x28, "EditTool +0x28 (ctor 0x1400fd381)");
-static_assert(offsetof(EditTool, lastEntityRef) == 0x30, "EditTool +0x30 (ctor 0x1400fd38d)");
+RT_PIN_SIZE(sizeof(EditTool), 0x38, "EditTool is 0x38 (create 0x14002daa0 MemAlloc(0x38))");
+RT_PIN_LAYOUT(alignof(EditTool) == 8, "EditTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(EditTool, entityRef)     == 0x28, "EditTool +0x28 (ctor 0x1400fd381)");
+RT_PIN_LAYOUT(offsetof(EditTool, lastEntityRef) == 0x30, "EditTool +0x30 (ctor 0x1400fd38d)");

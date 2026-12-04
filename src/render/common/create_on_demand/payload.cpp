@@ -27,7 +27,7 @@ struct BlockHeader {
     uint16_t compressedSize;   // 0 = stored
     uint16_t uncompressedSize;
 };
-static_assert(sizeof(BlockHeader) == 8, "RtIo::CompressedStreamHeader is 8 bytes");
+RT_PIN_SIZE(sizeof(BlockHeader), 8, "RtIo::CompressedStreamHeader is 8 bytes");
 
 }  // namespace
 

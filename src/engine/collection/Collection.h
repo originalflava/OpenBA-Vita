@@ -90,7 +90,7 @@ namespace Collection {
 // struct — passes 8 (0x180034010), Set nodes pass 8 (0x18000f970).
 // ============================================================
 struct DefaultAllocator {};
-static_assert(sizeof(DefaultAllocator) == 1, "policy struct, never stored");
+RT_PIN_SIZE(sizeof(DefaultAllocator), 1, "policy struct, never stored");
 
 // ============================================================
 // Collection::AVLCompare — STATELESS comparison policy struct.
@@ -110,7 +110,7 @@ static_assert(sizeof(DefaultAllocator) == 1, "policy struct, never stored");
 // never stores duplicate keys.
 // ============================================================
 struct AVLCompare {};
-static_assert(sizeof(AVLCompare) == 1, "policy struct, never stored");
+RT_PIN_SIZE(sizeof(AVLCompare), 1, "policy struct, never stored");
 
 // ============================================================
 // Collection::Array<T> — {data, size, capacity}, 16 bytes. CONFIRMED.
@@ -1839,52 +1839,52 @@ struct E16 { void* k; void* v; };      // 16 — Map_Insert's {key,value} pair
 struct E24 { uint64_t a, b, c; };      // 24 — Input::KeyMap's key-set element
 
 using A8 = Array<E8>;
-static_assert(sizeof(A8) == 0x10,              "Collection::Array must be 0x10 bytes");
-static_assert(offsetof(A8, _data)     == 0x00, "Array::_data @ +0x00");
-static_assert(offsetof(A8, _size)     == 0x08, "Array::_size @ +0x08");
-static_assert(offsetof(A8, _capacity) == 0x0c, "Array::_capacity @ +0x0c");
-static_assert(sizeof(Array<uint8_t>)  == 0x10, "sizeof(Array<T>) is T-independent");
-static_assert(sizeof(Array<E24>)      == 0x10, "sizeof(Array<T>) is T-independent");
+RT_PIN_SIZE(sizeof(A8), 0x10, "Collection::Array must be 0x10 bytes");
+RT_PIN_LAYOUT(offsetof(A8, _data)     == 0x00, "Array::_data @ +0x00");
+RT_PIN_LAYOUT(offsetof(A8, _size)     == 0x08, "Array::_size @ +0x08");
+RT_PIN_LAYOUT(offsetof(A8, _capacity) == 0x0c, "Array::_capacity @ +0x0c");
+RT_PIN_SIZE(sizeof(Array<uint8_t>), 0x10, "sizeof(Array<T>) is T-independent");
+RT_PIN_SIZE(sizeof(Array<E24>), 0x10, "sizeof(Array<T>) is T-independent");
 
 using L8 = LinkedList<E8>;
-static_assert(sizeof(L8) == 0x18,               "Collection::LinkedList must be 0x18 bytes");
-static_assert(offsetof(L8, _head)  == 0x00,     "LinkedList::_head @ +0x00");
-static_assert(offsetof(L8, _tail)  == 0x08,     "LinkedList::_tail @ +0x08");
-static_assert(offsetof(L8, _count) == 0x10,     "LinkedList::_count @ +0x10");
-static_assert(sizeof(L8::Iterator) == 0x08,     "LinkedList::Iterator is one pointer");
-static_assert(sizeof(L8::Node) == 0x18,         "LinkedList::Node(T=8) is 0x18");
-static_assert(offsetof(L8::Node, prev) == 0x08, "LinkedList::Node::prev @ +0x08 for T=8");
-static_assert(offsetof(L8::Node, next) == 0x10, "LinkedList::Node::next @ +0x10 for T=8");
+RT_PIN_SIZE(sizeof(L8), 0x18, "Collection::LinkedList must be 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(L8, _head)  == 0x00,     "LinkedList::_head @ +0x00");
+RT_PIN_LAYOUT(offsetof(L8, _tail)  == 0x08,     "LinkedList::_tail @ +0x08");
+RT_PIN_LAYOUT(offsetof(L8, _count) == 0x10,     "LinkedList::_count @ +0x10");
+RT_PIN_SIZE(sizeof(L8::Iterator), 0x08, "LinkedList::Iterator is one pointer");
+RT_PIN_SIZE(sizeof(L8::Node), 0x18, "LinkedList::Node(T=8) is 0x18");
+RT_PIN_LAYOUT(offsetof(L8::Node, prev) == 0x08, "LinkedList::Node::prev @ +0x08 for T=8");
+RT_PIN_LAYOUT(offsetof(L8::Node, next) == 0x10, "LinkedList::Node::next @ +0x10 for T=8");
 
 using S8  = Set<E8>;
 using S16 = Set<E16>;
 using S24 = Set<E24>;
-static_assert(sizeof(S8) == 0x10,           "Collection::Set must be 0x10 bytes");
-static_assert(offsetof(S8, _root)  == 0x00, "Set::_root @ +0x00");
-static_assert(offsetof(S8, _count) == 0x08, "Set::_count @ +0x08");
+RT_PIN_SIZE(sizeof(S8), 0x10, "Collection::Set must be 0x10 bytes");
+RT_PIN_LAYOUT(offsetof(S8, _root)  == 0x00, "Set::_root @ +0x00");
+RT_PIN_LAYOUT(offsetof(S8, _count) == 0x08, "Set::_count @ +0x08");
 
 // T = 8: matches src/game/Entity/EntityList.h EntityTreeNode exactly.
-static_assert(sizeof(S8::Node) == 0x28,            "Set::Node(T=8) is 0x28");
-static_assert(offsetof(S8::Node, parent)  == 0x08, "Set::Node::parent @ +0x08 for T=8");
-static_assert(offsetof(S8::Node, left)    == 0x10, "Set::Node::left @ +0x10 for T=8");
-static_assert(offsetof(S8::Node, right)   == 0x18, "Set::Node::right @ +0x18 for T=8");
-static_assert(offsetof(S8::Node, balance) == 0x20, "Set::Node::balance @ +0x20 for T=8");
-static_assert(offsetof(S8::Node, height)  == 0x22, "Set::Node::height @ +0x22 for T=8");
+RT_PIN_SIZE(sizeof(S8::Node), 0x28, "Set::Node(T=8) is 0x28");
+RT_PIN_LAYOUT(offsetof(S8::Node, parent)  == 0x08, "Set::Node::parent @ +0x08 for T=8");
+RT_PIN_LAYOUT(offsetof(S8::Node, left)    == 0x10, "Set::Node::left @ +0x10 for T=8");
+RT_PIN_LAYOUT(offsetof(S8::Node, right)   == 0x18, "Set::Node::right @ +0x18 for T=8");
+RT_PIN_LAYOUT(offsetof(S8::Node, balance) == 0x20, "Set::Node::balance @ +0x20 for T=8");
+RT_PIN_LAYOUT(offsetof(S8::Node, height)  == 0x22, "Set::Node::height @ +0x22 for T=8");
 
 // T = 16: matches the 0x30-byte allocation in FUN_18000f970 and the offsets
 // baked into Map_Find (0x18002ace0) and the rebalance FUN_18002a310.
-static_assert(sizeof(S16::Node) == 0x30,            "Set::Node(T=0x10) is 0x30");
-static_assert(offsetof(S16::Node, parent)  == 0x10, "Set::Node::parent @ +0x10 for T=0x10");
-static_assert(offsetof(S16::Node, left)    == 0x18, "Set::Node::left @ +0x18 for T=0x10");
-static_assert(offsetof(S16::Node, right)   == 0x20, "Set::Node::right @ +0x20 for T=0x10");
-static_assert(offsetof(S16::Node, balance) == 0x28, "Set::Node::balance @ +0x28 for T=0x10");
-static_assert(offsetof(S16::Node, height)  == 0x2a, "Set::Node::height @ +0x2a for T=0x10");
+RT_PIN_SIZE(sizeof(S16::Node), 0x30, "Set::Node(T=0x10) is 0x30");
+RT_PIN_LAYOUT(offsetof(S16::Node, parent)  == 0x10, "Set::Node::parent @ +0x10 for T=0x10");
+RT_PIN_LAYOUT(offsetof(S16::Node, left)    == 0x18, "Set::Node::left @ +0x18 for T=0x10");
+RT_PIN_LAYOUT(offsetof(S16::Node, right)   == 0x20, "Set::Node::right @ +0x20 for T=0x10");
+RT_PIN_LAYOUT(offsetof(S16::Node, balance) == 0x28, "Set::Node::balance @ +0x28 for T=0x10");
+RT_PIN_LAYOUT(offsetof(S16::Node, height)  == 0x2a, "Set::Node::height @ +0x2a for T=0x10");
 
 // T = 24: matches the traversal offsets inlined into Input::KeyMap::GetIdList.
-static_assert(sizeof(S24::Node) == 0x38,           "Set::Node(T=0x18) is 0x38");
-static_assert(offsetof(S24::Node, parent) == 0x18, "Set::Node::parent @ +0x18 for T=0x18");
-static_assert(offsetof(S24::Node, left)   == 0x20, "Set::Node::left @ +0x20 for T=0x18");
-static_assert(offsetof(S24::Node, right)  == 0x28, "Set::Node::right @ +0x28 for T=0x18");
+RT_PIN_SIZE(sizeof(S24::Node), 0x38, "Set::Node(T=0x18) is 0x38");
+RT_PIN_LAYOUT(offsetof(S24::Node, parent) == 0x18, "Set::Node::parent @ +0x18 for T=0x18");
+RT_PIN_LAYOUT(offsetof(S24::Node, left)   == 0x20, "Set::Node::left @ +0x20 for T=0x18");
+RT_PIN_LAYOUT(offsetof(S24::Node, right)  == 0x28, "Set::Node::right @ +0x28 for T=0x18");
 
 }  // namespace LayoutProbe
 }  // namespace Collection

@@ -262,30 +262,30 @@ public:
     uint8_t _pad6f2[6];                      // +0x6f2
 };
 
-static_assert(sizeof(Engine) == 0x6f8, "Engine is 0x6f8 bytes (??4Engine@0@ 0x18000c7d0 copies 0x6f8)");
-static_assert(offsetof(Engine, _pad6f2) == 0x6F2, "Engine::_pad6f2");
-static_assert(alignof(Engine) == 8, "qword-aligned");
+RT_PIN_SIZE(sizeof(Engine), 0x6f8, "Engine is 0x6f8 bytes (??4Engine@0@ 0x18000c7d0 copies 0x6f8)");
+RT_PIN_LAYOUT(offsetof(Engine, _pad6f2) == 0x6F2, "Engine::_pad6f2");
+RT_PIN_LAYOUT(alignof(Engine) == 8, "qword-aligned");
 static_assert(!std::is_polymorphic<Engine>::value,
               "Engine::Engine has no vtable: +0x000 is the MemoryAllocator");
-static_assert(offsetof(Engine, _allocator)          == 0x000, "Engine::_allocator");
-static_assert(offsetof(Engine, _fileSystem)         == 0x670, "Engine::_fileSystem");
-static_assert(offsetof(Engine, _persistence)        == 0x678, "Engine::_persistence");
-static_assert(offsetof(Engine, _modification)       == 0x680, "Engine::_modification");
-static_assert(offsetof(Engine, _configuration)      == 0x688, "Engine::_configuration");
-static_assert(offsetof(Engine, _application)        == 0x690, "Engine::_application");
-static_assert(offsetof(Engine, _platformHandle)     == 0x698, "Engine::_platformHandle");
-static_assert(offsetof(Engine, _factory)            == 0x6a0, "Engine::_factory");
-static_assert(offsetof(Engine, _internalFactory)    == 0x6a8, "Engine::_internalFactory");
-static_assert(offsetof(Engine, _externalFactory)    == 0x6b0, "Engine::_externalFactory");
-static_assert(offsetof(Engine, _videoConfiguration) == 0x6b8, "Engine::_videoConfiguration");
-static_assert(offsetof(Engine, _videoDevice)        == 0x6c0, "Engine::_videoDevice");
-static_assert(offsetof(Engine, _audioConfiguration) == 0x6c8, "Engine::_audioConfiguration");
-static_assert(offsetof(Engine, _audioDevice)        == 0x6d0, "Engine::_audioDevice");
-static_assert(offsetof(Engine, _inputConfiguration) == 0x6d8, "Engine::_inputConfiguration");
-static_assert(offsetof(Engine, _inputDevice)        == 0x6e0, "Engine::_inputDevice");
-static_assert(offsetof(Engine, _achievementManager) == 0x6e8, "Engine::_achievementManager");
-static_assert(offsetof(Engine, _startupComplete)    == 0x6f0, "Engine::_startupComplete");
-static_assert(offsetof(Engine, _noConfigure)        == 0x6f1, "Engine::_noConfigure");
+RT_PIN_LAYOUT(offsetof(Engine, _allocator)          == 0x000, "Engine::_allocator");
+RT_PIN_LAYOUT(offsetof(Engine, _fileSystem)         == 0x670, "Engine::_fileSystem");
+RT_PIN_LAYOUT(offsetof(Engine, _persistence)        == 0x678, "Engine::_persistence");
+RT_PIN_LAYOUT(offsetof(Engine, _modification)       == 0x680, "Engine::_modification");
+RT_PIN_LAYOUT(offsetof(Engine, _configuration)      == 0x688, "Engine::_configuration");
+RT_PIN_LAYOUT(offsetof(Engine, _application)        == 0x690, "Engine::_application");
+RT_PIN_LAYOUT(offsetof(Engine, _platformHandle)     == 0x698, "Engine::_platformHandle");
+RT_PIN_LAYOUT(offsetof(Engine, _factory)            == 0x6a0, "Engine::_factory");
+RT_PIN_LAYOUT(offsetof(Engine, _internalFactory)    == 0x6a8, "Engine::_internalFactory");
+RT_PIN_LAYOUT(offsetof(Engine, _externalFactory)    == 0x6b0, "Engine::_externalFactory");
+RT_PIN_LAYOUT(offsetof(Engine, _videoConfiguration) == 0x6b8, "Engine::_videoConfiguration");
+RT_PIN_LAYOUT(offsetof(Engine, _videoDevice)        == 0x6c0, "Engine::_videoDevice");
+RT_PIN_LAYOUT(offsetof(Engine, _audioConfiguration) == 0x6c8, "Engine::_audioConfiguration");
+RT_PIN_LAYOUT(offsetof(Engine, _audioDevice)        == 0x6d0, "Engine::_audioDevice");
+RT_PIN_LAYOUT(offsetof(Engine, _inputConfiguration) == 0x6d8, "Engine::_inputConfiguration");
+RT_PIN_LAYOUT(offsetof(Engine, _inputDevice)        == 0x6e0, "Engine::_inputDevice");
+RT_PIN_LAYOUT(offsetof(Engine, _achievementManager) == 0x6e8, "Engine::_achievementManager");
+RT_PIN_LAYOUT(offsetof(Engine, _startupComplete)    == 0x6f0, "Engine::_startupComplete");
+RT_PIN_LAYOUT(offsetof(Engine, _noConfigure)        == 0x6f1, "Engine::_noConfigure");
 
 }  // namespace Engine
 

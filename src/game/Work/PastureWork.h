@@ -63,7 +63,7 @@ public:
     CitizenSet _citizens;
 };
 
-static_assert(sizeof(PastureWork) == 0x58, "PastureWork is 0x58 (retail create MemAlloc)");
-static_assert(alignof(PastureWork) == 8, "PastureWork is 8-aligned");
-static_assert(offsetof(PastureWork, _citizens) == 0x48, "PastureWork +0x48");
-static_assert(offsetof(PastureWork, _citizens) + offsetof(PastureWork::CitizenSet, _count) == 0x50, "PastureWork +0x50");
+RT_PIN_SIZE(sizeof(PastureWork), 0x58, "PastureWork is 0x58 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(PastureWork) == 8, "PastureWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PastureWork, _citizens) == 0x48, "PastureWork +0x48");
+RT_PIN_LAYOUT(offsetof(PastureWork, _citizens) + offsetof(PastureWork::CitizenSet, _count) == 0x50, "PastureWork +0x50");

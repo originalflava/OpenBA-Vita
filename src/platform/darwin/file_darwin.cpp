@@ -384,7 +384,7 @@ uint32_t FileSize(FileHandle h) {
 
 // fix.large_packages (NOT RETAIL, docs/extensions/handins/LARGEPKM.md). off_t is 64-bit on every
 // target this twin builds for.
-static_assert(sizeof(off_t) == 8, "a 64-bit seek needs a 64-bit off_t");
+RT_PIN_SIZE(sizeof(off_t), 8, "a 64-bit seek needs a 64-bit off_t");
 
 int32_t FileSeek64(FileHandle h, int64_t pos) {
     if (pos < 0) return 0;

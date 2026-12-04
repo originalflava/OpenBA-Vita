@@ -188,10 +188,10 @@ bool Dx11VerifyDeviceSingleton();
 // src/render/dx11/.
 using RtByteCodeBlob = Collection::Array<uint8_t>;
 using RtByteCodeList = Collection::Array<RtByteCodeBlob>;
-static_assert(sizeof(RtByteCodeBlob) == 0x10, "Collection::Array<T> header size");
-static_assert(offsetof(RtByteCodeBlob, _data)     == 0x00, "Array::_data @ +0x00");
-static_assert(offsetof(RtByteCodeBlob, _size)     == 0x08, "Array::_size @ +0x08");
-static_assert(offsetof(RtByteCodeBlob, _capacity) == 0x0C, "Array::_capacity @ +0x0C");
+RT_PIN_SIZE(sizeof(RtByteCodeBlob), 0x10, "Collection::Array<T> header size");
+RT_PIN_LAYOUT(offsetof(RtByteCodeBlob, _data)     == 0x00, "Array::_data @ +0x00");
+RT_PIN_LAYOUT(offsetof(RtByteCodeBlob, _size)     == 0x08, "Array::_size @ +0x08");
+RT_PIN_LAYOUT(offsetof(RtByteCodeBlob, _capacity) == 0x0C, "Array::_capacity @ +0x0C");
 
 // ============================================================
 // Video::ShaderProgram — the owner of VertexProgramData / PixelProgramData
@@ -335,10 +335,9 @@ unsigned Dx11ClearStateGeneration();
 // `colorBuffer`/`depthBuffer`. The two use sites in `smallclasses.cpp` and the
 // four in `contextdata.cpp` are re-spelled; nothing else in dx11 named the view.
 using RenderBufferOwner = ::Video::RenderBuffer;
-static_assert(offsetof(RenderBufferOwner, colorBuffer) == 0x00, "RenderBuffer::colorBuffer");
-static_assert(offsetof(RenderBufferOwner, depthBuffer) == 0x08, "RenderBuffer::depthBuffer");
-static_assert(sizeof(RenderBufferOwner) == 0x30,
-              "RULE B5-2.3: the real class, not a 0x10-byte prefix view");
+RT_PIN_LAYOUT(offsetof(RenderBufferOwner, colorBuffer) == 0x00, "RenderBuffer::colorBuffer");
+RT_PIN_LAYOUT(offsetof(RenderBufferOwner, depthBuffer) == 0x08, "RenderBuffer::depthBuffer");
+RT_PIN_SIZE(sizeof(RenderBufferOwner), 0x30, "RULE B5-2.3: the real class, not a 0x10-byte prefix view");
 
 // Video::ImageBuffer+0x60 is the backend companion object, i.e. the
 // VideoDX11::ImageBufferData whose layout is in src/render/dx11/VideoDX11Data.h.

@@ -866,34 +866,34 @@ public:
 // ============================================================================
 
 // ---- Video::Device::RefreshRate ----
-static_assert(sizeof(Video::Device::RefreshRate) == 0x08, "RefreshRate is 8 bytes");
-static_assert(alignof(Video::Device::RefreshRate) == 4, "RefreshRate aligns to 4");
-static_assert(offsetof(Video::Device::RefreshRate, numerator) == 0x00, "RefreshRate::numerator");
-static_assert(offsetof(Video::Device::RefreshRate, denominator) == 0x04, "RefreshRate::denominator");
+RT_PIN_SIZE(sizeof(Video::Device::RefreshRate), 0x08, "RefreshRate is 8 bytes");
+RT_PIN_LAYOUT(alignof(Video::Device::RefreshRate) == 4, "RefreshRate aligns to 4");
+RT_PIN_LAYOUT(offsetof(Video::Device::RefreshRate, numerator) == 0x00, "RefreshRate::numerator");
+RT_PIN_LAYOUT(offsetof(Video::Device::RefreshRate, denominator) == 0x04, "RefreshRate::denominator");
 
 // ---- Video::Device::DisplayMode ----
-static_assert(sizeof(Video::Device::DisplayMode) == 0x18, "DisplayMode is 0x18 bytes (GetInterface/ValidateConfiguration stride)");
-static_assert(alignof(Video::Device::DisplayMode) == 8, "DisplayMode aligns to 8");
-static_assert(offsetof(Video::Device::DisplayMode, width) == 0x00, "DisplayMode::width");
-static_assert(offsetof(Video::Device::DisplayMode, height) == 0x04, "DisplayMode::height");
-static_assert(offsetof(Video::Device::DisplayMode, refreshData) == 0x08, "DisplayMode::refreshData");
-static_assert(offsetof(Video::Device::DisplayMode, refreshCount) == 0x10, "DisplayMode::refreshCount");
-static_assert(offsetof(Video::Device::DisplayMode, refreshCapacity) == 0x14, "DisplayMode::refreshCapacity");
+RT_PIN_SIZE(sizeof(Video::Device::DisplayMode), 0x18, "DisplayMode is 0x18 bytes (GetInterface/ValidateConfiguration stride)");
+RT_PIN_LAYOUT(alignof(Video::Device::DisplayMode) == 8, "DisplayMode aligns to 8");
+RT_PIN_LAYOUT(offsetof(Video::Device::DisplayMode, width) == 0x00, "DisplayMode::width");
+RT_PIN_LAYOUT(offsetof(Video::Device::DisplayMode, height) == 0x04, "DisplayMode::height");
+RT_PIN_LAYOUT(offsetof(Video::Device::DisplayMode, refreshData) == 0x08, "DisplayMode::refreshData");
+RT_PIN_LAYOUT(offsetof(Video::Device::DisplayMode, refreshCount) == 0x10, "DisplayMode::refreshCount");
+RT_PIN_LAYOUT(offsetof(Video::Device::DisplayMode, refreshCapacity) == 0x14, "DisplayMode::refreshCapacity");
 
 // ---- Video::Device::Adapter ----
-static_assert(sizeof(Video::Device::Adapter) == 0x38, "Adapter is 0x38 bytes (ValidateConfiguration stride)");
-static_assert(alignof(Video::Device::Adapter) == 8, "Adapter aligns to 8");
-static_assert(offsetof(Video::Device::Adapter, name) == 0x00, "Adapter::name");
-static_assert(offsetof(Video::Device::Adapter, modeData) == 0x08, "Adapter::modeData");
-static_assert(offsetof(Video::Device::Adapter, modeCount) == 0x10, "Adapter::modeCount");
-static_assert(offsetof(Video::Device::Adapter, modeCapacity) == 0x14, "Adapter::modeCapacity");
-static_assert(offsetof(Video::Device::Adapter, multisampleData) == 0x18, "Adapter::multisampleData");
-static_assert(offsetof(Video::Device::Adapter, multisampleCount) == 0x20, "Adapter::multisampleCount");
-static_assert(offsetof(Video::Device::Adapter, multisampleCap) == 0x24, "Adapter::multisampleCap");
-static_assert(offsetof(Video::Device::Adapter, maxFilterLevel) == 0x28, "Adapter::maxFilterLevel");
-static_assert(offsetof(Video::Device::Adapter, dxgiAdapterIndex) == 0x2C, "Adapter::dxgiAdapterIndex");
-static_assert(offsetof(Video::Device::Adapter, dxgiOutputIndex) == 0x30, "Adapter::dxgiOutputIndex");
-static_assert(offsetof(Video::Device::Adapter, pad34) == 0x34, "Adapter::pad34");
+RT_PIN_SIZE(sizeof(Video::Device::Adapter), 0x38, "Adapter is 0x38 bytes (ValidateConfiguration stride)");
+RT_PIN_LAYOUT(alignof(Video::Device::Adapter) == 8, "Adapter aligns to 8");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, name) == 0x00, "Adapter::name");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, modeData) == 0x08, "Adapter::modeData");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, modeCount) == 0x10, "Adapter::modeCount");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, modeCapacity) == 0x14, "Adapter::modeCapacity");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, multisampleData) == 0x18, "Adapter::multisampleData");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, multisampleCount) == 0x20, "Adapter::multisampleCount");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, multisampleCap) == 0x24, "Adapter::multisampleCap");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, maxFilterLevel) == 0x28, "Adapter::maxFilterLevel");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, dxgiAdapterIndex) == 0x2C, "Adapter::dxgiAdapterIndex");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, dxgiOutputIndex) == 0x30, "Adapter::dxgiOutputIndex");
+RT_PIN_LAYOUT(offsetof(Video::Device::Adapter, pad34) == 0x34, "Adapter::pad34");
 // ENDGAME B5 DEV-B: the name is the real one-pointer String, not its data pointer.
 static_assert(std::is_same<decltype(Video::Device::Adapter::name), System::String>::value,
               "Adapter::name is a System::String member");
@@ -905,109 +905,109 @@ static_assert(!std::is_copy_assignable<Video::Device::GraphicsInterface>::value,
               "GraphicsInterface::operator= (0x18000ce60) is UNPORTED and deleted");
 
 // ---- Video::Device::GraphicsInterface ----
-static_assert(sizeof(Video::Device::GraphicsInterface) == 0x18, "GraphicsInterface is 0x18 bytes (GetInterface stride)");
-static_assert(alignof(Video::Device::GraphicsInterface) == 8, "GraphicsInterface aligns to 8");
-static_assert(offsetof(Video::Device::GraphicsInterface, name) == 0x00, "GraphicsInterface::name");
-static_assert(offsetof(Video::Device::GraphicsInterface, adapterData) == 0x08, "GraphicsInterface::adapterData");
-static_assert(offsetof(Video::Device::GraphicsInterface, adapterCount) == 0x10, "GraphicsInterface::adapterCount");
-static_assert(offsetof(Video::Device::GraphicsInterface, adapterCapacity) == 0x14, "GraphicsInterface::adapterCapacity");
+RT_PIN_SIZE(sizeof(Video::Device::GraphicsInterface), 0x18, "GraphicsInterface is 0x18 bytes (GetInterface stride)");
+RT_PIN_LAYOUT(alignof(Video::Device::GraphicsInterface) == 8, "GraphicsInterface aligns to 8");
+RT_PIN_LAYOUT(offsetof(Video::Device::GraphicsInterface, name) == 0x00, "GraphicsInterface::name");
+RT_PIN_LAYOUT(offsetof(Video::Device::GraphicsInterface, adapterData) == 0x08, "GraphicsInterface::adapterData");
+RT_PIN_LAYOUT(offsetof(Video::Device::GraphicsInterface, adapterCount) == 0x10, "GraphicsInterface::adapterCount");
+RT_PIN_LAYOUT(offsetof(Video::Device::GraphicsInterface, adapterCapacity) == 0x14, "GraphicsInterface::adapterCapacity");
 
 // ---- Video::Device::InterfaceSlot ----
-static_assert(sizeof(Video::Device::InterfaceSlot) == 0x18, "InterfaceSlot is 0x18 bytes (InitializeInterfaces stride)");
-static_assert(alignof(Video::Device::InterfaceSlot) == 8, "InterfaceSlot aligns to 8");
-static_assert(offsetof(Video::Device::InterfaceSlot, module) == 0x00, "InterfaceSlot::module");
-static_assert(offsetof(Video::Device::InterfaceSlot, getDeviceName) == 0x08, "InterfaceSlot::getDeviceName");
-static_assert(offsetof(Video::Device::InterfaceSlot, createDeviceData) == 0x10, "InterfaceSlot::createDeviceData");
+RT_PIN_SIZE(sizeof(Video::Device::InterfaceSlot), 0x18, "InterfaceSlot is 0x18 bytes (InitializeInterfaces stride)");
+RT_PIN_LAYOUT(alignof(Video::Device::InterfaceSlot) == 8, "InterfaceSlot aligns to 8");
+RT_PIN_LAYOUT(offsetof(Video::Device::InterfaceSlot, module) == 0x00, "InterfaceSlot::module");
+RT_PIN_LAYOUT(offsetof(Video::Device::InterfaceSlot, getDeviceName) == 0x08, "InterfaceSlot::getDeviceName");
+RT_PIN_LAYOUT(offsetof(Video::Device::InterfaceSlot, createDeviceData) == 0x10, "InterfaceSlot::createDeviceData");
 
 // ---- Video::Device ----
-static_assert(sizeof(Video::Device) == 0x108, "Device is 0x108 bytes");
-static_assert(offsetof(Video::Device, pad1C) == 0x1C, "Device::pad1C");
-static_assert(offsetof(Video::Device, pad9E) == 0x9E, "Device::pad9E");
-static_assert(offsetof(Video::Device, padFC) == 0xFC, "Device::padFC");
-static_assert(alignof(Video::Device) == 8, "Device aligns to 8");
+RT_PIN_SIZE(sizeof(Video::Device), 0x108, "Device is 0x108 bytes");
+RT_PIN_LAYOUT(offsetof(Video::Device, pad1C) == 0x1C, "Device::pad1C");
+RT_PIN_LAYOUT(offsetof(Video::Device, pad9E) == 0x9E, "Device::pad9E");
+RT_PIN_LAYOUT(offsetof(Video::Device, padFC) == 0xFC, "Device::padFC");
+RT_PIN_LAYOUT(alignof(Video::Device) == 8, "Device aligns to 8");
 // RULE B5-6 in assert form: no vptr, no user ctor/dtor, so the object our ports
 // and dx11 read by named member is still exactly retail's bytes.
 static_assert(std::is_standard_layout<Video::Device>::value, "Device stays standard-layout (no vptr)");
 static_assert(std::is_trivially_copyable<Video::Device>::value,
               "Device stays trivially copyable — RULE B5-6 gives it no real ctor/dtor");
-static_assert(offsetof(Video::Device, type) == 0x00, "Device::type");
-static_assert(offsetof(Video::Device, backBufferWidth) == 0x04, "Device::backBufferWidth");
-static_assert(offsetof(Video::Device, backBufferHeight) == 0x08, "Device::backBufferHeight");
-static_assert(offsetof(Video::Device, displayModeIndex) == 0x0C, "Device::displayModeIndex");
-static_assert(offsetof(Video::Device, refreshRateIndex) == 0x10, "Device::refreshRateIndex");
-static_assert(offsetof(Video::Device, dxgiAdapterIndex) == 0x14, "Device::dxgiAdapterIndex");
-static_assert(offsetof(Video::Device, dxgiOutputIndex)  == 0x18,
+RT_PIN_LAYOUT(offsetof(Video::Device, type) == 0x00, "Device::type");
+RT_PIN_LAYOUT(offsetof(Video::Device, backBufferWidth) == 0x04, "Device::backBufferWidth");
+RT_PIN_LAYOUT(offsetof(Video::Device, backBufferHeight) == 0x08, "Device::backBufferHeight");
+RT_PIN_LAYOUT(offsetof(Video::Device, displayModeIndex) == 0x0C, "Device::displayModeIndex");
+RT_PIN_LAYOUT(offsetof(Video::Device, refreshRateIndex) == 0x10, "Device::refreshRateIndex");
+RT_PIN_LAYOUT(offsetof(Video::Device, dxgiAdapterIndex) == 0x14, "Device::dxgiAdapterIndex");
+RT_PIN_LAYOUT(offsetof(Video::Device, dxgiOutputIndex)  == 0x18,
               "Device::dxgiOutputIndex — must match src/render/dx11/devicedata.cpp Dev::kOutputIndex");
-static_assert(offsetof(Video::Device, modeData) == 0x20, "Device::modeData");
-static_assert(offsetof(Video::Device, modeCount) == 0x28, "Device::modeCount");
-static_assert(offsetof(Video::Device, modeCapacity) == 0x2C, "Device::modeCapacity");
-static_assert(offsetof(Video::Device, multisampleData) == 0x30, "Device::multisampleData");
-static_assert(offsetof(Video::Device, multisampleCount) == 0x38, "Device::multisampleCount");
-static_assert(offsetof(Video::Device, multisampleCap) == 0x3C, "Device::multisampleCap");
-static_assert(offsetof(Video::Device, interfaceData) == 0x40, "Device::interfaceData");
-static_assert(offsetof(Video::Device, interfaceCount) == 0x48, "Device::interfaceCount");
-static_assert(offsetof(Video::Device, interfaceCapacity) == 0x4C, "Device::interfaceCapacity");
-static_assert(offsetof(Video::Device, onVideoError) == 0x50, "Device::onVideoError @ +0x50");
-static_assert(offsetof(Video::Device, onVideoRestart) == 0x58, "Device::onVideoRestart @ +0x58");
-static_assert(offsetof(Video::Device, lock) == 0x60, "Device::lock");
-static_assert(sizeof(Video::Device::lock) == 0x28, "Device::lock is an opaque CRITICAL_SECTION — RULE B5-6");
-static_assert(offsetof(Video::Device, lockOwnerThreadId) == 0x88, "Device::lockOwnerThreadId");
-static_assert(offsetof(Video::Device, lockRecursionCount) == 0x8C, "Device::lockRecursionCount");
-static_assert(offsetof(Video::Device, windowHandle) == 0x90, "Device::windowHandle");
-static_assert(offsetof(Video::Device, maxAnisotropy) == 0x98, "Device::maxAnisotropy — must match optionsdialog.cpp:359");
-static_assert(offsetof(Video::Device, settingsChanged) == 0x9C, "Device::settingsChanged");
-static_assert(offsetof(Video::Device, adjustingDisplay) == 0x9D, "Device::adjustingDisplay");
-static_assert(offsetof(Video::Device, monitor) == 0xA0, "Device::monitor (B.4 R-VIDEO)");
-static_assert(offsetof(Video::Device, unusedMonitorPair) == 0xA8, "Device::unusedMonitorPair");
-static_assert(offsetof(Video::Device, dllSlots) == 0xB0, "Device::dllSlots — must match src/app/video_interface.cpp kSlot0");
-static_assert(offsetof(Video::Device, activeInterface) == 0xF8, "Device::activeInterface — must match src/app/main.cpp:1068");
-static_assert(offsetof(Video::Device, deviceData) == 0x100, "Device::deviceData — must match src/render/dx11/buffers.cpp:209");
+RT_PIN_LAYOUT(offsetof(Video::Device, modeData) == 0x20, "Device::modeData");
+RT_PIN_LAYOUT(offsetof(Video::Device, modeCount) == 0x28, "Device::modeCount");
+RT_PIN_LAYOUT(offsetof(Video::Device, modeCapacity) == 0x2C, "Device::modeCapacity");
+RT_PIN_LAYOUT(offsetof(Video::Device, multisampleData) == 0x30, "Device::multisampleData");
+RT_PIN_LAYOUT(offsetof(Video::Device, multisampleCount) == 0x38, "Device::multisampleCount");
+RT_PIN_LAYOUT(offsetof(Video::Device, multisampleCap) == 0x3C, "Device::multisampleCap");
+RT_PIN_LAYOUT(offsetof(Video::Device, interfaceData) == 0x40, "Device::interfaceData");
+RT_PIN_LAYOUT(offsetof(Video::Device, interfaceCount) == 0x48, "Device::interfaceCount");
+RT_PIN_LAYOUT(offsetof(Video::Device, interfaceCapacity) == 0x4C, "Device::interfaceCapacity");
+RT_PIN_LAYOUT(offsetof(Video::Device, onVideoError) == 0x50, "Device::onVideoError @ +0x50");
+RT_PIN_LAYOUT(offsetof(Video::Device, onVideoRestart) == 0x58, "Device::onVideoRestart @ +0x58");
+RT_PIN_LAYOUT(offsetof(Video::Device, lock) == 0x60, "Device::lock");
+RT_PIN_SIZE(sizeof(Video::Device::lock), 0x28, "Device::lock is an opaque CRITICAL_SECTION — RULE B5-6");
+RT_PIN_LAYOUT(offsetof(Video::Device, lockOwnerThreadId) == 0x88, "Device::lockOwnerThreadId");
+RT_PIN_LAYOUT(offsetof(Video::Device, lockRecursionCount) == 0x8C, "Device::lockRecursionCount");
+RT_PIN_LAYOUT(offsetof(Video::Device, windowHandle) == 0x90, "Device::windowHandle");
+RT_PIN_LAYOUT(offsetof(Video::Device, maxAnisotropy) == 0x98, "Device::maxAnisotropy — must match optionsdialog.cpp:359");
+RT_PIN_LAYOUT(offsetof(Video::Device, settingsChanged) == 0x9C, "Device::settingsChanged");
+RT_PIN_LAYOUT(offsetof(Video::Device, adjustingDisplay) == 0x9D, "Device::adjustingDisplay");
+RT_PIN_LAYOUT(offsetof(Video::Device, monitor) == 0xA0, "Device::monitor (B.4 R-VIDEO)");
+RT_PIN_LAYOUT(offsetof(Video::Device, unusedMonitorPair) == 0xA8, "Device::unusedMonitorPair");
+RT_PIN_LAYOUT(offsetof(Video::Device, dllSlots) == 0xB0, "Device::dllSlots — must match src/app/video_interface.cpp kSlot0");
+RT_PIN_LAYOUT(offsetof(Video::Device, activeInterface) == 0xF8, "Device::activeInterface — must match src/app/main.cpp:1068");
+RT_PIN_LAYOUT(offsetof(Video::Device, deviceData) == 0x100, "Device::deviceData — must match src/render/dx11/buffers.cpp:209");
 
 // ---- Video::Configuration ----
 // The size is 0x44 (allocated at 0x1800dbc1c and 0x1800a19b0, see the note at
 // the class). These two bracket it, from the ctor's last store.
-static_assert(sizeof(Video::Configuration) >= 0x43,
+RT_PIN_LAYOUT(sizeof(Video::Configuration) >= 0x43,
               "Configuration must cover the ctor's last store at +0x42 (0x1800f6f64)");
-static_assert(offsetof(Video::Configuration, pad01) == 0x1, "Configuration::pad01");
-static_assert(sizeof(Video::Configuration) <= 0x44,
+RT_PIN_LAYOUT(offsetof(Video::Configuration, pad01) == 0x1, "Configuration::pad01");
+RT_PIN_LAYOUT(sizeof(Video::Configuration) <= 0x44,
               "Configuration must not grow past natural alignment of its +0x42 byte");
-static_assert(alignof(Video::Configuration) == 4, "Configuration aligns to 4");
+RT_PIN_LAYOUT(alignof(Video::Configuration) == 4, "Configuration aligns to 4");
 static_assert(std::is_standard_layout<Video::Configuration>::value, "Configuration stays standard-layout");
 static_assert(std::is_trivially_copyable<Video::Configuration>::value,
               "Configuration stays trivially copyable — no real ctor/dtor");
-static_assert(offsetof(Video::Configuration, settingsValid) == 0x00, "Configuration::settingsValid");
-static_assert(offsetof(Video::Configuration, interfaceIndex) == 0x04, "Configuration::interfaceIndex");
-static_assert(offsetof(Video::Configuration, adapterIndex) == 0x08, "Configuration::adapterIndex");
-static_assert(offsetof(Video::Configuration, width) == 0x0C, "Configuration::width");
-static_assert(offsetof(Video::Configuration, height) == 0x10, "Configuration::height");
-static_assert(offsetof(Video::Configuration, windowX) == 0x14, "Configuration::windowX");
-static_assert(offsetof(Video::Configuration, windowY) == 0x18, "Configuration::windowY");
-static_assert(offsetof(Video::Configuration, windowWidth) == 0x1C, "Configuration::windowWidth");
-static_assert(offsetof(Video::Configuration, windowHeight) == 0x20, "Configuration::windowHeight");
-static_assert(offsetof(Video::Configuration, multisample) == 0x24, "Configuration::multisample");
-static_assert(offsetof(Video::Configuration, textureFilter) == 0x28, "Configuration::textureFilter");
-static_assert(offsetof(Video::Configuration, shadowScalar) == 0x2C, "Configuration::shadowScalar");
-static_assert(offsetof(Video::Configuration, shaderDetail) == 0x30, "Configuration::shaderDetail");
-static_assert(offsetof(Video::Configuration, reflectionDetail) == 0x34, "Configuration::reflectionDetail");
-static_assert(offsetof(Video::Configuration, refreshNumerator) == 0x38, "Configuration::refreshNumerator");
-static_assert(offsetof(Video::Configuration, refreshDenominator) == 0x3C, "Configuration::refreshDenominator");
-static_assert(offsetof(Video::Configuration, fullscreen) == 0x40, "Configuration::fullscreen");
-static_assert(offsetof(Video::Configuration, vsync) == 0x41, "Configuration::vsync");
-static_assert(offsetof(Video::Configuration, hideWindow) == 0x42, "Configuration::hideWindow");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, settingsValid) == 0x00, "Configuration::settingsValid");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, interfaceIndex) == 0x04, "Configuration::interfaceIndex");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, adapterIndex) == 0x08, "Configuration::adapterIndex");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, width) == 0x0C, "Configuration::width");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, height) == 0x10, "Configuration::height");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, windowX) == 0x14, "Configuration::windowX");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, windowY) == 0x18, "Configuration::windowY");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, windowWidth) == 0x1C, "Configuration::windowWidth");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, windowHeight) == 0x20, "Configuration::windowHeight");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, multisample) == 0x24, "Configuration::multisample");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, textureFilter) == 0x28, "Configuration::textureFilter");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, shadowScalar) == 0x2C, "Configuration::shadowScalar");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, shaderDetail) == 0x30, "Configuration::shaderDetail");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, reflectionDetail) == 0x34, "Configuration::reflectionDetail");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, refreshNumerator) == 0x38, "Configuration::refreshNumerator");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, refreshDenominator) == 0x3C, "Configuration::refreshDenominator");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, fullscreen) == 0x40, "Configuration::fullscreen");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, vsync) == 0x41, "Configuration::vsync");
+RT_PIN_LAYOUT(offsetof(Video::Configuration, hideWindow) == 0x42, "Configuration::hideWindow");
 
 // ---- Video::RenderBuffer ----
-static_assert(sizeof(Video::RenderBuffer) == 0x30, "RenderBuffer is 0x30 bytes (minimap_paint.cpp:193 allocates 0x30)");
-static_assert(alignof(Video::RenderBuffer) == 8, "RenderBuffer aligns to 8");
+RT_PIN_SIZE(sizeof(Video::RenderBuffer), 0x30, "RenderBuffer is 0x30 bytes (minimap_paint.cpp:193 allocates 0x30)");
+RT_PIN_LAYOUT(alignof(Video::RenderBuffer) == 8, "RenderBuffer aligns to 8");
 static_assert(std::is_standard_layout<Video::RenderBuffer>::value, "RenderBuffer stays standard-layout");
 static_assert(std::is_trivially_copyable<Video::RenderBuffer>::value,
               "RenderBuffer stays trivially copyable — its ctor/dtor keep the intrusive list and stay doors");
-static_assert(offsetof(Video::RenderBuffer, colorBuffer) == 0x00, "RenderBuffer::colorBuffer");
-static_assert(offsetof(Video::RenderBuffer, depthBuffer) == 0x08, "RenderBuffer::depthBuffer");
-static_assert(offsetof(Video::RenderBuffer, width) == 0x10, "RenderBuffer::width");
-static_assert(offsetof(Video::RenderBuffer, height) == 0x14, "RenderBuffer::height");
-static_assert(offsetof(Video::RenderBuffer, next) == 0x18, "RenderBuffer::next");
-static_assert(offsetof(Video::RenderBuffer, prev) == 0x20, "RenderBuffer::prev");
-static_assert(offsetof(Video::RenderBuffer, platformData) == 0x28, "RenderBuffer::platformData");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, colorBuffer) == 0x00, "RenderBuffer::colorBuffer");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, depthBuffer) == 0x08, "RenderBuffer::depthBuffer");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, width) == 0x10, "RenderBuffer::width");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, height) == 0x14, "RenderBuffer::height");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, next) == 0x18, "RenderBuffer::next");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, prev) == 0x20, "RenderBuffer::prev");
+RT_PIN_LAYOUT(offsetof(Video::RenderBuffer, platformData) == 0x28, "RenderBuffer::platformData");
 
 // ============================================================================
 // The `RtVideo` POD spelling — now ALIASES of the real classes, not copies.

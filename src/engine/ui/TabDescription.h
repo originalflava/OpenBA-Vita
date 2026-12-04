@@ -114,20 +114,19 @@ public:
     int32_t  _tabsCapacity;              // +0xb4
 };
 
-static_assert(sizeof(TabDescription) == 0xb8,
-              "UI::TabDescription is 0xb8 (MOV EDX,0xb8 in 0x18004c640)");
-static_assert(alignof(TabDescription) == 8, "UI::TabDescription aligns to 8");
-static_assert(offsetof(TabDescription, _stripBackdropDescription) == sizeof(ElementDescription), "");
-static_assert(offsetof(TabDescription, _pageBackdropDescription) == 0x70, "");
-static_assert(offsetof(TabDescription, _pageFrameDescription) == 0x78, "");
-static_assert(offsetof(TabDescription, _spriteSheet)          == 0x80, "");
-static_assert(offsetof(TabDescription, _edgeLeftName)         == 0x88, "");
-static_assert(offsetof(TabDescription, _edgeMiddleName)       == 0x90, "");
-static_assert(offsetof(TabDescription, _edgeRightName)        == 0x98, "");
-static_assert(offsetof(TabDescription, _gap)                  == 0xa0, "");
-static_assert(offsetof(TabDescription, _tabsData)             == 0xa8, "");
-static_assert(offsetof(TabDescription, _padA4)                == 0xa4, "");
-static_assert(offsetof(TabDescription, _tabsCount)            == 0xb0, "");
-static_assert(offsetof(TabDescription, _tabsCapacity)         == 0xb4, "");
+RT_PIN_SIZE(sizeof(TabDescription), 0xb8, "UI::TabDescription is 0xb8 (MOV EDX,0xb8 in 0x18004c640)");
+RT_PIN_LAYOUT(alignof(TabDescription) == 8, "UI::TabDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(TabDescription, _stripBackdropDescription) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _pageBackdropDescription) == 0x70, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _pageFrameDescription) == 0x78, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _spriteSheet)          == 0x80, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _edgeLeftName)         == 0x88, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _edgeMiddleName)       == 0x90, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _edgeRightName)        == 0x98, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _gap)                  == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _tabsData)             == 0xa8, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _padA4)                == 0xa4, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _tabsCount)            == 0xb0, "");
+RT_PIN_LAYOUT(offsetof(TabDescription, _tabsCapacity)         == 0xb4, "");
 
 }  // namespace UI

@@ -80,14 +80,14 @@ public:
 };
 
 
-static_assert(sizeof(FencedTool) == 0x70, "FencedTool is 0x70 (create 0x1400268d0 MemAlloc(0x70))");
-static_assert(offsetof(FencedTool, _pad64) == 0x64, "FencedTool::_pad64");
-static_assert(alignof(FencedTool) == 8, "FencedTool is 8-aligned");
-static_assert(offsetof(FencedTool, fencedDesc)      == 0x38, "FencedTool +0x38 (ctor 0x1400dd0c8)");
-static_assert(offsetof(FencedTool, areaDesc)        == 0x40, "FencedTool +0x40");
-static_assert(offsetof(FencedTool, fenceDesc)       == 0x48, "FencedTool +0x48");
-static_assert(offsetof(FencedTool, rotationSetting) == 0x50, "FencedTool +0x50 (ctor 0x1400dd0d4)");
-static_assert(offsetof(FencedTool, sceneObjectId)   == 0x58, "FencedTool +0x58 = -1 (ctor 0x1400dd0d8)");
-static_assert(offsetof(FencedTool, footprintWidth)        == 0x5c, "FencedTool +0x5c");
-static_assert(offsetof(FencedTool, footprintDepth)        == 0x60, "FencedTool +0x60");
-static_assert(offsetof(FencedTool, meshInstance)    == 0x68, "FencedTool +0x68 (ctor 0x1400dd0df)");
+RT_PIN_SIZE(sizeof(FencedTool), 0x70, "FencedTool is 0x70 (create 0x1400268d0 MemAlloc(0x70))");
+RT_PIN_LAYOUT(offsetof(FencedTool, _pad64) == 0x64, "FencedTool::_pad64");
+RT_PIN_LAYOUT(alignof(FencedTool) == 8, "FencedTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(FencedTool, fencedDesc)      == 0x38, "FencedTool +0x38 (ctor 0x1400dd0c8)");
+RT_PIN_LAYOUT(offsetof(FencedTool, areaDesc)        == 0x40, "FencedTool +0x40");
+RT_PIN_LAYOUT(offsetof(FencedTool, fenceDesc)       == 0x48, "FencedTool +0x48");
+RT_PIN_LAYOUT(offsetof(FencedTool, rotationSetting) == 0x50, "FencedTool +0x50 (ctor 0x1400dd0d4)");
+RT_PIN_LAYOUT(offsetof(FencedTool, sceneObjectId)   == 0x58, "FencedTool +0x58 = -1 (ctor 0x1400dd0d8)");
+RT_PIN_LAYOUT(offsetof(FencedTool, footprintWidth)        == 0x5c, "FencedTool +0x5c");
+RT_PIN_LAYOUT(offsetof(FencedTool, footprintDepth)        == 0x60, "FencedTool +0x60");
+RT_PIN_LAYOUT(offsetof(FencedTool, meshInstance)    == 0x68, "FencedTool +0x68 (ctor 0x1400dd0df)");

@@ -62,8 +62,8 @@ public:
     int32_t  tendMode;           // +0x58: 0=crop/area, nonzero=orchard mode (Persist Serialize(int&))
 };
 
-static_assert(sizeof(TendArea) == 0x60, "TendArea is 0x60 (retail create MemAlloc)");
-static_assert(alignof(TendArea) == 8, "TendArea is 8-aligned");
-static_assert(offsetof(TendArea, _citizens) == 0x48, "TendArea +0x48");
-static_assert(offsetof(TendArea, _citizens) + offsetof(TendArea::CitizenSet, _count) == 0x50, "TendArea +0x50");
-static_assert(offsetof(TendArea, tendMode) == 0x58, "TendArea +0x58");
+RT_PIN_SIZE(sizeof(TendArea), 0x60, "TendArea is 0x60 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(TendArea) == 8, "TendArea is 8-aligned");
+RT_PIN_LAYOUT(offsetof(TendArea, _citizens) == 0x48, "TendArea +0x48");
+RT_PIN_LAYOUT(offsetof(TendArea, _citizens) + offsetof(TendArea::CitizenSet, _count) == 0x50, "TendArea +0x50");
+RT_PIN_LAYOUT(offsetof(TendArea, tendMode) == 0x58, "TendArea +0x58");

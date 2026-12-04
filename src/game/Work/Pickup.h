@@ -69,10 +69,10 @@ public:
                                  //        name is the tree's, not what the field holds
 };
 
-static_assert(sizeof(Pickup) == 0x60, "Pickup is 0x60 (retail create MemAlloc)");
-static_assert(offsetof(Pickup, _pad4C) == 0x4C, "Pickup::_pad4C");
-static_assert(alignof(Pickup) == 8, "Pickup is 8-aligned");
-static_assert(offsetof(Pickup, status) == 0x48, "Pickup +0x48");
-static_assert(sizeof(PickupStatus) == 4, "Pickup::status is an int32_t");
-static_assert(offsetof(Pickup, citizenIBP) == 0x50, "Pickup +0x50");
-static_assert(offsetof(Pickup, candidateList) == 0x58, "Pickup +0x58");
+RT_PIN_SIZE(sizeof(Pickup), 0x60, "Pickup is 0x60 (retail create MemAlloc)");
+RT_PIN_LAYOUT(offsetof(Pickup, _pad4C) == 0x4C, "Pickup::_pad4C");
+RT_PIN_LAYOUT(alignof(Pickup) == 8, "Pickup is 8-aligned");
+RT_PIN_LAYOUT(offsetof(Pickup, status) == 0x48, "Pickup +0x48");
+RT_PIN_SIZE(sizeof(PickupStatus), 4, "Pickup::status is an int32_t");
+RT_PIN_LAYOUT(offsetof(Pickup, citizenIBP) == 0x50, "Pickup +0x50");
+RT_PIN_LAYOUT(offsetof(Pickup, candidateList) == 0x58, "Pickup +0x58");

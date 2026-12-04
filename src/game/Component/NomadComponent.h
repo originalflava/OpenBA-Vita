@@ -94,15 +94,15 @@ public:
     StateController  _controller;  // +0x58 the embedded controller (D6)
 };
 
-static_assert(sizeof(NomadComponent) == 0x78, "NomadComponent is 0x78 (create 0x140009020)");
-static_assert(alignof(NomadComponent) == 8, "NomadComponent alignment");
-static_assert(offsetof(NomadComponent, _controller) == 0x58,
+RT_PIN_SIZE(sizeof(NomadComponent), 0x78, "NomadComponent is 0x78 (create 0x140009020)");
+RT_PIN_LAYOUT(alignof(NomadComponent) == 8, "NomadComponent alignment");
+RT_PIN_LAYOUT(offsetof(NomadComponent, _controller) == 0x58,
               "NomadComponent's controller member at +0x58 (slot 17 0x140009060: LEA RAX,[RCX+0x58])");
-static_assert(offsetof(NomadComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x70,
+RT_PIN_LAYOUT(offsetof(NomadComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x70,
               "controller back-pointer at +0x70 (ctor 0x14004fdb0)");
-static_assert(offsetof(NomadComponent, hall) == 0x28, "NomadComponent +0x28");
-static_assert(offsetof(NomadComponent, spawnPoint) == 0x30, "NomadComponent +0x30");
-static_assert(offsetof(NomadComponent, meetPoint) == 0x3C, "NomadComponent +0x3C");
-static_assert(offsetof(NomadComponent, wanderTimer) == 0x48, "NomadComponent +0x48");
-static_assert(offsetof(NomadComponent, gender) == 0x50, "NomadComponent +0x50");
-static_assert(offsetof(NomadComponent, _pad54) == 0x54, "NomadComponent +0x54");
+RT_PIN_LAYOUT(offsetof(NomadComponent, hall) == 0x28, "NomadComponent +0x28");
+RT_PIN_LAYOUT(offsetof(NomadComponent, spawnPoint) == 0x30, "NomadComponent +0x30");
+RT_PIN_LAYOUT(offsetof(NomadComponent, meetPoint) == 0x3C, "NomadComponent +0x3C");
+RT_PIN_LAYOUT(offsetof(NomadComponent, wanderTimer) == 0x48, "NomadComponent +0x48");
+RT_PIN_LAYOUT(offsetof(NomadComponent, gender) == 0x50, "NomadComponent +0x50");
+RT_PIN_LAYOUT(offsetof(NomadComponent, _pad54) == 0x54, "NomadComponent +0x54");

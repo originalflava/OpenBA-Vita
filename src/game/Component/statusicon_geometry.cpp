@@ -61,7 +61,7 @@ struct SIVertex {
     float    u, v;
     float    pad0, pad1;
 };
-static_assert(sizeof(SIVertex) == 32, "SIVertex must be 32 bytes");
+RT_PIN_SIZE(sizeof(SIVertex), 32, "SIVertex must be 32 bytes");
 
 
 

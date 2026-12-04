@@ -828,7 +828,7 @@ const KeyChar kKeyChars[0x5B] = {
     /* 81 */ {'0','0'}, {'1','1'}, {'2','2'}, {'3','3'}, {'4','4'},
     /* 86 */ {'5','5'}, {'6','6'}, {'7','7'}, {'8','8'}, {'9','9'},
 };
-static_assert(sizeof(kKeyChars) / sizeof(kKeyChars[0]) == 0x5B,
+RT_PIN_LAYOUT(sizeof(kKeyChars) / sizeof(kKeyChars[0]) == 0x5B,
               "SelectCharacter's jump table at 0x1800d00ac has 0x5B entries "
               "(the reject is CMP EAX,0x5A / JA, so 0x00..0x5A inclusive)");
 

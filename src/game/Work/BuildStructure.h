@@ -66,13 +66,13 @@ public:
     CitizenSet _citizens;                // +0x60
 };
 
-static_assert(sizeof(BuildStructure) == 0x70, "BuildStructure is 0x70 (retail create MemAlloc)");
-static_assert(offsetof(BuildStructure, _pad49) == 0x49, "BuildStructure::_pad49");
-static_assert(alignof(BuildStructure) == 8, "BuildStructure is 8-aligned");
-static_assert(offsetof(BuildStructure, _isDemolition) == 0x48, "BuildStructure +0x48");
-static_assert(offsetof(BuildStructure, _scanIndex) == 0x4c, "BuildStructure +0x4c");
-static_assert(offsetof(BuildStructure, _slots) == 0x50, "BuildStructure +0x50");
-static_assert(offsetof(BuildStructure, _slots) + offsetof(Collection::Array<uint8_t>, _size) == 0x58, "BuildStructure +0x58");
-static_assert(offsetof(BuildStructure, _slots) + offsetof(Collection::Array<uint8_t>, _capacity) == 0x5c, "BuildStructure +0x5c");
-static_assert(offsetof(BuildStructure, _citizens) == 0x60, "BuildStructure +0x60");
-static_assert(offsetof(BuildStructure, _citizens) + offsetof(BuildStructure::CitizenSet, _count) == 0x68, "BuildStructure +0x68");
+RT_PIN_SIZE(sizeof(BuildStructure), 0x70, "BuildStructure is 0x70 (retail create MemAlloc)");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _pad49) == 0x49, "BuildStructure::_pad49");
+RT_PIN_LAYOUT(alignof(BuildStructure) == 8, "BuildStructure is 8-aligned");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _isDemolition) == 0x48, "BuildStructure +0x48");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _scanIndex) == 0x4c, "BuildStructure +0x4c");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _slots) == 0x50, "BuildStructure +0x50");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _slots) + offsetof(Collection::Array<uint8_t>, _size) == 0x58, "BuildStructure +0x58");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _slots) + offsetof(Collection::Array<uint8_t>, _capacity) == 0x5c, "BuildStructure +0x5c");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _citizens) == 0x60, "BuildStructure +0x60");
+RT_PIN_LAYOUT(offsetof(BuildStructure, _citizens) + offsetof(BuildStructure::CitizenSet, _count) == 0x68, "BuildStructure +0x68");

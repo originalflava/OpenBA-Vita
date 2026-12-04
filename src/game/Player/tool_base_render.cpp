@@ -138,10 +138,10 @@ constexpr float kCenterBias = 0.5f;      // DAT_140172114 = 0x3f000000
 // (`fn_MemAllocStatic(cap * stride, 2)`), kept exactly as it was.
 struct alignas(2) TriVertex8  { uint8_t b[8];    };   // exe 0x1400074a0 idiom, stride 8
 struct alignas(2) EdgeVertex16 { uint8_t b[0x10]; };  // exe 0x1400074a0 idiom, stride 0x10
-static_assert(sizeof(TriVertex8)   == 8,    "TriVertex8 stride");
-static_assert(alignof(TriVertex8)  == 2,    "TriVertex8 align");
-static_assert(sizeof(EdgeVertex16)  == 0x10, "EdgeVertex16 stride");
-static_assert(alignof(EdgeVertex16) == 2,    "EdgeVertex16 align");
+RT_PIN_SIZE(sizeof(TriVertex8), 8, "TriVertex8 stride");
+RT_PIN_LAYOUT(alignof(TriVertex8)  == 2,    "TriVertex8 align");
+RT_PIN_SIZE(sizeof(EdgeVertex16), 0x10, "EdgeVertex16 stride");
+RT_PIN_LAYOUT(alignof(EdgeVertex16) == 2,    "EdgeVertex16 align");
 
 using IdxArray     = Collection::Array<uint16_t>;   // EdgeMesh::Set's short indices
 using TriVtxArray  = Collection::Array<TriVertex8>;

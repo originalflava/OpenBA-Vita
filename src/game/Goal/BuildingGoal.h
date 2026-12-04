@@ -52,9 +52,9 @@ public:
     NamedExternalRefArray _buildingTypes;
 };
 
-static_assert(offsetof(BuildingGoal, _requireAll) == 0x30, "BuildingGoal +0x30 requireAll");
-static_assert(offsetof(BuildingGoal, _buildingTypes) == 0x38, "BuildingGoal +0x38 entry array");
-static_assert(offsetof(BuildingGoal, _buildingTypes) + offsetof(NamedExternalRefArray, _size) == 0x40, "BuildingGoal +0x40 entry count");
-static_assert(sizeof(BuildingGoal) == 0x48, "BuildingGoal is 0x48 (create 0x140025d80 MemAlloc(0x48))");
-static_assert(offsetof(BuildingGoal, _pad31) == 0x31, "BuildingGoal::_pad31");
-static_assert(alignof(BuildingGoal) == 8, "BuildingGoal is qword-aligned");
+RT_PIN_LAYOUT(offsetof(BuildingGoal, _requireAll) == 0x30, "BuildingGoal +0x30 requireAll");
+RT_PIN_LAYOUT(offsetof(BuildingGoal, _buildingTypes) == 0x38, "BuildingGoal +0x38 entry array");
+RT_PIN_LAYOUT(offsetof(BuildingGoal, _buildingTypes) + offsetof(NamedExternalRefArray, _size) == 0x40, "BuildingGoal +0x40 entry count");
+RT_PIN_SIZE(sizeof(BuildingGoal), 0x48, "BuildingGoal is 0x48 (create 0x140025d80 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(BuildingGoal, _pad31) == 0x31, "BuildingGoal::_pad31");
+RT_PIN_LAYOUT(alignof(BuildingGoal) == 8, "BuildingGoal is qword-aligned");

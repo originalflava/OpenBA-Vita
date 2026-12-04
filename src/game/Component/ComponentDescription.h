@@ -70,10 +70,10 @@ public:
     }
 };
 
-static_assert(sizeof(ComponentDescription) == 0x38, "ComponentDescription is 0x38 (create 0x140031f30 MemAlloc(0x38))");
-static_assert(offsetof(ComponentDescription, _pad24) == 0x24, "ComponentDescription::_pad24");
-static_assert(alignof(ComponentDescription) == 8, "ComponentDescription alignment");
-static_assert(offsetof(ComponentDescription, _category)     == 0x20, "ComponentDescription::_category @ +0x20");
-static_assert(offsetof(ComponentDescription, _subDescs)     == 0x28, "ComponentDescription::_subDescs @ +0x28");
-static_assert(offsetof(ComponentDescription, _subDescCount) == 0x30, "ComponentDescription::_subDescCount @ +0x30");
-static_assert(offsetof(ComponentDescription, _subDescCap)   == 0x34, "ComponentDescription::_subDescCap @ +0x34");
+RT_PIN_SIZE(sizeof(ComponentDescription), 0x38, "ComponentDescription is 0x38 (create 0x140031f30 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(ComponentDescription, _pad24) == 0x24, "ComponentDescription::_pad24");
+RT_PIN_LAYOUT(alignof(ComponentDescription) == 8, "ComponentDescription alignment");
+RT_PIN_LAYOUT(offsetof(ComponentDescription, _category)     == 0x20, "ComponentDescription::_category @ +0x20");
+RT_PIN_LAYOUT(offsetof(ComponentDescription, _subDescs)     == 0x28, "ComponentDescription::_subDescs @ +0x28");
+RT_PIN_LAYOUT(offsetof(ComponentDescription, _subDescCount) == 0x30, "ComponentDescription::_subDescCount @ +0x30");
+RT_PIN_LAYOUT(offsetof(ComponentDescription, _subDescCap)   == 0x34, "ComponentDescription::_subDescCap @ +0x34");

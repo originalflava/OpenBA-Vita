@@ -55,9 +55,9 @@ public:
     StateController _controller;   // +0x28 the embedded controller (D6)
 };
 
-static_assert(sizeof(HealerComponent) == 0x48, "HealerComponent is 0x48 (create 0x140006490)");
-static_assert(alignof(HealerComponent) == 8, "HealerComponent alignment");
-static_assert(offsetof(HealerComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(HealerComponent), 0x48, "HealerComponent is 0x48 (create 0x140006490)");
+RT_PIN_LAYOUT(alignof(HealerComponent) == 8, "HealerComponent alignment");
+RT_PIN_LAYOUT(offsetof(HealerComponent, _controller) == 0x28,
               "HealerComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(HealerComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(HealerComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14004af70)");

@@ -103,12 +103,12 @@ struct ToolTileRecord {
     uint32_t color;     // +0x0C ARGB
     int32_t  angle;     // +0x10 degrees
 };
-static_assert(sizeof(ToolTileRecord) == 0x14, "ToolTileRecord is the 0x14-byte 0x1401008c0 record");
-static_assert(offsetof(ToolTileRecord, col) == 0x0, "ToolTileRecord::col");
-static_assert(offsetof(ToolTileRecord, row) == 0x4, "ToolTileRecord::row");
-static_assert(offsetof(ToolTileRecord, variant) == 0x8, "ToolTileRecord::variant");
-static_assert(offsetof(ToolTileRecord, color) == 0x0C, "ToolTileRecord::color @ +0x0C");
-static_assert(offsetof(ToolTileRecord, angle) == 0x10, "ToolTileRecord::angle @ +0x10");
+RT_PIN_SIZE(sizeof(ToolTileRecord), 0x14, "ToolTileRecord is the 0x14-byte 0x1401008c0 record");
+RT_PIN_LAYOUT(offsetof(ToolTileRecord, col) == 0x0, "ToolTileRecord::col");
+RT_PIN_LAYOUT(offsetof(ToolTileRecord, row) == 0x4, "ToolTileRecord::row");
+RT_PIN_LAYOUT(offsetof(ToolTileRecord, variant) == 0x8, "ToolTileRecord::variant");
+RT_PIN_LAYOUT(offsetof(ToolTileRecord, color) == 0x0C, "ToolTileRecord::color @ +0x0C");
+RT_PIN_LAYOUT(offsetof(ToolTileRecord, angle) == 0x10, "ToolTileRecord::angle @ +0x10");
 
 // The segment record (0x20 bytes, 0x1401008c0's first loop; PathTool's routes):
 // two cells, the variant, colour, angle, and the strip's half width.
@@ -122,18 +122,18 @@ struct ToolSegmentRecord {
     int32_t  row2;      // +0x18
     float    width;     // +0x1C
 };
-static_assert(sizeof(ToolSegmentRecord) == 0x20, "ToolSegmentRecord is the 0x20-byte 0x1401008c0 record");
-static_assert(offsetof(ToolSegmentRecord, col1) == 0x0, "ToolSegmentRecord::col1");
-static_assert(offsetof(ToolSegmentRecord, row1) == 0x4, "ToolSegmentRecord::row1");
-static_assert(offsetof(ToolSegmentRecord, variant) == 0x8, "ToolSegmentRecord::variant");
-static_assert(offsetof(ToolSegmentRecord, color) == 0xC, "ToolSegmentRecord::color");
-static_assert(offsetof(ToolSegmentRecord, angle) == 0x10, "ToolSegmentRecord::angle");
-static_assert(offsetof(ToolSegmentRecord, row2) == 0x18, "ToolSegmentRecord::row2");
-static_assert(offsetof(ToolSegmentRecord, col2) == 0x14, "ToolSegmentRecord::col2 @ +0x14");
-static_assert(offsetof(ToolSegmentRecord, width) == 0x1C, "ToolSegmentRecord::width @ +0x1C");
+RT_PIN_SIZE(sizeof(ToolSegmentRecord), 0x20, "ToolSegmentRecord is the 0x20-byte 0x1401008c0 record");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, col1) == 0x0, "ToolSegmentRecord::col1");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, row1) == 0x4, "ToolSegmentRecord::row1");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, variant) == 0x8, "ToolSegmentRecord::variant");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, color) == 0xC, "ToolSegmentRecord::color");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, angle) == 0x10, "ToolSegmentRecord::angle");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, row2) == 0x18, "ToolSegmentRecord::row2");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, col2) == 0x14, "ToolSegmentRecord::col2 @ +0x14");
+RT_PIN_LAYOUT(offsetof(ToolSegmentRecord, width) == 0x1C, "ToolSegmentRecord::width @ +0x1C");
 
-static_assert(sizeof(Tool) == 0x28, "Tool is 0x28 bytes (0x10 Internal + 0x18)");
-static_assert(alignof(Tool) == 8, "Tool is 8-aligned");
-static_assert(offsetof(Tool, dialogPtr)      == 0x10, "Tool +0x10 owner (Toolbar_ShowGroup_Impl)");
-static_assert(offsetof(Tool, toolSetting)    == 0x18, "Tool +0x18 setting IBP (ctor zeroes, 0x1400fb8b9)");
-static_assert(offsetof(Tool, descriptionPtr) == 0x20, "Tool +0x20 description (ctor zeroes, 0x1400fb8bd)");
+RT_PIN_SIZE(sizeof(Tool), 0x28, "Tool is 0x28 bytes (0x10 Internal + 0x18)");
+RT_PIN_LAYOUT(alignof(Tool) == 8, "Tool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(Tool, dialogPtr)      == 0x10, "Tool +0x10 owner (Toolbar_ShowGroup_Impl)");
+RT_PIN_LAYOUT(offsetof(Tool, toolSetting)    == 0x18, "Tool +0x18 setting IBP (ctor zeroes, 0x1400fb8b9)");
+RT_PIN_LAYOUT(offsetof(Tool, descriptionPtr) == 0x20, "Tool +0x20 description (ctor zeroes, 0x1400fb8bd)");

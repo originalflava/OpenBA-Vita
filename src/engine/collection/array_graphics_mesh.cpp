@@ -75,7 +75,7 @@ constexpr uint32_t kInnerStride = 0x10;
 // sizeof 0xb0 == kTriStride). The function names below keep the old misnomer so
 // the addresses stay findable; the fields are read by their names.
 using DetailLevel = Graphics::GraphicsMesh::DetailLevel;
-static_assert(sizeof(DetailLevel) == kTriStride, "DetailLevel is the 0xb0 element");
+RT_PIN_LAYOUT(sizeof(DetailLevel) == kTriStride, "DetailLevel is the 0xb0 element");
 
 // The four Video platform hooks. All four are members of the real
 // `Video::VertexBuffer` / `Video::IndexBuffer` (B.3.5), so these four wrappers

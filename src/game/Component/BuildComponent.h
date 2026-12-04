@@ -110,19 +110,19 @@ public:
     PickingList pickingComponents;   // +0x68 (count +0x70, capacity +0x74)
 };
 
-static_assert(sizeof(BuildComponent) == 0x78, "BuildComponent is 0x78 (create 0x14002f2b0)");
-static_assert(alignof(BuildComponent) == 8, "BuildComponent alignment");
-static_assert(offsetof(BuildComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(BuildComponent), 0x78, "BuildComponent is 0x78 (create 0x14002f2b0)");
+RT_PIN_LAYOUT(alignof(BuildComponent) == 8, "BuildComponent alignment");
+RT_PIN_LAYOUT(offsetof(BuildComponent, _controller) == 0x28,
               "BuildComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(BuildComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(BuildComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x140108fc0)");
-static_assert(offsetof(BuildComponent, laborProgress) == 0x48, "BuildComponent::laborProgress @ +0x48 (Serialize int&)");
-static_assert(offsetof(BuildComponent, costMultiplier) == 0x4c, "BuildComponent::costMultiplier @ +0x4c (Serialize int&)");
-static_assert(offsetof(BuildComponent, buildFlag) == 0x50, "BuildComponent::buildFlag @ +0x50 (Serialize bool&)");
-static_assert(offsetof(BuildComponent, _pad51) == 0x51, "BuildComponent +0x51 padding");
-static_assert(offsetof(BuildComponent, modelComponents) == 0x58, "BuildComponent model array data @ +0x58");
-static_assert(offsetof(BuildComponent, modelComponents) + offsetof(BuildComponent::ModelList, _size) == 0x60, "BuildComponent model array count @ +0x60");
-static_assert(offsetof(BuildComponent, modelComponents) + offsetof(BuildComponent::ModelList, _capacity) == 0x64, "BuildComponent model array capacity @ +0x64");
-static_assert(offsetof(BuildComponent, pickingComponents) == 0x68, "BuildComponent picking array data @ +0x68");
-static_assert(offsetof(BuildComponent, pickingComponents) + offsetof(BuildComponent::PickingList, _size) == 0x70, "BuildComponent picking array count @ +0x70");
-static_assert(offsetof(BuildComponent, pickingComponents) + offsetof(BuildComponent::PickingList, _capacity) == 0x74, "BuildComponent picking array capacity @ +0x74");
+RT_PIN_LAYOUT(offsetof(BuildComponent, laborProgress) == 0x48, "BuildComponent::laborProgress @ +0x48 (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(BuildComponent, costMultiplier) == 0x4c, "BuildComponent::costMultiplier @ +0x4c (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(BuildComponent, buildFlag) == 0x50, "BuildComponent::buildFlag @ +0x50 (Serialize bool&)");
+RT_PIN_LAYOUT(offsetof(BuildComponent, _pad51) == 0x51, "BuildComponent +0x51 padding");
+RT_PIN_LAYOUT(offsetof(BuildComponent, modelComponents) == 0x58, "BuildComponent model array data @ +0x58");
+RT_PIN_LAYOUT(offsetof(BuildComponent, modelComponents) + offsetof(BuildComponent::ModelList, _size) == 0x60, "BuildComponent model array count @ +0x60");
+RT_PIN_LAYOUT(offsetof(BuildComponent, modelComponents) + offsetof(BuildComponent::ModelList, _capacity) == 0x64, "BuildComponent model array capacity @ +0x64");
+RT_PIN_LAYOUT(offsetof(BuildComponent, pickingComponents) == 0x68, "BuildComponent picking array data @ +0x68");
+RT_PIN_LAYOUT(offsetof(BuildComponent, pickingComponents) + offsetof(BuildComponent::PickingList, _size) == 0x70, "BuildComponent picking array count @ +0x70");
+RT_PIN_LAYOUT(offsetof(BuildComponent, pickingComponents) + offsetof(BuildComponent::PickingList, _capacity) == 0x74, "BuildComponent picking array capacity @ +0x74");

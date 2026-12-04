@@ -144,29 +144,28 @@ public:
     Collection::Array<Sample> _samples;      // +0x30  data, size@+0x38, cap@+0x3c
 };
 
-static_assert(sizeof(SoundEffect::Variant) == 0x18, "SoundEffect variant stride 0x18");
-static_assert(offsetof(SoundEffect::Variant, buffer) == 0x0, "Variant::buffer");
-static_assert(offsetof(SoundEffect::Variant, pitchLow) == 0x8, "Variant::pitchLow");
-static_assert(offsetof(SoundEffect::Variant, pitchHigh) == 0xC, "Variant::pitchHigh");
-static_assert(offsetof(SoundEffect::Variant, volume)   == 0x10, "variant +0x10 volume");
-static_assert(offsetof(SoundEffect::Variant, unusedPlayFactor) == 0x14, "variant +0x14");
-static_assert(sizeof(SoundEffect::Sample) == 0x18, "SoundEffect sample stride 0x18");
-static_assert(offsetof(SoundEffect::Sample, startSeconds) == 0x0, "Sample::startSeconds");
-static_assert(offsetof(SoundEffect::Sample, _pad04) == 0x4, "Sample::_pad04");
-static_assert(offsetof(SoundEffect::Sample, variants) == 0x08, "sample +0x08 variant table");
-static_assert(offsetof(SoundEffect::Sample, variants) + offsetof(Collection::Array<SoundEffect::Variant>, _size) == 0x10,
+RT_PIN_SIZE(sizeof(SoundEffect::Variant), 0x18, "SoundEffect variant stride 0x18");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Variant, buffer) == 0x0, "Variant::buffer");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Variant, pitchLow) == 0x8, "Variant::pitchLow");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Variant, pitchHigh) == 0xC, "Variant::pitchHigh");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Variant, volume)   == 0x10, "variant +0x10 volume");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Variant, unusedPlayFactor) == 0x14, "variant +0x14");
+RT_PIN_SIZE(sizeof(SoundEffect::Sample), 0x18, "SoundEffect sample stride 0x18");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Sample, startSeconds) == 0x0, "Sample::startSeconds");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Sample, _pad04) == 0x4, "Sample::_pad04");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Sample, variants) == 0x08, "sample +0x08 variant table");
+RT_PIN_LAYOUT(offsetof(SoundEffect::Sample, variants) + offsetof(Collection::Array<SoundEffect::Variant>, _size) == 0x10,
               "sample +0x10 variant count");
 
-static_assert(sizeof(SoundEffect) == 0x40,
-              "Audio::SoundEffect is 0x40 bytes (MOV EDX,0x40 in slot 0, 0x180050820)");
-static_assert(alignof(SoundEffect) == 8, "Audio::SoundEffect aligns to 8 (the vptr)");
-static_assert(offsetof(SoundEffect, _radius)      == 0x20, "GetRadius 0x180050680 reads +0x20");
-static_assert(offsetof(SoundEffect, _innerRadius) == 0x24, "GetInnerRadius 0x180050690 reads +0x24");
-static_assert(offsetof(SoundEffect, _maxLength)   == 0x28, "GetMaxLength 0x1800506a0 reads +0x28");
-static_assert(offsetof(SoundEffect, _samples)     == 0x30, "Serialize hands SetSize &this+0x30");
-static_assert(offsetof(SoundEffect, _samples) + offsetof(Collection::Array<SoundEffect::Sample>, _size) == 0x38,
+RT_PIN_SIZE(sizeof(SoundEffect), 0x40, "Audio::SoundEffect is 0x40 bytes (MOV EDX,0x40 in slot 0, 0x180050820)");
+RT_PIN_LAYOUT(alignof(SoundEffect) == 8, "Audio::SoundEffect aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(SoundEffect, _radius)      == 0x20, "GetRadius 0x180050680 reads +0x20");
+RT_PIN_LAYOUT(offsetof(SoundEffect, _innerRadius) == 0x24, "GetInnerRadius 0x180050690 reads +0x24");
+RT_PIN_LAYOUT(offsetof(SoundEffect, _maxLength)   == 0x28, "GetMaxLength 0x1800506a0 reads +0x28");
+RT_PIN_LAYOUT(offsetof(SoundEffect, _samples)     == 0x30, "Serialize hands SetSize &this+0x30");
+RT_PIN_LAYOUT(offsetof(SoundEffect, _samples) + offsetof(Collection::Array<SoundEffect::Sample>, _size) == 0x38,
               "GetSoundCount 0x180050650 reads +0x38");
-static_assert(offsetof(SoundEffect, _radius) == sizeof(Object::External),
+RT_PIN_LAYOUT(offsetof(SoundEffect, _radius) == sizeof(Object::External),
               "SoundEffect's own bytes begin right after Object::External");
 
 }  // namespace Audio

@@ -34,12 +34,12 @@ struct CharacterGridSlot {
     int32_t cell;                                        // +0x10 global cell index (-1 = none)
     uint8_t _pad14[4];                                   // +0x14
 };
-static_assert(sizeof(CharacterGridSlot) == 0x18, "slot stride 0x18 (0x140018c40)");
-static_assert(offsetof(CharacterGridSlot, character) == 0x0, "CharacterGridSlot::character");
-static_assert(offsetof(CharacterGridSlot, _pad14) == 0x14, "CharacterGridSlot::_pad14");
-static_assert(offsetof(CharacterGridSlot, prev) == 0x08, "CharacterGridSlot::prev @ +0x08");
-static_assert(offsetof(CharacterGridSlot, next) == 0x0C, "CharacterGridSlot::next @ +0x0C");
-static_assert(offsetof(CharacterGridSlot, cell) == 0x10, "CharacterGridSlot::cell @ +0x10");
+RT_PIN_SIZE(sizeof(CharacterGridSlot), 0x18, "slot stride 0x18 (0x140018c40)");
+RT_PIN_LAYOUT(offsetof(CharacterGridSlot, character) == 0x0, "CharacterGridSlot::character");
+RT_PIN_LAYOUT(offsetof(CharacterGridSlot, _pad14) == 0x14, "CharacterGridSlot::_pad14");
+RT_PIN_LAYOUT(offsetof(CharacterGridSlot, prev) == 0x08, "CharacterGridSlot::prev @ +0x08");
+RT_PIN_LAYOUT(offsetof(CharacterGridSlot, next) == 0x0C, "CharacterGridSlot::next @ +0x0C");
+RT_PIN_LAYOUT(offsetof(CharacterGridSlot, cell) == 0x10, "CharacterGridSlot::cell @ +0x10");
 
 class CharacterGrid {
 public:
@@ -99,23 +99,23 @@ private:
     static std::vector<RectMemo> s_rectMemo;   // charmanager.cpp; written by Place only
 };
 
-static_assert(sizeof(CharacterGrid) == 0x60, "CharacterGrid is MemAlloc(0x60, 8)");
-static_assert(offsetof(CharacterGrid, worldSize) == 0x00, "CharacterGrid::worldSize @ +0x00");
-static_assert(offsetof(CharacterGrid, centerX) == 0x04, "CharacterGrid::centerX @ +0x04");
-static_assert(offsetof(CharacterGrid, centerY) == 0x08, "CharacterGrid::centerY @ +0x08");
-static_assert(offsetof(CharacterGrid, levels) == 0x0C, "CharacterGrid::levels @ +0x0C");
-static_assert(offsetof(CharacterGrid, slots) == 0x10, "CharacterGrid::slots @ +0x10");
-static_assert(offsetof(CharacterGrid, slots) + offsetof(Collection::Array<int32_t>, _size) == 0x18, "CharacterGrid +0x18");
-static_assert(offsetof(CharacterGrid, slots) + offsetof(Collection::Array<int32_t>, _capacity) == 0x1C, "CharacterGrid +0x1C");
-static_assert(offsetof(CharacterGrid, freeList) == 0x20, "CharacterGrid::freeList @ +0x20");
-static_assert(offsetof(CharacterGrid, freeList) + offsetof(Collection::Array<int32_t>, _size) == 0x28, "CharacterGrid +0x28");
-static_assert(offsetof(CharacterGrid, freeList) + offsetof(Collection::Array<int32_t>, _capacity) == 0x2C, "CharacterGrid +0x2C");
-static_assert(offsetof(CharacterGrid, cellHead) == 0x30, "CharacterGrid::cellHead @ +0x30");
-static_assert(offsetof(CharacterGrid, cellHead) + offsetof(Collection::Array<int32_t>, _size) == 0x38, "CharacterGrid +0x38");
-static_assert(offsetof(CharacterGrid, cellHead) + offsetof(Collection::Array<int32_t>, _capacity) == 0x3C, "CharacterGrid +0x3C");
-static_assert(offsetof(CharacterGrid, levelOffsets) == 0x40, "CharacterGrid::levelOffsets @ +0x40");
-static_assert(offsetof(CharacterGrid, levelOffsets) + offsetof(Collection::Array<int32_t>, _size) == 0x48, "CharacterGrid +0x48");
-static_assert(offsetof(CharacterGrid, levelOffsets) + offsetof(Collection::Array<int32_t>, _capacity) == 0x4C, "CharacterGrid +0x4C");
-static_assert(offsetof(CharacterGrid, cellOccupancy) == 0x50, "CharacterGrid::cellOccupancy @ +0x50");
-static_assert(offsetof(CharacterGrid, cellOccupancy) + offsetof(Collection::Array<int32_t>, _size) == 0x58, "CharacterGrid +0x58");
-static_assert(offsetof(CharacterGrid, cellOccupancy) + offsetof(Collection::Array<int32_t>, _capacity) == 0x5C, "CharacterGrid +0x5C");
+RT_PIN_SIZE(sizeof(CharacterGrid), 0x60, "CharacterGrid is MemAlloc(0x60, 8)");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, worldSize) == 0x00, "CharacterGrid::worldSize @ +0x00");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, centerX) == 0x04, "CharacterGrid::centerX @ +0x04");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, centerY) == 0x08, "CharacterGrid::centerY @ +0x08");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, levels) == 0x0C, "CharacterGrid::levels @ +0x0C");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, slots) == 0x10, "CharacterGrid::slots @ +0x10");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, slots) + offsetof(Collection::Array<int32_t>, _size) == 0x18, "CharacterGrid +0x18");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, slots) + offsetof(Collection::Array<int32_t>, _capacity) == 0x1C, "CharacterGrid +0x1C");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, freeList) == 0x20, "CharacterGrid::freeList @ +0x20");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, freeList) + offsetof(Collection::Array<int32_t>, _size) == 0x28, "CharacterGrid +0x28");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, freeList) + offsetof(Collection::Array<int32_t>, _capacity) == 0x2C, "CharacterGrid +0x2C");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, cellHead) == 0x30, "CharacterGrid::cellHead @ +0x30");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, cellHead) + offsetof(Collection::Array<int32_t>, _size) == 0x38, "CharacterGrid +0x38");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, cellHead) + offsetof(Collection::Array<int32_t>, _capacity) == 0x3C, "CharacterGrid +0x3C");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, levelOffsets) == 0x40, "CharacterGrid::levelOffsets @ +0x40");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, levelOffsets) + offsetof(Collection::Array<int32_t>, _size) == 0x48, "CharacterGrid +0x48");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, levelOffsets) + offsetof(Collection::Array<int32_t>, _capacity) == 0x4C, "CharacterGrid +0x4C");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, cellOccupancy) == 0x50, "CharacterGrid::cellOccupancy @ +0x50");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, cellOccupancy) + offsetof(Collection::Array<int32_t>, _size) == 0x58, "CharacterGrid +0x58");
+RT_PIN_LAYOUT(offsetof(CharacterGrid, cellOccupancy) + offsetof(Collection::Array<int32_t>, _capacity) == 0x5C, "CharacterGrid +0x5C");

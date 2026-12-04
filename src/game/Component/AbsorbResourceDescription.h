@@ -40,6 +40,6 @@ public:
 
 };
 
-static_assert(sizeof(AbsorbResourceDescription) == 0x20, "AbsorbResourceDescription is 0x20 (create 0x14002ea80 MemAlloc(0x20))");
-static_assert(alignof(AbsorbResourceDescription) == 8, "AbsorbResourceDescription alignment");
+RT_PIN_SIZE(sizeof(AbsorbResourceDescription), 0x20, "AbsorbResourceDescription is 0x20 (create 0x14002ea80 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(AbsorbResourceDescription) == 8, "AbsorbResourceDescription alignment");
 

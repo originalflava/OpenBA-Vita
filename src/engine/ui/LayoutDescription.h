@@ -140,24 +140,23 @@ public:
     EntryArray _entries;   // +0x68 .. +0x77
 };
 
-static_assert(sizeof(LayoutDescription::LayoutHorizontal) == 4, "a W4 enum is four bytes");
-static_assert(sizeof(LayoutDescription::Entry) == 0x38, "Array<Entry> stride (0x180043d80)");
-static_assert(offsetof(LayoutDescription::Entry, desc) == 0x0, "Entry::desc");
-static_assert(offsetof(LayoutDescription::Entry, _pad31) == 0x31, "Entry::_pad31");
-static_assert(offsetof(LayoutDescription::Entry, name)        == 0x08, "");
-static_assert(offsetof(LayoutDescription::Entry, relativeToX) == 0x10, "");
-static_assert(offsetof(LayoutDescription::Entry, relativeToY) == 0x18, "");
-static_assert(offsetof(LayoutDescription::Entry, horizontal)  == 0x20, "");
-static_assert(offsetof(LayoutDescription::Entry, vertical)    == 0x24, "");
-static_assert(offsetof(LayoutDescription::Entry, offsetX)     == 0x28, "");
-static_assert(offsetof(LayoutDescription::Entry, offsetY)     == 0x2c, "");
-static_assert(offsetof(LayoutDescription::Entry, force)       == 0x30, "");
-static_assert(sizeof(LayoutDescription) == 0x78,
-              "UI::LayoutDescription is 0x78 bytes (MOV EDX,0x78 in its slot-0 "
+RT_PIN_SIZE(sizeof(LayoutDescription::LayoutHorizontal), 4, "a W4 enum is four bytes");
+RT_PIN_SIZE(sizeof(LayoutDescription::Entry), 0x38, "Array<Entry> stride (0x180043d80)");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, desc) == 0x0, "Entry::desc");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, _pad31) == 0x31, "Entry::_pad31");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, name)        == 0x08, "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, relativeToX) == 0x10, "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, relativeToY) == 0x18, "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, horizontal)  == 0x20, "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, vertical)    == 0x24, "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, offsetX)     == 0x28, "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, offsetY)     == 0x2c, "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription::Entry, force)       == 0x30, "");
+RT_PIN_SIZE(sizeof(LayoutDescription), 0x78, "UI::LayoutDescription is 0x78 bytes (MOV EDX,0x78 in its slot-0 "
               "vector deleting destructor 0x1800431d0)");
-static_assert(alignof(LayoutDescription) == 8, "UI::LayoutDescription aligns to 8");
-static_assert(offsetof(LayoutDescription, _entries) == sizeof(ElementDescription), "");
-static_assert(offsetof(LayoutDescription, _entries) == 0x68, "");
+RT_PIN_LAYOUT(alignof(LayoutDescription) == 8, "UI::LayoutDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(LayoutDescription, _entries) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(LayoutDescription, _entries) == 0x68, "");
 
 }  // namespace UI
 

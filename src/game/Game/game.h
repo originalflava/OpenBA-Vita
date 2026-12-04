@@ -56,34 +56,34 @@ struct GameContainer {
     void ApplyKeyMapToUI(UI::UserInterface* userInterface);   // 0x140099260 (Dialog/optionsdialog.cpp)
 };
 
-static_assert(sizeof(GameContainer) == 0xE0, "GameContainer is 0xE0 (GameMain MemAlloc(0xe0, 4))");
-static_assert(alignof(GameContainer) == 8, "GameContainer is qword-aligned");
-static_assert(offsetof(GameContainer, achievementList) == 0x00, "achievementList @ +0x00");
-static_assert(offsetof(GameContainer, scenarioList) == 0x08, "scenarioList @ +0x08");
-static_assert(offsetof(GameContainer, climateList) == 0x10, "climateList @ +0x10");
-static_assert(offsetof(GameContainer, startConditions) == 0x18, "startConditions @ +0x18");
-static_assert(offsetof(GameContainer, terrainList) == 0x20, "terrainList @ +0x20");
-static_assert(offsetof(GameContainer, cursorArrow) == 0x28, "cursorArrow @ +0x28");
-static_assert(offsetof(GameContainer, cursorHand) == 0x30, "cursorHand @ +0x30");
-static_assert(offsetof(GameContainer, cursorHourglass) == 0x38, "cursorHourglass @ +0x38");
-static_assert(offsetof(GameContainer, cursorMove) == 0x40, "cursorMove @ +0x40");
-static_assert(offsetof(GameContainer, cursorQuery) == 0x48, "cursorQuery @ +0x48");
-static_assert(offsetof(GameContainer, cursorPlace) == 0x50, "cursorPlace @ +0x50");
-static_assert(offsetof(GameContainer, alertEffect) == 0x58, "alertEffect @ +0x58");
-static_assert(offsetof(GameContainer, buttonDownEffect) == 0x60, "buttonDownEffect @ +0x60");
-static_assert(offsetof(GameContainer, buttonUpEffect) == 0x68, "buttonUpEffect @ +0x68");
-static_assert(offsetof(GameContainer, beginDragEffect) == 0x70, "beginDragEffect @ +0x70");
-static_assert(offsetof(GameContainer, endDragEffect) == 0x78, "endDragEffect @ +0x78");
-static_assert(offsetof(GameContainer, placementMoveEffect) == 0x80, "placementMoveEffect @ +0x80");
-static_assert(offsetof(GameContainer, placementThunkEffect) == 0x88, "placementThunkEffect @ +0x88");
-static_assert(offsetof(GameContainer, placementErrorEffect) == 0x90, "placementErrorEffect @ +0x90");
-static_assert(offsetof(GameContainer, warningEffect) == 0x98, "warningEffect @ +0x98");
-static_assert(offsetof(GameContainer, spriteSheet) == 0xA0, "spriteSheet @ +0xA0");
-static_assert(offsetof(GameContainer, spriteWhite) == 0xA8, "spriteWhite @ +0xA8");
-static_assert(offsetof(GameContainer, spriteSaveLoadEmpty) == 0xB8, "spriteSaveLoadEmpty @ +0xB8");
-static_assert(offsetof(GameContainer, gameKeys) == 0xC8, "gameKeys @ +0xC8");
-static_assert(offsetof(GameContainer, keyNames) == 0xD0, "keyNames @ +0xD0");
-static_assert(offsetof(GameContainer, globalNames) == 0xD8, "globalNames @ +0xD8");
+RT_PIN_SIZE(sizeof(GameContainer), 0xE0, "GameContainer is 0xE0 (GameMain MemAlloc(0xe0, 4))");
+RT_PIN_LAYOUT(alignof(GameContainer) == 8, "GameContainer is qword-aligned");
+RT_PIN_LAYOUT(offsetof(GameContainer, achievementList) == 0x00, "achievementList @ +0x00");
+RT_PIN_LAYOUT(offsetof(GameContainer, scenarioList) == 0x08, "scenarioList @ +0x08");
+RT_PIN_LAYOUT(offsetof(GameContainer, climateList) == 0x10, "climateList @ +0x10");
+RT_PIN_LAYOUT(offsetof(GameContainer, startConditions) == 0x18, "startConditions @ +0x18");
+RT_PIN_LAYOUT(offsetof(GameContainer, terrainList) == 0x20, "terrainList @ +0x20");
+RT_PIN_LAYOUT(offsetof(GameContainer, cursorArrow) == 0x28, "cursorArrow @ +0x28");
+RT_PIN_LAYOUT(offsetof(GameContainer, cursorHand) == 0x30, "cursorHand @ +0x30");
+RT_PIN_LAYOUT(offsetof(GameContainer, cursorHourglass) == 0x38, "cursorHourglass @ +0x38");
+RT_PIN_LAYOUT(offsetof(GameContainer, cursorMove) == 0x40, "cursorMove @ +0x40");
+RT_PIN_LAYOUT(offsetof(GameContainer, cursorQuery) == 0x48, "cursorQuery @ +0x48");
+RT_PIN_LAYOUT(offsetof(GameContainer, cursorPlace) == 0x50, "cursorPlace @ +0x50");
+RT_PIN_LAYOUT(offsetof(GameContainer, alertEffect) == 0x58, "alertEffect @ +0x58");
+RT_PIN_LAYOUT(offsetof(GameContainer, buttonDownEffect) == 0x60, "buttonDownEffect @ +0x60");
+RT_PIN_LAYOUT(offsetof(GameContainer, buttonUpEffect) == 0x68, "buttonUpEffect @ +0x68");
+RT_PIN_LAYOUT(offsetof(GameContainer, beginDragEffect) == 0x70, "beginDragEffect @ +0x70");
+RT_PIN_LAYOUT(offsetof(GameContainer, endDragEffect) == 0x78, "endDragEffect @ +0x78");
+RT_PIN_LAYOUT(offsetof(GameContainer, placementMoveEffect) == 0x80, "placementMoveEffect @ +0x80");
+RT_PIN_LAYOUT(offsetof(GameContainer, placementThunkEffect) == 0x88, "placementThunkEffect @ +0x88");
+RT_PIN_LAYOUT(offsetof(GameContainer, placementErrorEffect) == 0x90, "placementErrorEffect @ +0x90");
+RT_PIN_LAYOUT(offsetof(GameContainer, warningEffect) == 0x98, "warningEffect @ +0x98");
+RT_PIN_LAYOUT(offsetof(GameContainer, spriteSheet) == 0xA0, "spriteSheet @ +0xA0");
+RT_PIN_LAYOUT(offsetof(GameContainer, spriteWhite) == 0xA8, "spriteWhite @ +0xA8");
+RT_PIN_LAYOUT(offsetof(GameContainer, spriteSaveLoadEmpty) == 0xB8, "spriteSaveLoadEmpty @ +0xB8");
+RT_PIN_LAYOUT(offsetof(GameContainer, gameKeys) == 0xC8, "gameKeys @ +0xC8");
+RT_PIN_LAYOUT(offsetof(GameContainer, keyNames) == 0xD0, "keyNames @ +0xD0");
+RT_PIN_LAYOUT(offsetof(GameContainer, globalNames) == 0xD8, "globalNames @ +0xD8");
 
 extern "C" {
 

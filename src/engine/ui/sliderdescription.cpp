@@ -76,7 +76,7 @@ int32_t GetSpriteIndexFromName(const UI::SpriteSheet* sheet, const System::Strin
 // A raw 4-byte copy: retail moves the two floats through EAX, not an XMM register.
 template <typename D, typename S>
 void Copy4(D& dst, const S& src) {
-    static_assert(sizeof(D) == 4 && sizeof(S) == 4, "four bytes");
+    RT_PIN_LAYOUT(sizeof(D) == 4 && sizeof(S) == 4, "four bytes");
     __builtin_memcpy(&dst, &src, 4);
 }
 }  // namespace

@@ -498,7 +498,7 @@ void DrawShore(Video::Context& context, Kind kind, int32_t a, int32_t b, int32_t
     float saved[4][4];
     std::memcpy(saved, context._pixelConstantStaging.material, sizeof(saved));
     const ShoreParams params = CurrentParams();
-    static_assert(sizeof(params) == sizeof(saved), "ShoreParams fills the material staging");
+    RT_PIN_LAYOUT(sizeof(params) == sizeof(saved), "ShoreParams fills the material staging");
     std::memcpy(context._pixelConstantStaging.material, &params, sizeof(saved));
     context._dirty |= RtVideo::kDirtyMaterialConstants;
 
@@ -530,7 +530,7 @@ void DrawShore(Video::Context& context, Kind kind, int32_t a, int32_t b, int32_t
                              cp.depthMul, cp.depthAdd, cp.depthMul / cp.depthAdd,
                              cp.depthAdd > 1.0f ? cp.depthMul / (cp.depthAdd - 1.0f) : 0.0f);
             }
-            static_assert(sizeof(cp) == sizeof(saved), "ContactParams fills the material staging");
+            RT_PIN_LAYOUT(sizeof(cp) == sizeof(saved), "ContactParams fills the material staging");
             std::memcpy(context._pixelConstantStaging.material, &cp, sizeof(saved));
             context._dirty |= RtVideo::kDirtyMaterialConstants;
             const Video::ImageBuffer* slot4 = context._imageBuffers[4];
@@ -560,7 +560,7 @@ void DrawStrip(const WorldGeometry& geo, Video::Context& context) {
     float saved[4][4];
     std::memcpy(saved, context._pixelConstantStaging.material, sizeof(saved));
     const StripParams params = CurrentStripParams();
-    static_assert(sizeof(params) == sizeof(saved), "StripParams fills the material staging");
+    RT_PIN_LAYOUT(sizeof(params) == sizeof(saved), "StripParams fills the material staging");
     std::memcpy(context._pixelConstantStaging.material, &params, sizeof(saved));
     context._dirty |= RtVideo::kDirtyMaterialConstants;
 

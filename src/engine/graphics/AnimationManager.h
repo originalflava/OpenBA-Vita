@@ -86,14 +86,14 @@ struct AnimStateRec {
     Collection::Array<uint8_t> _pose;            // +0x28  Array<Math::Transform>, stride 0x1c
     Collection::Array<uint8_t> _nodes;           // +0x38  Array<InterpolatedState<Transform>>, 0x38
 };
-static_assert(sizeof(AnimStateRec) == 0x48, "Graphics::AnimationState is 0x48 bytes");
-static_assert(offsetof(AnimStateRec, _needsUniqueCopy) == 0x0, "AnimStateRec::_needsUniqueCopy");
-static_assert(offsetof(AnimStateRec, _pad01) == 0x1, "AnimStateRec::_pad01");
-static_assert(offsetof(AnimStateRec, _pad24) == 0x24, "AnimStateRec::_pad24");
-static_assert(offsetof(AnimStateRec, _layers)     == 0x08, "AnimationState::_layers @ +0x08");
-static_assert(offsetof(AnimStateRec, _rootOffset) == 0x18, "AnimationState::_rootOffset @ +0x18");
-static_assert(offsetof(AnimStateRec, _pose)       == 0x28, "AnimationState::_pose @ +0x28");
-static_assert(offsetof(AnimStateRec, _nodes)      == 0x38, "AnimationState::_nodes @ +0x38");
+RT_PIN_SIZE(sizeof(AnimStateRec), 0x48, "Graphics::AnimationState is 0x48 bytes");
+RT_PIN_LAYOUT(offsetof(AnimStateRec, _needsUniqueCopy) == 0x0, "AnimStateRec::_needsUniqueCopy");
+RT_PIN_LAYOUT(offsetof(AnimStateRec, _pad01) == 0x1, "AnimStateRec::_pad01");
+RT_PIN_LAYOUT(offsetof(AnimStateRec, _pad24) == 0x24, "AnimStateRec::_pad24");
+RT_PIN_LAYOUT(offsetof(AnimStateRec, _layers)     == 0x08, "AnimationState::_layers @ +0x08");
+RT_PIN_LAYOUT(offsetof(AnimStateRec, _rootOffset) == 0x18, "AnimationState::_rootOffset @ +0x18");
+RT_PIN_LAYOUT(offsetof(AnimStateRec, _pose)       == 0x28, "AnimationState::_pose @ +0x28");
+RT_PIN_LAYOUT(offsetof(AnimStateRec, _nodes)      == 0x38, "AnimationState::_nodes @ +0x38");
 
 // ---------------------------------------------------------------------------
 // Graphics::AnimationManager::Instance — 0x30 bytes.
@@ -113,12 +113,12 @@ struct AnimInstanceRec {
     Collection::Array<uint8_t> _nodes;           // +0x10  Array<GraphicsMesh::Node>, stride 0x48
     Collection::Array<uint8_t> _states;          // +0x20  Array<AnimationState>,     stride 0x48
 };
-static_assert(sizeof(AnimInstanceRec) == 0x30, "AnimationManager::Instance is 0x30 bytes");
-static_assert(offsetof(AnimInstanceRec, _group) == 0x0, "AnimInstanceRec::_group");
-static_assert(offsetof(AnimInstanceRec, _animIndex) == 0x08, "Instance::_animIndex @ +0x08");
-static_assert(offsetof(AnimInstanceRec, _refCount)  == 0x0c, "Instance::_refCount @ +0x0c");
-static_assert(offsetof(AnimInstanceRec, _nodes)     == 0x10, "Instance::_nodes @ +0x10");
-static_assert(offsetof(AnimInstanceRec, _states)    == 0x20, "Instance::_states @ +0x20");
+RT_PIN_SIZE(sizeof(AnimInstanceRec), 0x30, "AnimationManager::Instance is 0x30 bytes");
+RT_PIN_LAYOUT(offsetof(AnimInstanceRec, _group) == 0x0, "AnimInstanceRec::_group");
+RT_PIN_LAYOUT(offsetof(AnimInstanceRec, _animIndex) == 0x08, "Instance::_animIndex @ +0x08");
+RT_PIN_LAYOUT(offsetof(AnimInstanceRec, _refCount)  == 0x0c, "Instance::_refCount @ +0x0c");
+RT_PIN_LAYOUT(offsetof(AnimInstanceRec, _nodes)     == 0x10, "Instance::_nodes @ +0x10");
+RT_PIN_LAYOUT(offsetof(AnimInstanceRec, _states)    == 0x20, "Instance::_states @ +0x20");
 
 // ---------------------------------------------------------------------------
 // Graphics::AnimationManager — only the one field every body here reads.
@@ -131,7 +131,7 @@ static_assert(offsetof(AnimInstanceRec, _states)    == 0x20, "Instance::_states 
 struct AnimationManagerView {
     Collection::Array<uint8_t> _instances;       // +0x00  Array<Instance>, stride 0x30
 };
-static_assert(offsetof(AnimationManagerView, _instances) == 0x00,
+RT_PIN_LAYOUT(offsetof(AnimationManagerView, _instances) == 0x00,
               "AnimationManager::_instances @ +0x00");
 
 // ---------------------------------------------------------------------------
@@ -388,23 +388,21 @@ public:
     //        allocation size, and a real hole (the B5-13 class).
     uint32_t _pad9d4;
 };
-static_assert(sizeof(AnimationManager) == 0x9d8,
-              "Graphics::AnimationManager must match AllocSub(0x9d8, 8)");
-static_assert(offsetof(AnimationManager, _pad9d4) == 0x9D4, "AnimationManager::_pad9d4");
-static_assert(alignof(AnimationManager) == 8, "Graphics::AnimationManager aligns to 8");
-static_assert(sizeof(AnimationManager::Instance) == 0x30,
-              "AnimationManager::Instance is 0x30 bytes");
-static_assert(offsetof(AnimationManager::Instance, _group) == 0x0, "Instance::_group");
-static_assert(offsetof(AnimationManager, _instances) == 0x00, "_instances @ +0x00");
-static_assert(offsetof(AnimationManager, _rngIndex)       == 0x10, "_f10 @ +0x10");
-static_assert(offsetof(AnimationManager, _rngState)  == 0x14, "_rngState @ +0x14");
-static_assert(offsetof(AnimationManager::Instance, _animIndex) == 0x08, "Instance::_animIndex");
-static_assert(offsetof(AnimationManager::Instance, _refCount)  == 0x0c, "Instance::_refCount");
-static_assert(offsetof(AnimationManager::Instance, _nodes)     == 0x10, "Instance::_nodes");
-static_assert(offsetof(AnimationManager::Instance, _states)    == 0x20, "Instance::_states");
-static_assert(sizeof(AnimationManager::Instance) == sizeof(RtGraphics::AnimInstanceRec),
+RT_PIN_SIZE(sizeof(AnimationManager), 0x9d8, "Graphics::AnimationManager must match AllocSub(0x9d8, 8)");
+RT_PIN_LAYOUT(offsetof(AnimationManager, _pad9d4) == 0x9D4, "AnimationManager::_pad9d4");
+RT_PIN_LAYOUT(alignof(AnimationManager) == 8, "Graphics::AnimationManager aligns to 8");
+RT_PIN_SIZE(sizeof(AnimationManager::Instance), 0x30, "AnimationManager::Instance is 0x30 bytes");
+RT_PIN_LAYOUT(offsetof(AnimationManager::Instance, _group) == 0x0, "Instance::_group");
+RT_PIN_LAYOUT(offsetof(AnimationManager, _instances) == 0x00, "_instances @ +0x00");
+RT_PIN_LAYOUT(offsetof(AnimationManager, _rngIndex)       == 0x10, "_f10 @ +0x10");
+RT_PIN_LAYOUT(offsetof(AnimationManager, _rngState)  == 0x14, "_rngState @ +0x14");
+RT_PIN_LAYOUT(offsetof(AnimationManager::Instance, _animIndex) == 0x08, "Instance::_animIndex");
+RT_PIN_LAYOUT(offsetof(AnimationManager::Instance, _refCount)  == 0x0c, "Instance::_refCount");
+RT_PIN_LAYOUT(offsetof(AnimationManager::Instance, _nodes)     == 0x10, "Instance::_nodes");
+RT_PIN_LAYOUT(offsetof(AnimationManager::Instance, _states)    == 0x20, "Instance::_states");
+RT_PIN_LAYOUT(sizeof(AnimationManager::Instance) == sizeof(RtGraphics::AnimInstanceRec),
               "the class's nested Instance and the POD describe the same bytes");
-static_assert(offsetof(AnimationManager, _instances) ==
+RT_PIN_LAYOUT(offsetof(AnimationManager, _instances) ==
               offsetof(RtGraphics::AnimationManagerView, _instances), "alias _instances");
 static_assert(!std::is_polymorphic<AnimationManager>::value,
               "Graphics::AnimationManager must never acquire a vtable: both its "

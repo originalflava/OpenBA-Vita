@@ -69,13 +69,13 @@ public:
     ComponentEntity* targetEntity;  // +0xE8: InternalPtr<ComponentEntity> (toolbar-cell branch)
 };
 
-static_assert(offsetof(TutorialHighlightDialog, elapsedTicks) == 0xB8, "+0xB8");
-static_assert(offsetof(TutorialHighlightDialog, glowGroup) == 0xC0, "+0xC0");
-static_assert(offsetof(TutorialHighlightDialog, glow) == 0xC8, "+0xC8");
-static_assert(offsetof(TutorialHighlightDialog, arrow) == 0xD0, "+0xD0");
-static_assert(offsetof(TutorialHighlightDialog, rotation) == 0xD8, "+0xD8");
-static_assert(offsetof(TutorialHighlightDialog, targetElement) == 0xE0, "+0xE0");
-static_assert(offsetof(TutorialHighlightDialog, targetEntity) == 0xE8, "+0xE8");
-static_assert(sizeof(TutorialHighlightDialog) == 0xF0, "TutorialHighlightDialog is 0xf0 (create 0x1400278c0)");
-static_assert(offsetof(TutorialHighlightDialog, _padDC) == 0xDC, "TutorialHighlightDialog::_padDC");
-static_assert(alignof(TutorialHighlightDialog) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, elapsedTicks) == 0xB8, "+0xB8");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, glowGroup) == 0xC0, "+0xC0");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, glow) == 0xC8, "+0xC8");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, arrow) == 0xD0, "+0xD0");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, rotation) == 0xD8, "+0xD8");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, targetElement) == 0xE0, "+0xE0");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, targetEntity) == 0xE8, "+0xE8");
+RT_PIN_SIZE(sizeof(TutorialHighlightDialog), 0xF0, "TutorialHighlightDialog is 0xf0 (create 0x1400278c0)");
+RT_PIN_LAYOUT(offsetof(TutorialHighlightDialog, _padDC) == 0xDC, "TutorialHighlightDialog::_padDC");
+RT_PIN_LAYOUT(alignof(TutorialHighlightDialog) == 8, "qword-aligned");

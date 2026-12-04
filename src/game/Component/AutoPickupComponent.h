@@ -51,10 +51,10 @@ public:
     Collection::Array<int32_t> pileWorkIds;
 };
 
-static_assert(sizeof(AutoPickupComponent) == 0x40, "AutoPickupComponent is 0x40 (create 0x1400033c0)");
-static_assert(offsetof(AutoPickupComponent, _pad29) == 0x29, "AutoPickupComponent::_pad29");
-static_assert(alignof(AutoPickupComponent) == 8, "AutoPickupComponent alignment");
-static_assert(offsetof(AutoPickupComponent, isEnabled) == 0x28, "");
-static_assert(offsetof(AutoPickupComponent, pileWorkIds) == 0x30, "");
-static_assert(offsetof(AutoPickupComponent, pileWorkIds) + offsetof(Collection::Array<int32_t>, _size) == 0x38, "");
-static_assert(offsetof(AutoPickupComponent, pileWorkIds) + offsetof(Collection::Array<int32_t>, _capacity) == 0x3c, "");
+RT_PIN_SIZE(sizeof(AutoPickupComponent), 0x40, "AutoPickupComponent is 0x40 (create 0x1400033c0)");
+RT_PIN_LAYOUT(offsetof(AutoPickupComponent, _pad29) == 0x29, "AutoPickupComponent::_pad29");
+RT_PIN_LAYOUT(alignof(AutoPickupComponent) == 8, "AutoPickupComponent alignment");
+RT_PIN_LAYOUT(offsetof(AutoPickupComponent, isEnabled) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(AutoPickupComponent, pileWorkIds) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(AutoPickupComponent, pileWorkIds) + offsetof(Collection::Array<int32_t>, _size) == 0x38, "");
+RT_PIN_LAYOUT(offsetof(AutoPickupComponent, pileWorkIds) + offsetof(Collection::Array<int32_t>, _capacity) == 0x3c, "");

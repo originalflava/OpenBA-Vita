@@ -46,13 +46,13 @@ public:
     uint8_t _pad35[3];                          // +0x35 never written by the ctor
 };
 
-static_assert(sizeof(WorkDescription) == 0x38, "WorkDescription is 0x38 (create 0x140039ed0 MemAlloc(0x38))");
-static_assert(offsetof(WorkDescription, _pad21) == 0x21, "WorkDescription::_pad21");
-static_assert(offsetof(WorkDescription, _pad35) == 0x35, "WorkDescription::_pad35");
-static_assert(alignof(WorkDescription) == 8, "WorkDescription alignment");
-static_assert(offsetof(WorkDescription, _allowCountChange) == 0x20, "WorkDescription::_allowCountChange @ +0x20");
-static_assert(offsetof(WorkDescription, _defaultWorkers) == 0x24, "WorkDescription::_defaultWorkers @ +0x24");
-static_assert(offsetof(WorkDescription, _minWorkerCount) == 0x28, "WorkDescription::_minWorkerCount @ +0x28");
-static_assert(offsetof(WorkDescription, _maxWorkerCount) == 0x2c, "WorkDescription::_maxWorkerCount @ +0x2c");
-static_assert(offsetof(WorkDescription, _maxArea) == 0x30, "WorkDescription::_maxArea @ +0x30");
-static_assert(offsetof(WorkDescription, _scaleWorkersWithSize) == 0x34, "WorkDescription::_scaleWorkersWithSize @ +0x34");
+RT_PIN_SIZE(sizeof(WorkDescription), 0x38, "WorkDescription is 0x38 (create 0x140039ed0 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _pad21) == 0x21, "WorkDescription::_pad21");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _pad35) == 0x35, "WorkDescription::_pad35");
+RT_PIN_LAYOUT(alignof(WorkDescription) == 8, "WorkDescription alignment");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _allowCountChange) == 0x20, "WorkDescription::_allowCountChange @ +0x20");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _defaultWorkers) == 0x24, "WorkDescription::_defaultWorkers @ +0x24");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _minWorkerCount) == 0x28, "WorkDescription::_minWorkerCount @ +0x28");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _maxWorkerCount) == 0x2c, "WorkDescription::_maxWorkerCount @ +0x2c");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _maxArea) == 0x30, "WorkDescription::_maxArea @ +0x30");
+RT_PIN_LAYOUT(offsetof(WorkDescription, _scaleWorkersWithSize) == 0x34, "WorkDescription::_scaleWorkersWithSize @ +0x34");

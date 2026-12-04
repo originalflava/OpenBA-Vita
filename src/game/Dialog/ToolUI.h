@@ -62,15 +62,15 @@ public:
     int32_t dragStartY = 0;       // +0x54: drag start mouse Y
 };
 
-static_assert(offsetof(ToolUI, description) == 0x30, "ToolUI::description @ +0x30 (0x14007bd70)");
-static_assert(offsetof(ToolUI, labelTitle) == 0x38, "ToolUI::labelTitle @ +0x38 (0x14007bd70)");
-static_assert(offsetof(ToolUI, pinned) == 0x40, "ToolUI::pinned @ +0x40 (0x14007bc30)");
-static_assert(offsetof(ToolUI, dragging) == 0x41, "ToolUI::dragging @ +0x41 (0x14007b9b0)");
-static_assert(offsetof(ToolUI, dragOffsetX) == 0x44, "ToolUI::dragOffsetX @ +0x44");
-static_assert(offsetof(ToolUI, dragOffsetY) == 0x48, "ToolUI::dragOffsetY @ +0x48");
-static_assert(offsetof(ToolUI, pinOnDrag) == 0x4C, "ToolUI::pinOnDrag @ +0x4C (0x14007bc30)");
-static_assert(offsetof(ToolUI, isDragPending) == 0x4D, "ToolUI::isDragPending @ +0x4D");
-static_assert(offsetof(ToolUI, dragStartX) == 0x50, "ToolUI::dragStartX @ +0x50");
-static_assert(offsetof(ToolUI, dragStartY) == 0x54, "ToolUI::dragStartY @ +0x54");
-static_assert(sizeof(ToolUI) == 0x58, "ToolUI is 0x58 (create 0x140014580 MemAlloc(0x58))");
-static_assert(alignof(ToolUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(ToolUI, description) == 0x30, "ToolUI::description @ +0x30 (0x14007bd70)");
+RT_PIN_LAYOUT(offsetof(ToolUI, labelTitle) == 0x38, "ToolUI::labelTitle @ +0x38 (0x14007bd70)");
+RT_PIN_LAYOUT(offsetof(ToolUI, pinned) == 0x40, "ToolUI::pinned @ +0x40 (0x14007bc30)");
+RT_PIN_LAYOUT(offsetof(ToolUI, dragging) == 0x41, "ToolUI::dragging @ +0x41 (0x14007b9b0)");
+RT_PIN_LAYOUT(offsetof(ToolUI, dragOffsetX) == 0x44, "ToolUI::dragOffsetX @ +0x44");
+RT_PIN_LAYOUT(offsetof(ToolUI, dragOffsetY) == 0x48, "ToolUI::dragOffsetY @ +0x48");
+RT_PIN_LAYOUT(offsetof(ToolUI, pinOnDrag) == 0x4C, "ToolUI::pinOnDrag @ +0x4C (0x14007bc30)");
+RT_PIN_LAYOUT(offsetof(ToolUI, isDragPending) == 0x4D, "ToolUI::isDragPending @ +0x4D");
+RT_PIN_LAYOUT(offsetof(ToolUI, dragStartX) == 0x50, "ToolUI::dragStartX @ +0x50");
+RT_PIN_LAYOUT(offsetof(ToolUI, dragStartY) == 0x54, "ToolUI::dragStartY @ +0x54");
+RT_PIN_SIZE(sizeof(ToolUI), 0x58, "ToolUI is 0x58 (create 0x140014580 MemAlloc(0x58))");
+RT_PIN_LAYOUT(alignof(ToolUI) == 8, "qword-aligned (the vptr)");

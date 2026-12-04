@@ -82,14 +82,14 @@ public:
     uint32_t rawMaterialFlags;  // +0x3C StorageDescription::_rawMaterialFlags copy
 };
 
-static_assert(sizeof(StorageComponent) == 0x40, "StorageComponent is 0x40 (create 0x140038b50)");
-static_assert(alignof(StorageComponent) == 8, "StorageComponent alignment");
-static_assert(sizeof(StorageComponent::Item) == 0x10, "StorageComponent item stride 0x10 (0x14000f090)");
-static_assert(offsetof(StorageComponent::Item, _resource) == 0x00, "item ExternalPtr +0x00 (Persist 0x14012c730)");
-static_assert(offsetof(StorageComponent::Item, _count) == 0x08, "item _count +0x08 (Persist 0x14012c730)");
-static_assert(offsetof(StorageComponent::Item, _reserve) == 0x0C, "item _reserve +0x0C (Persist 0x14012c730)");
-static_assert(offsetof(StorageComponent, storageSlots) == 0x28, "");
-static_assert(offsetof(StorageComponent, storageSlots) + offsetof(StorageComponent::ItemArray, _size) == 0x30, "");
-static_assert(offsetof(StorageComponent, storageSlots) + offsetof(StorageComponent::ItemArray, _capacity) == 0x34, "StorageComponent _items capacity @ +0x34 (0x14000f090)");
-static_assert(offsetof(StorageComponent, capacity) == 0x38, "StorageComponent::capacity @ +0x38 (Serialize int&)");
-static_assert(offsetof(StorageComponent, rawMaterialFlags) == 0x3C, "StorageComponent::rawMaterialFlags @ +0x3C");
+RT_PIN_SIZE(sizeof(StorageComponent), 0x40, "StorageComponent is 0x40 (create 0x140038b50)");
+RT_PIN_LAYOUT(alignof(StorageComponent) == 8, "StorageComponent alignment");
+RT_PIN_SIZE(sizeof(StorageComponent::Item), 0x10, "StorageComponent item stride 0x10 (0x14000f090)");
+RT_PIN_LAYOUT(offsetof(StorageComponent::Item, _resource) == 0x00, "item ExternalPtr +0x00 (Persist 0x14012c730)");
+RT_PIN_LAYOUT(offsetof(StorageComponent::Item, _count) == 0x08, "item _count +0x08 (Persist 0x14012c730)");
+RT_PIN_LAYOUT(offsetof(StorageComponent::Item, _reserve) == 0x0C, "item _reserve +0x0C (Persist 0x14012c730)");
+RT_PIN_LAYOUT(offsetof(StorageComponent, storageSlots) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(StorageComponent, storageSlots) + offsetof(StorageComponent::ItemArray, _size) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(StorageComponent, storageSlots) + offsetof(StorageComponent::ItemArray, _capacity) == 0x34, "StorageComponent _items capacity @ +0x34 (0x14000f090)");
+RT_PIN_LAYOUT(offsetof(StorageComponent, capacity) == 0x38, "StorageComponent::capacity @ +0x38 (Serialize int&)");
+RT_PIN_LAYOUT(offsetof(StorageComponent, rawMaterialFlags) == 0x3C, "StorageComponent::rawMaterialFlags @ +0x3C");

@@ -121,15 +121,14 @@ public:
     uint32_t _padD4;                           // +0xD4  written by nothing
 };
 
-static_assert(sizeof(RadioElement) == 0xd8,
-              "UI::RadioElement is 0xd8 bytes (MOV EDX,0xd8 in 0x180047d50)");
-static_assert(offsetof(RadioElement, _padD4) == 0xD4, "RadioElement::_padD4");
-static_assert(alignof(RadioElement) == 8, "UI::RadioElement aligns to 8");
+RT_PIN_SIZE(sizeof(RadioElement), 0xd8, "UI::RadioElement is 0xd8 bytes (MOV EDX,0xd8 in 0x180047d50)");
+RT_PIN_LAYOUT(offsetof(RadioElement, _padD4) == 0xD4, "RadioElement::_padD4");
+RT_PIN_LAYOUT(alignof(RadioElement) == 8, "UI::RadioElement aligns to 8");
 static_assert(std::has_virtual_destructor<RadioElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<RadioElement>::value, "B39 D1: concrete");
-static_assert(offsetof(RadioElement, _checkBoxes)  == sizeof(GroupElement),
+RT_PIN_LAYOUT(offsetof(RadioElement, _checkBoxes)  == sizeof(GroupElement),
               "RadioElement's own fields begin at the end of GroupElement");
-static_assert(offsetof(RadioElement, _checkBoxes)  == 0xC0, "RadioElement::_checkBoxes @ +0xC0");
-static_assert(offsetof(RadioElement, _activeIndex) == 0xD0, "RadioElement::_activeIndex @ +0xD0");
+RT_PIN_LAYOUT(offsetof(RadioElement, _checkBoxes)  == 0xC0, "RadioElement::_checkBoxes @ +0xC0");
+RT_PIN_LAYOUT(offsetof(RadioElement, _activeIndex) == 0xD0, "RadioElement::_activeIndex @ +0xD0");
 
 } // namespace UI

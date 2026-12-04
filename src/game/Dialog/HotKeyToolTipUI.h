@@ -31,5 +31,5 @@ public:
 
 };
 
-static_assert(sizeof(HotKeyToolTipUI) == 0x30, "HotKeyToolTipUI is 0x30 (create 0x140011e20 MemAlloc(0x30))");
-static_assert(alignof(HotKeyToolTipUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(HotKeyToolTipUI), 0x30, "HotKeyToolTipUI is 0x30 (create 0x140011e20 MemAlloc(0x30))");
+RT_PIN_LAYOUT(alignof(HotKeyToolTipUI) == 8, "qword-aligned (the vptr)");

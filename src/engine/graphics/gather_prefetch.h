@@ -107,6 +107,6 @@ struct alignas(128) GatherSlotCounters {
     uint64_t lodFallback;
     uint64_t lodLevelItems[kLodLevelSlots];
 };
-static_assert(sizeof(GatherSlotCounters) == 128, "one slot per 128-byte line");
+RT_PIN_SIZE(sizeof(GatherSlotCounters), 128, "one slot per 128-byte line");
 
 extern GatherSlotCounters g_gatherSlots[kGatherShaderSlots];

@@ -126,10 +126,9 @@ public:
     uint32_t _padC4;       // +0xc4  written by nothing
 };
 
-static_assert(sizeof(SpinnerElement) == 0xc8,
-              "UI::SpinnerElement is 0xc8 (MOV EDX,0xc8 in 0x18004b3b0)");
-static_assert(offsetof(SpinnerElement, _padC4) == 0xC4, "SpinnerElement::_padC4");
-static_assert(alignof(SpinnerElement) == 8, "UI::SpinnerElement aligns to 8");
-static_assert(offsetof(SpinnerElement, _increment) == sizeof(Element), "");
+RT_PIN_SIZE(sizeof(SpinnerElement), 0xc8, "UI::SpinnerElement is 0xc8 (MOV EDX,0xc8 in 0x18004b3b0)");
+RT_PIN_LAYOUT(offsetof(SpinnerElement, _padC4) == 0xC4, "SpinnerElement::_padC4");
+RT_PIN_LAYOUT(alignof(SpinnerElement) == 8, "UI::SpinnerElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(SpinnerElement, _increment) == sizeof(Element), "");
 
 } // namespace UI

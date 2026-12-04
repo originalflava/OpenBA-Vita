@@ -85,11 +85,11 @@ struct Stream {
     uint32_t    pad0c;       // +0x0c   never written by any ctor
     void*       encoding;    // +0x10   IO::Encoding* (lane A owns the type)
 };
-static_assert(offsetof(RtIo::Stream, vptr) == 0x0, "Stream::vptr");
-static_assert(offsetof(RtIo::Stream, pad0c) == 0xC, "Stream::pad0c");
-static_assert(offsetof(Stream, direction) == 0x08, "Stream.direction @ 0x08");
-static_assert(offsetof(Stream, encoding)  == 0x10, "Stream.encoding @ 0x10");
-static_assert(sizeof(Stream) == 0x18, "sizeof(IO::Stream) == 0x18");
+RT_PIN_LAYOUT(offsetof(RtIo::Stream, vptr) == 0x0, "Stream::vptr");
+RT_PIN_LAYOUT(offsetof(RtIo::Stream, pad0c) == 0xC, "Stream::pad0c");
+RT_PIN_LAYOUT(offsetof(Stream, direction) == 0x08, "Stream.direction @ 0x08");
+RT_PIN_LAYOUT(offsetof(Stream, encoding)  == 0x10, "Stream.encoding @ 0x10");
+RT_PIN_SIZE(sizeof(Stream), 0x18, "sizeof(IO::Stream) == 0x18");
 
 // ============================================================
 // IO::MemoryStream — 0x30 bytes, Stream over a flat buffer.
@@ -134,14 +134,14 @@ struct MemoryStream {
     uint32_t size;        // +0x28
     uint32_t pad2c;
 };
-static_assert(offsetof(RtIo::MemoryStream, base) == 0x0, "MemoryStream::base");
-static_assert(offsetof(RtIo::MemoryStream, pad21) == 0x21, "MemoryStream::pad21");
-static_assert(offsetof(RtIo::MemoryStream, pad2c) == 0x2C, "MemoryStream::pad2c");
-static_assert(offsetof(MemoryStream, data)     == 0x18, "MemoryStream.data @ 0x18");
-static_assert(offsetof(MemoryStream, ownsData) == 0x20, "MemoryStream.ownsData @ 0x20");
-static_assert(offsetof(MemoryStream, cursor)   == 0x24, "MemoryStream.cursor @ 0x24");
-static_assert(offsetof(MemoryStream, size)     == 0x28, "MemoryStream.size @ 0x28");
-static_assert(sizeof(MemoryStream) == 0x30, "sizeof(IO::MemoryStream) == 0x30");
+RT_PIN_LAYOUT(offsetof(RtIo::MemoryStream, base) == 0x0, "MemoryStream::base");
+RT_PIN_LAYOUT(offsetof(RtIo::MemoryStream, pad21) == 0x21, "MemoryStream::pad21");
+RT_PIN_LAYOUT(offsetof(RtIo::MemoryStream, pad2c) == 0x2C, "MemoryStream::pad2c");
+RT_PIN_LAYOUT(offsetof(MemoryStream, data)     == 0x18, "MemoryStream.data @ 0x18");
+RT_PIN_LAYOUT(offsetof(MemoryStream, ownsData) == 0x20, "MemoryStream.ownsData @ 0x20");
+RT_PIN_LAYOUT(offsetof(MemoryStream, cursor)   == 0x24, "MemoryStream.cursor @ 0x24");
+RT_PIN_LAYOUT(offsetof(MemoryStream, size)     == 0x28, "MemoryStream.size @ 0x28");
+RT_PIN_SIZE(sizeof(MemoryStream), 0x30, "sizeof(IO::MemoryStream) == 0x30");
 
 // ============================================================
 // IO::CompressedStream — 0x68 bytes. A Stream that codes a windowed,
@@ -200,23 +200,23 @@ struct CompressedStream {
     int32_t  blockCap;        // +0x5c
     void*    compression;     // +0x60  System::Compression*, owned
 };
-static_assert(offsetof(RtIo::CompressedStream, base) == 0x0, "CompressedStream::base");
-static_assert(offsetof(RtIo::CompressedStream, copiedUnwrittenWord) == 0x18, "CompressedStream::copiedUnwrittenWord");
-static_assert(offsetof(RtIo::CompressedStream, pad24) == 0x24, "CompressedStream::pad24");
-static_assert(offsetof(RtIo::CompressedStream, windowCap) == 0x3C, "CompressedStream::windowCap");
-static_assert(offsetof(RtIo::CompressedStream, headerCap) == 0x4C, "CompressedStream::headerCap");
-static_assert(offsetof(RtIo::CompressedStream, blockSize) == 0x58, "CompressedStream::blockSize");
-static_assert(offsetof(RtIo::CompressedStream, blockCap) == 0x5C, "CompressedStream::blockCap");
-static_assert(offsetof(CompressedStream, position)     == 0x1c, "CompressedStream.position @ 0x1c");
-static_assert(offsetof(CompressedStream, activeWindow) == 0x20, "CompressedStream.activeWindow @ 0x20");
-static_assert(offsetof(CompressedStream, source)       == 0x28, "CompressedStream.source @ 0x28");
-static_assert(offsetof(CompressedStream, windowData)   == 0x30, "CompressedStream.windowData @ 0x30");
-static_assert(offsetof(CompressedStream, windowSize)   == 0x38, "CompressedStream.windowSize @ 0x38");
-static_assert(offsetof(CompressedStream, headerData)   == 0x40, "CompressedStream.headerData @ 0x40");
-static_assert(offsetof(CompressedStream, headerSize)   == 0x48, "CompressedStream.headerSize @ 0x48");
-static_assert(offsetof(CompressedStream, blockData)    == 0x50, "CompressedStream.blockData @ 0x50");
-static_assert(offsetof(CompressedStream, compression)  == 0x60, "CompressedStream.compression @ 0x60");
-static_assert(sizeof(CompressedStream) == 0x68, "sizeof(IO::CompressedStream) == 0x68");
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedStream, base) == 0x0, "CompressedStream::base");
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedStream, copiedUnwrittenWord) == 0x18, "CompressedStream::copiedUnwrittenWord");
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedStream, pad24) == 0x24, "CompressedStream::pad24");
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedStream, windowCap) == 0x3C, "CompressedStream::windowCap");
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedStream, headerCap) == 0x4C, "CompressedStream::headerCap");
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedStream, blockSize) == 0x58, "CompressedStream::blockSize");
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedStream, blockCap) == 0x5C, "CompressedStream::blockCap");
+RT_PIN_LAYOUT(offsetof(CompressedStream, position)     == 0x1c, "CompressedStream.position @ 0x1c");
+RT_PIN_LAYOUT(offsetof(CompressedStream, activeWindow) == 0x20, "CompressedStream.activeWindow @ 0x20");
+RT_PIN_LAYOUT(offsetof(CompressedStream, source)       == 0x28, "CompressedStream.source @ 0x28");
+RT_PIN_LAYOUT(offsetof(CompressedStream, windowData)   == 0x30, "CompressedStream.windowData @ 0x30");
+RT_PIN_LAYOUT(offsetof(CompressedStream, windowSize)   == 0x38, "CompressedStream.windowSize @ 0x38");
+RT_PIN_LAYOUT(offsetof(CompressedStream, headerData)   == 0x40, "CompressedStream.headerData @ 0x40");
+RT_PIN_LAYOUT(offsetof(CompressedStream, headerSize)   == 0x48, "CompressedStream.headerSize @ 0x48");
+RT_PIN_LAYOUT(offsetof(CompressedStream, blockData)    == 0x50, "CompressedStream.blockData @ 0x50");
+RT_PIN_LAYOUT(offsetof(CompressedStream, compression)  == 0x60, "CompressedStream.compression @ 0x60");
+RT_PIN_SIZE(sizeof(CompressedStream), 0x68, "sizeof(IO::CompressedStream) == 0x68");
 
 // ---- the two record types the +0x30 and +0x40 arrays hold -------------------
 // Wave 9 lane PKG2 rung 2. Wave 4 named the ARRAYS; these are their ELEMENTS.
@@ -242,15 +242,14 @@ struct CompressedStreamWindow {
     // zero immediately after. B.4 R-IO: typed as the bytes it holds.
     uint8_t* buffer;
 };
-static_assert(sizeof(CompressedStreamWindow) == 0x18,
-              "SetWindow 0x1800a9acb: `LEA RCX,[R10+R10*2]` then scale 8 = stride 24");
-static_assert(offsetof(CompressedStreamWindow, useCount) == 0x0, "CompressedStreamWindow::useCount");
-static_assert(offsetof(CompressedStreamWindow, _pad0c) == 0xC, "CompressedStreamWindow::_pad0c");
-static_assert(offsetof(CompressedStreamWindow, start)  == 0x04,
+RT_PIN_SIZE(sizeof(CompressedStreamWindow), 0x18, "SetWindow 0x1800a9acb: `LEA RCX,[R10+R10*2]` then scale 8 = stride 24");
+RT_PIN_LAYOUT(offsetof(CompressedStreamWindow, useCount) == 0x0, "CompressedStreamWindow::useCount");
+RT_PIN_LAYOUT(offsetof(CompressedStreamWindow, _pad0c) == 0xC, "CompressedStreamWindow::_pad0c");
+RT_PIN_LAYOUT(offsetof(CompressedStreamWindow, start)  == 0x04,
               "SetWindow 0x1800a9acf: `MOV R8D,[RDI + RCX*8 + 0x4]`");
-static_assert(offsetof(CompressedStreamWindow, end)    == 0x08,
+RT_PIN_LAYOUT(offsetof(CompressedStreamWindow, end)    == 0x08,
               "Read 0x1800aa7cd: `MOV EDX,[RAX + RCX*8 + 0x8]`");
-static_assert(offsetof(CompressedStreamWindow, buffer) == 0x10,
+RT_PIN_LAYOUT(offsetof(CompressedStreamWindow, buffer) == 0x10,
               "SetWindowCount 0x1800aa0a4: `MOV [RSI + RCX + 0x10],RBX`");
 
 // One compressed block. Stride 8, and the whole on-disk directory is an array of
@@ -275,12 +274,11 @@ struct CompressedStreamHeader {
     uint16_t compressedSize;
     uint16_t uncompressedSize;  // +0x06 — always the real size, <= 0x8000
 };
-static_assert(sizeof(CompressedStreamHeader) == 8,
-              "Open 0x1800aa5c4: `LEA EAX,[RDX*0x8]` sizes the directory");
-static_assert(offsetof(CompressedStreamHeader, sourceOffset) == 0x0, "CompressedStreamHeader::sourceOffset");
-static_assert(offsetof(CompressedStreamHeader, compressedSize) == 4,
+RT_PIN_SIZE(sizeof(CompressedStreamHeader), 8, "Open 0x1800aa5c4: `LEA EAX,[RDX*0x8]` sizes the directory");
+RT_PIN_LAYOUT(offsetof(CompressedStreamHeader, sourceOffset) == 0x0, "CompressedStreamHeader::sourceOffset");
+RT_PIN_LAYOUT(offsetof(CompressedStreamHeader, compressedSize) == 4,
               "DecompressFromSource 0x1800a9718: `MOVZX EDX,word ptr [RDI + 0x4]`");
-static_assert(offsetof(CompressedStreamHeader, uncompressedSize) == 6,
+RT_PIN_LAYOUT(offsetof(CompressedStreamHeader, uncompressedSize) == 6,
               "DecompressFromSource 0x1800a9703: `MOVZX EAX,word ptr [RDI + 0x6]`");
 
 // The window size, and the reason every `>> 15` and `<< 15` in this family is
@@ -334,11 +332,10 @@ struct CompressedMemoryStream {
     CompressedStream base;          // +0x00
     MemoryStream     memoryStream;  // +0x68
 };
-static_assert(offsetof(RtIo::CompressedMemoryStream, base) == 0x0, "CompressedMemoryStream::base");
-static_assert(offsetof(CompressedMemoryStream, memoryStream) == 0x68,
+RT_PIN_LAYOUT(offsetof(RtIo::CompressedMemoryStream, base) == 0x0, "CompressedMemoryStream::base");
+RT_PIN_LAYOUT(offsetof(CompressedMemoryStream, memoryStream) == 0x68,
               "CompressedMemoryStream.memoryStream @ 0x68");
-static_assert(sizeof(CompressedMemoryStream) == 0x98,
-              "sizeof(IO::CompressedMemoryStream) == 0x98 (eh_vector_dtor stride)");
+RT_PIN_SIZE(sizeof(CompressedMemoryStream), 0x98, "sizeof(IO::CompressedMemoryStream) == 0x98 (eh_vector_dtor stride)");
 
 // Stream vtable slot 7 (+0x38) is Close() on every concrete Stream in this
 // header. The ported dtor and Close both dispatch the embedded MemoryStream's
@@ -480,10 +477,10 @@ inline bool StringLengthExceedsStream(const Stream& s, uint64_t need) {
     return need > left;
 }
 
-static_assert(sizeof(Stream) == 0x18, "IO::Stream is 0x18 bytes");
-static_assert(offsetof(Stream, _direction) == 0x08, "??0Stream@IO@@ 0x1800b99d0: +0x08 = 0");
-static_assert(offsetof(Stream, _pad0c)     == 0x0c, "the gap the ctor never writes");
-static_assert(offsetof(Stream, _encoding)  == 0x10, "?SetEncoding@Stream@IO@@ writes +0x10");
+RT_PIN_SIZE(sizeof(Stream), 0x18, "IO::Stream is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(Stream, _direction) == 0x08, "??0Stream@IO@@ 0x1800b99d0: +0x08 = 0");
+RT_PIN_LAYOUT(offsetof(Stream, _pad0c)     == 0x0c, "the gap the ctor never writes");
+RT_PIN_LAYOUT(offsetof(Stream, _encoding)  == 0x10, "?SetEncoding@Stream@IO@@ writes +0x10");
 
 // ---------------------------------------------------------------------------
 // IO::MemoryStream — vtable 0x1801555b0, 8 slots, 0x30 bytes.
@@ -546,14 +543,14 @@ public:
 protected:
     friend class CompressedMemoryStream;   // the by-value holder, +0x68
 };
-static_assert(offsetof(IO::MemoryStream, _pad21) == 0x21, "MemoryStream::_pad21");
-static_assert(offsetof(IO::MemoryStream, _pad2c) == 0x2C, "MemoryStream::_pad2c");
+RT_PIN_LAYOUT(offsetof(IO::MemoryStream, _pad21) == 0x21, "MemoryStream::_pad21");
+RT_PIN_LAYOUT(offsetof(IO::MemoryStream, _pad2c) == 0x2C, "MemoryStream::_pad2c");
 
-static_assert(sizeof(MemoryStream) == 0x30, "IO::MemoryStream is 0x30 bytes");
-static_assert(offsetof(MemoryStream, _data)     == 0x18, "MemoryStream.data @ 0x18");
-static_assert(offsetof(MemoryStream, _ownsData) == 0x20, "MemoryStream.ownsData @ 0x20");
-static_assert(offsetof(MemoryStream, _cursor)   == 0x24, "?Read@MemoryStream 0x1800ae95d");
-static_assert(offsetof(MemoryStream, _size)     == 0x28, "?GetSize@MemoryStream 0x1800ae9d0");
+RT_PIN_SIZE(sizeof(MemoryStream), 0x30, "IO::MemoryStream is 0x30 bytes");
+RT_PIN_LAYOUT(offsetof(MemoryStream, _data)     == 0x18, "MemoryStream.data @ 0x18");
+RT_PIN_LAYOUT(offsetof(MemoryStream, _ownsData) == 0x20, "MemoryStream.ownsData @ 0x20");
+RT_PIN_LAYOUT(offsetof(MemoryStream, _cursor)   == 0x24, "?Read@MemoryStream 0x1800ae95d");
+RT_PIN_LAYOUT(offsetof(MemoryStream, _size)     == 0x28, "?GetSize@MemoryStream 0x1800ae9d0");
 
 // ---------------------------------------------------------------------------
 // THE DUPLICATE-POD CROSS-ASSERTS (B34_RULES section 1.5.2 / 1.5.3)
@@ -568,14 +565,14 @@ static_assert(offsetof(MemoryStream, _size)     == 0x28, "?GetSize@MemoryStream 
 // `reinterpret_cast` between the three views honest.
 //
 // GREP BOTH NAMES before declaring any `Stream` caller converted.
-static_assert(sizeof(Stream) == sizeof(RtIo::Stream),
+RT_PIN_LAYOUT(sizeof(Stream) == sizeof(RtIo::Stream),
               "IO::Stream and the RtIo::Stream POD stay interchangeable");
-static_assert(sizeof(Stream) == sizeof(rt::io::Stream),
+RT_PIN_LAYOUT(sizeof(Stream) == sizeof(rt::io::Stream),
               "IO::Stream and the rt::io::Stream POD stay interchangeable");
-static_assert(offsetof(Stream, _direction) == offsetof(RtIo::Stream, direction), "alias direction");
-static_assert(offsetof(Stream, _direction) == offsetof(rt::io::Stream, direction), "alias direction");
-static_assert(offsetof(Stream, _encoding)  == offsetof(RtIo::Stream, encoding),  "alias encoding");
-static_assert(offsetof(Stream, _encoding)  == offsetof(rt::io::Stream, encoding), "alias encoding");
+RT_PIN_LAYOUT(offsetof(Stream, _direction) == offsetof(RtIo::Stream, direction), "alias direction");
+RT_PIN_LAYOUT(offsetof(Stream, _direction) == offsetof(rt::io::Stream, direction), "alias direction");
+RT_PIN_LAYOUT(offsetof(Stream, _encoding)  == offsetof(RtIo::Stream, encoding),  "alias encoding");
+RT_PIN_LAYOUT(offsetof(Stream, _encoding)  == offsetof(rt::io::Stream, encoding), "alias encoding");
 static_assert(std::is_trivially_destructible<RtIo::Stream>::value,
               "the PODs must stay trivially destructible while both views are live");
 static_assert(std::is_trivially_destructible<rt::io::Stream>::value,
@@ -590,20 +587,19 @@ static_assert(static_cast<int32_t>(::IO::kReading) == rt::io::kDirectionReading,
               "IO::kReading and rt::io::kDirectionReading are the same retail 0");
 static_assert(static_cast<int32_t>(::IO::kWriting) == 1,
               "?Create@CompressedStream@IO@@ 0x1800aa4b0 opens with *(dword*)(this+8) = 1");
-static_assert(sizeof(Stream::Direction) == 4,
-              "?GetDirection@Stream@IO@@ 0x180006200 returns EAX, a 4-byte enum");
+RT_PIN_SIZE(sizeof(Stream::Direction), 4, "?GetDirection@Stream@IO@@ 0x180006200 returns EAX, a 4-byte enum");
 static_assert(std::is_same<Stream::Direction, ::IO::Direction>::value,
               "IO::Stream::Direction must stay the IO-scope enum, not a copy");
 
-static_assert(sizeof(MemoryStream) == sizeof(RtIo::MemoryStream),
+RT_PIN_LAYOUT(sizeof(MemoryStream) == sizeof(RtIo::MemoryStream),
               "IO::MemoryStream and the RtIo::MemoryStream POD stay interchangeable");
-static_assert(offsetof(MemoryStream, _data) ==
+RT_PIN_LAYOUT(offsetof(MemoryStream, _data) ==
                   offsetof(RtIo::MemoryStream, data), "alias data");
-static_assert(offsetof(MemoryStream, _ownsData) ==
+RT_PIN_LAYOUT(offsetof(MemoryStream, _ownsData) ==
                   offsetof(RtIo::MemoryStream, ownsData), "alias ownsData");
-static_assert(offsetof(MemoryStream, _cursor) ==
+RT_PIN_LAYOUT(offsetof(MemoryStream, _cursor) ==
                   offsetof(RtIo::MemoryStream, cursor), "alias cursor");
-static_assert(offsetof(MemoryStream, _size) ==
+RT_PIN_LAYOUT(offsetof(MemoryStream, _size) ==
                   offsetof(RtIo::MemoryStream, size), "alias size");
 static_assert(std::is_trivially_destructible<RtIo::MemoryStream>::value,
               "the POD must stay trivially destructible while both views are live");
@@ -779,23 +775,23 @@ protected:
         _encoding = enc;
     }
 };
-static_assert(offsetof(IO::CompressedStream, _copiedUnwrittenWord) == 0x18, "CompressedStream::_copiedUnwrittenWord");
-static_assert(offsetof(IO::CompressedStream, _pad24) == 0x24, "CompressedStream::_pad24");
-static_assert(offsetof(IO::CompressedStream, _windowCap) == 0x3C, "CompressedStream::_windowCap");
-static_assert(offsetof(IO::CompressedStream, _headerCap) == 0x4C, "CompressedStream::_headerCap");
-static_assert(offsetof(IO::CompressedStream, _blockSize) == 0x58, "CompressedStream::_blockSize");
-static_assert(offsetof(IO::CompressedStream, _blockCap) == 0x5C, "CompressedStream::_blockCap");
+RT_PIN_LAYOUT(offsetof(IO::CompressedStream, _copiedUnwrittenWord) == 0x18, "CompressedStream::_copiedUnwrittenWord");
+RT_PIN_LAYOUT(offsetof(IO::CompressedStream, _pad24) == 0x24, "CompressedStream::_pad24");
+RT_PIN_LAYOUT(offsetof(IO::CompressedStream, _windowCap) == 0x3C, "CompressedStream::_windowCap");
+RT_PIN_LAYOUT(offsetof(IO::CompressedStream, _headerCap) == 0x4C, "CompressedStream::_headerCap");
+RT_PIN_LAYOUT(offsetof(IO::CompressedStream, _blockSize) == 0x58, "CompressedStream::_blockSize");
+RT_PIN_LAYOUT(offsetof(IO::CompressedStream, _blockCap) == 0x5C, "CompressedStream::_blockCap");
 
-static_assert(sizeof(CompressedStream) == 0x68, "IO::CompressedStream is 0x68 bytes");
-static_assert(offsetof(CompressedStream, _position)     == 0x1c, "+0x1c");
-static_assert(offsetof(CompressedStream, _activeWindow) == 0x20, "ctor: -1");
-static_assert(offsetof(CompressedStream, _source)       == 0x28, "?Create@ stores the arg");
-static_assert(offsetof(CompressedStream, _windowData)   == 0x30, "Array<Window>::_data");
-static_assert(offsetof(CompressedStream, _windowSize)   == 0x38, "?Close@ strides on it");
-static_assert(offsetof(CompressedStream, _headerData)   == 0x40, "Array<Header>::_data");
-static_assert(offsetof(CompressedStream, _headerSize)   == 0x48, "the guard field");
-static_assert(offsetof(CompressedStream, _blockData)    == 0x50, "Array<void*>::_data");
-static_assert(offsetof(CompressedStream, _compression)  == 0x60, "System::Compression*");
+RT_PIN_SIZE(sizeof(CompressedStream), 0x68, "IO::CompressedStream is 0x68 bytes");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _position)     == 0x1c, "+0x1c");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _activeWindow) == 0x20, "ctor: -1");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _source)       == 0x28, "?Create@ stores the arg");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _windowData)   == 0x30, "Array<Window>::_data");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _windowSize)   == 0x38, "?Close@ strides on it");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _headerData)   == 0x40, "Array<Header>::_data");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _headerSize)   == 0x48, "the guard field");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _blockData)    == 0x50, "Array<void*>::_data");
+RT_PIN_LAYOUT(offsetof(CompressedStream, _compression)  == 0x60, "System::Compression*");
 
 // ---------------------------------------------------------------------------
 // IO::CompressedMemoryStream — vtable 0x180155560, 9 slots, 0x98 bytes.
@@ -849,22 +845,21 @@ public:
     MemoryStream _memoryStream;
 };
 
-static_assert(offsetof(CompressedMemoryStream, _memoryStream) == 0x68,
+RT_PIN_LAYOUT(offsetof(CompressedMemoryStream, _memoryStream) == 0x68,
               "?GetMemoryStream@ 0x180024350 is `LEA RAX,[RCX+0x68]; RET`");
-static_assert(sizeof(CompressedMemoryStream) == 0x98,
-              "0x98 is the eh_vector_dtor element stride at 0x1800244a0");
+RT_PIN_SIZE(sizeof(CompressedMemoryStream), 0x98, "0x98 is the eh_vector_dtor element stride at 0x1800244a0");
 
 // ---- the duplicate-POD cross-asserts --------------------------------------
-static_assert(sizeof(CompressedStream) == sizeof(RtIo::CompressedStream), "POD agrees");
-static_assert(sizeof(CompressedMemoryStream) == sizeof(RtIo::CompressedMemoryStream),
+RT_PIN_LAYOUT(sizeof(CompressedStream) == sizeof(RtIo::CompressedStream), "POD agrees");
+RT_PIN_LAYOUT(sizeof(CompressedMemoryStream) == sizeof(RtIo::CompressedMemoryStream),
               "POD agrees");
-static_assert(offsetof(CompressedStream, _position) ==
+RT_PIN_LAYOUT(offsetof(CompressedStream, _position) ==
                   offsetof(RtIo::CompressedStream, position), "alias position");
-static_assert(offsetof(CompressedStream, _source) ==
+RT_PIN_LAYOUT(offsetof(CompressedStream, _source) ==
                   offsetof(RtIo::CompressedStream, source), "alias source");
-static_assert(offsetof(CompressedStream, _headerSize) ==
+RT_PIN_LAYOUT(offsetof(CompressedStream, _headerSize) ==
                   offsetof(RtIo::CompressedStream, headerSize), "alias headerSize");
-static_assert(offsetof(CompressedMemoryStream, _memoryStream) ==
+RT_PIN_LAYOUT(offsetof(CompressedMemoryStream, _memoryStream) ==
                   offsetof(RtIo::CompressedMemoryStream, memoryStream), "alias member");
 static_assert(std::is_trivially_destructible<RtIo::CompressedStream>::value,
               "the POD must stay trivially destructible while both views are live");

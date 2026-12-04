@@ -45,17 +45,17 @@ struct AvlNode30 {                     // 0x30: a 0x10-byte element
     int16_t    height;                 // +0x2A
     uint8_t    _pad2C[4];              // +0x2C
 };
-static_assert(sizeof(AvlNode30) == 0x30, "AvlNode30 is 0x30");
-static_assert(offsetof(AvlNode30, _pad0C) == 0xC, "AvlNode30::_pad0C");
-static_assert(offsetof(AvlNode30, _pad2C) == 0x2C, "AvlNode30::_pad2C");
-static_assert(offsetof(AvlNode30, key0) == 0x00, "AvlNode30::key0 @ +0x00");
-static_assert(offsetof(AvlNode30, key1) == 0x04, "AvlNode30::key1 @ +0x04");
-static_assert(offsetof(AvlNode30, key2) == 0x08, "AvlNode30::key2 @ +0x08");
-static_assert(offsetof(AvlNode30, parent) == 0x10, "AvlNode30::parent @ +0x10");
-static_assert(offsetof(AvlNode30, left) == 0x18, "AvlNode30::left @ +0x18");
-static_assert(offsetof(AvlNode30, right) == 0x20, "AvlNode30::right @ +0x20");
-static_assert(offsetof(AvlNode30, balance) == 0x28, "AvlNode30::balance @ +0x28");
-static_assert(offsetof(AvlNode30, height) == 0x2A, "AvlNode30::height @ +0x2A");
+RT_PIN_SIZE(sizeof(AvlNode30), 0x30, "AvlNode30 is 0x30");
+RT_PIN_LAYOUT(offsetof(AvlNode30, _pad0C) == 0xC, "AvlNode30::_pad0C");
+RT_PIN_LAYOUT(offsetof(AvlNode30, _pad2C) == 0x2C, "AvlNode30::_pad2C");
+RT_PIN_LAYOUT(offsetof(AvlNode30, key0) == 0x00, "AvlNode30::key0 @ +0x00");
+RT_PIN_LAYOUT(offsetof(AvlNode30, key1) == 0x04, "AvlNode30::key1 @ +0x04");
+RT_PIN_LAYOUT(offsetof(AvlNode30, key2) == 0x08, "AvlNode30::key2 @ +0x08");
+RT_PIN_LAYOUT(offsetof(AvlNode30, parent) == 0x10, "AvlNode30::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(AvlNode30, left) == 0x18, "AvlNode30::left @ +0x18");
+RT_PIN_LAYOUT(offsetof(AvlNode30, right) == 0x20, "AvlNode30::right @ +0x20");
+RT_PIN_LAYOUT(offsetof(AvlNode30, balance) == 0x28, "AvlNode30::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(AvlNode30, height) == 0x2A, "AvlNode30::height @ +0x2A");
 
 struct AvlNode28 {                     // 0x28: an 8-byte element
     int32_t    key;                    // +0x00
@@ -67,15 +67,15 @@ struct AvlNode28 {                     // 0x28: an 8-byte element
     int16_t    height;                 // +0x22
     uint8_t    _pad24[4];              // +0x24
 };
-static_assert(sizeof(AvlNode28) == 0x28, "AvlNode28 is 0x28");
-static_assert(offsetof(AvlNode28, _pad04) == 0x4, "AvlNode28::_pad04");
-static_assert(offsetof(AvlNode28, _pad24) == 0x24, "AvlNode28::_pad24");
-static_assert(offsetof(AvlNode28, key) == 0x00, "AvlNode28::key @ +0x00");
-static_assert(offsetof(AvlNode28, parent) == 0x08, "AvlNode28::parent @ +0x08");
-static_assert(offsetof(AvlNode28, left) == 0x10, "AvlNode28::left @ +0x10");
-static_assert(offsetof(AvlNode28, right) == 0x18, "AvlNode28::right @ +0x18");
-static_assert(offsetof(AvlNode28, balance) == 0x20, "AvlNode28::balance @ +0x20");
-static_assert(offsetof(AvlNode28, height) == 0x22, "AvlNode28::height @ +0x22");
+RT_PIN_SIZE(sizeof(AvlNode28), 0x28, "AvlNode28 is 0x28");
+RT_PIN_LAYOUT(offsetof(AvlNode28, _pad04) == 0x4, "AvlNode28::_pad04");
+RT_PIN_LAYOUT(offsetof(AvlNode28, _pad24) == 0x24, "AvlNode28::_pad24");
+RT_PIN_LAYOUT(offsetof(AvlNode28, key) == 0x00, "AvlNode28::key @ +0x00");
+RT_PIN_LAYOUT(offsetof(AvlNode28, parent) == 0x08, "AvlNode28::parent @ +0x08");
+RT_PIN_LAYOUT(offsetof(AvlNode28, left) == 0x10, "AvlNode28::left @ +0x10");
+RT_PIN_LAYOUT(offsetof(AvlNode28, right) == 0x18, "AvlNode28::right @ +0x18");
+RT_PIN_LAYOUT(offsetof(AvlNode28, balance) == 0x20, "AvlNode28::balance @ +0x20");
+RT_PIN_LAYOUT(offsetof(AvlNode28, height) == 0x22, "AvlNode28::height @ +0x22");
 
 // A Collection::Set header as the inserts see it: root, then an int count.
 template <class Node>
@@ -84,7 +84,7 @@ struct AvlTreeHead {
     int32_t count;                     // +0x08
     uint8_t _pad0C[4];                 // +0x0C
 };
-static_assert(sizeof(AvlTreeHead<AvlNode30>) == 0x10, "Set header is 0x10");
+RT_PIN_SIZE(sizeof(AvlTreeHead<AvlNode30>), 0x10, "Set header is 0x10");
 
 // Node allocation + the three inserts (MemAlloc nodes, not pooled).
 AvlNode28* AvlNewNode28(const int32_t* key, AvlNode28* parent);                   // 0x14001a680

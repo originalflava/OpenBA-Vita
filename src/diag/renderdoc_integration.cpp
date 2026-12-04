@@ -17,8 +17,8 @@
 #else
 // Phase D.4 LINUX-1: RenderDoc's Linux library is librenderdoc.so, with the same
 // RENDERDOC_GetAPI export; renderdoc_app.h's RENDERDOC_CC is __cdecl on Windows and empty
-// elsewhere.
-#include <dlfcn.h>
+// elsewhere. The loader calls are Platform::Module's (platform_module.h).
+#include "platform_module.h"
 #define RENDERDOC_CC
 #endif
 #include <cstdint>
@@ -136,7 +136,7 @@ bool Init() {
     HMODULE rdoc = GetModuleHandleA("renderdoc.dll");
 #else
     // Only a library the RenderDoc launcher already injected: RTLD_NOLOAD never loads it.
-    void* rdoc = dlopen("librenderdoc.so", RTLD_NOW | RTLD_NOLOAD);
+    void* rdoc = Platform::Module::FindLoaded("librenderdoc.so");
 #endif
     if (!rdoc) {
         printf("[RenderDoc] renderdoc.dll not loaded — running without "
@@ -151,7 +151,7 @@ bool Init() {
         GetProcAddress(rdoc, "RENDERDOC_GetAPI"));
 #else
     auto getAPI = reinterpret_cast<pRENDERDOC_GetAPI>(  // CAST-OK: posix
-        dlsym(rdoc, "RENDERDOC_GetAPI"));
+        Platform::Module::Symbol(rdoc, "RENDERDOC_GetAPI"));
 #endif
     if (!getAPI) {
         printf("[RenderDoc] renderdoc.dll loaded but RENDERDOC_GetAPI "

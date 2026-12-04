@@ -67,8 +67,8 @@ public:
     StateController _controller;
 };
 
-static_assert(sizeof(WellComponent) == 0x48, "WellComponent is 0x48 (create 0x14000fc80 MemAlloc(0x48))");
-static_assert(offsetof(WellComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(WellComponent), 0x48, "WellComponent is 0x48 (create 0x14000fc80 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(WellComponent, _controller) == 0x28,
               "WellComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(WellComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(WellComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14005d060)");

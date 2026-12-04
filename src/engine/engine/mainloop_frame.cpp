@@ -264,10 +264,10 @@ namespace {
 // +0x6d0 Audio::Device, +0x690 Application) and Application+0x28 are read as
 // the named fields of the real classes now; the static_asserts pin that the
 // names are the bytes this body used to read.
-static_assert(offsetof(Engine::Engine, _inputDevice) == 0x6e0, "Frame reads +0x6e0");
-static_assert(offsetof(Engine::Engine, _audioDevice) == 0x6d0, "Frame reads +0x6d0");
-static_assert(offsetof(Engine::Engine, _application) == 0x690, "Frame reads +0x690");
-static_assert(offsetof(Application::Application, _quitRequested) == 0x28, "Frame tests +0x28");
+RT_PIN_LAYOUT(offsetof(Engine::Engine, _inputDevice) == 0x6e0, "Frame reads +0x6e0");
+RT_PIN_LAYOUT(offsetof(Engine::Engine, _audioDevice) == 0x6d0, "Frame reads +0x6d0");
+RT_PIN_LAYOUT(offsetof(Engine::Engine, _application) == 0x690, "Frame reads +0x690");
+RT_PIN_LAYOUT(offsetof(Application::Application, _quitRequested) == 0x28, "Frame tests +0x28");
 
 }  // namespace
 

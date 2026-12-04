@@ -296,7 +296,7 @@ struct AnimationEventLeaf final : Graphics::AnimationEvent {
     void Destruct() override {}
     void Construct(const Math::Transform&) override {}
 };
-static_assert(sizeof(AnimationEventLeaf) == 0x20, "the leaf adds nothing");
+RT_PIN_SIZE(sizeof(AnimationEventLeaf), 0x20, "the leaf adds nothing");
 
 UNIT_TEST(b39_gfx_animationevent_slot0_is_the_classs_own_both_arms) {
     alignas(8) uint8_t buf[0x20];

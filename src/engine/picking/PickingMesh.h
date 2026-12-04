@@ -232,37 +232,36 @@ public:
                                 _nodes;      // +0x38  data, size@+0x40, cap@+0x44
 };
 
-static_assert(sizeof(PickingMesh::Triangle) == 0xc, "PickingMesh::Triangle must be 12 bytes");
-static_assert(offsetof(PickingMesh::Triangle, i0) == 0x0, "Triangle::i0");
-static_assert(offsetof(PickingMesh::Triangle, i1) == 0x2, "Triangle::i1");
-static_assert(offsetof(PickingMesh::Triangle, i2) == 0x4, "Triangle::i2");
-static_assert(offsetof(PickingMesh::Triangle, j0) == 0x6, "Triangle::j0");
-static_assert(offsetof(PickingMesh::Triangle, j1) == 0x8, "Triangle::j1");
-static_assert(offsetof(PickingMesh::Triangle, j2) == 0xA, "Triangle::j2");
-static_assert(sizeof(PickingMesh::UV16) == 4, "PickingMesh::UV16 must be 4 bytes");
-static_assert(offsetof(PickingMesh::UV16, u) == 0x0, "UV16::u");
-static_assert(offsetof(PickingMesh::UV16, v) == 0x2, "UV16::v");
-static_assert(sizeof(PickingMesh::SubMesh) == 0x80, "PickingMesh::SubMesh must be 0x80 bytes");
-static_assert(offsetof(PickingMesh::SubMesh, _name) == 0x0, "SubMesh::_name");
-static_assert(offsetof(PickingMesh::SubMesh, _parent)    == 0x08, "SubMesh::_parent @ +0x08");
-static_assert(offsetof(PickingMesh::SubMesh, _local)     == 0x0c, "SubMesh::_local @ +0x0c");
-static_assert(offsetof(PickingMesh::SubMesh, _aabb)      == 0x28, "SubMesh::_aabb @ +0x28");
-static_assert(offsetof(PickingMesh::SubMesh, _vertices)  == 0x40, "SubMesh::_vertices @ +0x40");
-static_assert(offsetof(PickingMesh::SubMesh, _normals)   == 0x50, "SubMesh::_normals @ +0x50");
-static_assert(offsetof(PickingMesh::SubMesh, _triangles) == 0x60, "SubMesh::_triangles @ +0x60");
-static_assert(offsetof(PickingMesh::SubMesh, _uvs)       == 0x70, "SubMesh::_uvs @ +0x70");
+RT_PIN_SIZE(sizeof(PickingMesh::Triangle), 0xc, "PickingMesh::Triangle must be 12 bytes");
+RT_PIN_LAYOUT(offsetof(PickingMesh::Triangle, i0) == 0x0, "Triangle::i0");
+RT_PIN_LAYOUT(offsetof(PickingMesh::Triangle, i1) == 0x2, "Triangle::i1");
+RT_PIN_LAYOUT(offsetof(PickingMesh::Triangle, i2) == 0x4, "Triangle::i2");
+RT_PIN_LAYOUT(offsetof(PickingMesh::Triangle, j0) == 0x6, "Triangle::j0");
+RT_PIN_LAYOUT(offsetof(PickingMesh::Triangle, j1) == 0x8, "Triangle::j1");
+RT_PIN_LAYOUT(offsetof(PickingMesh::Triangle, j2) == 0xA, "Triangle::j2");
+RT_PIN_SIZE(sizeof(PickingMesh::UV16), 4, "PickingMesh::UV16 must be 4 bytes");
+RT_PIN_LAYOUT(offsetof(PickingMesh::UV16, u) == 0x0, "UV16::u");
+RT_PIN_LAYOUT(offsetof(PickingMesh::UV16, v) == 0x2, "UV16::v");
+RT_PIN_SIZE(sizeof(PickingMesh::SubMesh), 0x80, "PickingMesh::SubMesh must be 0x80 bytes");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _name) == 0x0, "SubMesh::_name");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _parent)    == 0x08, "SubMesh::_parent @ +0x08");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _local)     == 0x0c, "SubMesh::_local @ +0x0c");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _aabb)      == 0x28, "SubMesh::_aabb @ +0x28");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _vertices)  == 0x40, "SubMesh::_vertices @ +0x40");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _normals)   == 0x50, "SubMesh::_normals @ +0x50");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _triangles) == 0x60, "SubMesh::_triangles @ +0x60");
+RT_PIN_LAYOUT(offsetof(PickingMesh::SubMesh, _uvs)       == 0x70, "SubMesh::_uvs @ +0x70");
 
-static_assert(sizeof(PickingMesh) == 0x48,
-              "Picking::PickingMesh is 0x48 bytes (MOV EDX,0x48 in slot 0, 0x180072050)");
-static_assert(offsetof(PickingMesh, _pad31) == 0x31, "PickingMesh::_pad31");
-static_assert(alignof(PickingMesh) == 8, "Picking::PickingMesh aligns to 8 (the vptr)");
-static_assert(offsetof(PickingMesh, _meshName) == 0x20, "PickingMesh +0x20 String");
-static_assert(offsetof(PickingMesh, _subObject) == 0x28, "PickingMesh +0x28 String");
-static_assert(offsetof(PickingMesh, _allowChildren)   == 0x30, "PickingMesh +0x30 bool");
-static_assert(offsetof(PickingMesh, _nodes)    == 0x38, "GetNode 0x180071e90 indexes +0x38");
-static_assert(offsetof(PickingMesh, _nodes) + offsetof(Collection::Array<PickingMesh::SubMesh>, _size) == 0x40,
+RT_PIN_SIZE(sizeof(PickingMesh), 0x48, "Picking::PickingMesh is 0x48 bytes (MOV EDX,0x48 in slot 0, 0x180072050)");
+RT_PIN_LAYOUT(offsetof(PickingMesh, _pad31) == 0x31, "PickingMesh::_pad31");
+RT_PIN_LAYOUT(alignof(PickingMesh) == 8, "Picking::PickingMesh aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(PickingMesh, _meshName) == 0x20, "PickingMesh +0x20 String");
+RT_PIN_LAYOUT(offsetof(PickingMesh, _subObject) == 0x28, "PickingMesh +0x28 String");
+RT_PIN_LAYOUT(offsetof(PickingMesh, _allowChildren)   == 0x30, "PickingMesh +0x30 bool");
+RT_PIN_LAYOUT(offsetof(PickingMesh, _nodes)    == 0x38, "GetNode 0x180071e90 indexes +0x38");
+RT_PIN_LAYOUT(offsetof(PickingMesh, _nodes) + offsetof(Collection::Array<PickingMesh::SubMesh>, _size) == 0x40,
               "GetSubMeshCount 0x180071dc0 returns +0x40");
-static_assert(offsetof(PickingMesh, _meshName) == sizeof(Object::External),
+RT_PIN_LAYOUT(offsetof(PickingMesh, _meshName) == sizeof(Object::External),
               "PickingMesh's own bytes begin right after Object::External");
 
 }  // namespace Picking

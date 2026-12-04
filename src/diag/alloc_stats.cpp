@@ -11,16 +11,14 @@
 #if defined(_WIN32)
 #include <windows.h>
 #else
-// Phase D.4 LINUX-1: the tables come from mmap (the VirtualAlloc twin: OS pages, neither
-// the engine allocator nor the CRT heap) and the report clock is Platform::TickCount64.
-#include <sys/mman.h>
+// Phase D.4 LINUX-1: the tables come from OS pages (the VirtualAlloc twin: neither the
+// engine allocator nor the CRT heap; Platform::Memory::MapDiagnosticPages) and the report
+// clock is Platform::TickCount64.
+#include "platform_memory.h"
 #include "platform_time.h"
 namespace {
 uint64_t GetTickCount64() { return Platform::TickCount64(); }
-void* MapTable(size_t bytes) {
-    void* p = mmap(nullptr, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
-    return p == MAP_FAILED ? nullptr : p;
-}
+void* MapTable(size_t bytes) { return Platform::Memory::MapDiagnosticPages(bytes); }
 }  // namespace
 #endif
 #include <cstdint>

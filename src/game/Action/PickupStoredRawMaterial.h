@@ -61,21 +61,21 @@ public:
     uint8_t   _pad41[7];         // +0x41 padding
 };
 
-static_assert(sizeof(PickupStoredRawMaterial::Entry) == 0x10, "PickupStoredRawMaterial list stride 0x10");
-static_assert(offsetof(PickupStoredRawMaterial::Entry, material) == 0x0, "Entry::material");
-static_assert(offsetof(PickupStoredRawMaterial::Entry, count) == 0x08, "Entry +0x08");
-static_assert(offsetof(PickupStoredRawMaterial::Entry, reserved) == 0x0C, "Entry +0x0C");
-static_assert(offsetof(PickupStoredRawMaterial, _materials.capacity) == 0x3C, "PickupStoredRawMaterial +0x3C");
-static_assert(sizeof(PickupStoredRawMaterial::EntryList) == 0x10, "Array<Entry> header");
-static_assert(offsetof(PickupStoredRawMaterial::EntryList, data) == 0x0, "EntryList::data");
-static_assert(offsetof(PickupStoredRawMaterial::EntryList, count) == 0x8, "EntryList::count");
-static_assert(offsetof(PickupStoredRawMaterial::EntryList, capacity) == 0xC, "EntryList::capacity");
+RT_PIN_SIZE(sizeof(PickupStoredRawMaterial::Entry), 0x10, "PickupStoredRawMaterial list stride 0x10");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial::Entry, material) == 0x0, "Entry::material");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial::Entry, count) == 0x08, "Entry +0x08");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial::Entry, reserved) == 0x0C, "Entry +0x0C");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial, _materials.capacity) == 0x3C, "PickupStoredRawMaterial +0x3C");
+RT_PIN_SIZE(sizeof(PickupStoredRawMaterial::EntryList), 0x10, "Array<Entry> header");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial::EntryList, data) == 0x0, "EntryList::data");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial::EntryList, count) == 0x8, "EntryList::count");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial::EntryList, capacity) == 0xC, "EntryList::capacity");
 
-static_assert(sizeof(PickupStoredRawMaterial) == 0x48, "PickupStoredRawMaterial is 0x48 (create 0x140022d60 MemAlloc)");
-static_assert(offsetof(PickupStoredRawMaterial, _pad41) == 0x41, "PickupStoredRawMaterial::_pad41");
-static_assert(alignof(PickupStoredRawMaterial) == 8, "PickupStoredRawMaterial is 8-aligned");
-static_assert(offsetof(PickupStoredRawMaterial, _citizen) == 0x20, "PickupStoredRawMaterial +0x20");
-static_assert(offsetof(PickupStoredRawMaterial, _storageEntity) == 0x28, "PickupStoredRawMaterial +0x28");
-static_assert(offsetof(PickupStoredRawMaterial, _materials) == 0x30, "PickupStoredRawMaterial +0x30");
-static_assert(offsetof(PickupStoredRawMaterial, _materials.count) == 0x38, "PickupStoredRawMaterial +0x38");
-static_assert(offsetof(PickupStoredRawMaterial, _allowPartial) == 0x40, "PickupStoredRawMaterial +0x40");
+RT_PIN_SIZE(sizeof(PickupStoredRawMaterial), 0x48, "PickupStoredRawMaterial is 0x48 (create 0x140022d60 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial, _pad41) == 0x41, "PickupStoredRawMaterial::_pad41");
+RT_PIN_LAYOUT(alignof(PickupStoredRawMaterial) == 8, "PickupStoredRawMaterial is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial, _citizen) == 0x20, "PickupStoredRawMaterial +0x20");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial, _storageEntity) == 0x28, "PickupStoredRawMaterial +0x28");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial, _materials) == 0x30, "PickupStoredRawMaterial +0x30");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial, _materials.count) == 0x38, "PickupStoredRawMaterial +0x38");
+RT_PIN_LAYOUT(offsetof(PickupStoredRawMaterial, _allowPartial) == 0x40, "PickupStoredRawMaterial +0x40");

@@ -93,7 +93,7 @@ UNIT_TEST(ui_userinterface_retslot_door_shapes) {
 // with the retail register order is the B6-11 proof.
 template <typename Fn, typename PMF>
 Fn BareAddress(PMF pmf) {
-    static_assert(sizeof(PMF) == 16, "Itanium/GCC PMF is two qwords");
+    RT_PIN_SIZE(sizeof(PMF), 16, "Itanium/GCC PMF is two qwords");
     void* code = nullptr;
     std::memcpy(&code, &pmf, sizeof code);
     Fn f;

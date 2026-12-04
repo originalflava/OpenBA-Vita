@@ -50,10 +50,10 @@ public:
     UI::SpriteSheet*            overlaySpriteSheet = nullptr;  // +0x48
 };
 
-static_assert(offsetof(MapUI, mapMaterial) == 0x30, "MapUI +0x30");
-static_assert(offsetof(MapUI, mapSpriteSheet) == 0x38, "MapUI +0x38");
-static_assert(offsetof(MapUI, overlayMaterial) == 0x40, "MapUI +0x40");
-static_assert(offsetof(MapUI, overlaySpriteSheet) == 0x48, "MapUI +0x48");
+RT_PIN_LAYOUT(offsetof(MapUI, mapMaterial) == 0x30, "MapUI +0x30");
+RT_PIN_LAYOUT(offsetof(MapUI, mapSpriteSheet) == 0x38, "MapUI +0x38");
+RT_PIN_LAYOUT(offsetof(MapUI, overlayMaterial) == 0x40, "MapUI +0x40");
+RT_PIN_LAYOUT(offsetof(MapUI, overlaySpriteSheet) == 0x48, "MapUI +0x48");
 
-static_assert(sizeof(MapUI) == 0x50, "MapUI is 0x50 (create 0x140012240 MemAlloc(0x50))");
-static_assert(alignof(MapUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_SIZE(sizeof(MapUI), 0x50, "MapUI is 0x50 (create 0x140012240 MemAlloc(0x50))");
+RT_PIN_LAYOUT(alignof(MapUI) == 8, "qword-aligned (the vptr)");

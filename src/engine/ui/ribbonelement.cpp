@@ -42,10 +42,10 @@ constexpr int kVertical = 0xC0;
 constexpr int kUniform  = 0xC1;
 constexpr int kSpacing  = 0xC4;
 constexpr int kExtents  = 0xC8;
-static_assert(kVertical == offsetof(UI::RibbonElement, _vertical), "");
-static_assert(kUniform  == offsetof(UI::RibbonElement, _uniform), "");
-static_assert(kSpacing  == offsetof(UI::RibbonElement, _spacing), "");
-static_assert(kExtents  == offsetof(UI::RibbonElement, _extentsData), "");
+RT_PIN_LAYOUT(kVertical == offsetof(UI::RibbonElement, _vertical), "");
+RT_PIN_LAYOUT(kUniform  == offsetof(UI::RibbonElement, _uniform), "");
+RT_PIN_LAYOUT(kSpacing  == offsetof(UI::RibbonElement, _spacing), "");
+RT_PIN_LAYOUT(kExtents  == offsetof(UI::RibbonElement, _extentsData), "");
 
 }  // namespace
 

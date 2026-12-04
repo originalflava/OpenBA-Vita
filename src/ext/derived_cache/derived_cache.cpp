@@ -53,7 +53,7 @@ struct FileHeader {
     // one), [1] 0. derived.used: [0] its session, [1] the payload bytes that session refused.
     uint64_t reserved[2];
 };
-static_assert(sizeof(FileHeader) == kHeaderSize, "a cache file header is 32 bytes");
+RT_PIN_LAYOUT(sizeof(FileHeader) == kHeaderSize, "a cache file header is 32 bytes");
 
 FileHeader MakeHeader(const char* magic, uint32_t recordSize, uint64_t generation = 0) {
     FileHeader h = {};

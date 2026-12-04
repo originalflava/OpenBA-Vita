@@ -46,9 +46,9 @@ using rtsetavl::Set;
 // The two layouts must agree, and this is where that is enforced. The header
 // declares the Set as an `rtsetavl::Set` member (`_messageCallbacks`); if either
 // side ever moves, this fails at compile time rather than corrupting a live tree.
-static_assert(offsetof(App, _messageCallbacks) + offsetof(Set, root)
+RT_PIN_LAYOUT(offsetof(App, _messageCallbacks) + offsetof(Set, root)
                   == 0x18, "Application's Set::root must land at +0x18");
-static_assert(offsetof(App, _messageCallbacks) + offsetof(Set, count)
+RT_PIN_LAYOUT(offsetof(App, _messageCallbacks) + offsetof(Set, count)
                   == 0x20, "Application's Set::count must land at +0x20");
 
 namespace {

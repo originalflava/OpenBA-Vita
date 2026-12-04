@@ -107,14 +107,13 @@ public:
     StringTable* _stringTable;     // +0xb0 (B4 H4: typed)  ExternalPtr<StringTable>        (0x1800042a0 @ 0x180112a31)
 };
 
-static_assert(sizeof(ComboDescription) == 0xb8,
-              "UI::ComboDescription is 0xb8 bytes (MOV EDX,0xb8 in 0x180074e70)");
-static_assert(alignof(ComboDescription) == 8, "UI::ComboDescription aligns to 8");
+RT_PIN_SIZE(sizeof(ComboDescription), 0xb8, "UI::ComboDescription is 0xb8 bytes (MOV EDX,0xb8 in 0x180074e70)");
+RT_PIN_LAYOUT(alignof(ComboDescription) == 8, "UI::ComboDescription aligns to 8");
 static_assert(std::has_virtual_destructor<ComboDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ComboDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(ComboDescription, _listDesc) == sizeof(ButtonDescription), "");
-static_assert(offsetof(ComboDescription, _listDesc)    == 0xa0, "");
-static_assert(offsetof(ComboDescription, _itemDesc)    == 0xa8, "");
-static_assert(offsetof(ComboDescription, _stringTable) == 0xb0, "");
+RT_PIN_LAYOUT(offsetof(ComboDescription, _listDesc) == sizeof(ButtonDescription), "");
+RT_PIN_LAYOUT(offsetof(ComboDescription, _listDesc)    == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(ComboDescription, _itemDesc)    == 0xa8, "");
+RT_PIN_LAYOUT(offsetof(ComboDescription, _stringTable) == 0xb0, "");
 
 }  // namespace UI

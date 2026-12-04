@@ -49,13 +49,13 @@ public:
     System::Color _color;                       // +0x34 ARGB, opaque black
 };
 
-static_assert(sizeof(MapDescription) == 0x38, "MapDescription is 0x38 (create 0x140035760 MemAlloc(0x38))");
-static_assert(offsetof(MapDescription, _pad24) == 0x24, "MapDescription::_pad24");
-static_assert(offsetof(MapDescription, _pad33) == 0x33, "MapDescription::_pad33");
-static_assert(alignof(MapDescription) == 8, "MapDescription alignment");
-static_assert(offsetof(MapDescription, _cellType) == 0x20, "MapDescription::_cellType @ +0x20");
-static_assert(offsetof(MapDescription, _footprint) == 0x28, "MapDescription::_footprint @ +0x28");
-static_assert(offsetof(MapDescription, _claimOnAdd) == 0x30, "MapDescription::_claimOnAdd @ +0x30");
-static_assert(offsetof(MapDescription, _noOccupancy) == 0x31, "MapDescription::_noOccupancy @ +0x31");
-static_assert(offsetof(MapDescription, _showOnMap) == 0x32, "MapDescription::_showOnMap @ +0x32");
-static_assert(offsetof(MapDescription, _color) == 0x34, "MapDescription::_color @ +0x34");
+RT_PIN_SIZE(sizeof(MapDescription), 0x38, "MapDescription is 0x38 (create 0x140035760 MemAlloc(0x38))");
+RT_PIN_LAYOUT(offsetof(MapDescription, _pad24) == 0x24, "MapDescription::_pad24");
+RT_PIN_LAYOUT(offsetof(MapDescription, _pad33) == 0x33, "MapDescription::_pad33");
+RT_PIN_LAYOUT(alignof(MapDescription) == 8, "MapDescription alignment");
+RT_PIN_LAYOUT(offsetof(MapDescription, _cellType) == 0x20, "MapDescription::_cellType @ +0x20");
+RT_PIN_LAYOUT(offsetof(MapDescription, _footprint) == 0x28, "MapDescription::_footprint @ +0x28");
+RT_PIN_LAYOUT(offsetof(MapDescription, _claimOnAdd) == 0x30, "MapDescription::_claimOnAdd @ +0x30");
+RT_PIN_LAYOUT(offsetof(MapDescription, _noOccupancy) == 0x31, "MapDescription::_noOccupancy @ +0x31");
+RT_PIN_LAYOUT(offsetof(MapDescription, _showOnMap) == 0x32, "MapDescription::_showOnMap @ +0x32");
+RT_PIN_LAYOUT(offsetof(MapDescription, _color) == 0x34, "MapDescription::_color @ +0x34");

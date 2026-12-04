@@ -63,13 +63,13 @@ struct TradeMerchantOrder {
     uint8_t                _pad0C[4];      // +0x0c
     GoodsList              goods;          // +0x10 Array<ExternalPtr<ComponentDescription>> (count +0x18, cap +0x1c)
 };
-static_assert(sizeof(TradeMerchantOrder) == 0x20, "TradeMerchantOrder stride 0x20 (0x14000e760)");
-static_assert(offsetof(TradeMerchantOrder, merchantName) == 0x0, "TradeMerchantOrder::merchantName");
-static_assert(offsetof(TradeMerchantOrder, _pad0C) == 0xC, "TradeMerchantOrder::_pad0C");
-static_assert(offsetof(TradeMerchantOrder, orderKind) == 0x08, "TradeMerchantOrder +0x08");
-static_assert(offsetof(TradeMerchantOrder, goods) == 0x10, "TradeMerchantOrder +0x10");
-static_assert(offsetof(TradeMerchantOrder, goods) + offsetof(TradeMerchantOrder::GoodsList, _size) == 0x18, "TradeMerchantOrder +0x18");
-static_assert(offsetof(TradeMerchantOrder, goods) + offsetof(TradeMerchantOrder::GoodsList, _capacity) == 0x1c, "TradeMerchantOrder +0x1c");
+RT_PIN_SIZE(sizeof(TradeMerchantOrder), 0x20, "TradeMerchantOrder stride 0x20 (0x14000e760)");
+RT_PIN_LAYOUT(offsetof(TradeMerchantOrder, merchantName) == 0x0, "TradeMerchantOrder::merchantName");
+RT_PIN_LAYOUT(offsetof(TradeMerchantOrder, _pad0C) == 0xC, "TradeMerchantOrder::_pad0C");
+RT_PIN_LAYOUT(offsetof(TradeMerchantOrder, orderKind) == 0x08, "TradeMerchantOrder +0x08");
+RT_PIN_LAYOUT(offsetof(TradeMerchantOrder, goods) == 0x10, "TradeMerchantOrder +0x10");
+RT_PIN_LAYOUT(offsetof(TradeMerchantOrder, goods) + offsetof(TradeMerchantOrder::GoodsList, _size) == 0x18, "TradeMerchantOrder +0x18");
+RT_PIN_LAYOUT(offsetof(TradeMerchantOrder, goods) + offsetof(TradeMerchantOrder::GoodsList, _capacity) == 0x1c, "TradeMerchantOrder +0x1c");
 
 // +0x40 element (0xc): the standing buy orders, one per TradeDescription goods
 // category. Persist writes +0x00 through the uint door, then +0x08, then +0x04.
@@ -78,10 +78,10 @@ struct TradeBuyOrder {
     int32_t  categoryIndex;      // +0x04 the category's index (Setup 0x14005c220)
     int32_t  amount;             // +0x08 units wanted (0x140059ad0)
 };
-static_assert(sizeof(TradeBuyOrder) == 0xc, "TradeBuyOrder stride 0xc (0x14000e8d0)");
-static_assert(offsetof(TradeBuyOrder, rawMaterialFlags) == 0x0, "TradeBuyOrder::rawMaterialFlags");
-static_assert(offsetof(TradeBuyOrder, categoryIndex) == 0x04, "TradeBuyOrder +0x04");
-static_assert(offsetof(TradeBuyOrder, amount) == 0x08, "TradeBuyOrder +0x08");
+RT_PIN_SIZE(sizeof(TradeBuyOrder), 0xc, "TradeBuyOrder stride 0xc (0x14000e8d0)");
+RT_PIN_LAYOUT(offsetof(TradeBuyOrder, rawMaterialFlags) == 0x0, "TradeBuyOrder::rawMaterialFlags");
+RT_PIN_LAYOUT(offsetof(TradeBuyOrder, categoryIndex) == 0x04, "TradeBuyOrder +0x04");
+RT_PIN_LAYOUT(offsetof(TradeBuyOrder, amount) == 0x08, "TradeBuyOrder +0x08");
 
 // +0x50 element (0x10): the docked merchant's manifest (0x14005b580). Persist:
 // ExternalPtr<ComponentDescription> (0x140002340), int, int.
@@ -90,10 +90,10 @@ struct TradeManifestLine {
     int32_t               price;  // +0x08 unit price
     int32_t               stock;  // +0x0c units the merchant has
 };
-static_assert(sizeof(TradeManifestLine) == 0x10, "TradeManifestLine stride 0x10 (0x14000f090)");
-static_assert(offsetof(TradeManifestLine, good) == 0x0, "TradeManifestLine::good");
-static_assert(offsetof(TradeManifestLine, price) == 0x08, "TradeManifestLine +0x08");
-static_assert(offsetof(TradeManifestLine, stock) == 0x0c, "TradeManifestLine +0x0c");
+RT_PIN_SIZE(sizeof(TradeManifestLine), 0x10, "TradeManifestLine stride 0x10 (0x14000f090)");
+RT_PIN_LAYOUT(offsetof(TradeManifestLine, good) == 0x0, "TradeManifestLine::good");
+RT_PIN_LAYOUT(offsetof(TradeManifestLine, price) == 0x08, "TradeManifestLine +0x08");
+RT_PIN_LAYOUT(offsetof(TradeManifestLine, stock) == 0x0c, "TradeManifestLine +0x0c");
 
 // A node (0x30, MemAlloc(0x30, 8)) of the AVL map ComponentDescription -> int:
 // the +0x60 stock tree (0x14000ebe0) and 0x140059ad0's purchase tally.
@@ -108,16 +108,16 @@ struct TradeResourceNode {
     int16_t               height;     // +0x2a
     uint8_t               _pad2C[4];  // +0x2c
 };
-static_assert(sizeof(TradeResourceNode) == 0x30, "TradeResourceNode is MemAlloc(0x30)");
-static_assert(offsetof(TradeResourceNode, resource) == 0x0, "TradeResourceNode::resource");
-static_assert(offsetof(TradeResourceNode, _pad0C) == 0xC, "TradeResourceNode::_pad0C");
-static_assert(offsetof(TradeResourceNode, _pad2C) == 0x2C, "TradeResourceNode::_pad2C");
-static_assert(offsetof(TradeResourceNode, quantity) == 0x08, "TradeResourceNode +0x08");
-static_assert(offsetof(TradeResourceNode, parent) == 0x10, "TradeResourceNode +0x10");
-static_assert(offsetof(TradeResourceNode, left) == 0x18, "TradeResourceNode +0x18");
-static_assert(offsetof(TradeResourceNode, right) == 0x20, "TradeResourceNode +0x20");
-static_assert(offsetof(TradeResourceNode, balance) == 0x28, "TradeResourceNode +0x28");
-static_assert(offsetof(TradeResourceNode, height) == 0x2a, "TradeResourceNode +0x2a");
+RT_PIN_SIZE(sizeof(TradeResourceNode), 0x30, "TradeResourceNode is MemAlloc(0x30)");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, resource) == 0x0, "TradeResourceNode::resource");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, _pad0C) == 0xC, "TradeResourceNode::_pad0C");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, _pad2C) == 0x2C, "TradeResourceNode::_pad2C");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, quantity) == 0x08, "TradeResourceNode +0x08");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, parent) == 0x10, "TradeResourceNode +0x10");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, left) == 0x18, "TradeResourceNode +0x18");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, right) == 0x20, "TradeResourceNode +0x20");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, balance) == 0x28, "TradeResourceNode +0x28");
+RT_PIN_LAYOUT(offsetof(TradeResourceNode, height) == 0x2a, "TradeResourceNode +0x2a");
 
 // The +0x60 stock tree: the header plus the release retail's dtor 0x14005c340 does
 // at 0x14005c380..0x14005c3b7 (both subtrees through 0x14000e320, then the root;
@@ -134,7 +134,7 @@ struct TradeStockTree : AvlTreeHead<TradeResourceNode> {
     // 0x14000ebe0's insert hands &stock (this+0x60), 0x140059ad0 LEA RCX,[RBP-0x51].
     void Retrace(TradeResourceNode* start);   // 0x14000e360 (tradecomponent_serialize.cpp)
 };
-static_assert(sizeof(TradeStockTree) == 0x10, "TradeStockTree is the 0x10 Set header");
+RT_PIN_SIZE(sizeof(TradeStockTree), 0x10, "TradeStockTree is the 0x10 Set header");
 
 // The element rows of the +0x30 and +0x50 arrays (defined in tradecomponent.cpp /
 // storagecomponent.cpp). +0x30's destroy is 0x14000ef10; +0x50's is 0x14000f090's
@@ -207,27 +207,27 @@ public:
     StateController _controller;   // +0x88 the embedded controller (D6)
 };
 
-static_assert(sizeof(TradeComponent) == 0xa8, "TradeComponent is 0xa8 (create 0x14000db60)");
-static_assert(offsetof(TradeComponent, _pad72) == 0x72, "TradeComponent::_pad72");
-static_assert(alignof(TradeComponent) == 8, "TradeComponent alignment");
-static_assert(offsetof(TradeComponent, tradeState) == 0x28, "TradeComponent +0x28");
-static_assert(offsetof(TradeComponent, tradeId) == 0x2c, "TradeComponent +0x2c (ctor 0x14005c46a)");
-static_assert(offsetof(TradeComponent, merchantOrders) == 0x30, "TradeComponent +0x30");
-static_assert(offsetof(TradeComponent, merchantOrders) + offsetof(TradeComponent::MerchantOrderArray, _size) == 0x38, "TradeComponent +0x38");
-static_assert(offsetof(TradeComponent, merchantOrders) + offsetof(TradeComponent::MerchantOrderArray, _capacity) == 0x3c, "TradeComponent +0x3c");
-static_assert(offsetof(TradeComponent, buyOrders) == 0x40, "TradeComponent +0x40");
-static_assert(offsetof(TradeComponent, buyOrders) + offsetof(Collection::Array<TradeBuyOrder>, _size) == 0x48, "TradeComponent +0x48");
-static_assert(offsetof(TradeComponent, buyOrders) + offsetof(Collection::Array<TradeBuyOrder>, _capacity) == 0x4c, "TradeComponent +0x4c");
-static_assert(offsetof(TradeComponent, manifest) == 0x50, "TradeComponent +0x50");
-static_assert(offsetof(TradeComponent, manifest) + offsetof(TradeComponent::ManifestArray, _size) == 0x58, "TradeComponent +0x58");
-static_assert(offsetof(TradeComponent, manifest) + offsetof(TradeComponent::ManifestArray, _capacity) == 0x5c, "TradeComponent +0x5c");
-static_assert(offsetof(TradeComponent, stock) + offsetof(AvlTreeHead<TradeResourceNode>, root) == 0x60, "TradeComponent +0x60 (ctor 0x14005c492)");
-static_assert(offsetof(TradeComponent, stock) + offsetof(AvlTreeHead<TradeResourceNode>, count) == 0x68, "TradeComponent +0x68 (ctor 0x14005c495)");
-static_assert(offsetof(TradeComponent, workEnabled) == 0x70, "TradeComponent +0x70");
-static_assert(offsetof(TradeComponent, tradeFlag) == 0x71, "TradeComponent +0x71 (ctor 0x14005c498)");
-static_assert(offsetof(TradeComponent, merchantTimer) == 0x78, "TradeComponent +0x78");
-static_assert(offsetof(TradeComponent, merchant) == 0x80, "TradeComponent +0x80");
-static_assert(offsetof(TradeComponent, _controller) == 0x88,
+RT_PIN_SIZE(sizeof(TradeComponent), 0xa8, "TradeComponent is 0xa8 (create 0x14000db60)");
+RT_PIN_LAYOUT(offsetof(TradeComponent, _pad72) == 0x72, "TradeComponent::_pad72");
+RT_PIN_LAYOUT(alignof(TradeComponent) == 8, "TradeComponent alignment");
+RT_PIN_LAYOUT(offsetof(TradeComponent, tradeState) == 0x28, "TradeComponent +0x28");
+RT_PIN_LAYOUT(offsetof(TradeComponent, tradeId) == 0x2c, "TradeComponent +0x2c (ctor 0x14005c46a)");
+RT_PIN_LAYOUT(offsetof(TradeComponent, merchantOrders) == 0x30, "TradeComponent +0x30");
+RT_PIN_LAYOUT(offsetof(TradeComponent, merchantOrders) + offsetof(TradeComponent::MerchantOrderArray, _size) == 0x38, "TradeComponent +0x38");
+RT_PIN_LAYOUT(offsetof(TradeComponent, merchantOrders) + offsetof(TradeComponent::MerchantOrderArray, _capacity) == 0x3c, "TradeComponent +0x3c");
+RT_PIN_LAYOUT(offsetof(TradeComponent, buyOrders) == 0x40, "TradeComponent +0x40");
+RT_PIN_LAYOUT(offsetof(TradeComponent, buyOrders) + offsetof(Collection::Array<TradeBuyOrder>, _size) == 0x48, "TradeComponent +0x48");
+RT_PIN_LAYOUT(offsetof(TradeComponent, buyOrders) + offsetof(Collection::Array<TradeBuyOrder>, _capacity) == 0x4c, "TradeComponent +0x4c");
+RT_PIN_LAYOUT(offsetof(TradeComponent, manifest) == 0x50, "TradeComponent +0x50");
+RT_PIN_LAYOUT(offsetof(TradeComponent, manifest) + offsetof(TradeComponent::ManifestArray, _size) == 0x58, "TradeComponent +0x58");
+RT_PIN_LAYOUT(offsetof(TradeComponent, manifest) + offsetof(TradeComponent::ManifestArray, _capacity) == 0x5c, "TradeComponent +0x5c");
+RT_PIN_LAYOUT(offsetof(TradeComponent, stock) + offsetof(AvlTreeHead<TradeResourceNode>, root) == 0x60, "TradeComponent +0x60 (ctor 0x14005c492)");
+RT_PIN_LAYOUT(offsetof(TradeComponent, stock) + offsetof(AvlTreeHead<TradeResourceNode>, count) == 0x68, "TradeComponent +0x68 (ctor 0x14005c495)");
+RT_PIN_LAYOUT(offsetof(TradeComponent, workEnabled) == 0x70, "TradeComponent +0x70");
+RT_PIN_LAYOUT(offsetof(TradeComponent, tradeFlag) == 0x71, "TradeComponent +0x71 (ctor 0x14005c498)");
+RT_PIN_LAYOUT(offsetof(TradeComponent, merchantTimer) == 0x78, "TradeComponent +0x78");
+RT_PIN_LAYOUT(offsetof(TradeComponent, merchant) == 0x80, "TradeComponent +0x80");
+RT_PIN_LAYOUT(offsetof(TradeComponent, _controller) == 0x88,
               "TradeComponent's controller member at +0x88 (slot 17 0x14000dba0: LEA RAX,[RCX+0x88])");
-static_assert(offsetof(TradeComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0xa0,
+RT_PIN_LAYOUT(offsetof(TradeComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0xa0,
               "controller back-pointer at +0xa0 (ctor 0x14005c4ce)");

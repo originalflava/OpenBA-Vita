@@ -53,13 +53,13 @@ public:
     uint8_t _pad44[4];      // +0x44
 };
 
-static_assert(sizeof(Disease) == 0x48, "Disease is 0x48 (create 0x14008fd0 MemAlloc(0x48))");
-static_assert(offsetof(Disease, _contagion) == 0x34, "Disease::_contagion");
-static_assert(offsetof(Disease, _spreadRadius) == 0x38, "Disease::_spreadRadius");
-static_assert(offsetof(Disease, _catchWeight) == 0x3C, "Disease::_catchWeight");
-static_assert(offsetof(Disease, _pad44) == 0x44, "Disease::_pad44");
-static_assert(alignof(Disease) == 8, "qword-aligned");
-static_assert(offsetof(Disease, _stringTable) == 0x20, "+0x20");
-static_assert(offsetof(Disease, _name)        == 0x28, "+0x28");
-static_assert(offsetof(Disease, _spreadIntervalMonths)     == 0x30, "+0x30");
-static_assert(offsetof(Disease, _deathOdds)     == 0x40, "+0x40");
+RT_PIN_SIZE(sizeof(Disease), 0x48, "Disease is 0x48 (create 0x14008fd0 MemAlloc(0x48))");
+RT_PIN_LAYOUT(offsetof(Disease, _contagion) == 0x34, "Disease::_contagion");
+RT_PIN_LAYOUT(offsetof(Disease, _spreadRadius) == 0x38, "Disease::_spreadRadius");
+RT_PIN_LAYOUT(offsetof(Disease, _catchWeight) == 0x3C, "Disease::_catchWeight");
+RT_PIN_LAYOUT(offsetof(Disease, _pad44) == 0x44, "Disease::_pad44");
+RT_PIN_LAYOUT(alignof(Disease) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(Disease, _stringTable) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(Disease, _name)        == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(Disease, _spreadIntervalMonths)     == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(Disease, _deathOdds)     == 0x40, "+0x40");

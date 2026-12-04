@@ -52,15 +52,15 @@ public:
     int32_t _val1;                              // +0x64
 };
 
-static_assert(sizeof(ToolbarDescription) == 0x68, "ToolbarDescription is 0x68 (create 0x140039490 MemAlloc(0x68))");
-static_assert(alignof(ToolbarDescription) == 8, "ToolbarDescription alignment");
-static_assert(offsetof(ToolbarDescription, _spriteSheet) == 0x20, "ToolbarDescription::_spriteSheet @ +0x20");
-static_assert(offsetof(ToolbarDescription, _name) == 0x28, "ToolbarDescription::_name @ +0x28");
-static_assert(offsetof(ToolbarDescription, _stringTable) == 0x30, "ToolbarDescription::_stringTable @ +0x30");
-static_assert(offsetof(ToolbarDescription, _str1) == 0x38, "ToolbarDescription::_str1 @ +0x38");
-static_assert(offsetof(ToolbarDescription, _str2) == 0x40, "ToolbarDescription::_str2 @ +0x40");
-static_assert(offsetof(ToolbarDescription, _str3) == 0x48, "ToolbarDescription::_str3 @ +0x48");
-static_assert(offsetof(ToolbarDescription, _entries) == 0x50, "ToolbarDescription::_entries @ +0x50");
-static_assert(sizeof(Collection::Array<System::String>) == 0x10, "+0x50 Array is {data, count +0x58, capacity +0x5c}");
-static_assert(offsetof(ToolbarDescription, _val0) == 0x60, "ToolbarDescription::_val0 @ +0x60");
-static_assert(offsetof(ToolbarDescription, _val1) == 0x64, "ToolbarDescription::_val1 @ +0x64");
+RT_PIN_SIZE(sizeof(ToolbarDescription), 0x68, "ToolbarDescription is 0x68 (create 0x140039490 MemAlloc(0x68))");
+RT_PIN_LAYOUT(alignof(ToolbarDescription) == 8, "ToolbarDescription alignment");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _spriteSheet) == 0x20, "ToolbarDescription::_spriteSheet @ +0x20");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _name) == 0x28, "ToolbarDescription::_name @ +0x28");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _stringTable) == 0x30, "ToolbarDescription::_stringTable @ +0x30");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _str1) == 0x38, "ToolbarDescription::_str1 @ +0x38");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _str2) == 0x40, "ToolbarDescription::_str2 @ +0x40");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _str3) == 0x48, "ToolbarDescription::_str3 @ +0x48");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _entries) == 0x50, "ToolbarDescription::_entries @ +0x50");
+RT_PIN_SIZE(sizeof(Collection::Array<System::String>), 0x10, "+0x50 Array is {data, count +0x58, capacity +0x5c}");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _val0) == 0x60, "ToolbarDescription::_val0 @ +0x60");
+RT_PIN_LAYOUT(offsetof(ToolbarDescription, _val1) == 0x64, "ToolbarDescription::_val1 @ +0x64");

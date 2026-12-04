@@ -206,7 +206,7 @@ struct CacheHeader {
     uint64_t dataSize;
     uint64_t dataHash;
 };
-static_assert(sizeof(CacheHeader) == 56, "the pipeline-cache file header is 56 bytes");
+RT_PIN_SIZE(sizeof(CacheHeader), 56, "the pipeline-cache file header is 56 bytes");
 
 std::string CachePath() {
     return g_cacheDir + "\\vulkan_pipelines.bin";

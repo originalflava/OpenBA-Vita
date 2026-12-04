@@ -126,18 +126,17 @@ public:
     Element* _clip;              // +0xf8  ctor null
 };
 
-static_assert(sizeof(ListElement) == 0x100,
-              "UI::ListElement is 0x100 bytes (MOV EDX,0x100 in its slot-0 "
+RT_PIN_SIZE(sizeof(ListElement), 0x100, "UI::ListElement is 0x100 bytes (MOV EDX,0x100 in its slot-0 "
               "vector deleting destructor 0x180045320)");
-static_assert(alignof(ListElement) == 8, "UI::ListElement aligns to 8");
-static_assert(offsetof(ListElement, _highlight) == sizeof(Element), "");
-static_assert(offsetof(ListElement, _highlight)     == 0xc0, "");
-static_assert(offsetof(ListElement, _hoverColor)    == 0xd0, "");
-static_assert(offsetof(ListElement, _selectColor)   == 0xd4, "");
-static_assert(offsetof(ListElement, _selectedIndex) == 0xd8, "");
-static_assert(offsetof(ListElement, _hoverIndex)    == 0xdc, "");
-static_assert(offsetof(ListElement, _userData)      == 0xe0, "");
-static_assert(offsetof(ListElement, _ribbon)        == 0xf0, "");
-static_assert(offsetof(ListElement, _clip)          == 0xf8, "");
+RT_PIN_LAYOUT(alignof(ListElement) == 8, "UI::ListElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(ListElement, _highlight) == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(ListElement, _highlight)     == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(ListElement, _hoverColor)    == 0xd0, "");
+RT_PIN_LAYOUT(offsetof(ListElement, _selectColor)   == 0xd4, "");
+RT_PIN_LAYOUT(offsetof(ListElement, _selectedIndex) == 0xd8, "");
+RT_PIN_LAYOUT(offsetof(ListElement, _hoverIndex)    == 0xdc, "");
+RT_PIN_LAYOUT(offsetof(ListElement, _userData)      == 0xe0, "");
+RT_PIN_LAYOUT(offsetof(ListElement, _ribbon)        == 0xf0, "");
+RT_PIN_LAYOUT(offsetof(ListElement, _clip)          == 0xf8, "");
 
 }  // namespace UI

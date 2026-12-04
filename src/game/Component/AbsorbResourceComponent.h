@@ -59,9 +59,9 @@ public:
     StateController _controller;   // +0x28 the embedded controller (D6)
 };
 
-static_assert(sizeof(AbsorbResourceComponent) == 0x48, "AbsorbResourceComponent is 0x48 (create 0x14002ea20)");
-static_assert(alignof(AbsorbResourceComponent) == 8, "AbsorbResourceComponent alignment");
-static_assert(offsetof(AbsorbResourceComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(AbsorbResourceComponent), 0x48, "AbsorbResourceComponent is 0x48 (create 0x14002ea20)");
+RT_PIN_LAYOUT(alignof(AbsorbResourceComponent) == 8, "AbsorbResourceComponent alignment");
+RT_PIN_LAYOUT(offsetof(AbsorbResourceComponent, _controller) == 0x28,
               "AbsorbResourceComponent's controller member at +0x28 (slot 17 0x140004080: LEA RAX,[RCX+0x28])");
-static_assert(offsetof(AbsorbResourceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(AbsorbResourceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x140105cc0)");

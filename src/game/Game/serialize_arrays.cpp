@@ -222,7 +222,7 @@ struct SpawnEntry {
     float  minSpawnAge;   // +0x08
     float  maxSpawnAge;   // +0x0C
 };
-static_assert(sizeof(SpawnEntry) == 0x10, "SpawnEntry stride 0x10");
+RT_PIN_SIZE(sizeof(SpawnEntry), 0x10, "SpawnEntry stride 0x10");
 // The new element written into the row's raw storage (the three stores of
 // 0x14000c520's unrolled arms).
 void InitSpawnEntry(uint8_t* e) {
@@ -242,7 +242,7 @@ extern const rtcoll::ArraySpec kSpec_SpawnEntry = {      // exe 0x14000c520
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,
     /*seed zero       */ 0, 0 };
-static_assert(sizeof(SpawnDescription::Entry) == sizeof(SpawnEntry), "the row's stride is the entry's");
+RT_PIN_LAYOUT(sizeof(SpawnDescription::Entry) == sizeof(SpawnEntry), "the row's stride is the entry's");
 
 // ============================================================
 // Helpers #3-#5 — Array resize variants

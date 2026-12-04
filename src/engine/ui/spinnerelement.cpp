@@ -52,7 +52,7 @@ using namespace rtui;
 namespace {
 
 constexpr int kIncrement = 0xC0;
-static_assert(kIncrement == offsetof(UI::SpinnerElement, _increment), "");
+RT_PIN_LAYOUT(kIncrement == offsetof(UI::SpinnerElement, _increment), "");
 
 // EXT SEAM (NOT RETAIL): ext.phone_menu's side-by-side buttons (SpinnerElement.h `_extSideBySide`).
 bool SideBySide() {

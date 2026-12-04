@@ -108,21 +108,20 @@ public:
     ::Sprite _bottomRight;     // +0x140  Draw: point form at (R - w, B - h)
 };
 
-static_assert(sizeof(BorderElement) == 0x150,
-              "UI::BorderElement is 0x150 bytes (MOV EDX,0x150 in 0x1800414f0)");
-static_assert(alignof(BorderElement) == 8, "UI::BorderElement aligns to 8");
+RT_PIN_SIZE(sizeof(BorderElement), 0x150, "UI::BorderElement is 0x150 bytes (MOV EDX,0x150 in 0x1800414f0)");
+RT_PIN_LAYOUT(alignof(BorderElement) == 8, "UI::BorderElement aligns to 8");
 static_assert(std::has_virtual_destructor<BorderElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<BorderElement>::value, "B39 D1: concrete");
-static_assert(offsetof(BorderElement, _topLeft) == sizeof(Element),
+RT_PIN_LAYOUT(offsetof(BorderElement, _topLeft) == sizeof(Element),
               "BorderElement's own fields begin at the end of UI::Element");
-static_assert(offsetof(BorderElement, _topLeft)     == 0x0c0, "");
-static_assert(offsetof(BorderElement, _top)         == 0x0d0, "");
-static_assert(offsetof(BorderElement, _topRight)    == 0x0e0, "");
-static_assert(offsetof(BorderElement, _left)        == 0x0f0, "");
-static_assert(offsetof(BorderElement, _centre)      == 0x100, "");
-static_assert(offsetof(BorderElement, _right)       == 0x110, "");
-static_assert(offsetof(BorderElement, _bottomLeft)  == 0x120, "");
-static_assert(offsetof(BorderElement, _bottom)      == 0x130, "");
-static_assert(offsetof(BorderElement, _bottomRight) == 0x140, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _topLeft)     == 0x0c0, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _top)         == 0x0d0, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _topRight)    == 0x0e0, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _left)        == 0x0f0, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _centre)      == 0x100, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _right)       == 0x110, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _bottomLeft)  == 0x120, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _bottom)      == 0x130, "");
+RT_PIN_LAYOUT(offsetof(BorderElement, _bottomRight) == 0x140, "");
 
 }  // namespace UI

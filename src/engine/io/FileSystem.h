@@ -53,30 +53,29 @@ struct PackfileIndexValue {
     uint32_t packIndex;   // +0x00 — index into FileSystem::_packfiles
     uint32_t fileIndex;   // +0x04 — entry index inside that PackageFile
 };
-static_assert(sizeof(PackfileIndexValue) == 8, "the packed qword 0x180008840 moves");
-static_assert(offsetof(PackfileIndexValue, packIndex) == 0, "low dword");
-static_assert(offsetof(PackfileIndexValue, fileIndex) == 4, "high dword");
+RT_PIN_SIZE(sizeof(PackfileIndexValue), 8, "the packed qword 0x180008840 moves");
+RT_PIN_LAYOUT(offsetof(PackfileIndexValue, packIndex) == 0, "low dword");
+RT_PIN_LAYOUT(offsetof(PackfileIndexValue, fileIndex) == 4, "high dword");
 
 struct PackfileIndexPair {
     System::Filename   key;     // +0x00 — dataDir-relative path, case-insensitive
     PackfileIndexValue value;   // +0x08
 };
-static_assert(sizeof(PackfileIndexPair) == 0x10, "the element of the 0x30-byte node");
-static_assert(offsetof(PackfileIndexPair, key) == 0x0, "PackfileIndexPair::key");
-static_assert(offsetof(PackfileIndexPair, value) == 0x08, "GetPackfileId reads +0x08 of the node");
+RT_PIN_SIZE(sizeof(PackfileIndexPair), 0x10, "the element of the 0x30-byte node");
+RT_PIN_LAYOUT(offsetof(PackfileIndexPair, key) == 0x0, "PackfileIndexPair::key");
+RT_PIN_LAYOUT(offsetof(PackfileIndexPair, value) == 0x08, "GetPackfileId reads +0x08 of the node");
 
 using PackfileIndexSet  = Collection::Set<PackfileIndexPair>;
 using PackfileIndexNode = PackfileIndexSet::Node;
-static_assert(sizeof(PackfileIndexNode) == 0x30,
-              "0x180008520 allocates 0x30 bytes, align 8");
-static_assert(offsetof(PackfileIndexNode, parent) == 0x10,
+RT_PIN_SIZE(sizeof(PackfileIndexNode), 0x30, "0x180008520 allocates 0x30 bytes, align 8");
+RT_PIN_LAYOUT(offsetof(PackfileIndexNode, parent) == 0x10,
               "0x180008840 MOV [RSI+0x10],RDI");
-static_assert(offsetof(PackfileIndexNode, left)  == 0x18,
+RT_PIN_LAYOUT(offsetof(PackfileIndexNode, left)  == 0x18,
               "GetPackfileId 0x1800ab050: `puVar5 = puVar5[3]` (left descent)");
-static_assert(offsetof(PackfileIndexNode, right) == 0x20,
+RT_PIN_LAYOUT(offsetof(PackfileIndexNode, right) == 0x20,
               "GetPackfileId 0x1800ab050: `puVar5 = puVar5[4]` (right descent)");
-static_assert(offsetof(PackfileIndexNode, balance) == 0x28, "0x180025e10 balance");
-static_assert(offsetof(PackfileIndexNode, height)  == 0x2a, "0x180025e10 height");
+RT_PIN_LAYOUT(offsetof(PackfileIndexNode, balance) == 0x28, "0x180025e10 balance");
+RT_PIN_LAYOUT(offsetof(PackfileIndexNode, height)  == 0x2a, "0x180025e10 height");
 
 // The {root, count} header at FileSystem+0x40 (the insert 0x180025a80 takes
 // `this+0x40`; ClosePackages 0x1800abbf0 zeroes +0x48). Raw storage: the
@@ -86,9 +85,9 @@ struct PackfileIndexTree {
     int32_t            count;   // +0x08
     int32_t            _pad0c;  // +0x0c — never written
 };
-static_assert(sizeof(PackfileIndexTree) == 0x10, "the {root, count} header");
-static_assert(offsetof(PackfileIndexTree, _pad0c) == 0xC, "PackfileIndexTree::_pad0c");
-static_assert(offsetof(PackfileIndexTree, count) == 0x08, "count @ +0x08");
+RT_PIN_SIZE(sizeof(PackfileIndexTree), 0x10, "the {root, count} header");
+RT_PIN_LAYOUT(offsetof(PackfileIndexTree, _pad0c) == 0xC, "PackfileIndexTree::_pad0c");
+RT_PIN_LAYOUT(offsetof(PackfileIndexTree, count) == 0x08, "count @ +0x08");
 
 // ---- PackageFile — only the field GetPackfileId returns -------------------
 // Wave 4 lane D modelled only +0xA8. Wave 9 lane PKG adds the four fields
@@ -115,12 +114,11 @@ struct PackageFileEntry {
     uint32_t         offset;       // +0x08 — ?GetFileOffset@ 0x1800254c0
     uint32_t         size;         // +0x0C — ?GetFileSize@   0x1800254a0
 };
-static_assert(sizeof(PackageFileEntry) == 16,
-              "GetFileName 0x180025470: `SHL RDX,0x4` is the stride");
-static_assert(offsetof(PackageFileEntry, name) == 0x0, "PackageFileEntry::name");
-static_assert(offsetof(PackageFileEntry, offset) == 0x08,
+RT_PIN_SIZE(sizeof(PackageFileEntry), 16, "GetFileName 0x180025470: `SHL RDX,0x4` is the stride");
+RT_PIN_LAYOUT(offsetof(PackageFileEntry, name) == 0x0, "PackageFileEntry::name");
+RT_PIN_LAYOUT(offsetof(PackageFileEntry, offset) == 0x08,
               "GetFileOffset 0x1800254cd: `MOV EAX,dword ptr [RAX + R8*0x8 + 0x8]`");
-static_assert(offsetof(PackageFileEntry, size)   == 0x0C,
+RT_PIN_LAYOUT(offsetof(PackageFileEntry, size)   == 0x0C,
               "GetFileSize 0x1800254ad: `MOV EAX,dword ptr [RAX + R8*0x8 + 0xc]`");
 
 
@@ -215,19 +213,19 @@ struct FileInfo {
     System::Filename _name0;   // +0x20 — the copy ctor is ??0Filename@ 0x1800067d0
     System::Filename _name1;   // +0x28
 };
-static_assert(sizeof(FileInfo) == 0x30, "FileInfo is 0x30 bytes (OpenFile's frame)");
-static_assert(offsetof(FileInfo, handle) == 0x0, "FileInfo::handle");
-static_assert(offsetof(FileInfo, copiedUnwrittenWord) == 0x4, "FileInfo::copiedUnwrittenWord");
-static_assert(offsetof(FileInfo, size)       == 0x08,
+RT_PIN_SIZE(sizeof(FileInfo), 0x30, "FileInfo is 0x30 bytes (OpenFile's frame)");
+RT_PIN_LAYOUT(offsetof(FileInfo, handle) == 0x0, "FileInfo::handle");
+RT_PIN_LAYOUT(offsetof(FileInfo, copiedUnwrittenWord) == 0x4, "FileInfo::copiedUnwrittenWord");
+RT_PIN_LAYOUT(offsetof(FileInfo, size)       == 0x08,
               "OpenFile 0x1800acb94: `MOV dword ptr [RDI+0x8],R9D` (the entry size)");
-static_assert(offsetof(FileInfo, cursor)     == 0x0C,
+RT_PIN_LAYOUT(offsetof(FileInfo, cursor)     == 0x0C,
               "ReadFile 0x1800ace87: `ADD dword ptr [RDI+0xc],ESI`");
-static_assert(offsetof(FileInfo, baseOffset) == 0x10,
+RT_PIN_LAYOUT(offsetof(FileInfo, baseOffset) == 0x10,
               "OpenFile 0x1800acb9b: `MOV dword ptr [RDI+0x10],EDX` (the entry offset)");
-static_assert(offsetof(FileInfo, winHandle)  == 0x18,
+RT_PIN_LAYOUT(offsetof(FileInfo, winHandle)  == 0x18,
               "PlatformOpenFile 0x1800adddd: `MOV qword ptr [RBX+0x18],RAX` (CreateFileW)");
-static_assert(offsetof(FileInfo, _name0)     == 0x20, "OpenFile: MOV [RBP-0x10],0");
-static_assert(offsetof(FileInfo, _name1)     == 0x28, "OpenFile: MOV [RBP-0x8],0");
+RT_PIN_LAYOUT(offsetof(FileInfo, _name0)     == 0x20, "OpenFile: MOV [RBP-0x10],0");
+RT_PIN_LAYOUT(offsetof(FileInfo, _name1)     == 0x28, "OpenFile: MOV [RBP-0x8],0");
 
 // ---- Collection::Array<System::Filename>, as FindFiles' out-parameter ------
 // The 16-byte {data, size, capacity} header, pinned to 0x180026880's
@@ -253,10 +251,10 @@ struct FilenameArray {
     int32_t             size;       // +0x08
     int32_t             capacity;   // +0x0c
 };
-static_assert(sizeof(FilenameArray) == 0x10, "Collection::Array is 16 bytes");
-static_assert(offsetof(FilenameArray, data) == 0x0, "FilenameArray::data");
-static_assert(offsetof(FilenameArray, size)     == 0x08, "0x180026880: MOV EBP,[RCX+0x8]");
-static_assert(offsetof(FilenameArray, capacity) == 0x0c, "0x180026880: CMP ESI,[RCX+0xc]");
+RT_PIN_SIZE(sizeof(FilenameArray), 0x10, "Collection::Array is 16 bytes");
+RT_PIN_LAYOUT(offsetof(FilenameArray, data) == 0x0, "FilenameArray::data");
+RT_PIN_LAYOUT(offsetof(FilenameArray, size)     == 0x08, "0x180026880: MOV EBP,[RCX+0x8]");
+RT_PIN_LAYOUT(offsetof(FilenameArray, capacity) == 0x0c, "0x180026880: CMP ESI,[RCX+0xc]");
 
 // ---- IO::FileSystem: the per-offset evidence ------------------------------
 // B.4 Z LAST IO: the `RtIO::FileSystem` POD that stood here is deleted (nothing
@@ -625,24 +623,24 @@ public:
     RtIO::ModArrayOf<System::Filename> _userPackFilenames;   // +0x30 {data, size +0x38, capacity +0x3c}
     RtIO::PackfileIndexTree _packfileIndex;     // +0x40 root, +0x48 count
 };
-static_assert(offsetof(FileSystem, _pad1A) == 0x1A, "FileSystem::_pad1A");
+RT_PIN_LAYOUT(offsetof(FileSystem, _pad1A) == 0x1A, "FileSystem::_pad1A");
 
 // No `sizeof` assert: nothing in this header pins the total size. A class MAY
 // keep opaque padding, but it may never invent a field and may never shrink or
 // grow the struct — so every offset below is asserted.
-static_assert(offsetof(FileSystem, _sourceDirectory)      == 0x00, "GetSourceDirectory's `(Filename*)this`");
-static_assert(offsetof(FileSystem, _dataDirectory)        == 0x08, "GetDataDirectory's `this+8`");
-static_assert(offsetof(FileSystem, _packDirectory)        == 0x10, "GetPackDirectory 0x180007c10");
-static_assert(offsetof(FileSystem, _existsInPackfileGate) == 0x18, "Exists' `CMP byte [RCX+0x18],0`");
-static_assert(offsetof(FileSystem, _platformExistsGate)   == 0x19, "Exists' `CMP byte [RBX+0x19],0`");
-static_assert(offsetof(FileSystem, _packfiles)            == 0x20, "GetPackfileId's `*(this+0x20)`");
-static_assert(offsetof(FileSystem, _packfiles) + offsetof(Collection::Array<PackageFile*>, _size) == 0x28,
+RT_PIN_LAYOUT(offsetof(FileSystem, _sourceDirectory)      == 0x00, "GetSourceDirectory's `(Filename*)this`");
+RT_PIN_LAYOUT(offsetof(FileSystem, _dataDirectory)        == 0x08, "GetDataDirectory's `this+8`");
+RT_PIN_LAYOUT(offsetof(FileSystem, _packDirectory)        == 0x10, "GetPackDirectory 0x180007c10");
+RT_PIN_LAYOUT(offsetof(FileSystem, _existsInPackfileGate) == 0x18, "Exists' `CMP byte [RCX+0x18],0`");
+RT_PIN_LAYOUT(offsetof(FileSystem, _platformExistsGate)   == 0x19, "Exists' `CMP byte [RBX+0x19],0`");
+RT_PIN_LAYOUT(offsetof(FileSystem, _packfiles)            == 0x20, "GetPackfileId's `*(this+0x20)`");
+RT_PIN_LAYOUT(offsetof(FileSystem, _packfiles) + offsetof(Collection::Array<PackageFile*>, _size) == 0x28,
               "the packfile Array's size");
-static_assert(offsetof(FileSystem, _packfiles) + offsetof(Collection::Array<PackageFile*>, _capacity) == 0x2c,
+RT_PIN_LAYOUT(offsetof(FileSystem, _packfiles) + offsetof(Collection::Array<PackageFile*>, _capacity) == 0x2c,
               "LoadPackages 0x1800ab5d4/5f0");
-static_assert(offsetof(FileSystem, _userPackFilenames)    == 0x30, "the user pack filenames");
-static_assert(offsetof(FileSystem, _packfileIndex) + offsetof(RtIO::PackfileIndexTree, root) == 0x40, "GetPackfileId's `*(this+0x40)`");
-static_assert(offsetof(FileSystem, _packfileIndex) + offsetof(RtIO::PackfileIndexTree, count) == 0x48, "ClosePackages 0x1800abbf0");
+RT_PIN_LAYOUT(offsetof(FileSystem, _userPackFilenames)    == 0x30, "the user pack filenames");
+RT_PIN_LAYOUT(offsetof(FileSystem, _packfileIndex) + offsetof(RtIO::PackfileIndexTree, root) == 0x40, "GetPackfileId's `*(this+0x40)`");
+RT_PIN_LAYOUT(offsetof(FileSystem, _packfileIndex) + offsetof(RtIO::PackfileIndexTree, count) == 0x48, "ClosePackages 0x1800abbf0");
 
 
 static_assert(!std::is_polymorphic<FileSystem>::value,

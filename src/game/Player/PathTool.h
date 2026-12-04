@@ -47,11 +47,11 @@ struct alignas(4) PathRoute {
     int32_t cellCount;        // +0x08
     int32_t cells[0x800];     // +0x0C
 };
-static_assert(sizeof(PathRoute) == 0x200c, "PathRoute stride 0x200c (0x140026ba0)");
-static_assert(offsetof(PathRoute, srcCell) == 0x0, "PathRoute::srcCell");
-static_assert(offsetof(PathRoute, dstCell) == 0x04, "PathRoute::dstCell @ +0x04");
-static_assert(offsetof(PathRoute, cellCount) == 0x08, "PathRoute::cellCount @ +0x08");
-static_assert(offsetof(PathRoute, cells) == 0x0C, "PathRoute::cells @ +0x0C");
+RT_PIN_SIZE(sizeof(PathRoute), 0x200c, "PathRoute stride 0x200c (0x140026ba0)");
+RT_PIN_LAYOUT(offsetof(PathRoute, srcCell) == 0x0, "PathRoute::srcCell");
+RT_PIN_LAYOUT(offsetof(PathRoute, dstCell) == 0x04, "PathRoute::dstCell @ +0x04");
+RT_PIN_LAYOUT(offsetof(PathRoute, cellCount) == 0x08, "PathRoute::cellCount @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathRoute, cells) == 0x0C, "PathRoute::cells @ +0x0C");
 
 // One step of the +0x50 array: two adjacent route cells, lower index first
 // (8 bytes at align 4: 0x1400dd770 allocates `cap << 3, 4`).
@@ -59,9 +59,9 @@ struct PathSegment {
     int32_t minCell;          // +0x00
     int32_t maxCell;          // +0x04
 };
-static_assert(sizeof(PathSegment) == 8 && alignof(PathSegment) == 4, "PathSegment is 8 bytes at align 4");
-static_assert(offsetof(PathSegment, minCell) == 0x0, "PathSegment::minCell");
-static_assert(offsetof(PathSegment, maxCell) == 0x04, "PathSegment::maxCell @ +0x04");
+RT_PIN_LAYOUT(sizeof(PathSegment) == 8 && alignof(PathSegment) == 4, "PathSegment is 8 bytes at align 4");
+RT_PIN_LAYOUT(offsetof(PathSegment, minCell) == 0x0, "PathSegment::minCell");
+RT_PIN_LAYOUT(offsetof(PathSegment, maxCell) == 0x04, "PathSegment::maxCell @ +0x04");
 
 // The 0x28-byte node of SetSelected's two dedup trees (0x1400dd770: MemAlloc(0x28)):
 // the 8-byte element (the segment, or {cell, 0} in the point tree), the links,
@@ -75,14 +75,14 @@ struct PathSegmentNode {
     int16_t          height;    // +0x22
     uint8_t          _pad24[4]; // +0x24
 };
-static_assert(sizeof(PathSegmentNode) == 0x28, "PathSegmentNode is MemAlloc(0x28)");
-static_assert(offsetof(PathSegmentNode, seg) == 0x0, "PathSegmentNode::seg");
-static_assert(offsetof(PathSegmentNode, _pad24) == 0x24, "PathSegmentNode::_pad24");
-static_assert(offsetof(PathSegmentNode, parent) == 0x08, "PathSegmentNode::parent @ +0x08");
-static_assert(offsetof(PathSegmentNode, left) == 0x10, "PathSegmentNode::left @ +0x10");
-static_assert(offsetof(PathSegmentNode, right) == 0x18, "PathSegmentNode::right @ +0x18");
-static_assert(offsetof(PathSegmentNode, balance) == 0x20, "PathSegmentNode::balance @ +0x20");
-static_assert(offsetof(PathSegmentNode, height) == 0x22, "PathSegmentNode::height @ +0x22");
+RT_PIN_SIZE(sizeof(PathSegmentNode), 0x28, "PathSegmentNode is MemAlloc(0x28)");
+RT_PIN_LAYOUT(offsetof(PathSegmentNode, seg) == 0x0, "PathSegmentNode::seg");
+RT_PIN_LAYOUT(offsetof(PathSegmentNode, _pad24) == 0x24, "PathSegmentNode::_pad24");
+RT_PIN_LAYOUT(offsetof(PathSegmentNode, parent) == 0x08, "PathSegmentNode::parent @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathSegmentNode, left) == 0x10, "PathSegmentNode::left @ +0x10");
+RT_PIN_LAYOUT(offsetof(PathSegmentNode, right) == 0x18, "PathSegmentNode::right @ +0x18");
+RT_PIN_LAYOUT(offsetof(PathSegmentNode, balance) == 0x20, "PathSegmentNode::balance @ +0x20");
+RT_PIN_LAYOUT(offsetof(PathSegmentNode, height) == 0x22, "PathSegmentNode::height @ +0x22");
 
 class PathTool final : public Tool {
     DECLARE_EXE_TYPE(PathTool)
@@ -125,9 +125,9 @@ private:
 };
 
 
-static_assert(sizeof(PathTool) == 0x60, "PathTool is 0x60 (create 0x140026b10 MemAlloc(0x60))");
-static_assert(alignof(PathTool) == 8, "PathTool is 8-aligned");
-static_assert(offsetof(PathTool, selectedEntity) == 0x28, "PathTool +0x28 (ctor 0x1400dea1b)");
-static_assert(offsetof(PathTool, routes)         == 0x30, "PathTool +0x30 (dtor 0x1400de99b)");
-static_assert(offsetof(PathTool, points)         == 0x40, "PathTool +0x40 (dtor 0x1400de989)");
-static_assert(offsetof(PathTool, segments)       == 0x50, "PathTool +0x50 (dtor 0x1400de975)");
+RT_PIN_SIZE(sizeof(PathTool), 0x60, "PathTool is 0x60 (create 0x140026b10 MemAlloc(0x60))");
+RT_PIN_LAYOUT(alignof(PathTool) == 8, "PathTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PathTool, selectedEntity) == 0x28, "PathTool +0x28 (ctor 0x1400dea1b)");
+RT_PIN_LAYOUT(offsetof(PathTool, routes)         == 0x30, "PathTool +0x30 (dtor 0x1400de99b)");
+RT_PIN_LAYOUT(offsetof(PathTool, points)         == 0x40, "PathTool +0x40 (dtor 0x1400de989)");
+RT_PIN_LAYOUT(offsetof(PathTool, segments)       == 0x50, "PathTool +0x50 (dtor 0x1400de975)");

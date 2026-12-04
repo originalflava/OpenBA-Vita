@@ -49,12 +49,12 @@ public:
     uint8_t  _pad34[4];    // +0x34
 };
 
-static_assert(sizeof(DecalComponent) == 0x38, "DecalComponent is 0x38 (create 0x1400337c0)");
-static_assert(offsetof(DecalComponent, _pad34) == 0x34, "DecalComponent::_pad34");
-static_assert(alignof(DecalComponent) == 8, "DecalComponent alignment");
-static_assert(offsetof(DecalComponent, decalState) == 0x28, "");
-static_assert(offsetof(DecalComponent, decalId) == 0x2C, "");
-static_assert(offsetof(DecalComponent, decalScale) == 0x30, "");
+RT_PIN_SIZE(sizeof(DecalComponent), 0x38, "DecalComponent is 0x38 (create 0x1400337c0)");
+RT_PIN_LAYOUT(offsetof(DecalComponent, _pad34) == 0x34, "DecalComponent::_pad34");
+RT_PIN_LAYOUT(alignof(DecalComponent) == 8, "DecalComponent alignment");
+RT_PIN_LAYOUT(offsetof(DecalComponent, decalState) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(DecalComponent, decalId) == 0x2C, "");
+RT_PIN_LAYOUT(offsetof(DecalComponent, decalScale) == 0x30, "");
 
 // The material DecalComponent::OnAdded (0x14011b560) hands AddDecal: the description's
 // `_materials[decalState]` (0x14011b683 MOVSXD RDI,[RBP+0x28]; 0x14011b6f4 MOV RAX,[RBX+RDI*8]).

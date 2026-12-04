@@ -77,11 +77,11 @@ public:
     int32_t pad0C;   // +0x0C  never written by any of the three ctors
 };
 
-static_assert(sizeof(String) == 0x10, "UI::String is 0x10 bytes");
-static_assert(alignof(String) == 8, "UI::String aligns to 8");
-static_assert(offsetof(String, table) == 0x00, "table at +0x00");
-static_assert(offsetof(String, index) == 0x08, "index at +0x08");
-static_assert(offsetof(String, pad0C) == 0x0C, "pad0C at +0x0C");
+RT_PIN_SIZE(sizeof(String), 0x10, "UI::String is 0x10 bytes");
+RT_PIN_LAYOUT(alignof(String) == 8, "UI::String aligns to 8");
+RT_PIN_LAYOUT(offsetof(String, table) == 0x00, "table at +0x00");
+RT_PIN_LAYOUT(offsetof(String, index) == 0x08, "index at +0x08");
+RT_PIN_LAYOUT(offsetof(String, pad0C) == 0x0C, "pad0C at +0x0C");
 static_assert(std::is_trivially_copyable<String>::value,
               "RULE B6-10: UI::String is held by value (Element::_toolTip) and "
               "copied as two qwords; its copy must stay trivial");

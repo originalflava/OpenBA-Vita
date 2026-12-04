@@ -72,20 +72,20 @@ struct MaterialCount16 {               // the core's own 16-byte element view
     int32_t               count;       // +0x08
     int32_t               pad0C;       // +0x0C (the SetSize tail leaves it unwritten)
 };
-static_assert(sizeof(MaterialCount16) == 0x10, "16-byte stride (0x14000da70)");
-static_assert(offsetof(MaterialCount16, material) == 0x0, "MaterialCount16::material");
-static_assert(offsetof(MaterialCount16, count) == 0x8, "MaterialCount16::count");
-static_assert(offsetof(MaterialCount16, pad0C) == 0xC, "MaterialCount16::pad0C");
+RT_PIN_SIZE(sizeof(MaterialCount16), 0x10, "16-byte stride (0x14000da70)");
+RT_PIN_LAYOUT(offsetof(MaterialCount16, material) == 0x0, "MaterialCount16::material");
+RT_PIN_LAYOUT(offsetof(MaterialCount16, count) == 0x8, "MaterialCount16::count");
+RT_PIN_LAYOUT(offsetof(MaterialCount16, pad0C) == 0xC, "MaterialCount16::pad0C");
 void ActRm_ArrayResize16_da70(RawArray<MaterialCount16>* arr, int newCount);  // 0x14000da70  // B9: stays free -- erased core over holders that are NOT one Collection::Array: ConsumeRawMaterial::EntryList / PickupStoredRawMaterial::EntryList / MarketWork::CarryList are POD {data, count, capacity} triples (H5), TrackerComponent::EntryList is Collection::Array<Entry, kSpec_Fill16>; and no row exists for 0x14000da70: stride 0x10, MemAlloc(cap<<4, 8), two-qword copy, init `MOV [R8],R11 / MOV dword [R8+8],R11D` (bytes +0x0c..+0x0f unwritten) -- kSpec_Fill16 has no init arm, so TrackerComponent's own SetSize would leave the tail unwritten; moving needs that row and the three triples typed (B9 RT)
 void ActRm_VectorClone_d9d0(RawArray<MaterialCount16>* dst, const RawArray<MaterialCount16>* src);  // 0x14000d9d0  // B9: stays free -- Array<T>::operator= (0x14000d9d0: CMP RCX,RDX; CALL [MemFree] on the old data; one qword zero of size+capacity; MemAlloc(n<<4, 8); two-qword copy) over the same holders as 0x14000da70: three POD triples and one Collection::Array<Entry, kSpec_Fill16> (whose Assign over ArrayAssignCore IS this body); moves with the triples typed (B9 RT)
 template <class Holder>
 inline void MaterialArraySetSize(Holder* arr, int newCount) {
-    static_assert(sizeof(Holder) == 0x10, "an Array<16-byte element> {data, count, capacity}");
+    RT_PIN_SIZE(sizeof(Holder), 0x10, "an Array<16-byte element> {data, count, capacity}");
     ActRm_ArrayResize16_da70(reinterpret_cast<RawArray<MaterialCount16>*>(arr), newCount);  // CAST-OK: elem_stride
 }
 template <class Holder>
 inline void MaterialArrayAssign(Holder* dst, const Holder* src) {
-    static_assert(sizeof(Holder) == 0x10, "an Array<16-byte element> {data, count, capacity}");
+    RT_PIN_SIZE(sizeof(Holder), 0x10, "an Array<16-byte element> {data, count, capacity}");
     ActRm_VectorClone_d9d0(reinterpret_cast<RawArray<MaterialCount16>*>(dst),  // CAST-OK: elem_stride
                            reinterpret_cast<const RawArray<MaterialCount16>*>(src));  // CAST-OK: elem_stride
 }
@@ -137,7 +137,7 @@ struct Vector3Slot {
     union { Math::Vector3 v; };
     [[gnu::always_inline]] Vector3Slot() {}
 };
-static_assert(sizeof(Vector3Slot) == sizeof(Math::Vector3), "Vector3Slot is exactly a Vector3");
+RT_PIN_LAYOUT(sizeof(Vector3Slot) == sizeof(Math::Vector3), "Vector3Slot is exactly a Vector3");
 int EntityAnchorCell(ComponentEntity* const* entityIBP, float* outPos);  // 0x140087fb0  // B8: free in retail -- RCX is the address of an InternalPtr slot (0x140111988 LEA RCX,[R11+0x10]), not an object
 
 // ---- action_pf_roots_drop.cpp

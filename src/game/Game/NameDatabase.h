@@ -31,11 +31,11 @@ struct NameDatabaseEntry {
     uint8_t  _pad05[3];      // +0x05
     uint32_t nextCharMask;     // +0x08 uint
 };
-static_assert(sizeof(NameDatabaseEntry) == 0xC, "stride 0xc (0x14001c7c0)");
-static_assert(offsetof(NameDatabaseEntry, context) == 0x0, "NameDatabaseEntry::context");
-static_assert(offsetof(NameDatabaseEntry, _pad05) == 0x5, "NameDatabaseEntry::_pad05");
-static_assert(offsetof(NameDatabaseEntry, isWordEnd) == 0x04, "+0x04");
-static_assert(offsetof(NameDatabaseEntry, nextCharMask) == 0x08, "+0x08");
+RT_PIN_SIZE(sizeof(NameDatabaseEntry), 0xC, "stride 0xc (0x14001c7c0)");
+RT_PIN_LAYOUT(offsetof(NameDatabaseEntry, context) == 0x0, "NameDatabaseEntry::context");
+RT_PIN_LAYOUT(offsetof(NameDatabaseEntry, _pad05) == 0x5, "NameDatabaseEntry::_pad05");
+RT_PIN_LAYOUT(offsetof(NameDatabaseEntry, isWordEnd) == 0x04, "+0x04");
+RT_PIN_LAYOUT(offsetof(NameDatabaseEntry, nextCharMask) == 0x08, "+0x08");
 
 class NameDatabase final : public Object::External {
     DECLARE_EXE_TYPE(NameDatabase)
@@ -62,9 +62,9 @@ public:
     Collection::Array<int32_t>           _array4;   // +0x50: stride 0x4
 };
 
-static_assert(sizeof(NameDatabase) == 0x60, "NameDatabase is 0x60");
-static_assert(offsetof(NameDatabase, _array1) == 0x20, "+0x20");
-static_assert(offsetof(NameDatabase, _array2) == 0x30, "+0x30");
-static_assert(offsetof(NameDatabase, _array3) == 0x40, "+0x40");
-static_assert(offsetof(NameDatabase, _array4) == 0x50, "+0x50");
+RT_PIN_SIZE(sizeof(NameDatabase), 0x60, "NameDatabase is 0x60");
+RT_PIN_LAYOUT(offsetof(NameDatabase, _array1) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(NameDatabase, _array2) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(NameDatabase, _array3) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(NameDatabase, _array4) == 0x50, "+0x50");
 

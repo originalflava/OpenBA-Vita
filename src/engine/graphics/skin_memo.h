@@ -58,7 +58,7 @@ struct Key {
     uint32_t    t;           // the float's bits
     uint32_t    root[7];     // the root Transform's bits; all 0 when instanced (ignored there)
 };
-static_assert(sizeof(Key) == 56, "SkinMemo::Key has no padding");
+RT_PIN_SIZE(sizeof(Key), 56, "SkinMemo::Key has no padding");
 
 inline uint32_t Bits(float f) { uint32_t u; std::memcpy(&u, &f, 4); return u; }
 

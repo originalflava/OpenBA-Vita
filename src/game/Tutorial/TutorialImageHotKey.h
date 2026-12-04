@@ -43,8 +43,8 @@ public:
     NamedExternalRef hotkeyRef;
 };
 
-static_assert(offsetof(TutorialImageHotKey, hotkeyRef) == 0x30, "+0x30");
-static_assert(offsetof(TutorialImageHotKey, hotkeyRef) + offsetof(NamedExternalRef, generation) == 0x38, "+0x38");
-static_assert(offsetof(TutorialImageHotKey, hotkeyRef) + offsetof(NamedExternalRef, resolved) == 0x40, "+0x40");
-static_assert(sizeof(TutorialImageHotKey) == 0x48, "TutorialImageHotKey is 0x48 (create 0x140027d00)");
-static_assert(alignof(TutorialImageHotKey) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialImageHotKey, hotkeyRef) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TutorialImageHotKey, hotkeyRef) + offsetof(NamedExternalRef, generation) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(TutorialImageHotKey, hotkeyRef) + offsetof(NamedExternalRef, resolved) == 0x40, "+0x40");
+RT_PIN_SIZE(sizeof(TutorialImageHotKey), 0x48, "TutorialImageHotKey is 0x48 (create 0x140027d00)");
+RT_PIN_LAYOUT(alignof(TutorialImageHotKey) == 8, "qword-aligned");

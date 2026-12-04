@@ -63,9 +63,9 @@ public:
     uint8_t  _pad5C[4];          // +0x5C: padding
 };
 
-static_assert(sizeof(ForesterWork) == 0x60, "ForesterWork is 0x60 (retail create MemAlloc)");
-static_assert(offsetof(ForesterWork, _pad5C) == 0x5C, "ForesterWork::_pad5C");
-static_assert(alignof(ForesterWork) == 8, "ForesterWork is 8-aligned");
-static_assert(offsetof(ForesterWork, _citizens) == 0x48, "ForesterWork +0x48");
-static_assert(offsetof(ForesterWork, _citizens) + offsetof(ForesterWork::CitizenSet, _count) == 0x50, "ForesterWork +0x50");
-static_assert(offsetof(ForesterWork, _failedSearchCount) == 0x58, "ForesterWork +0x58");
+RT_PIN_SIZE(sizeof(ForesterWork), 0x60, "ForesterWork is 0x60 (retail create MemAlloc)");
+RT_PIN_LAYOUT(offsetof(ForesterWork, _pad5C) == 0x5C, "ForesterWork::_pad5C");
+RT_PIN_LAYOUT(alignof(ForesterWork) == 8, "ForesterWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(ForesterWork, _citizens) == 0x48, "ForesterWork +0x48");
+RT_PIN_LAYOUT(offsetof(ForesterWork, _citizens) + offsetof(ForesterWork::CitizenSet, _count) == 0x50, "ForesterWork +0x50");
+RT_PIN_LAYOUT(offsetof(ForesterWork, _failedSearchCount) == 0x58, "ForesterWork +0x58");

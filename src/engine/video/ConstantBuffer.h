@@ -236,13 +236,12 @@ public:
     ConstantBufferData* _platformData;  // +0x40  ends AT 0x48
 };
 
-static_assert(sizeof(ConstantBuffer) == 0x48,
-              "Video::ConstantBuffer is 0x48 bytes — the STRIDE between the "
+RT_PIN_SIZE(sizeof(ConstantBuffer), 0x48, "Video::ConstantBuffer is 0x48 bytes — the STRIDE between the "
               "seven instances embedded in Video::Context (0x2e0 - 0x298, and "
               "the five at 0x1f78/0x1fc0/0x2008/0x2050/0x2098)");
-static_assert(offsetof(ConstantBuffer, _pad1a) == 0x1A, "ConstantBuffer::_pad1a");
-static_assert(offsetof(ConstantBuffer, _pad24) == 0x24, "ConstantBuffer::_pad24");
-static_assert(alignof(ConstantBuffer) == 8, "Video::ConstantBuffer is qword-aligned");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _pad1a) == 0x1A, "ConstantBuffer::_pad1a");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _pad24) == 0x24, "ConstantBuffer::_pad24");
+RT_PIN_LAYOUT(alignof(ConstantBuffer) == 8, "Video::ConstantBuffer is qword-aligned");
 
 // RULE B5-4, the properties `Video::Context` depends on.
 static_assert(std::is_trivially_copyable<ConstantBuffer>::value,
@@ -265,26 +264,25 @@ static_assert(std::is_standard_layout<ConstantBuffer>::value,
 // constructor public to satisfy a `static_assert` would be the tail wagging the
 // dog.
 
-static_assert(offsetof(ConstantBuffer, _prefix)          == 0x00, "_prefix @ +0x00 (?GetPrefix@ 0x1800182e0)");
-static_assert(offsetof(ConstantBuffer, _typeName)        == 0x08, "_typeName @ +0x08 (?GetTypeName@ 0x1800182f0)");
-static_assert(offsetof(ConstantBuffer, _ordinalIndex)    == 0x10, "_ordinalIndex @ +0x10 (?GetOrdinalIndex@ 0x1800182d0)");
-static_assert(offsetof(ConstantBuffer, _uploadIndex)     == 0x14, "_uploadIndex @ +0x14 (?GetUploadIndex@ 0x1800182c0)");
-static_assert(offsetof(ConstantBuffer, _bindToVertex)    == 0x18, "_bindToVertex @ +0x18 (ctor 0x1800eee17, byte)");
-static_assert(offsetof(ConstantBuffer, _banked)          == 0x19, "_banked @ +0x19 (?BeginConstants@ 0x1800eedba)");
-static_assert(offsetof(ConstantBuffer, _registerCount)   == 0x1c, "_registerCount @ +0x1c (?AddConstant@ 0x1800eecf0)");
-static_assert(offsetof(ConstantBuffer, _bankStride)      == 0x20, "_bankStride @ +0x20 (?BeginConstants@ stack arg 4)");
-static_assert(offsetof(ConstantBuffer, _constantData)    == 0x28, "_constantData @ +0x28 (?GetConstant@ 0x1800182b7)");
-static_assert(offsetof(ConstantBuffer, _constantCount)   == 0x30, "_constantCount @ +0x30 (?GetConstantCount@ 0x1800182a0)");
-static_assert(offsetof(ConstantBuffer, _constantCapacity)== 0x34, "_constantCapacity @ +0x34 (the resize 0x180053510)");
-static_assert(offsetof(ConstantBuffer, _device)          == 0x38, "_device @ +0x38 (ctor 0x1800eee26)");
-static_assert(offsetof(ConstantBuffer, _platformData)    == 0x40, "_platformData @ +0x40 (ctor 0x1800eee3f, DeviceData +0x58)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _prefix)          == 0x00, "_prefix @ +0x00 (?GetPrefix@ 0x1800182e0)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _typeName)        == 0x08, "_typeName @ +0x08 (?GetTypeName@ 0x1800182f0)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _ordinalIndex)    == 0x10, "_ordinalIndex @ +0x10 (?GetOrdinalIndex@ 0x1800182d0)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _uploadIndex)     == 0x14, "_uploadIndex @ +0x14 (?GetUploadIndex@ 0x1800182c0)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _bindToVertex)    == 0x18, "_bindToVertex @ +0x18 (ctor 0x1800eee17, byte)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _banked)          == 0x19, "_banked @ +0x19 (?BeginConstants@ 0x1800eedba)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _registerCount)   == 0x1c, "_registerCount @ +0x1c (?AddConstant@ 0x1800eecf0)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _bankStride)      == 0x20, "_bankStride @ +0x20 (?BeginConstants@ stack arg 4)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _constantData)    == 0x28, "_constantData @ +0x28 (?GetConstant@ 0x1800182b7)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _constantCount)   == 0x30, "_constantCount @ +0x30 (?GetConstantCount@ 0x1800182a0)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _constantCapacity)== 0x34, "_constantCapacity @ +0x34 (the resize 0x180053510)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _device)          == 0x38, "_device @ +0x38 (ctor 0x1800eee26)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer, _platformData)    == 0x40, "_platformData @ +0x40 (ctor 0x1800eee3f, DeviceData +0x58)");
 
-static_assert(sizeof(ConstantBuffer::ConstantInfo) == 0x18,
-              "ConstantInfo is 0x18 bytes (?GetConstant@'s index * 0x18)");
-static_assert(offsetof(ConstantBuffer::ConstantInfo, name)     == 0x00, "ConstantInfo::name @ +0x00");
-static_assert(offsetof(ConstantBuffer::ConstantInfo, typeName) == 0x08, "ConstantInfo::typeName @ +0x08");
-static_assert(offsetof(ConstantBuffer::ConstantInfo, size)     == 0x10, "ConstantInfo::size @ +0x10");
-static_assert(offsetof(ConstantBuffer::ConstantInfo, offset)   == 0x14, "ConstantInfo::offset @ +0x14");
+RT_PIN_SIZE(sizeof(ConstantBuffer::ConstantInfo), 0x18, "ConstantInfo is 0x18 bytes (?GetConstant@'s index * 0x18)");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer::ConstantInfo, name)     == 0x00, "ConstantInfo::name @ +0x00");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer::ConstantInfo, typeName) == 0x08, "ConstantInfo::typeName @ +0x08");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer::ConstantInfo, size)     == 0x10, "ConstantInfo::size @ +0x10");
+RT_PIN_LAYOUT(offsetof(ConstantBuffer::ConstantInfo, offset)   == 0x14, "ConstantInfo::offset @ +0x14");
 
 }  // namespace Video
 

@@ -114,20 +114,19 @@ public:
     ElementDescription* _partDescs[3]; // +0x78, +0x80, +0x88 (B4 H4: typed)
 };
 
-static_assert(sizeof(ContainerDescription) == 0x90,
-              "UI::ContainerDescription is 0x90 bytes (MOV EDX,0x90 in its slot-0 "
+RT_PIN_SIZE(sizeof(ContainerDescription), 0x90, "UI::ContainerDescription is 0x90 bytes (MOV EDX,0x90 in its slot-0 "
               "vector deleting destructor 0x180039c00)");
-static_assert(alignof(ContainerDescription) == 8, "UI::ContainerDescription aligns to 8");
-static_assert(offsetof(ContainerDescription, _requestedWidth) == sizeof(ElementDescription), "");
-static_assert(offsetof(ContainerDescription, _requestedWidth)    == 0x68, "");
-static_assert(offsetof(ContainerDescription, _requestedHeight)   == 0x6c, "");
-static_assert(offsetof(ContainerDescription, _allowShrinkWidth)  == 0x70, "");
-static_assert(offsetof(ContainerDescription, _allowShrinkHeight) == 0x71, "");
-static_assert(offsetof(ContainerDescription, _barSize)           == 0x74, "");
-static_assert(offsetof(ContainerDescription, _partDescs)         == 0x78, "");
+RT_PIN_LAYOUT(alignof(ContainerDescription) == 8, "UI::ContainerDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _requestedWidth) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _requestedWidth)    == 0x68, "");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _requestedHeight)   == 0x6c, "");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _allowShrinkWidth)  == 0x70, "");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _allowShrinkHeight) == 0x71, "");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _barSize)           == 0x74, "");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _partDescs)         == 0x78, "");
 
 // RtUI::ContainerDescription is an ALIAS of this class since fragment pass F2; the
 // POD's offsets are the absolute asserts above.
-static_assert(offsetof(ContainerDescription, _pad72)           == 0x72, "");
+RT_PIN_LAYOUT(offsetof(ContainerDescription, _pad72)           == 0x72, "");
 
 }  // namespace UI

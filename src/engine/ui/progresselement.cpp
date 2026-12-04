@@ -45,11 +45,11 @@ constexpr int kBackColor   = 0x120;
 constexpr int kMaxValue    = 0x124;
 constexpr int kCurValue    = 0x128;
 
-static_assert(kFillLeft    == offsetof(UI::ProgressElement, _fillLeft), "");
-static_assert(kTrackRight  == offsetof(UI::ProgressElement, _trackRight), "");
-static_assert(kBackColor   == offsetof(UI::ProgressElement, _backgroundColor), "");
-static_assert(kMaxValue    == offsetof(UI::ProgressElement, _maxValue), "");
-static_assert(kCurValue    == offsetof(UI::ProgressElement, _currentValue), "");
+RT_PIN_LAYOUT(kFillLeft    == offsetof(UI::ProgressElement, _fillLeft), "");
+RT_PIN_LAYOUT(kTrackRight  == offsetof(UI::ProgressElement, _trackRight), "");
+RT_PIN_LAYOUT(kBackColor   == offsetof(UI::ProgressElement, _backgroundColor), "");
+RT_PIN_LAYOUT(kMaxValue    == offsetof(UI::ProgressElement, _maxValue), "");
+RT_PIN_LAYOUT(kCurValue    == offsetof(UI::ProgressElement, _currentValue), "");
 
 }  // namespace
 

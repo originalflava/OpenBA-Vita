@@ -54,8 +54,8 @@ public:
     UseLocationList useLocations;   // +0x28 the parts' InteractComponents (count +0x30, capacity +0x34)
 };
 
-static_assert(sizeof(InteractComponent) == 0x38, "InteractComponent is 0x38 (create 0x1400351a0)");
-static_assert(alignof(InteractComponent) == 8, "InteractComponent alignment");
-static_assert(offsetof(InteractComponent, useLocations) == 0x28, "");
-static_assert(offsetof(InteractComponent, useLocations) + offsetof(InteractComponent::UseLocationList, _size) == 0x30, "");
-static_assert(offsetof(InteractComponent, useLocations) + offsetof(InteractComponent::UseLocationList, _capacity) == 0x34, "");
+RT_PIN_SIZE(sizeof(InteractComponent), 0x38, "InteractComponent is 0x38 (create 0x1400351a0)");
+RT_PIN_LAYOUT(alignof(InteractComponent) == 8, "InteractComponent alignment");
+RT_PIN_LAYOUT(offsetof(InteractComponent, useLocations) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(InteractComponent, useLocations) + offsetof(InteractComponent::UseLocationList, _size) == 0x30, "");
+RT_PIN_LAYOUT(offsetof(InteractComponent, useLocations) + offsetof(InteractComponent::UseLocationList, _capacity) == 0x34, "");

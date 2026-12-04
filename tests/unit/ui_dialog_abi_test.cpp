@@ -422,8 +422,8 @@ struct B39CfgLeaf : UI::DialogControllerConfig {
     Object::External* Reconstruct() override { return this; }
     void Destruct() override {}
 };
-static_assert(sizeof(B39DcLeaf) == 0x30, "no fields of its own");
-static_assert(sizeof(B39CfgLeaf) == 0x20, "no fields of its own");
+RT_PIN_SIZE(sizeof(B39DcLeaf), 0x30, "no fields of its own");
+RT_PIN_SIZE(sizeof(B39CfgLeaf), 0x20, "no fields of its own");
 }  // namespace
 
 UNIT_TEST(b39_uid_dialog_slot0_by_pmf) {

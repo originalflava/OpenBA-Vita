@@ -48,13 +48,13 @@ public:
     uint8_t _pad4c[4];                          // +0x4c never written by the ctor
 };
 
-static_assert(sizeof(ValueDescription) == 0x50, "ValueDescription is 0x50 (create 0x14000faa0 MemAlloc(0x50))");
-static_assert(offsetof(ValueDescription, _pad4c) == 0x4C, "ValueDescription::_pad4c");
-static_assert(alignof(ValueDescription) == 8, "ValueDescription alignment");
-static_assert(offsetof(ValueDescription, _sprite) == 0x20, "ValueDescription::_sprite @ +0x20");
-static_assert(offsetof(ValueDescription, _name) == 0x28, "ValueDescription::_name @ +0x28");
-static_assert(offsetof(ValueDescription, _stringTable) == 0x30, "ValueDescription::_stringTable @ +0x30");
-static_assert(offsetof(ValueDescription, _stringName) == 0x38, "ValueDescription::_stringName @ +0x38");
-static_assert(offsetof(ValueDescription, _baseValue) == 0x40, "ValueDescription::_baseValue @ +0x40");
-static_assert(offsetof(ValueDescription, _stackCount) == 0x44, "ValueDescription::_stackCount @ +0x44");
-static_assert(offsetof(ValueDescription, _minStackCount) == 0x48, "ValueDescription::_minStackCount @ +0x48");
+RT_PIN_SIZE(sizeof(ValueDescription), 0x50, "ValueDescription is 0x50 (create 0x14000faa0 MemAlloc(0x50))");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _pad4c) == 0x4C, "ValueDescription::_pad4c");
+RT_PIN_LAYOUT(alignof(ValueDescription) == 8, "ValueDescription alignment");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _sprite) == 0x20, "ValueDescription::_sprite @ +0x20");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _name) == 0x28, "ValueDescription::_name @ +0x28");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _stringTable) == 0x30, "ValueDescription::_stringTable @ +0x30");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _stringName) == 0x38, "ValueDescription::_stringName @ +0x38");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _baseValue) == 0x40, "ValueDescription::_baseValue @ +0x40");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _stackCount) == 0x44, "ValueDescription::_stackCount @ +0x44");
+RT_PIN_LAYOUT(offsetof(ValueDescription, _minStackCount) == 0x48, "ValueDescription::_minStackCount @ +0x48");

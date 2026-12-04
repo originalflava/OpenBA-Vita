@@ -154,7 +154,7 @@ struct LineVertex {
     float    v;
     uint32_t color;
 };
-static_assert(sizeof(LineVertex) == 0x18, "the overlay vertex is 0x18 bytes");
+RT_PIN_SIZE(sizeof(LineVertex), 0x18, "the overlay vertex is 0x18 bytes");
 
 // A number that changes when the ground under `box` changes: the lines are built again when it does (a loaded
 // town with the same view, or terrain that was edited, would otherwise keep the old town's lines).

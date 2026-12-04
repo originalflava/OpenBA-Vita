@@ -79,24 +79,24 @@ public:
     WeatherEntry _months[12];       // +0x38..+0x1b8
 };
 
-static_assert(sizeof(EnvironmentDescription::WeatherEntry) == 0x20, "EnvironmentDescription::WeatherEntry is 0x20");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, ambientColor) == 0x0, "WeatherEntry::ambientColor");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, lightColor) == 0x4, "WeatherEntry::lightColor");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, fogColor) == 0x8, "WeatherEntry::fogColor");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, fogNear) == 0xC, "WeatherEntry::fogNear");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, fogFar) == 0x10, "WeatherEntry::fogFar");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, fogMax) == 0x14, "WeatherEntry::fogMax");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, sunHeading) == 0x18, "WeatherEntry::sunHeading");
-static_assert(offsetof(EnvironmentDescription::WeatherEntry, sunPitch) == 0x1C, "WeatherEntry::sunPitch");
-static_assert(sizeof(EnvironmentDescription::WeatherChoice) == 0x10, "EnvironmentDescription::WeatherChoice is 0x10");
-static_assert(offsetof(EnvironmentDescription::WeatherChoice, weather) == 0x0, "WeatherChoice::weather");
-static_assert(offsetof(EnvironmentDescription::WeatherChoice, description) == 0x8, "WeatherChoice::description");
-static_assert(sizeof(EnvironmentDescription) == 0x1b8, "EnvironmentDescription is 0x1b8 (create 0x140019120 MemAlloc(0x1b8))");
-static_assert(alignof(EnvironmentDescription) == 8, "EnvironmentDescription alignment");
-static_assert(offsetof(EnvironmentDescription, _environmentRef) == 0x20, "EnvironmentDescription::_environmentRef @ +0x20");
-static_assert(offsetof(EnvironmentDescription, _weatherArray)   == 0x28, "EnvironmentDescription::_weatherArray @ +0x28");
-static_assert(sizeof(Collection::Array<EnvironmentDescription::WeatherChoice>) == 0x10, "the +0x28 Array header is 16 bytes");
-static_assert(offsetof(EnvironmentDescription, _months)         == 0x38, "EnvironmentDescription::_months @ +0x38");
+RT_PIN_SIZE(sizeof(EnvironmentDescription::WeatherEntry), 0x20, "EnvironmentDescription::WeatherEntry is 0x20");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, ambientColor) == 0x0, "WeatherEntry::ambientColor");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, lightColor) == 0x4, "WeatherEntry::lightColor");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, fogColor) == 0x8, "WeatherEntry::fogColor");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, fogNear) == 0xC, "WeatherEntry::fogNear");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, fogFar) == 0x10, "WeatherEntry::fogFar");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, fogMax) == 0x14, "WeatherEntry::fogMax");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, sunHeading) == 0x18, "WeatherEntry::sunHeading");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherEntry, sunPitch) == 0x1C, "WeatherEntry::sunPitch");
+RT_PIN_SIZE(sizeof(EnvironmentDescription::WeatherChoice), 0x10, "EnvironmentDescription::WeatherChoice is 0x10");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherChoice, weather) == 0x0, "WeatherChoice::weather");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription::WeatherChoice, description) == 0x8, "WeatherChoice::description");
+RT_PIN_SIZE(sizeof(EnvironmentDescription), 0x1b8, "EnvironmentDescription is 0x1b8 (create 0x140019120 MemAlloc(0x1b8))");
+RT_PIN_LAYOUT(alignof(EnvironmentDescription) == 8, "EnvironmentDescription alignment");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription, _environmentRef) == 0x20, "EnvironmentDescription::_environmentRef @ +0x20");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription, _weatherArray)   == 0x28, "EnvironmentDescription::_weatherArray @ +0x28");
+RT_PIN_SIZE(sizeof(Collection::Array<EnvironmentDescription::WeatherChoice>), 0x10, "the +0x28 Array header is 16 bytes");
+RT_PIN_LAYOUT(offsetof(EnvironmentDescription, _months)         == 0x38, "EnvironmentDescription::_months @ +0x38");
 
 // 0x1400198a0 — the weather-choice array's resize (Game/weather_particles.cpp).
 extern "C" void Reimpl_WeatherArray_Resize(Collection::Array<EnvironmentDescription::WeatherChoice>* hdr, int newCount);

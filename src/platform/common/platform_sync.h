@@ -34,8 +34,8 @@ namespace Platform {
 struct CAPABILITY("mutex") alignas(8) LockStorage {
     uint8_t bytes[0x28];
 };
-static_assert(sizeof(LockStorage) == 0x28, "LockStorage is the retail 0x28-byte CRITICAL_SECTION slot");
-static_assert(alignof(LockStorage) == 8, "LockStorage keeps the slot's 8-byte alignment");
+RT_PIN_SIZE(sizeof(LockStorage), 0x28, "LockStorage is the retail 0x28-byte CRITICAL_SECTION slot");
+RT_PIN_LAYOUT(alignof(LockStorage) == 8, "LockStorage keeps the slot's 8-byte alignment");
 
 // Windows: InitializeCriticalSection(lock), then SetCriticalSectionSpinCount(lock,
 // spinCount) when spinCount != 0 (every retail lock passes 5000; the port-only
@@ -54,13 +54,13 @@ void MutexDestroy(LockStorage* lock);   // DeleteCriticalSection
 struct OnceFlag {
     void* state;
 };
-static_assert(sizeof(OnceFlag) == 8, "OnceFlag is an INIT_ONCE");
+RT_PIN_SIZE(sizeof(OnceFlag), 8, "OnceFlag is an INIT_ONCE");
 void OnceRun(OnceFlag* flag, void (*fn)());
 
 // ---- events -----------------------------------------------------------------
 struct EventObject;                     // never defined on Windows: the pointer is the HANDLE
 using EventHandle = EventObject*;
-static_assert(sizeof(EventHandle) == 8, "an EventHandle fills a retail 8-byte HANDLE slot");
+RT_PIN_SIZE(sizeof(EventHandle), 8, "an EventHandle fills a retail 8-byte HANDLE slot");
 
 constexpr uint32_t kInfinite    = 0xFFFFFFFFu;   // INFINITE
 constexpr uint32_t kWaitTimeout = 0x00000102u;   // WAIT_TIMEOUT

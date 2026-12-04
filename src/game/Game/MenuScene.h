@@ -69,12 +69,12 @@ struct MenuSceneMesh {
         s.Serialize(skinIndex, nullptr);
     }
 };
-static_assert(sizeof(MenuSceneMesh) == 0x20, "MenuSceneMesh stride 0x20 (0x14001baf0)");
-static_assert(offsetof(MenuSceneMesh, position) == 0x0, "MenuSceneMesh::position");
-static_assert(offsetof(MenuSceneMesh, color) == 0x0C, "MenuSceneMesh::color @ +0x0C");
-static_assert(offsetof(MenuSceneMesh, yaw) == 0x18, "MenuSceneMesh::yaw @ +0x18");
-static_assert(offsetof(MenuSceneMesh, meshIndex) == 0x1C, "MenuSceneMesh::meshIndex @ +0x1C");
-static_assert(offsetof(MenuSceneMesh, skinIndex) == 0x1E, "MenuSceneMesh::skinIndex @ +0x1E");
+RT_PIN_SIZE(sizeof(MenuSceneMesh), 0x20, "MenuSceneMesh stride 0x20 (0x14001baf0)");
+RT_PIN_LAYOUT(offsetof(MenuSceneMesh, position) == 0x0, "MenuSceneMesh::position");
+RT_PIN_LAYOUT(offsetof(MenuSceneMesh, color) == 0x0C, "MenuSceneMesh::color @ +0x0C");
+RT_PIN_LAYOUT(offsetof(MenuSceneMesh, yaw) == 0x18, "MenuSceneMesh::yaw @ +0x18");
+RT_PIN_LAYOUT(offsetof(MenuSceneMesh, meshIndex) == 0x1C, "MenuSceneMesh::meshIndex @ +0x1C");
+RT_PIN_LAYOUT(offsetof(MenuSceneMesh, skinIndex) == 0x1E, "MenuSceneMesh::skinIndex @ +0x1E");
 
 // One particle emitter of the scene (+0x50, stride 0x14; 0x1400a3ca0 places it).
 struct MenuSceneParticle {
@@ -82,10 +82,10 @@ struct MenuSceneParticle {
     float         yaw;            // +0x0C
     int32_t       particleIndex;  // +0x10 into MenuScene::particleResources
 };
-static_assert(sizeof(MenuSceneParticle) == 0x14, "MenuSceneParticle stride 0x14 (0x14001bf10)");
-static_assert(offsetof(MenuSceneParticle, position) == 0x0, "MenuSceneParticle::position");
-static_assert(offsetof(MenuSceneParticle, yaw) == 0x0C, "MenuSceneParticle::yaw @ +0x0C");
-static_assert(offsetof(MenuSceneParticle, particleIndex) == 0x10, "MenuSceneParticle::particleIndex @ +0x10");
+RT_PIN_SIZE(sizeof(MenuSceneParticle), 0x14, "MenuSceneParticle stride 0x14 (0x14001bf10)");
+RT_PIN_LAYOUT(offsetof(MenuSceneParticle, position) == 0x0, "MenuSceneParticle::position");
+RT_PIN_LAYOUT(offsetof(MenuSceneParticle, yaw) == 0x0C, "MenuSceneParticle::yaw @ +0x0C");
+RT_PIN_LAYOUT(offsetof(MenuSceneParticle, particleIndex) == 0x10, "MenuSceneParticle::particleIndex @ +0x10");
 
 // A node of the MenuSceneTreeMap's tree: only its two children are read (by
 // 0x14001b860 and the shared recursive free 0x14000e320).
@@ -94,9 +94,9 @@ struct MenuSceneTreeNode {
     MenuSceneTreeNode* left;         // +0x18
     MenuSceneTreeNode* right;        // +0x20
 };
-static_assert(offsetof(MenuSceneTreeNode, _key) == 0x0, "MenuSceneTreeNode::_key");
-static_assert(offsetof(MenuSceneTreeNode, left)  == 0x18, "MenuSceneTreeNode::left @ +0x18 (0x14001b860)");
-static_assert(offsetof(MenuSceneTreeNode, right) == 0x20, "MenuSceneTreeNode::right @ +0x20 (0x14001b860)");
+RT_PIN_LAYOUT(offsetof(MenuSceneTreeNode, _key) == 0x0, "MenuSceneTreeNode::_key");
+RT_PIN_LAYOUT(offsetof(MenuSceneTreeNode, left)  == 0x18, "MenuSceneTreeNode::left @ +0x18 (0x14001b860)");
+RT_PIN_LAYOUT(offsetof(MenuSceneTreeNode, right) == 0x20, "MenuSceneTreeNode::right @ +0x20 (0x14001b860)");
 
 // The {Array @+0, tree root @+0x10, int32 count @+0x18} record MenuScene holds
 // twice (+0x1C8, +0x1E8). Retail's MenuScene ctor 0x1400a3d70 zeroes the two
@@ -115,11 +115,11 @@ struct MenuSceneTreeMap {
     int32_t            count;            // +0x18
     uint8_t            _pad1C[4];        // +0x1C not written by the ctor
 };
-static_assert(sizeof(MenuSceneTreeMap) == 0x20, "MenuScene +0x1C8 / +0x1E8 records are 0x20 apart");
-static_assert(offsetof(MenuSceneTreeMap, array) == 0x0, "MenuSceneTreeMap::array");
-static_assert(offsetof(MenuSceneTreeMap, _pad1C) == 0x1C, "MenuSceneTreeMap::_pad1C");
-static_assert(offsetof(MenuSceneTreeMap, root)  == 0x10, "MenuSceneTreeMap::root @ +0x10 (0x14001b860)");
-static_assert(offsetof(MenuSceneTreeMap, count) == 0x18, "MenuSceneTreeMap::count @ +0x18 (0x14001b860)");
+RT_PIN_SIZE(sizeof(MenuSceneTreeMap), 0x20, "MenuScene +0x1C8 / +0x1E8 records are 0x20 apart");
+RT_PIN_LAYOUT(offsetof(MenuSceneTreeMap, array) == 0x0, "MenuSceneTreeMap::array");
+RT_PIN_LAYOUT(offsetof(MenuSceneTreeMap, _pad1C) == 0x1C, "MenuSceneTreeMap::_pad1C");
+RT_PIN_LAYOUT(offsetof(MenuSceneTreeMap, root)  == 0x10, "MenuSceneTreeMap::root @ +0x10 (0x14001b860)");
+RT_PIN_LAYOUT(offsetof(MenuSceneTreeMap, count) == 0x18, "MenuSceneTreeMap::count @ +0x18 (0x14001b860)");
 
 class MenuScene final : public Object::External {
     DECLARE_EXE_TYPE(MenuScene)
@@ -171,29 +171,29 @@ public:
     MenuSceneTreeMap particleResourceIndices;  // +0x1E8
 };
 
-static_assert(sizeof(MenuScene) == 0x208, "MenuScene is 0x208");
-static_assert(offsetof(MenuScene, _pad7C) == 0x7C, "MenuScene::_pad7C");
-static_assert(alignof(MenuScene) == 8, "qword-aligned");
-static_assert(offsetof(MenuScene, name) == 0x20, "+0x20");
-static_assert(offsetof(MenuScene, geometry) == 0x28, "+0x28");
-static_assert(offsetof(MenuScene, meshes) == 0x30, "+0x30");
-static_assert(offsetof(MenuScene, meshResources) == 0x40, "+0x40");
-static_assert(offsetof(MenuScene, particles) == 0x50, "+0x50");
-static_assert(offsetof(MenuScene, particleResources) == 0x60, "+0x60");
-static_assert(offsetof(MenuScene, terrainMesh) == 0x70, "+0x70");
-static_assert(offsetof(MenuScene, weatherIntensity) == 0x78, "+0x78");
-static_assert(offsetof(MenuScene, weather) == 0x80, "+0x80");
-static_assert(offsetof(MenuScene, transform) == 0x88, "+0x88");
-static_assert(offsetof(MenuScene, ambientColor) == 0x194, "+0x194");
-static_assert(offsetof(MenuScene, sunColor) == 0x198, "+0x198");
-static_assert(offsetof(MenuScene, skyColor) == 0x19C, "+0x19C");
-static_assert(offsetof(MenuScene, fogStart) == 0x1A0, "+0x1A0");
-static_assert(offsetof(MenuScene, fogEnd) == 0x1A4, "+0x1A4");
-static_assert(offsetof(MenuScene, fogDensity) == 0x1A8, "+0x1A8");
-static_assert(offsetof(MenuScene, sunIntensity) == 0x1AC, "+0x1AC");
-static_assert(offsetof(MenuScene, ambientIntensity) == 0x1B0, "+0x1B0");
-static_assert(offsetof(MenuScene, weatherTerms) == 0x1B4, "+0x1B4");
-static_assert(offsetof(MenuScene, _pad1C4) == 0x1C4, "+0x1C4");
-static_assert(offsetof(MenuScene, meshResourceIndices) == 0x1C8, "+0x1C8");
-static_assert(offsetof(MenuScene, particleResourceIndices) == 0x1E8, "+0x1E8");
-static_assert(offsetof(MenuScene, particleResourceIndices) + offsetof(MenuSceneTreeMap, count) == 0x200, "+0x200");
+RT_PIN_SIZE(sizeof(MenuScene), 0x208, "MenuScene is 0x208");
+RT_PIN_LAYOUT(offsetof(MenuScene, _pad7C) == 0x7C, "MenuScene::_pad7C");
+RT_PIN_LAYOUT(alignof(MenuScene) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(MenuScene, name) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(MenuScene, geometry) == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(MenuScene, meshes) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(MenuScene, meshResources) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(MenuScene, particles) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(MenuScene, particleResources) == 0x60, "+0x60");
+RT_PIN_LAYOUT(offsetof(MenuScene, terrainMesh) == 0x70, "+0x70");
+RT_PIN_LAYOUT(offsetof(MenuScene, weatherIntensity) == 0x78, "+0x78");
+RT_PIN_LAYOUT(offsetof(MenuScene, weather) == 0x80, "+0x80");
+RT_PIN_LAYOUT(offsetof(MenuScene, transform) == 0x88, "+0x88");
+RT_PIN_LAYOUT(offsetof(MenuScene, ambientColor) == 0x194, "+0x194");
+RT_PIN_LAYOUT(offsetof(MenuScene, sunColor) == 0x198, "+0x198");
+RT_PIN_LAYOUT(offsetof(MenuScene, skyColor) == 0x19C, "+0x19C");
+RT_PIN_LAYOUT(offsetof(MenuScene, fogStart) == 0x1A0, "+0x1A0");
+RT_PIN_LAYOUT(offsetof(MenuScene, fogEnd) == 0x1A4, "+0x1A4");
+RT_PIN_LAYOUT(offsetof(MenuScene, fogDensity) == 0x1A8, "+0x1A8");
+RT_PIN_LAYOUT(offsetof(MenuScene, sunIntensity) == 0x1AC, "+0x1AC");
+RT_PIN_LAYOUT(offsetof(MenuScene, ambientIntensity) == 0x1B0, "+0x1B0");
+RT_PIN_LAYOUT(offsetof(MenuScene, weatherTerms) == 0x1B4, "+0x1B4");
+RT_PIN_LAYOUT(offsetof(MenuScene, _pad1C4) == 0x1C4, "+0x1C4");
+RT_PIN_LAYOUT(offsetof(MenuScene, meshResourceIndices) == 0x1C8, "+0x1C8");
+RT_PIN_LAYOUT(offsetof(MenuScene, particleResourceIndices) == 0x1E8, "+0x1E8");
+RT_PIN_LAYOUT(offsetof(MenuScene, particleResourceIndices) + offsetof(MenuSceneTreeMap, count) == 0x200, "+0x200");

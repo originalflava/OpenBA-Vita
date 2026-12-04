@@ -41,10 +41,10 @@ public:
     System::Time _elapsed;       // +0x38 the elapsed time Execute accumulates (Persist: Time)
 };
 
-static_assert(sizeof(PlayAnimation) == 0x40, "PlayAnimation is 0x40 (create 0x1400011f0 MemAlloc)");
-static_assert(offsetof(PlayAnimation, _pad2C) == 0x2C, "PlayAnimation::_pad2C");
-static_assert(alignof(PlayAnimation) == 8, "PlayAnimation is 8-aligned");
-static_assert(offsetof(PlayAnimation, _entity) == 0x20, "PlayAnimation +0x20");
-static_assert(offsetof(PlayAnimation, animation) == 0x28, "PlayAnimation +0x28");
-static_assert(offsetof(PlayAnimation, _duration) == 0x30, "PlayAnimation +0x30");
-static_assert(offsetof(PlayAnimation, _elapsed) == 0x38, "PlayAnimation +0x38");
+RT_PIN_SIZE(sizeof(PlayAnimation), 0x40, "PlayAnimation is 0x40 (create 0x1400011f0 MemAlloc)");
+RT_PIN_LAYOUT(offsetof(PlayAnimation, _pad2C) == 0x2C, "PlayAnimation::_pad2C");
+RT_PIN_LAYOUT(alignof(PlayAnimation) == 8, "PlayAnimation is 8-aligned");
+RT_PIN_LAYOUT(offsetof(PlayAnimation, _entity) == 0x20, "PlayAnimation +0x20");
+RT_PIN_LAYOUT(offsetof(PlayAnimation, animation) == 0x28, "PlayAnimation +0x28");
+RT_PIN_LAYOUT(offsetof(PlayAnimation, _duration) == 0x30, "PlayAnimation +0x30");
+RT_PIN_LAYOUT(offsetof(PlayAnimation, _elapsed) == 0x38, "PlayAnimation +0x38");

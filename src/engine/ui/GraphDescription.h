@@ -92,16 +92,15 @@ public:
     System::String _spriteName;  // +0x80  ctor 0x1800d1bd0, dtor 0x1800d1b30 (B4 Y RT-UI: a real member)
 };
 
-static_assert(sizeof(GraphDescription) == 0x88,
-              "UI::GraphDescription is 0x88 (MOV EDX,0x88 in 0x1800403a0)");
-static_assert(alignof(GraphDescription) == 8, "UI::GraphDescription aligns to 8");
-static_assert(offsetof(GraphDescription, _width) == sizeof(ElementDescription), "");
-static_assert(offsetof(GraphDescription, _width)       == 0x68, "");
-static_assert(offsetof(GraphDescription, _height)      == 0x6c, "");
-static_assert(offsetof(GraphDescription, _tickSize)    == 0x70, "");
-static_assert(offsetof(GraphDescription, _lineColor)   == 0x74, "");
-static_assert(offsetof(GraphDescription, _spriteSheet) == 0x78, "");
-static_assert(offsetof(GraphDescription, _spriteName)  == 0x80, "");
+RT_PIN_SIZE(sizeof(GraphDescription), 0x88, "UI::GraphDescription is 0x88 (MOV EDX,0x88 in 0x1800403a0)");
+RT_PIN_LAYOUT(alignof(GraphDescription) == 8, "UI::GraphDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(GraphDescription, _width) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(GraphDescription, _width)       == 0x68, "");
+RT_PIN_LAYOUT(offsetof(GraphDescription, _height)      == 0x6c, "");
+RT_PIN_LAYOUT(offsetof(GraphDescription, _tickSize)    == 0x70, "");
+RT_PIN_LAYOUT(offsetof(GraphDescription, _lineColor)   == 0x74, "");
+RT_PIN_LAYOUT(offsetof(GraphDescription, _spriteSheet) == 0x78, "");
+RT_PIN_LAYOUT(offsetof(GraphDescription, _spriteName)  == 0x80, "");
 // RtUI::GraphDescription is an ALIAS of this class since fragment pass F2;
 // the POD's offsets are the absolute asserts above.
 

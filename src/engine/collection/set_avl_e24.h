@@ -67,12 +67,12 @@ struct Node {
     int16_t  height;          // +0x32
     uint32_t pad34;           // +0x34  covered by 0x180023060's dword store at +0x30
 };
-static_assert(offsetof(Node, parent)  == 0x18, "Set24::Node::parent  @ +0x18");
-static_assert(offsetof(Node, left)    == 0x20, "Set24::Node::left    @ +0x20");
-static_assert(offsetof(Node, right)   == 0x28, "Set24::Node::right   @ +0x28");
-static_assert(offsetof(Node, balance) == 0x30, "Set24::Node::balance @ +0x30");
-static_assert(offsetof(Node, height)  == 0x32, "Set24::Node::height  @ +0x32");
-static_assert(sizeof(Node)            == 0x38, "0x180023060 allocates 0x38");
+RT_PIN_LAYOUT(offsetof(Node, parent)  == 0x18, "Set24::Node::parent  @ +0x18");
+RT_PIN_LAYOUT(offsetof(Node, left)    == 0x20, "Set24::Node::left    @ +0x20");
+RT_PIN_LAYOUT(offsetof(Node, right)   == 0x28, "Set24::Node::right   @ +0x28");
+RT_PIN_LAYOUT(offsetof(Node, balance) == 0x30, "Set24::Node::balance @ +0x30");
+RT_PIN_LAYOUT(offsetof(Node, height)  == 0x32, "Set24::Node::height  @ +0x32");
+RT_PIN_SIZE(sizeof(Node), 0x38, "0x180023060 allocates 0x38");
 
 // The container header. `Input::KeyMap` embeds it at +0x08 so that `_root`
 // lands at KeyMap+0x08 and `_count` at KeyMap+0x10 — which is exactly what
@@ -85,8 +85,8 @@ struct Set {
     int32_t count;   // +0x08
     int32_t pad0c;   // +0x0c
 };
-static_assert(offsetof(Set, root)  == 0x00, "Set24::root  @ +0x00");
-static_assert(offsetof(Set, count) == 0x08, "Set24::count @ +0x08");
+RT_PIN_LAYOUT(offsetof(Set, root)  == 0x00, "Set24::root  @ +0x00");
+RT_PIN_LAYOUT(offsetof(Set, count) == 0x08, "Set24::count @ +0x08");
 
 // The five ported bodies, at the addresses in the table above.
 Node* RotateLeft    (Set* set, Node* n);

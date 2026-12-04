@@ -55,16 +55,16 @@ struct EventLogEntry {
     EventLogEntry() = default;   // the array's InitAs / ZeroEventEntry path builds entries in place
 };
 
-static_assert(sizeof(EventLogEntry) == 0x28, "EventLogEntry stride 0x28 (0x140019b70)");
-static_assert(offsetof(EventLogEntry, color) == 0x00, "EventLogEntry::color @ +0x00");
-static_assert(offsetof(EventLogEntry, _pad04) == 0x04, "EventLogEntry +0x04");
-static_assert(offsetof(EventLogEntry, text) == 0x08, "EventLogEntry::text @ +0x08");
-static_assert(offsetof(EventLogEntry, eventType) == 0x10, "EventLogEntry::eventType @ +0x10");
-static_assert(offsetof(EventLogEntry, severity) == 0x14, "EventLogEntry::severity @ +0x14");
-static_assert(offsetof(EventLogEntry, tileIndex) == 0x18, "EventLogEntry::tileIndex @ +0x18");
-static_assert(offsetof(EventLogEntry, iconIndex) == 0x1C, "EventLogEntry::iconIndex @ +0x1C");
-static_assert(offsetof(EventLogEntry, popup) == 0x20, "EventLogEntry::popup @ +0x20");
-static_assert(offsetof(EventLogEntry, _pad24) == 0x24, "EventLogEntry +0x24");
+RT_PIN_SIZE(sizeof(EventLogEntry), 0x28, "EventLogEntry stride 0x28 (0x140019b70)");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, color) == 0x00, "EventLogEntry::color @ +0x00");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, _pad04) == 0x04, "EventLogEntry +0x04");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, text) == 0x08, "EventLogEntry::text @ +0x08");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, eventType) == 0x10, "EventLogEntry::eventType @ +0x10");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, severity) == 0x14, "EventLogEntry::severity @ +0x14");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, tileIndex) == 0x18, "EventLogEntry::tileIndex @ +0x18");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, iconIndex) == 0x1C, "EventLogEntry::iconIndex @ +0x1C");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, popup) == 0x20, "EventLogEntry::popup @ +0x20");
+RT_PIN_LAYOUT(offsetof(EventLogEntry, _pad24) == 0x24, "EventLogEntry +0x24");
 
 // The entry array's one element row (eventlog.cpp): retail's grow 0x140019b70,
 // resize 0x1400199a0 and ~Array 0x14000a8a0 are three instantiations over the
@@ -114,9 +114,9 @@ public:
     System::String SeasonString() const;   // 0x140095230 (reads seasons, [RCX+0x8] at 0x140095291)
 };
 
-static_assert(sizeof(EventLog) == 0x28, "EventLog is 0x28 (Load MemAlloc(0x28, 4))");
-static_assert(offsetof(EventLog, events) == 0x00, "EventLog::events @ +0x00");
-static_assert(offsetof(EventLog, seasons) == 0x08, "EventLog::seasons @ +0x08");
-static_assert(offsetof(EventLog, notifyCategories) == 0x10, "EventLog +0x10");
-static_assert(offsetof(EventLog, _pad16) == 0x16, "EventLog +0x16");
-static_assert(offsetof(EventLog, entries) == 0x18, "EventLog::entries @ +0x18");
+RT_PIN_SIZE(sizeof(EventLog), 0x28, "EventLog is 0x28 (Load MemAlloc(0x28, 4))");
+RT_PIN_LAYOUT(offsetof(EventLog, events) == 0x00, "EventLog::events @ +0x00");
+RT_PIN_LAYOUT(offsetof(EventLog, seasons) == 0x08, "EventLog::seasons @ +0x08");
+RT_PIN_LAYOUT(offsetof(EventLog, notifyCategories) == 0x10, "EventLog +0x10");
+RT_PIN_LAYOUT(offsetof(EventLog, _pad16) == 0x16, "EventLog +0x16");
+RT_PIN_LAYOUT(offsetof(EventLog, entries) == 0x18, "EventLog::entries @ +0x18");

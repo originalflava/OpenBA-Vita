@@ -60,6 +60,6 @@ public:
     Object::InternalPtr<CitizenComponent> _assignedCitizen;  // +0x48: zeroed (the assigned citizen)
 };
 
-static_assert(sizeof(LocationWork) == 0x50, "LocationWork is 0x50 (retail create MemAlloc)");
-static_assert(alignof(LocationWork) == 8, "LocationWork is 8-aligned");
-static_assert(offsetof(LocationWork, _assignedCitizen) == 0x48, "LocationWork +0x48");
+RT_PIN_SIZE(sizeof(LocationWork), 0x50, "LocationWork is 0x50 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(LocationWork) == 8, "LocationWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(LocationWork, _assignedCitizen) == 0x48, "LocationWork +0x48");

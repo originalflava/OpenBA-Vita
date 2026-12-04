@@ -47,10 +47,10 @@ public:
     int32_t    _y1;           // +0xdc
 };
 
-static_assert(sizeof(CaptureBoxElement) == 0xe0, "CaptureBoxElement is 0xe0 (create 0x140013eb0)");
-static_assert(offsetof(CaptureBoxElement, _y0) == 0xD4, "CaptureBoxElement::_y0");
-static_assert(alignof(CaptureBoxElement) == 8, "CaptureBoxElement alignment");
-static_assert(offsetof(CaptureBoxElement, _lineSprite) == 0xc0, "+0xc0 Sprite");
-static_assert(offsetof(CaptureBoxElement, _x0) == 0xd0, "+0xd0");
-static_assert(offsetof(CaptureBoxElement, _x1) == 0xd8, "+0xd8");
-static_assert(offsetof(CaptureBoxElement, _y1) == 0xdc, "+0xdc");
+RT_PIN_SIZE(sizeof(CaptureBoxElement), 0xe0, "CaptureBoxElement is 0xe0 (create 0x140013eb0)");
+RT_PIN_LAYOUT(offsetof(CaptureBoxElement, _y0) == 0xD4, "CaptureBoxElement::_y0");
+RT_PIN_LAYOUT(alignof(CaptureBoxElement) == 8, "CaptureBoxElement alignment");
+RT_PIN_LAYOUT(offsetof(CaptureBoxElement, _lineSprite) == 0xc0, "+0xc0 Sprite");
+RT_PIN_LAYOUT(offsetof(CaptureBoxElement, _x0) == 0xd0, "+0xd0");
+RT_PIN_LAYOUT(offsetof(CaptureBoxElement, _x1) == 0xd8, "+0xd8");
+RT_PIN_LAYOUT(offsetof(CaptureBoxElement, _y1) == 0xdc, "+0xdc");

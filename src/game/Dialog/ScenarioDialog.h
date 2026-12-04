@@ -41,15 +41,15 @@ struct ScenarioDialogEntry {
     int32_t           resourceIndex;    // +0x30 its index in the ScenarioList
     uint8_t           _pad34[4];        // +0x34
 };
-static_assert(sizeof(ScenarioDialogEntry) == 0x38, "ScenarioDialogEntry stride 0x38");
-static_assert(offsetof(ScenarioDialogEntry, element) == 0x0, "ScenarioDialogEntry::element");
-static_assert(offsetof(ScenarioDialogEntry, _pad34) == 0x34, "ScenarioDialogEntry::_pad34");
-static_assert(offsetof(ScenarioDialogEntry, selectSave) == 0x08, "");
-static_assert(offsetof(ScenarioDialogEntry, imageIcon) == 0x10, "");
-static_assert(offsetof(ScenarioDialogEntry, textTitle) == 0x18, "");
-static_assert(offsetof(ScenarioDialogEntry, textDescription) == 0x20, "");
-static_assert(offsetof(ScenarioDialogEntry, scenario) == 0x28, "");
-static_assert(offsetof(ScenarioDialogEntry, resourceIndex) == 0x30, "");
+RT_PIN_SIZE(sizeof(ScenarioDialogEntry), 0x38, "ScenarioDialogEntry stride 0x38");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, element) == 0x0, "ScenarioDialogEntry::element");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, _pad34) == 0x34, "ScenarioDialogEntry::_pad34");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, selectSave) == 0x08, "");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, imageIcon) == 0x10, "");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, textTitle) == 0x18, "");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, textDescription) == 0x20, "");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, scenario) == 0x28, "");
+RT_PIN_LAYOUT(offsetof(ScenarioDialogEntry, resourceIndex) == 0x30, "");
 
 class ScenarioDialog final : public UI::DialogInstance {
     DECLARE_EXE_TYPE(ScenarioDialog)
@@ -84,13 +84,13 @@ public:
     Collection::Array<ScenarioDialogEntry> entries;  // +0xD8: the rows
 };
 
-static_assert(offsetof(ScenarioDialog, difficulty) == 0xB8, "ScenarioDialog +0xb8");
-static_assert(offsetof(ScenarioDialog, parentMenu) == 0xC0, "ScenarioDialog +0xc0");
-static_assert(offsetof(ScenarioDialog, selectedIndex) == 0xC8, "ScenarioDialog +0xc8");
-static_assert(offsetof(ScenarioDialog, buttonOk) == 0xD0, "ScenarioDialog +0xd0");
-static_assert(offsetof(ScenarioDialog, entries) == 0xD8, "ScenarioDialog +0xd8");
-static_assert(sizeof(ScenarioDialog) == 0xE8, "ScenarioDialog is 0xe8 (create 0x140013970)");
-static_assert(offsetof(ScenarioDialog, _padB9) == 0xB9, "ScenarioDialog::_padB9");
-static_assert(offsetof(ScenarioDialog, _padCC) == 0xCC, "ScenarioDialog::_padCC");
-static_assert(alignof(ScenarioDialog) == 8, "ScenarioDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(ScenarioDialog, difficulty) == 0xB8, "ScenarioDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(ScenarioDialog, parentMenu) == 0xC0, "ScenarioDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(ScenarioDialog, selectedIndex) == 0xC8, "ScenarioDialog +0xc8");
+RT_PIN_LAYOUT(offsetof(ScenarioDialog, buttonOk) == 0xD0, "ScenarioDialog +0xd0");
+RT_PIN_LAYOUT(offsetof(ScenarioDialog, entries) == 0xD8, "ScenarioDialog +0xd8");
+RT_PIN_SIZE(sizeof(ScenarioDialog), 0xE8, "ScenarioDialog is 0xe8 (create 0x140013970)");
+RT_PIN_LAYOUT(offsetof(ScenarioDialog, _padB9) == 0xB9, "ScenarioDialog::_padB9");
+RT_PIN_LAYOUT(offsetof(ScenarioDialog, _padCC) == 0xCC, "ScenarioDialog::_padCC");
+RT_PIN_LAYOUT(alignof(ScenarioDialog) == 8, "ScenarioDialog is qword-aligned");
 

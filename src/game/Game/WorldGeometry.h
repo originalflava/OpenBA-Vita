@@ -69,7 +69,7 @@ struct DirtyChunkSet : AvlTreeHead<AvlNode28> {
     DirtyChunkSet& operator=(const DirtyChunkSet&) = delete;
     ~DirtyChunkSet();                                                  // geometry_draw.cpp
 };
-static_assert(sizeof(DirtyChunkSet) == 0x10, "DirtyChunkSet is the Set header {root, count}");
+RT_PIN_SIZE(sizeof(DirtyChunkSet), 0x10, "DirtyChunkSet is the Set header {root, count}");
 
 class WorldGeometry final : public Graphics::Geometry {
 public:
@@ -224,33 +224,33 @@ public:
     static void (*_extMaterialTaken)(const Graphics::MaterialInstance* material);
 };
 
-static_assert(sizeof(WorldGeometry) == 0x230, "WorldGeometry is MemAlloc(0x230)");
-static_assert(offsetof(WorldGeometry, _mapSize) == 0xC4, "WorldGeometry::_mapSize");
-static_assert(offsetof(WorldGeometry, _chunkVertsPerSide) == 0xCC, "WorldGeometry::_chunkVertsPerSide");
-static_assert(offsetof(WorldGeometry, _heightRowStride) == 0xD0, "WorldGeometry::_heightRowStride");
-static_assert(offsetof(WorldGeometry, _waterMaterialB) == 0x158, "WorldGeometry::_waterMaterialB");
-static_assert(alignof(WorldGeometry) == 8, "qword-aligned");
-static_assert(offsetof(WorldGeometry, _gridSize) == 0xC0, "+0xC0");
-static_assert(offsetof(WorldGeometry, _chunkSize) == 0xC8, "+0xC8");
-static_assert(offsetof(WorldGeometry, _chunkIndexStride) == 0xD4, "+0xD4");
-static_assert(offsetof(WorldGeometry, _heights) == 0xD8, "+0xD8");
-static_assert(offsetof(WorldGeometry, _dirtyChunks) == 0xE8, "+0xE8");
-static_assert(offsetof(WorldGeometry, _dirtyChunks.count) == 0xF0, "+0xF0");
-static_assert(offsetof(WorldGeometry, _terrainMaterial) == 0xF8, "+0xF8");
-static_assert(offsetof(WorldGeometry, _vertexBuffer) == 0x100, "+0x100");
-static_assert(offsetof(WorldGeometry, _indexBuffer) == 0x120, "+0x120");
-static_assert(offsetof(WorldGeometry, _heightBytes) == 0x140, "+0x140");
-static_assert(offsetof(WorldGeometry, _heightImage) == 0x148, "+0x148");
-static_assert(offsetof(WorldGeometry, _waterMaterialA) == 0x150, "+0x150");
-static_assert(offsetof(WorldGeometry, _waterVertexBuffer) == 0x160, "+0x160");
-static_assert(offsetof(WorldGeometry, _waterIndexBuffer) == 0x180, "+0x180");
-static_assert(offsetof(WorldGeometry, _contourVertices) == 0x1A0, "+0x1A0");
-static_assert(offsetof(WorldGeometry, _contourIndices) == 0x1B0, "+0x1B0");
-static_assert(offsetof(WorldGeometry, _contourRangesA) == 0x1C0, "+0x1C0");
-static_assert(offsetof(WorldGeometry, _contourRangesB) == 0x1D0, "+0x1D0");
-static_assert(offsetof(WorldGeometry, _contourOutlines) == 0x1E0, "+0x1E0");
-static_assert(offsetof(WorldGeometry, _decals) == 0x1F0, "+0x1F0");
-static_assert(offsetof(WorldGeometry, _roadBatches) == 0x200, "+0x200");
-static_assert(offsetof(WorldGeometry, _batchMaterials) == 0x210, "+0x210");
-static_assert(offsetof(WorldGeometry, _batchCounters) == 0x220, "+0x220");
-static_assert(offsetof(WorldGeometry, _batchCounters) + offsetof(Collection::Array<int32_t>, _size) == 0x228, "+0x228");
+RT_PIN_SIZE(sizeof(WorldGeometry), 0x230, "WorldGeometry is MemAlloc(0x230)");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _mapSize) == 0xC4, "WorldGeometry::_mapSize");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _chunkVertsPerSide) == 0xCC, "WorldGeometry::_chunkVertsPerSide");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _heightRowStride) == 0xD0, "WorldGeometry::_heightRowStride");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _waterMaterialB) == 0x158, "WorldGeometry::_waterMaterialB");
+RT_PIN_LAYOUT(alignof(WorldGeometry) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _gridSize) == 0xC0, "+0xC0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _chunkSize) == 0xC8, "+0xC8");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _chunkIndexStride) == 0xD4, "+0xD4");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _heights) == 0xD8, "+0xD8");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _dirtyChunks) == 0xE8, "+0xE8");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _dirtyChunks.count) == 0xF0, "+0xF0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _terrainMaterial) == 0xF8, "+0xF8");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _vertexBuffer) == 0x100, "+0x100");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _indexBuffer) == 0x120, "+0x120");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _heightBytes) == 0x140, "+0x140");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _heightImage) == 0x148, "+0x148");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _waterMaterialA) == 0x150, "+0x150");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _waterVertexBuffer) == 0x160, "+0x160");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _waterIndexBuffer) == 0x180, "+0x180");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _contourVertices) == 0x1A0, "+0x1A0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _contourIndices) == 0x1B0, "+0x1B0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _contourRangesA) == 0x1C0, "+0x1C0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _contourRangesB) == 0x1D0, "+0x1D0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _contourOutlines) == 0x1E0, "+0x1E0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _decals) == 0x1F0, "+0x1F0");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _roadBatches) == 0x200, "+0x200");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _batchMaterials) == 0x210, "+0x210");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _batchCounters) == 0x220, "+0x220");
+RT_PIN_LAYOUT(offsetof(WorldGeometry, _batchCounters) + offsetof(Collection::Array<int32_t>, _size) == 0x228, "+0x228");

@@ -108,22 +108,21 @@ public:
     uint32_t _padB4;              // +0xb4  written by nothing
 };
 
-static_assert(sizeof(SliderDescription) == 0xb8,
-              "UI::SliderDescription is 0xb8 (MOV EDX,0xb8 in 0x180049c60)");
-static_assert(offsetof(SliderDescription, _trackMiddleName) == 0x80, "SliderDescription::_trackMiddleName");
-static_assert(offsetof(SliderDescription, _trackEndName) == 0x88, "SliderDescription::_trackEndName");
-static_assert(offsetof(SliderDescription, _thumbName) == 0x90, "SliderDescription::_thumbName");
-static_assert(offsetof(SliderDescription, _padB4) == 0xB4, "SliderDescription::_padB4");
-static_assert(alignof(SliderDescription) == 8, "UI::SliderDescription aligns to 8");
-static_assert(offsetof(SliderDescription, _childDescription) == sizeof(ElementDescription), "");
-static_assert(offsetof(SliderDescription, _childDescription) == 0x68, "");
-static_assert(offsetof(SliderDescription, _spriteSheet)      == 0x70, "");
-static_assert(offsetof(SliderDescription, _trackStartName)   == 0x78, "");
-static_assert(offsetof(SliderDescription, _thumbHotName)     == 0x98, "");
-static_assert(offsetof(SliderDescription, _trackOffsetY)     == 0xa0, "");
-static_assert(offsetof(SliderDescription, _thumbMargin)      == 0xa4, "");
-static_assert(offsetof(SliderDescription, _minimum)          == 0xa8, "");
-static_assert(offsetof(SliderDescription, _maximum)          == 0xac, "");
-static_assert(offsetof(SliderDescription, _steps)            == 0xb0, "");
+RT_PIN_SIZE(sizeof(SliderDescription), 0xb8, "UI::SliderDescription is 0xb8 (MOV EDX,0xb8 in 0x180049c60)");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _trackMiddleName) == 0x80, "SliderDescription::_trackMiddleName");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _trackEndName) == 0x88, "SliderDescription::_trackEndName");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _thumbName) == 0x90, "SliderDescription::_thumbName");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _padB4) == 0xB4, "SliderDescription::_padB4");
+RT_PIN_LAYOUT(alignof(SliderDescription) == 8, "UI::SliderDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _childDescription) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _childDescription) == 0x68, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _spriteSheet)      == 0x70, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _trackStartName)   == 0x78, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _thumbHotName)     == 0x98, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _trackOffsetY)     == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _thumbMargin)      == 0xa4, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _minimum)          == 0xa8, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _maximum)          == 0xac, "");
+RT_PIN_LAYOUT(offsetof(SliderDescription, _steps)            == 0xb0, "");
 
 }  // namespace UI

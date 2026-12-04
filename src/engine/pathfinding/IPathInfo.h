@@ -45,8 +45,7 @@ protected:
     ~IPathInfo() = default;     // no destructor is exported; none is virtual
 };
 
-static_assert(sizeof(IPathInfo) == 8,
-              "Pathfinding::IPathInfo is the vptr only (??0IPathInfo 0x18006c970)");
-static_assert(alignof(IPathInfo) == 8, "Pathfinding::IPathInfo aligns to 8 (the vptr)");
+RT_PIN_SIZE(sizeof(IPathInfo), 8, "Pathfinding::IPathInfo is the vptr only (??0IPathInfo 0x18006c970)");
+RT_PIN_LAYOUT(alignof(IPathInfo) == 8, "Pathfinding::IPathInfo aligns to 8 (the vptr)");
 
 }  // namespace Pathfinding

@@ -43,8 +43,8 @@ public:
     uint8_t _pad44[4] = {};                // +0x44: gap
 };
 
-static_assert(sizeof(PageToggleUI) == 0x48, "PageToggleUI is 0x48 (create 0x140013160 MemAlloc(0x48))");
-static_assert(alignof(PageToggleUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(PageToggleUI, checkBox) == 0x30, "PageToggleUI +0x30");
-static_assert(offsetof(PageToggleUI, pages) == 0x38, "PageToggleUI +0x38");
-static_assert(offsetof(PageToggleUI, savedPage) == 0x40, "PageToggleUI +0x40");
+RT_PIN_SIZE(sizeof(PageToggleUI), 0x48, "PageToggleUI is 0x48 (create 0x140013160 MemAlloc(0x48))");
+RT_PIN_LAYOUT(alignof(PageToggleUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(PageToggleUI, checkBox) == 0x30, "PageToggleUI +0x30");
+RT_PIN_LAYOUT(offsetof(PageToggleUI, pages) == 0x38, "PageToggleUI +0x38");
+RT_PIN_LAYOUT(offsetof(PageToggleUI, savedPage) == 0x40, "PageToggleUI +0x40");

@@ -127,14 +127,13 @@ protected:
     ~Light();   // folded onto ~Geometry by the linker; see AmbientLight below
 };
 
-static_assert(sizeof(Light) == 0xC0,
-              "Graphics::Light adds NO data members: MOV EDX,0xc0 in its own "
+RT_PIN_SIZE(sizeof(Light), 0xC0, "Graphics::Light adds NO data members: MOV EDX,0xc0 in its own "
               "slot-0 vector deleting destructor 0x180058dd0, and SunLight.h's "
               "ctor reading agrees");
-static_assert(sizeof(Light) == sizeof(Geometry),
+RT_PIN_LAYOUT(sizeof(Light) == sizeof(Geometry),
               "if these ever differ, AmbientLight/SpotLight/SunLight's first "
               "field has moved and all three are wrong");
-static_assert(alignof(Light) == 8, "qword aligned (the vptr)");
+RT_PIN_LAYOUT(alignof(Light) == 8, "qword aligned (the vptr)");
 
 // ============================================================================
 // Graphics::AmbientLight : Graphics::Light — 0xd8, eleven slots.
@@ -209,12 +208,11 @@ public:
     uint32_t      _padD4;       // +0xd4  NEVER WRITTEN by ctor, dtor or Set
 };
 
-static_assert(sizeof(AmbientLight) == 0xd8,
-              "Graphics::AmbientLight is 0xd8 bytes (MOV EDX,0xd8 in 0x180059080)");
-static_assert(alignof(AmbientLight) == 8, "qword aligned");
-static_assert(offsetof(AmbientLight, _colour)    == 0xc0, "AmbientLight::_colour @ +0xc0 (??0 0x1800fa940)");
-static_assert(offsetof(AmbientLight, _intensity) == 0xd0, "AmbientLight::_intensity @ +0xd0 (10.0f)");
-static_assert(offsetof(AmbientLight, _padD4)     == 0xd4, "AmbientLight tail pad @ +0xd4");
+RT_PIN_SIZE(sizeof(AmbientLight), 0xd8, "Graphics::AmbientLight is 0xd8 bytes (MOV EDX,0xd8 in 0x180059080)");
+RT_PIN_LAYOUT(alignof(AmbientLight) == 8, "qword aligned");
+RT_PIN_LAYOUT(offsetof(AmbientLight, _colour)    == 0xc0, "AmbientLight::_colour @ +0xc0 (??0 0x1800fa940)");
+RT_PIN_LAYOUT(offsetof(AmbientLight, _intensity) == 0xd0, "AmbientLight::_intensity @ +0xd0 (10.0f)");
+RT_PIN_LAYOUT(offsetof(AmbientLight, _padD4)     == 0xd4, "AmbientLight tail pad @ +0xd4");
 
 // ============================================================================
 // Graphics::SpotLight : Graphics::Light — 0x168, eleven slots.
@@ -349,27 +347,26 @@ public:
     Video::ImageBuffer*  _boundImage;    // +0x160  bound into Context image slot 4
 };
 
-static_assert(sizeof(SpotLight) == 0x168,
-              "Graphics::SpotLight is 0x168 bytes (MOV EDX,0x168 in 0x1800642b0)");
-static_assert(offsetof(SpotLight, _pad124) == 0x124, "SpotLight::_pad124");
-static_assert(alignof(SpotLight) == 8, "qword aligned");
-static_assert(offsetof(SpotLight, _frustum)      == 0xc0,  "SpotLight::_frustum @ +0xc0 (twelve zeroed qwords + isOrthographic at +0x120)");
-static_assert(offsetof(SpotLight, _near)         == 0x128, "SpotLight::_near @ +0x128 (0.1f)");
-static_assert(offsetof(SpotLight, _far)          == 0x12c, "SpotLight::_far @ +0x12c (10.0f)");
-static_assert(offsetof(SpotLight, _spotScalarA)  == 0x130, "SpotLight::_spotScalarA @ +0x130 (SetLight arg 6)");
-static_assert(offsetof(SpotLight, _spotScalarB)  == 0x134, "SpotLight::_spotScalarB @ +0x134 (SetLight arg 7)");
-static_assert(offsetof(SpotLight, _colour)       == 0x138, "SpotLight::_colour @ +0x138");
-static_assert(offsetof(SpotLight, _shadowMap)    == 0x148, "SpotLight::_shadowMap @ +0x148 (dtor slot-0 destroy)");
-static_assert(offsetof(SpotLight, _shadowDepth)  == 0x150, "SpotLight::_shadowDepth @ +0x150 (dtor slot-0 destroy)");
-static_assert(offsetof(SpotLight, _shadowTarget) == 0x158, "SpotLight::_shadowTarget @ +0x158 (dtor long form)");
-static_assert(offsetof(SpotLight, _boundImage)   == 0x160, "SpotLight::_boundImage @ +0x160");
+RT_PIN_SIZE(sizeof(SpotLight), 0x168, "Graphics::SpotLight is 0x168 bytes (MOV EDX,0x168 in 0x1800642b0)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _pad124) == 0x124, "SpotLight::_pad124");
+RT_PIN_LAYOUT(alignof(SpotLight) == 8, "qword aligned");
+RT_PIN_LAYOUT(offsetof(SpotLight, _frustum)      == 0xc0,  "SpotLight::_frustum @ +0xc0 (twelve zeroed qwords + isOrthographic at +0x120)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _near)         == 0x128, "SpotLight::_near @ +0x128 (0.1f)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _far)          == 0x12c, "SpotLight::_far @ +0x12c (10.0f)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _spotScalarA)  == 0x130, "SpotLight::_spotScalarA @ +0x130 (SetLight arg 6)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _spotScalarB)  == 0x134, "SpotLight::_spotScalarB @ +0x134 (SetLight arg 7)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _colour)       == 0x138, "SpotLight::_colour @ +0x138");
+RT_PIN_LAYOUT(offsetof(SpotLight, _shadowMap)    == 0x148, "SpotLight::_shadowMap @ +0x148 (dtor slot-0 destroy)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _shadowDepth)  == 0x150, "SpotLight::_shadowDepth @ +0x150 (dtor slot-0 destroy)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _shadowTarget) == 0x158, "SpotLight::_shadowTarget @ +0x158 (dtor long form)");
+RT_PIN_LAYOUT(offsetof(SpotLight, _boundImage)   == 0x160, "SpotLight::_boundImage @ +0x160");
 
 // The Frustum sits where the ctor's twelve zeroed qwords and its lone byte
 // store land, and nowhere else can it sit: assert both ends.
-static_assert(offsetof(SpotLight, _frustum) + offsetof(::Frustum, isOrthographic) == 0x120,
+RT_PIN_LAYOUT(offsetof(SpotLight, _frustum) + offsetof(::Frustum, isOrthographic) == 0x120,
               "??0SpotLight stores the BYTE 1 at +0x120; that byte is "
               "::Frustum::isOrthographic");
-static_assert(offsetof(SpotLight, _frustum) + sizeof(::Frustum) == 0x124,
+RT_PIN_LAYOUT(offsetof(SpotLight, _frustum) + sizeof(::Frustum) == 0x124,
               "a 0x64-byte Frustum at +0xc0 ends at +0x124, which is where the "
               "ctor's next store (+0x128) leaves room for exactly one pad dword");
 

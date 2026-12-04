@@ -59,6 +59,6 @@ public:
 };
 
 
-static_assert(sizeof(BridgeTool) == 0x40, "BridgeTool is 0x40 (create 0x14002d7a0 MemAlloc(0x40))");
-static_assert(alignof(BridgeTool) == 8, "BridgeTool is 8-aligned");
-static_assert(offsetof(BridgeTool, bridgeDesc) == 0x38, "BridgeTool +0x38 (ctor 0x1400fb8e8)");
+RT_PIN_SIZE(sizeof(BridgeTool), 0x40, "BridgeTool is 0x40 (create 0x14002d7a0 MemAlloc(0x40))");
+RT_PIN_LAYOUT(alignof(BridgeTool) == 8, "BridgeTool is 8-aligned");
+RT_PIN_LAYOUT(offsetof(BridgeTool, bridgeDesc) == 0x38, "BridgeTool +0x38 (ctor 0x1400fb8e8)");

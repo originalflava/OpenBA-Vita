@@ -211,26 +211,25 @@ public:
     System::String _cachedText;   // +0xf8  owned by CacheText
 };
 
-static_assert(sizeof(TextElement) == 0x100,
-              "UI::TextElement is 0x100 (MOV EDX,0x100 at 0x18004230f)");
-static_assert(offsetof(TextElement, _padEA) == 0xEA, "TextElement::_padEA");
-static_assert(alignof(TextElement) == 8, "UI::TextElement aligns to 8");
+RT_PIN_SIZE(sizeof(TextElement), 0x100, "UI::TextElement is 0x100 (MOV EDX,0x100 at 0x18004230f)");
+RT_PIN_LAYOUT(offsetof(TextElement, _padEA) == 0xEA, "TextElement::_padEA");
+RT_PIN_LAYOUT(alignof(TextElement) == 8, "UI::TextElement aligns to 8");
 static_assert(std::has_virtual_destructor<TextElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<TextElement>::value, "B39 D1: concrete");
-static_assert(offsetof(TextElement, _font) == sizeof(Element),
+RT_PIN_LAYOUT(offsetof(TextElement, _font) == sizeof(Element),
               "TextElement's own fields begin at the end of Element");
-static_assert(offsetof(TextElement, _font)        == 0xc0, "");
-static_assert(offsetof(TextElement, _params)      == TextElementOffsets::kParamArrayData, "");
-static_assert(offsetof(TextElement, _params) + offsetof(Collection::Array<System::String>, _size)
+RT_PIN_LAYOUT(offsetof(TextElement, _font)        == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _params)      == TextElementOffsets::kParamArrayData, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _params) + offsetof(Collection::Array<System::String>, _size)
               == TextElementOffsets::kParamCount, "");
-static_assert(offsetof(TextElement, _params) + offsetof(Collection::Array<System::String>, _capacity)
+RT_PIN_LAYOUT(offsetof(TextElement, _params) + offsetof(Collection::Array<System::String>, _capacity)
               == TextElementOffsets::kParamCapacity, "");
-static_assert(offsetof(TextElement, _text)        == TextElementOffsets::kTextString, "");
-static_assert(offsetof(TextElement, _drawShadow)  == 0xe8, "");
-static_assert(offsetof(TextElement, _wrap)        == 0xe9, "");
-static_assert(offsetof(TextElement, _wordWrapSize) == 0xec, "");
-static_assert(offsetof(TextElement, _maxWidth)    == 0xf0, "");
-static_assert(offsetof(TextElement, _justify)     == 0xf4, "");
-static_assert(offsetof(TextElement, _cachedText)  == TextElementOffsets::kCachedText, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _text)        == TextElementOffsets::kTextString, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _drawShadow)  == 0xe8, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _wrap)        == 0xe9, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _wordWrapSize) == 0xec, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _maxWidth)    == 0xf0, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _justify)     == 0xf4, "");
+RT_PIN_LAYOUT(offsetof(TextElement, _cachedText)  == TextElementOffsets::kCachedText, "");
 
 }  // namespace UI

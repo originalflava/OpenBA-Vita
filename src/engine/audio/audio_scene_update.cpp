@@ -209,8 +209,8 @@ using namespace RtAudio;
 // by sample index.
 constexpr uint64_t kSoundTypeCount = 5;
 constexpr int32_t  kChannelSamples = 8;
-static_assert(sizeof(Audio::Scene::paused) == kSoundTypeCount, "paused[5]");
-static_assert(sizeof(Audio::Scene::Channel::channelFlags) == kChannelSamples, "channelFlags[8]");
+RT_PIN_LAYOUT(sizeof(Audio::Scene::paused) == kSoundTypeCount, "paused[5]");
+RT_PIN_LAYOUT(sizeof(Audio::Scene::Channel::channelFlags) == kChannelSamples, "channelFlags[8]");
 
 // ---- attendance ------------------------------------------------------------
 uint64_t g_updates        = 0;   // calls

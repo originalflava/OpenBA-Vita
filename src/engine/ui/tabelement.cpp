@@ -49,13 +49,13 @@ constexpr int kTabBarHeight = 0xFC;
 constexpr int kTabBarWidth  = 0x100;
 
 static_assert(kActiveTab == UI::TabElementOffsets::kActiveTab, "");
-static_assert(kTabCount     == offsetof(UI::TabElement, _tabCount), "");
-static_assert(kGap          == offsetof(UI::TabElement, _gap), "");
-static_assert(kEdgeLeft     == offsetof(UI::TabElement, _edgeLeft), "");
-static_assert(kEdgeMiddle   == offsetof(UI::TabElement, _edgeMiddle), "");
-static_assert(kEdgeRight    == offsetof(UI::TabElement, _edgeRight), "");
-static_assert(kTabBarHeight == offsetof(UI::TabElement, _tabBarHeight), "");
-static_assert(kTabBarWidth  == offsetof(UI::TabElement, _tabBarWidth), "");
+RT_PIN_LAYOUT(kTabCount     == offsetof(UI::TabElement, _tabCount), "");
+RT_PIN_LAYOUT(kGap          == offsetof(UI::TabElement, _gap), "");
+RT_PIN_LAYOUT(kEdgeLeft     == offsetof(UI::TabElement, _edgeLeft), "");
+RT_PIN_LAYOUT(kEdgeMiddle   == offsetof(UI::TabElement, _edgeMiddle), "");
+RT_PIN_LAYOUT(kEdgeRight    == offsetof(UI::TabElement, _edgeRight), "");
+RT_PIN_LAYOUT(kTabBarHeight == offsetof(UI::TabElement, _tabBarHeight), "");
+RT_PIN_LAYOUT(kTabBarWidth  == offsetof(UI::TabElement, _tabBarWidth), "");
 
 
 }  // namespace

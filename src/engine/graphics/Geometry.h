@@ -70,8 +70,8 @@ namespace RtGraphics {
 struct ExternalPtr {
     void* p;
 };
-static_assert(sizeof(ExternalPtr) == 8, "Object::ExternalPtr must be 8 bytes");
-static_assert(offsetof(ExternalPtr, p) == 0x0, "ExternalPtr::p");
+RT_PIN_SIZE(sizeof(ExternalPtr), 8, "Object::ExternalPtr must be 8 bytes");
+RT_PIN_LAYOUT(offsetof(ExternalPtr, p) == 0x0, "ExternalPtr::p");
 
 // ============================================================
 // Graphics::Geometry — 0xC0 bytes.
@@ -449,27 +449,26 @@ public:
     uint32_t                     _padBC;             // +0xbc  uninitialised, unused
 };
 
-static_assert(sizeof(Geometry) == 0xC0,
-              "Graphics::Geometry is 0xC0 bytes (MOV EDX,0xc0 in its own slot-0 "
+RT_PIN_SIZE(sizeof(Geometry), 0xC0, "Graphics::Geometry is 0xC0 bytes (MOV EDX,0xc0 in its own slot-0 "
               "vector deleting destructor, 0x180015e90)");
-static_assert(offsetof(Geometry, _pad14) == 0x14, "Geometry::_pad14");
-static_assert(alignof(Geometry) == 8, "Graphics::Geometry is qword aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(Geometry, _pad14) == 0x14, "Geometry::_pad14");
+RT_PIN_LAYOUT(alignof(Geometry) == 8, "Graphics::Geometry is qword aligned (the vptr)");
 
 // Every field against its retail offset directly.
-static_assert(offsetof(Geometry, _attachParent)      == 0x08, "Geometry::_attachParent @ +0x08 (Attach 0x1800a3fa0)");
-static_assert(offsetof(Geometry, _attachNode)        == 0x10, "Geometry::_attachNode @ +0x10");
-static_assert(offsetof(Geometry, _attached)          == 0x18, "Geometry::_attached @ +0x18");
-static_assert(offsetof(Geometry, _detailId)          == 0x28, "Geometry::_detailId @ +0x28 (GetDetailId 0x180015890)");
-static_assert(offsetof(Geometry, _dirtyFlags)        == 0x2c, "Geometry::_dirtyFlags @ +0x2c (IsDirty 0x180015860)");
-static_assert(offsetof(Geometry, _materialTypeFlags) == 0x30, "Geometry::_materialTypeFlags @ +0x30 (0x1800157f0)");
-static_assert(offsetof(Geometry, _localBounds)       == 0x34, "Geometry::_localBounds @ +0x34 (SetBounds 0x180015700)");
-static_assert(offsetof(Geometry, _worldBounds)       == 0x4c, "Geometry::_worldBounds @ +0x4c (Clean 0x1800a4420)");
-static_assert(offsetof(Geometry, _prevWorldBounds)   == 0x64, "Geometry::_prevWorldBounds @ +0x64");
-static_assert(offsetof(Geometry, _opacity)           == 0x7c, "Geometry::_opacity @ +0x7c (GetOpacity 0x1800156f0)");
-static_assert(offsetof(Geometry, _opacityPrev)       == 0x80, "Geometry::_opacityPrev @ +0x80");
-static_assert(offsetof(Geometry, _transform)         == 0x84, "Geometry::_transform @ +0x84 (SetTransform 0x1800155a0)");
-static_assert(offsetof(Geometry, _transform) + offsetof(InterpolatedState<Math::Transform>, _previous) == 0xa0,
+RT_PIN_LAYOUT(offsetof(Geometry, _attachParent)      == 0x08, "Geometry::_attachParent @ +0x08 (Attach 0x1800a3fa0)");
+RT_PIN_LAYOUT(offsetof(Geometry, _attachNode)        == 0x10, "Geometry::_attachNode @ +0x10");
+RT_PIN_LAYOUT(offsetof(Geometry, _attached)          == 0x18, "Geometry::_attached @ +0x18");
+RT_PIN_LAYOUT(offsetof(Geometry, _detailId)          == 0x28, "Geometry::_detailId @ +0x28 (GetDetailId 0x180015890)");
+RT_PIN_LAYOUT(offsetof(Geometry, _dirtyFlags)        == 0x2c, "Geometry::_dirtyFlags @ +0x2c (IsDirty 0x180015860)");
+RT_PIN_LAYOUT(offsetof(Geometry, _materialTypeFlags) == 0x30, "Geometry::_materialTypeFlags @ +0x30 (0x1800157f0)");
+RT_PIN_LAYOUT(offsetof(Geometry, _localBounds)       == 0x34, "Geometry::_localBounds @ +0x34 (SetBounds 0x180015700)");
+RT_PIN_LAYOUT(offsetof(Geometry, _worldBounds)       == 0x4c, "Geometry::_worldBounds @ +0x4c (Clean 0x1800a4420)");
+RT_PIN_LAYOUT(offsetof(Geometry, _prevWorldBounds)   == 0x64, "Geometry::_prevWorldBounds @ +0x64");
+RT_PIN_LAYOUT(offsetof(Geometry, _opacity)           == 0x7c, "Geometry::_opacity @ +0x7c (GetOpacity 0x1800156f0)");
+RT_PIN_LAYOUT(offsetof(Geometry, _opacityPrev)       == 0x80, "Geometry::_opacityPrev @ +0x80");
+RT_PIN_LAYOUT(offsetof(Geometry, _transform)         == 0x84, "Geometry::_transform @ +0x84 (SetTransform 0x1800155a0)");
+RT_PIN_LAYOUT(offsetof(Geometry, _transform) + offsetof(InterpolatedState<Math::Transform>, _previous) == 0xa0,
               "Geometry::_transform._previous @ +0xa0");
-static_assert(offsetof(Geometry, _padBC)             == 0xbc, "Geometry::+0xbc is the never-written tail dword");
+RT_PIN_LAYOUT(offsetof(Geometry, _padBC)             == 0xbc, "Geometry::+0xbc is the never-written tail dword");
 
 }  // namespace Graphics

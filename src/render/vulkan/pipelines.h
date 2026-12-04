@@ -126,7 +126,7 @@ struct LayoutElement {
     uint8_t stream = 0;   // the vertex stream (D3D11 InputSlot)
     uint16_t offset = 0;  // the byte offset in the stream
 };
-static_assert(sizeof(LayoutElement) == 4, "LayoutElement is hashed and written as 4 bytes");
+RT_PIN_SIZE(sizeof(LayoutElement), 4, "LayoutElement is hashed and written as 4 bytes");
 // The hash of an element list, kept for the pipelines that name it. 0 for an empty list.
 uint64_t InternLayout(const LayoutElement* elements, size_t count);
 
@@ -161,7 +161,7 @@ struct StateBlock {
     int32_t depthBias = 0;       // D3D11 DepthBias (the engine's bias * 16777215, truncated)
     float slopeBias = 0.0f;      // D3D11 SlopeScaledDepthBias (the engine's slope bias * 4096)
 };
-static_assert(sizeof(StateBlock) == 28, "StateBlock is hashed and written as bytes: no padding");
+RT_PIN_SIZE(sizeof(StateBlock), 28, "StateBlock is hashed and written as bytes: no padding");
 constexpr uint8_t kExtAlphaToCoverage = 1;
 constexpr uint8_t kExtAlphaZero = 2;
 
@@ -181,7 +181,7 @@ struct PipelineKey {
     // VERTEX_INPUT_BINDING_STRIDE there). All 0 on the 1.3 path, where the stride is dynamic.
     uint8_t strides[8] = {};
 };
-static_assert(sizeof(PipelineKey) == 72, "PipelineKey is hashed as bytes: no padding");
+RT_PIN_SIZE(sizeof(PipelineKey), 72, "PipelineKey is hashed as bytes: no padding");
 
 // The pipeline for `key` (render thread, at draw time): from the cache, or built now. `vs` / `ps`
 // are the bound programs' entries (ps may be null). `key.linked` is filled here. VK_NULL_HANDLE when

@@ -188,11 +188,10 @@ public:
     uint32_t _pad6c;        // +0x6c  never written
 };
 
-static_assert(sizeof(GeneratedImageBuffer) == 0x70,
-              "Graphics::GeneratedImageBuffer is 0x70 (0x18001eee0's MOV EDX,0x70)");
-static_assert(offsetof(GeneratedImageBuffer, _pad6c) == 0x6C, "GeneratedImageBuffer::_pad6c");
-static_assert(alignof(GeneratedImageBuffer) == 8, "qword-aligned");
-static_assert(offsetof(GeneratedImageBuffer, _generation) == 0x68, "_generation @ +0x68");
+RT_PIN_SIZE(sizeof(GeneratedImageBuffer), 0x70, "Graphics::GeneratedImageBuffer is 0x70 (0x18001eee0's MOV EDX,0x70)");
+RT_PIN_LAYOUT(offsetof(GeneratedImageBuffer, _pad6c) == 0x6C, "GeneratedImageBuffer::_pad6c");
+RT_PIN_LAYOUT(alignof(GeneratedImageBuffer) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(GeneratedImageBuffer, _generation) == 0x68, "_generation @ +0x68");
 
 // ============================================================
 // Graphics::ReflectionImageBuffer — 0x90 bytes, TWELVE slots
@@ -286,14 +285,13 @@ public:
     float               _planeD;   // +0x8c  ctor: 0.0f
 };
 
-static_assert(sizeof(ReflectionImageBuffer) == 0x90,
-              "Graphics::ReflectionImageBuffer is 0x90 (0x180022600's MOV EDX,0x90)");
-static_assert(alignof(ReflectionImageBuffer) == 8, "qword-aligned");
-static_assert(offsetof(ReflectionImageBuffer, _depth)  == 0x70, "_depth @ +0x70");
-static_assert(offsetof(ReflectionImageBuffer, _target) == 0x78, "_target @ +0x78");
-static_assert(offsetof(ReflectionImageBuffer, _planeX) == 0x80, "_planeX @ +0x80");
-static_assert(offsetof(ReflectionImageBuffer, _planeY) == 0x84, "_planeY @ +0x84");
-static_assert(offsetof(ReflectionImageBuffer, _planeZ) == 0x88, "_planeZ @ +0x88");
-static_assert(offsetof(ReflectionImageBuffer, _planeD) == 0x8c, "_planeD @ +0x8c");
+RT_PIN_SIZE(sizeof(ReflectionImageBuffer), 0x90, "Graphics::ReflectionImageBuffer is 0x90 (0x180022600's MOV EDX,0x90)");
+RT_PIN_LAYOUT(alignof(ReflectionImageBuffer) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(ReflectionImageBuffer, _depth)  == 0x70, "_depth @ +0x70");
+RT_PIN_LAYOUT(offsetof(ReflectionImageBuffer, _target) == 0x78, "_target @ +0x78");
+RT_PIN_LAYOUT(offsetof(ReflectionImageBuffer, _planeX) == 0x80, "_planeX @ +0x80");
+RT_PIN_LAYOUT(offsetof(ReflectionImageBuffer, _planeY) == 0x84, "_planeY @ +0x84");
+RT_PIN_LAYOUT(offsetof(ReflectionImageBuffer, _planeZ) == 0x88, "_planeZ @ +0x88");
+RT_PIN_LAYOUT(offsetof(ReflectionImageBuffer, _planeD) == 0x8c, "_planeD @ +0x8c");
 
 }  // namespace Graphics

@@ -101,13 +101,12 @@ public:
     Object::ExternalPtr<SpriteSheet> _spriteSheet;  // +0x28  GetSpriteSheet; ctor zeroes
 };
 
-static_assert(sizeof(Cursor) == 0x30,
-              "UI::Cursor is 0x30 bytes (MOV EDX,0x30 in slot 0, 0x18003b3a0)");
-static_assert(alignof(Cursor) == 8, "UI::Cursor aligns to 8 (the vptr)");
-static_assert(offsetof(Cursor, _hotSpotX)    == 0x20, "GetHotSpotX 0x18003b260 reads +0x20");
-static_assert(offsetof(Cursor, _hotSpotY)    == 0x24, "GetHotSpotY 0x18003b270 reads +0x24");
-static_assert(offsetof(Cursor, _spriteSheet) == 0x28, "GetSpriteSheet 0x18003b250 reads +0x28");
-static_assert(offsetof(Cursor, _hotSpotX) == sizeof(Object::External),
+RT_PIN_SIZE(sizeof(Cursor), 0x30, "UI::Cursor is 0x30 bytes (MOV EDX,0x30 in slot 0, 0x18003b3a0)");
+RT_PIN_LAYOUT(alignof(Cursor) == 8, "UI::Cursor aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(Cursor, _hotSpotX)    == 0x20, "GetHotSpotX 0x18003b260 reads +0x20");
+RT_PIN_LAYOUT(offsetof(Cursor, _hotSpotY)    == 0x24, "GetHotSpotY 0x18003b270 reads +0x24");
+RT_PIN_LAYOUT(offsetof(Cursor, _spriteSheet) == 0x28, "GetSpriteSheet 0x18003b250 reads +0x28");
+RT_PIN_LAYOUT(offsetof(Cursor, _hotSpotX) == sizeof(Object::External),
               "Cursor's own bytes begin right after Object::External");
 
 }  // namespace UI

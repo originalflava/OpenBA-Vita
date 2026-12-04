@@ -61,7 +61,7 @@ struct AudioVoiceObject;                // ... a source voice
 using AudioEngine = AudioEngineObject*;
 using AudioMaster = AudioMasterObject*;
 using AudioVoice  = AudioVoiceObject*;
-static_assert(sizeof(AudioEngine) == 8 && sizeof(AudioMaster) == 8 && sizeof(AudioVoice) == 8,
+RT_PIN_LAYOUT(sizeof(AudioEngine) == 8 && sizeof(AudioMaster) == 8 && sizeof(AudioVoice) == 8,
               "the audio handles fill retail's 8-byte interface-pointer slots");
 
 // WAVEFORMATEX, field for field (natural alignment gives the same offsets; the
@@ -76,8 +76,8 @@ struct AudioWaveFormat {
     uint16_t bitsPerSample;             // +0x0e  wBitsPerSample
     uint16_t extraSize;                 // +0x10  cbSize
 };
-static_assert(offsetof(AudioWaveFormat, blockAlign) == 0x0c, "WAVEFORMATEX::nBlockAlign");
-static_assert(offsetof(AudioWaveFormat, extraSize) == 0x10, "WAVEFORMATEX::cbSize");
+RT_PIN_LAYOUT(offsetof(AudioWaveFormat, blockAlign) == 0x0c, "WAVEFORMATEX::nBlockAlign");
+RT_PIN_LAYOUT(offsetof(AudioWaveFormat, extraSize) == 0x10, "WAVEFORMATEX::cbSize");
 
 constexpr uint16_t kAudioFormatPcm  = 0x0001;   // WAVE_FORMAT_PCM
 constexpr uint16_t kAudioFormatXwma = 0x0161;   // WAVE_FORMAT_WMAUDIO2

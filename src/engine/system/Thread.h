@@ -173,9 +173,8 @@ public:
     Platform::LockStorage _storage;
 };
 
-static_assert(sizeof(CriticalSection) == 0x28,
-              "System::CriticalSection is sizeof(CRITICAL_SECTION) on x64");
-static_assert(offsetof(CriticalSection, _storage) == 0x0, "CriticalSection::_storage");
+RT_PIN_SIZE(sizeof(CriticalSection), 0x28, "System::CriticalSection is sizeof(CRITICAL_SECTION) on x64");
+RT_PIN_LAYOUT(offsetof(CriticalSection, _storage) == 0x0, "CriticalSection::_storage");
 // Stated as assertions so a future `virtual` fails the build rather than the
 // boot: a vptr would make this 0x30 bytes and push the storage eight bytes
 // down.
@@ -278,7 +277,7 @@ private:
     void ReleaseFields();
 };
 
-static_assert(sizeof(Thread) == 0x30, "System::Thread is 0x30 bytes");
+RT_PIN_SIZE(sizeof(Thread), 0x30, "System::Thread is 0x30 bytes");
 static_assert(std::is_polymorphic<Thread>::value,
               "System::Thread MUST be polymorphic: +0x00 is the vptr the four "
               "constructing sites stamp");
@@ -289,11 +288,11 @@ static_assert(!std::is_destructible<Thread>::value,
               "B.3.9 D1.3: the destructor is protected");
 static_assert(!std::has_virtual_destructor<Thread>::value,
               "B.3.9 D1.3: non-virtual until the normal-virtual cutover");
-static_assert(offsetof(Thread, _runFlags)  == 0x08, "Thread::runFlags @ +0x08");
-static_assert(offsetof(Thread, _pad0c)     == 0x0c, "the gap the ctor never writes");
-static_assert(offsetof(Thread, _hThread)   == 0x10, "Thread::hThread @ +0x10");
-static_assert(offsetof(Thread, _hStart)    == 0x18, "Thread::hStart @ +0x18");
-static_assert(offsetof(Thread, _hStop)     == 0x20, "Thread::hStop @ +0x20");
-static_assert(offsetof(Thread, _hFinished) == 0x28, "Thread::hFinished @ +0x28");
+RT_PIN_LAYOUT(offsetof(Thread, _runFlags)  == 0x08, "Thread::runFlags @ +0x08");
+RT_PIN_LAYOUT(offsetof(Thread, _pad0c)     == 0x0c, "the gap the ctor never writes");
+RT_PIN_LAYOUT(offsetof(Thread, _hThread)   == 0x10, "Thread::hThread @ +0x10");
+RT_PIN_LAYOUT(offsetof(Thread, _hStart)    == 0x18, "Thread::hStart @ +0x18");
+RT_PIN_LAYOUT(offsetof(Thread, _hStop)     == 0x20, "Thread::hStop @ +0x20");
+RT_PIN_LAYOUT(offsetof(Thread, _hFinished) == 0x28, "Thread::hFinished @ +0x28");
 
 }  // namespace System

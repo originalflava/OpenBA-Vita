@@ -40,7 +40,7 @@ public:
     uint8_t _pad24[4];                          // +0x24 never written by the ctor
 };
 
-static_assert(sizeof(StorageLocationDescription) == 0x28, "StorageLocationDescription is 0x28 (create 0x140038e50 MemAlloc(0x28))");
-static_assert(offsetof(StorageLocationDescription, _pad24) == 0x24, "StorageLocationDescription::_pad24");
-static_assert(alignof(StorageLocationDescription) == 8, "StorageLocationDescription alignment");
-static_assert(offsetof(StorageLocationDescription, _locationType) == 0x20, "StorageLocationDescription::_locationType @ +0x20");
+RT_PIN_SIZE(sizeof(StorageLocationDescription), 0x28, "StorageLocationDescription is 0x28 (create 0x140038e50 MemAlloc(0x28))");
+RT_PIN_LAYOUT(offsetof(StorageLocationDescription, _pad24) == 0x24, "StorageLocationDescription::_pad24");
+RT_PIN_LAYOUT(alignof(StorageLocationDescription) == 8, "StorageLocationDescription alignment");
+RT_PIN_LAYOUT(offsetof(StorageLocationDescription, _locationType) == 0x20, "StorageLocationDescription::_locationType @ +0x20");

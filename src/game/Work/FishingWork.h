@@ -71,13 +71,13 @@ public:
     uint8_t  _pad6C[4];          // +0x6C: padding
 };
 
-static_assert(sizeof(FishingWork) == 0x70, "FishingWork is 0x70 (retail create MemAlloc)");
-static_assert(offsetof(FishingWork, _pad6C) == 0x6C, "FishingWork::_pad6C");
-static_assert(alignof(FishingWork) == 8, "FishingWork is 8-aligned");
-static_assert(offsetof(FishingWork, citizenRefs) == 0x48, "FishingWork +0x48");
-static_assert(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _size) == 0x50, "FishingWork +0x50");
-static_assert(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _capacity) == 0x54, "FishingWork +0x54");
-static_assert(offsetof(FishingWork, spotStates) == 0x58, "FishingWork +0x58");
-static_assert(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _size) == 0x60, "FishingWork +0x60");
-static_assert(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _capacity) == 0x64, "FishingWork +0x64");
-static_assert(offsetof(FishingWork, retryCount) == 0x68, "FishingWork +0x68");
+RT_PIN_SIZE(sizeof(FishingWork), 0x70, "FishingWork is 0x70 (retail create MemAlloc)");
+RT_PIN_LAYOUT(offsetof(FishingWork, _pad6C) == 0x6C, "FishingWork::_pad6C");
+RT_PIN_LAYOUT(alignof(FishingWork) == 8, "FishingWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(FishingWork, citizenRefs) == 0x48, "FishingWork +0x48");
+RT_PIN_LAYOUT(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _size) == 0x50, "FishingWork +0x50");
+RT_PIN_LAYOUT(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _capacity) == 0x54, "FishingWork +0x54");
+RT_PIN_LAYOUT(offsetof(FishingWork, spotStates) == 0x58, "FishingWork +0x58");
+RT_PIN_LAYOUT(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _size) == 0x60, "FishingWork +0x60");
+RT_PIN_LAYOUT(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _capacity) == 0x64, "FishingWork +0x64");
+RT_PIN_LAYOUT(offsetof(FishingWork, retryCount) == 0x68, "FishingWork +0x68");

@@ -107,14 +107,13 @@ public:
     ElementDescription* _childDesc; // +0x70 (B4 H4: typed)  ExternalPtr<ElementDescription> (0x180038f90 @ 0x1800cc089)
 };
 
-static_assert(sizeof(ClipRegionDescription) == 0x78,
-              "UI::ClipRegionDescription is 0x78 bytes (MOV EDX,0x78 in 0x180037eb0)");
-static_assert(alignof(ClipRegionDescription) == 8, "UI::ClipRegionDescription aligns to 8");
+RT_PIN_SIZE(sizeof(ClipRegionDescription), 0x78, "UI::ClipRegionDescription is 0x78 bytes (MOV EDX,0x78 in 0x180037eb0)");
+RT_PIN_LAYOUT(alignof(ClipRegionDescription) == 8, "UI::ClipRegionDescription aligns to 8");
 static_assert(std::has_virtual_destructor<ClipRegionDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ClipRegionDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(ClipRegionDescription, _width) == sizeof(ElementDescription), "");
-static_assert(offsetof(ClipRegionDescription, _width)     == 0x68, "");
-static_assert(offsetof(ClipRegionDescription, _height)    == 0x6c, "");
-static_assert(offsetof(ClipRegionDescription, _childDesc) == 0x70, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionDescription, _width) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(ClipRegionDescription, _width)     == 0x68, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionDescription, _height)    == 0x6c, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionDescription, _childDesc) == 0x70, "");
 
 }  // namespace UI

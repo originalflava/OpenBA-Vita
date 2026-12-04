@@ -154,15 +154,14 @@ public:
                               //        0x1801111b6 / 0x1801111a0) and [1] by Enable.
 };
 
-static_assert(sizeof(ButtonElement) == 0xd8,
-              "UI::ButtonElement is 0xd8 bytes (MOV EDX,0xd8 in its slot-0 vector "
+RT_PIN_SIZE(sizeof(ButtonElement), 0xd8, "UI::ButtonElement is 0xd8 bytes (MOV EDX,0xd8 in its slot-0 vector "
               "deleting destructor 0x1800485b0)");
-static_assert(alignof(ButtonElement) == 8, "UI::ButtonElement aligns to 8 (the vptr)");
-static_assert(offsetof(ButtonElement, _keyIndex) == sizeof(Element),
+RT_PIN_LAYOUT(alignof(ButtonElement) == 8, "UI::ButtonElement aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(ButtonElement, _keyIndex) == sizeof(Element),
               "ButtonElement's own fields begin at the end of UI::Element");
-static_assert(offsetof(ButtonElement, _keyIndex)   == 0xc0, "");
-static_assert(offsetof(ButtonElement, _state)      == 0xc4, "");
-static_assert(offsetof(ButtonElement, _stateColor) == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(ButtonElement, _keyIndex)   == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(ButtonElement, _state)      == 0xc4, "");
+RT_PIN_LAYOUT(offsetof(ButtonElement, _stateColor) == 0xc8, "");
 static_assert(sizeof(ButtonElement::ButtonState) == sizeof(int32_t), "_state stays a dword");
 static_assert(std::has_virtual_destructor<ButtonElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ButtonElement>::value, "B39 D1: concrete");

@@ -240,21 +240,19 @@ public:
     Collection::Array<Collection::Array<uint8_t>> _byteCode;   // +0x40
 };
 
-static_assert(sizeof(ShaderProgram) == 0x50,
-              "Video::ShaderProgram is 0x50 (MOV EDX,0x50 at 0x18004e392)");
-static_assert(alignof(ShaderProgram) == 8, "Video::ShaderProgram is qword-aligned");
-static_assert(offsetof(ShaderProgram, _textures)  == 0x20, "ShaderProgram::_textures @ +0x20");
-static_assert(offsetof(ShaderProgram, _constants) == 0x30, "ShaderProgram::_constants @ +0x30");
-static_assert(offsetof(ShaderProgram, _byteCode)  == 0x40, "ShaderProgram::_byteCode @ +0x40");
+RT_PIN_SIZE(sizeof(ShaderProgram), 0x50, "Video::ShaderProgram is 0x50 (MOV EDX,0x50 at 0x18004e392)");
+RT_PIN_LAYOUT(alignof(ShaderProgram) == 8, "Video::ShaderProgram is qword-aligned");
+RT_PIN_LAYOUT(offsetof(ShaderProgram, _textures)  == 0x20, "ShaderProgram::_textures @ +0x20");
+RT_PIN_LAYOUT(offsetof(ShaderProgram, _constants) == 0x30, "ShaderProgram::_constants @ +0x30");
+RT_PIN_LAYOUT(offsetof(ShaderProgram, _byteCode)  == 0x40, "ShaderProgram::_byteCode @ +0x40");
 
-static_assert(sizeof(ShaderProgram::Parameter) == 0x10,
-              "ShaderProgram::Parameter is 0x10 (SHL RAX,0x4 at 0x18004e103)");
-static_assert(offsetof(ShaderProgram::Parameter, name) == 0x0, "Parameter::name");
-static_assert(offsetof(ShaderProgram::Parameter, _pad0d) == 0xD, "Parameter::_pad0d");
-static_assert(alignof(ShaderProgram::Parameter) == 8, "Parameter is qword-aligned");
-static_assert(offsetof(ShaderProgram::Parameter, dest) == 0x08,
+RT_PIN_SIZE(sizeof(ShaderProgram::Parameter), 0x10, "ShaderProgram::Parameter is 0x10 (SHL RAX,0x4 at 0x18004e103)");
+RT_PIN_LAYOUT(offsetof(ShaderProgram::Parameter, name) == 0x0, "Parameter::name");
+RT_PIN_LAYOUT(offsetof(ShaderProgram::Parameter, _pad0d) == 0xD, "Parameter::_pad0d");
+RT_PIN_LAYOUT(alignof(ShaderProgram::Parameter) == 8, "Parameter is qword-aligned");
+RT_PIN_LAYOUT(offsetof(ShaderProgram::Parameter, dest) == 0x08,
               "Parameter::dest @ +0x08 (MOV EAX,[RAX+R8*8+0x8] at 0x18004e47a)");
-static_assert(offsetof(ShaderProgram::Parameter, internal) == 0x0c,
+RT_PIN_LAYOUT(offsetof(ShaderProgram::Parameter, internal) == 0x0c,
               "Parameter::internal @ +0x0c (MOVZX EAX,[RAX+R8*8+0xc] at 0x18004e48a)");
 // B.4 wave Y: the element carries a String (see the Parameter banner); the
 // arrays' row, not the trait-derived spec, owns its lifecycle.
@@ -351,23 +349,22 @@ public:
     };
 };
 
-static_assert(sizeof(VertexProgram::Element) == 0x18, "v0 vertex element is 0x18 bytes (0x1800567d0)");
-static_assert(offsetof(VertexProgram::Element, name)     == 0x00, "Element::name @ +0x00");
-static_assert(offsetof(VertexProgram::Element, semantic) == 0x08, "Element::semantic @ +0x08");
-static_assert(offsetof(VertexProgram::Element, format)   == 0x10, "Element::format @ +0x10");
-static_assert(offsetof(VertexProgram::Element, index)    == 0x14, "Element::index @ +0x14");
-static_assert(sizeof(VertexProgram::ElementArray) == 0x10, "unrolled Array header");
-static_assert(offsetof(VertexProgram::ElementArray, data) == 0x0, "ElementArray::data");
-static_assert(offsetof(VertexProgram::ElementArray, size) == 0x8, "ElementArray::size");
-static_assert(offsetof(VertexProgram::ElementArray, capacity) == 0xC, "ElementArray::capacity");
-static_assert(sizeof(VertexProgram::Stream) == 0x18, "v0 vertex stream is 0x18 bytes (0x180056af0)");
-static_assert(offsetof(VertexProgram::Stream, elements) == 0x00, "Stream::elements @ +0x00");
-static_assert(offsetof(VertexProgram::Stream, name)     == 0x10, "Stream::name @ +0x10 (0x180056cb0 releases it first)");
+RT_PIN_SIZE(sizeof(VertexProgram::Element), 0x18, "v0 vertex element is 0x18 bytes (0x1800567d0)");
+RT_PIN_LAYOUT(offsetof(VertexProgram::Element, name)     == 0x00, "Element::name @ +0x00");
+RT_PIN_LAYOUT(offsetof(VertexProgram::Element, semantic) == 0x08, "Element::semantic @ +0x08");
+RT_PIN_LAYOUT(offsetof(VertexProgram::Element, format)   == 0x10, "Element::format @ +0x10");
+RT_PIN_LAYOUT(offsetof(VertexProgram::Element, index)    == 0x14, "Element::index @ +0x14");
+RT_PIN_SIZE(sizeof(VertexProgram::ElementArray), 0x10, "unrolled Array header");
+RT_PIN_LAYOUT(offsetof(VertexProgram::ElementArray, data) == 0x0, "ElementArray::data");
+RT_PIN_LAYOUT(offsetof(VertexProgram::ElementArray, size) == 0x8, "ElementArray::size");
+RT_PIN_LAYOUT(offsetof(VertexProgram::ElementArray, capacity) == 0xC, "ElementArray::capacity");
+RT_PIN_SIZE(sizeof(VertexProgram::Stream), 0x18, "v0 vertex stream is 0x18 bytes (0x180056af0)");
+RT_PIN_LAYOUT(offsetof(VertexProgram::Stream, elements) == 0x00, "Stream::elements @ +0x00");
+RT_PIN_LAYOUT(offsetof(VertexProgram::Stream, name)     == 0x10, "Stream::name @ +0x10 (0x180056cb0 releases it first)");
 
-static_assert(sizeof(VertexProgram) == 0x58,
-              "Video::VertexProgram is 0x58 (MOV EDX,0x58 at 0x18004e82f)");
-static_assert(alignof(VertexProgram) == 8, "Video::VertexProgram is qword-aligned");
-static_assert(offsetof(VertexProgram, _data) == 0x50,
+RT_PIN_SIZE(sizeof(VertexProgram), 0x58, "Video::VertexProgram is 0x58 (MOV EDX,0x58 at 0x18004e82f)");
+RT_PIN_LAYOUT(alignof(VertexProgram) == 8, "Video::VertexProgram is qword-aligned");
+RT_PIN_LAYOUT(offsetof(VertexProgram, _data) == 0x50,
               "VertexProgram::_data @ +0x50 (MOV RAX,[RCX+0x50] — ?GetData@VertexProgram@Video@@)");
 
 // ============================================================
@@ -444,17 +441,16 @@ public:
     PixelProgramData* _data;    // +0x50  from DeviceData slot 16 (+0x80); B.4 R-VIDEO, H4
 };
 
-static_assert(sizeof(PixelProgram::Sampler) == 0x10, "PixelProgram::Sampler is 0x10 (SHL RCX,0x4 at 0x180054a71)");
-static_assert(offsetof(PixelProgram::Sampler, name)  == 0x00, "PixelProgram::Sampler::name @ +0x00");
-static_assert(offsetof(PixelProgram::Sampler, unit)  == 0x08, "PixelProgram::Sampler::unit @ +0x08");
-static_assert(offsetof(PixelProgram::Sampler, flagA) == 0x0c, "PixelProgram::Sampler::flagA @ +0x0c");
-static_assert(offsetof(PixelProgram::Sampler, flagB) == 0x0d, "PixelProgram::Sampler::flagB @ +0x0d");
-static_assert(offsetof(PixelProgram::Sampler, flagC) == 0x0e, "PixelProgram::Sampler::flagC @ +0x0e");
+RT_PIN_SIZE(sizeof(PixelProgram::Sampler), 0x10, "PixelProgram::Sampler is 0x10 (SHL RCX,0x4 at 0x180054a71)");
+RT_PIN_LAYOUT(offsetof(PixelProgram::Sampler, name)  == 0x00, "PixelProgram::Sampler::name @ +0x00");
+RT_PIN_LAYOUT(offsetof(PixelProgram::Sampler, unit)  == 0x08, "PixelProgram::Sampler::unit @ +0x08");
+RT_PIN_LAYOUT(offsetof(PixelProgram::Sampler, flagA) == 0x0c, "PixelProgram::Sampler::flagA @ +0x0c");
+RT_PIN_LAYOUT(offsetof(PixelProgram::Sampler, flagB) == 0x0d, "PixelProgram::Sampler::flagB @ +0x0d");
+RT_PIN_LAYOUT(offsetof(PixelProgram::Sampler, flagC) == 0x0e, "PixelProgram::Sampler::flagC @ +0x0e");
 
-static_assert(sizeof(PixelProgram) == 0x58,
-              "Video::PixelProgram is 0x58 (MOV EDX,0x58 at 0x18004ebaf)");
-static_assert(alignof(PixelProgram) == 8, "Video::PixelProgram is qword-aligned");
-static_assert(offsetof(PixelProgram, _data) == 0x50,
+RT_PIN_SIZE(sizeof(PixelProgram), 0x58, "Video::PixelProgram is 0x58 (MOV EDX,0x58 at 0x18004ebaf)");
+RT_PIN_LAYOUT(alignof(PixelProgram) == 8, "Video::PixelProgram is qword-aligned");
+RT_PIN_LAYOUT(offsetof(PixelProgram, _data) == 0x50,
               "PixelProgram::_data @ +0x50 (MOV RAX,[RCX+0x50] — ?GetData@PixelProgram@Video@@)");
 
 }  // namespace Video

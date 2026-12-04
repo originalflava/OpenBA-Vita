@@ -533,26 +533,25 @@ public:
     ::Box _aabb;                      // +0x80 .. +0x97  ctor (+1e8 x3, -1e8 x3); ?GetAABB@
 };
 
-static_assert(sizeof(GraphicsMesh) == 0x98,
-              "Graphics::GraphicsMesh is 0x98 bytes (the MOV EDX,0x98 in its own "
+RT_PIN_SIZE(sizeof(GraphicsMesh), 0x98, "Graphics::GraphicsMesh is 0x98 bytes (the MOV EDX,0x98 in its own "
               "slot-0 vector deleting destructor 0x180012bd0)");
-static_assert(offsetof(GraphicsMesh, _pad4c) == 0x4C, "GraphicsMesh::_pad4c");
-static_assert(alignof(GraphicsMesh) == 8, "Graphics::GraphicsMesh aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _pad4c) == 0x4C, "GraphicsMesh::_pad4c");
+RT_PIN_LAYOUT(alignof(GraphicsMesh) == 8, "Graphics::GraphicsMesh aligns to 8 (the vptr)");
 
-static_assert(offsetof(GraphicsMesh, _name)            == 0x20, "GraphicsMesh::_name @ +0x20 (GetMeshName 0x180012730)");
-static_assert(offsetof(GraphicsMesh, _boundsMin)        == 0x28, "GraphicsMesh::_boundsMin @ +0x28 (ctor 1,1,1)");
-static_assert(offsetof(GraphicsMesh, _boundsMax)        == 0x34, "GraphicsMesh::_boundsMax @ +0x34 (ctor -1,-1,-1)");
-static_assert(offsetof(GraphicsMesh, _instanceCount)         == 0x40, "GraphicsMesh::_instanceCount @ +0x40 (ctor 1)");
-static_assert(offsetof(GraphicsMesh, _scale)           == 0x44, "GraphicsMesh::_scale @ +0x44 (GetScale 0x180012720)");
-static_assert(offsetof(GraphicsMesh, _maxDepthDistance)== 0x48, "GraphicsMesh::_maxDepthDistance @ +0x48 (0x180012680)");
-static_assert(offsetof(GraphicsMesh, _detailLevels)    == 0x50, "GraphicsMesh::_detailLevels @ +0x50 (GetDetailLevelCount reads +0x58)");
-static_assert(offsetof(GraphicsMesh, _nodes)           == 0x60, "GraphicsMesh::_nodes @ +0x60 (GetNodes 0x180012690 LEAs it)");
-static_assert(offsetof(GraphicsMesh, _skinMaterials)   == 0x70, "GraphicsMesh::_skinMaterials @ +0x70 (GetSkinCount reads +0x78)");
-static_assert(offsetof(GraphicsMesh, _aabb)            == 0x80, "GraphicsMesh::_aabb @ +0x80 (GetAABB 0x1800126d0 LEAs it)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _name)            == 0x20, "GraphicsMesh::_name @ +0x20 (GetMeshName 0x180012730)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _boundsMin)        == 0x28, "GraphicsMesh::_boundsMin @ +0x28 (ctor 1,1,1)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _boundsMax)        == 0x34, "GraphicsMesh::_boundsMax @ +0x34 (ctor -1,-1,-1)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _instanceCount)         == 0x40, "GraphicsMesh::_instanceCount @ +0x40 (ctor 1)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _scale)           == 0x44, "GraphicsMesh::_scale @ +0x44 (GetScale 0x180012720)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _maxDepthDistance)== 0x48, "GraphicsMesh::_maxDepthDistance @ +0x48 (0x180012680)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _detailLevels)    == 0x50, "GraphicsMesh::_detailLevels @ +0x50 (GetDetailLevelCount reads +0x58)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _nodes)           == 0x60, "GraphicsMesh::_nodes @ +0x60 (GetNodes 0x180012690 LEAs it)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _skinMaterials)   == 0x70, "GraphicsMesh::_skinMaterials @ +0x70 (GetSkinCount reads +0x78)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _aabb)            == 0x80, "GraphicsMesh::_aabb @ +0x80 (GetAABB 0x1800126d0 LEAs it)");
 
 // The base subobject must start at zero and the derived fields at exactly
 // sizeof(Object::CompiledExternal) — no tail-padding reuse, no vptr duplication.
-static_assert(offsetof(GraphicsMesh, _name) == sizeof(Object::CompiledExternal),
+RT_PIN_LAYOUT(offsetof(GraphicsMesh, _name) == sizeof(Object::CompiledExternal),
               "GraphicsMesh's own fields begin at the end of the CompiledExternal base");
 
 // THE CROSS-ASSERTS AGAINST `RtGraphics::GraphicsMeshView` AND
@@ -572,52 +571,49 @@ static_assert(offsetof(GraphicsMesh, _name) == sizeof(Object::CompiledExternal),
 // for what lane E did with it. The OFFSET is identical either way.
 
 // ---- the nested value types ------------------------------------------------
-static_assert(sizeof(GraphicsMesh::TriangleList) == 0x18,
-              "GraphicsMesh::TriangleList is 0x18 bytes (six dwords; "
+RT_PIN_SIZE(sizeof(GraphicsMesh::TriangleList), 0x18, "GraphicsMesh::TriangleList is 0x18 bytes (six dwords; "
               "?Serialize@TriangleList@ 0x1800ff300 emits +0x00..+0x14, and the "
               "array helper 0x180014850 strides 0x18)");
-static_assert(offsetof(GraphicsMesh::TriangleList, _baseVertex) == 0x0, "TriangleList::_baseVertex");
-static_assert(offsetof(GraphicsMesh::TriangleList, _vertexCount) == 0x4, "TriangleList::_vertexCount");
-static_assert(offsetof(GraphicsMesh::TriangleList, _startIndex) == 0x8, "TriangleList::_startIndex");
-static_assert(offsetof(GraphicsMesh::TriangleList, _indexCount) == 0xC, "TriangleList::_indexCount");
-static_assert(offsetof(GraphicsMesh::TriangleList, _materialIndex) == 0x10, "TriangleList::_materialIndex");
-static_assert(offsetof(GraphicsMesh::TriangleList, _node) == 0x14, "TriangleList::_node");
-static_assert(alignof(GraphicsMesh::TriangleList) == 4, "six dwords, dword aligned");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::TriangleList, _baseVertex) == 0x0, "TriangleList::_baseVertex");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::TriangleList, _vertexCount) == 0x4, "TriangleList::_vertexCount");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::TriangleList, _startIndex) == 0x8, "TriangleList::_startIndex");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::TriangleList, _indexCount) == 0xC, "TriangleList::_indexCount");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::TriangleList, _materialIndex) == 0x10, "TriangleList::_materialIndex");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::TriangleList, _node) == 0x14, "TriangleList::_node");
+RT_PIN_LAYOUT(alignof(GraphicsMesh::TriangleList) == 4, "six dwords, dword aligned");
 
-static_assert(sizeof(GraphicsMesh::Node) == 0x48,
-              "GraphicsMesh::Node is 0x48 bytes (GetNodeIndexFromName 0x1800fee90 "
+RT_PIN_SIZE(sizeof(GraphicsMesh::Node), 0x48, "GraphicsMesh::Node is 0x48 bytes (GetNodeIndexFromName 0x1800fee90 "
               "advances nine qwords per node, MeshInstance::UpdateHierarchy "
               "0x1800ff910 does ADD RBP,0x48, and animationstate.cpp's element "
               "loop strides 0x48)");
-static_assert(alignof(GraphicsMesh::Node) == 8, "GraphicsMesh::Node aligns to 8 (the String)");
-static_assert(offsetof(GraphicsMesh::Node, _name)   == 0x00, "Node::_name @ +0x00");
-static_assert(offsetof(GraphicsMesh::Node, _parent) == 0x08, "Node::_parent @ +0x08 (UNINITIALISED by ??0Node@ 0x180012550)");
-static_assert(offsetof(GraphicsMesh::Node, _local)  == 0x0c, "Node::_local @ +0x0c (?Serialize@Node@ emits 4 then 3 floats)");
-static_assert(offsetof(GraphicsMesh::Node, _bind)   == 0x28, "Node::_bind @ +0x28 (ditto, and animationstate.cpp:306 names it)");
-static_assert(offsetof(GraphicsMesh::Node, _pad44)  == 0x44, "Node::+0x44 is past the ctor's last store");
+RT_PIN_LAYOUT(alignof(GraphicsMesh::Node) == 8, "GraphicsMesh::Node aligns to 8 (the String)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::Node, _name)   == 0x00, "Node::_name @ +0x00");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::Node, _parent) == 0x08, "Node::_parent @ +0x08 (UNINITIALISED by ??0Node@ 0x180012550)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::Node, _local)  == 0x0c, "Node::_local @ +0x0c (?Serialize@Node@ emits 4 then 3 floats)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::Node, _bind)   == 0x28, "Node::_bind @ +0x28 (ditto, and animationstate.cpp:306 names it)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::Node, _pad44)  == 0x44, "Node::+0x44 is past the ctor's last store");
 // `Mesh.h`'s `RtGraphics::MeshNode` is lane E's overlay of the same bytes and
 // pins three of them; the cross-asserts are in the unit test, for the include
 // reason at the top of this file.
 
-static_assert(sizeof(GraphicsMesh::DetailLevel) == 0xb0,
-              "GraphicsMesh::DetailLevel is 0xb0 bytes (the IMUL R8,R8,0xb0 in "
+RT_PIN_SIZE(sizeof(GraphicsMesh::DetailLevel), 0xb0, "GraphicsMesh::DetailLevel is 0xb0 bytes (the IMUL R8,R8,0xb0 in "
               "all eight of its accessors)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _name)             == 0x00, "DetailLevel::_name @ +0x00 (GetSubMeshName 0x180012770)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _image)            == 0x08, "DetailLevel::_image @ +0x08 (GetImage 0x1800126e0)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _distance)         == 0x10, "DetailLevel::_distance @ +0x10 (0x180012660)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _vertexBuffer)     == 0x18, "DetailLevel::_vertexBuffer @ +0x18 (0x1800125e0)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _indexBuffer)      == 0x38, "DetailLevel::_indexBuffer @ +0x38 (0x1800125c0)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _skinVertexBuffer) == 0x58, "DetailLevel::_skinVertexBuffer @ +0x58 (0x180012620)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _skinIndexBuffer)  == 0x78, "DetailLevel::_skinIndexBuffer @ +0x78 (0x180012600)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _triangleLists)    == 0x98, "DetailLevel::_triangleLists @ +0x98 (0x180012640)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _maxInstances)     == 0xa8, "DetailLevel::_maxInstances @ +0xa8 (0x180012700)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _vertexBuffer) +
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _name)             == 0x00, "DetailLevel::_name @ +0x00 (GetSubMeshName 0x180012770)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _image)            == 0x08, "DetailLevel::_image @ +0x08 (GetImage 0x1800126e0)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _distance)         == 0x10, "DetailLevel::_distance @ +0x10 (0x180012660)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _vertexBuffer)     == 0x18, "DetailLevel::_vertexBuffer @ +0x18 (0x1800125e0)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _indexBuffer)      == 0x38, "DetailLevel::_indexBuffer @ +0x38 (0x1800125c0)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _skinVertexBuffer) == 0x58, "DetailLevel::_skinVertexBuffer @ +0x58 (0x180012620)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _skinIndexBuffer)  == 0x78, "DetailLevel::_skinIndexBuffer @ +0x78 (0x180012600)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _triangleLists)    == 0x98, "DetailLevel::_triangleLists @ +0x98 (0x180012640)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _maxInstances)     == 0xa8, "DetailLevel::_maxInstances @ +0xa8 (0x180012700)");
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _vertexBuffer) +
               offsetof(Video::VertexBuffer, platformData) == 0x20 &&
               offsetof(GraphicsMesh::DetailLevel, _indexBuffer) +
               offsetof(Video::IndexBuffer, platformData) == 0x40,
               "the companions TriangleListPass dispatches through are the "
               "record's +0x20 / +0x40 / +0x60 / +0x80 (0x1800a4670)");
-static_assert(offsetof(GraphicsMesh::DetailLevel, _name)   == 0x00 &&
+RT_PIN_LAYOUT(offsetof(GraphicsMesh::DetailLevel, _name)   == 0x00 &&
               offsetof(GraphicsMesh::DetailLevel, _pad14)  == 0x14 &&
               offsetof(GraphicsMesh::DetailLevel, _padAC)  == 0xac,
               "DetailLevel +0x00 / +0x14 / +0xac");

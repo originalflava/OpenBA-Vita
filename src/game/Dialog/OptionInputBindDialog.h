@@ -35,7 +35,7 @@ public:
     int32_t inputType;                                             // +0xc4 1 keyboard, 2 mouse, -1 none
 };
 
-static_assert(offsetof(OptionInputBindDialog, keyIndex) == 0xc0, "OptionInputBindDialog +0xc0");
-static_assert(offsetof(OptionInputBindDialog, inputType) == 0xc4, "OptionInputBindDialog +0xc4");
-static_assert(sizeof(OptionInputBindDialog) == 0xc8, "OptionInputBindDialog is 0xc8 (create 0x140012e60)");
-static_assert(alignof(OptionInputBindDialog) == 8, "OptionInputBindDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(OptionInputBindDialog, keyIndex) == 0xc0, "OptionInputBindDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(OptionInputBindDialog, inputType) == 0xc4, "OptionInputBindDialog +0xc4");
+RT_PIN_SIZE(sizeof(OptionInputBindDialog), 0xc8, "OptionInputBindDialog is 0xc8 (create 0x140012e60)");
+RT_PIN_LAYOUT(alignof(OptionInputBindDialog) == 8, "OptionInputBindDialog is qword-aligned");

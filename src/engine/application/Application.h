@@ -234,23 +234,22 @@ public:
 };
 static_assert(!std::is_polymorphic<Application>::value,
               "Application::Application has no vtable: the ctor's first stores are zeros");
-static_assert(alignof(Application) == 8, "qword-aligned");
-static_assert(sizeof(Application::MessageCallbackEntry) == 0x10, "message-callback element is 0x10 (two qwords)");
-static_assert(offsetof(Application::MessageCallbackEntry, pad04) == 0x4, "MessageCallbackEntry::pad04");
-static_assert(offsetof(Application::MessageCallbackEntry, message)  == 0x00, "element::message @ +0x00");
-static_assert(offsetof(Application::MessageCallbackEntry, callback) == 0x08, "element::callback @ +0x08");
-static_assert(offsetof(Application, _windowHandle)         == 0x00, "Application._windowHandle @ 0x00");
-static_assert(offsetof(Application, _platformHandle)       == 0x08, "Application._platformHandle @ 0x08");
-static_assert(offsetof(Application, _cursorEnabled)        == 0x10, "Application._cursorEnabled @ 0x10");
-static_assert(offsetof(Application, _running)              == 0x11, "Application._running @ 0x11");
-static_assert(offsetof(Application, _messageCallbacks)     == 0x18, "Application._messageCallbacks @ 0x18");
-static_assert(offsetof(Application, _messageCallbacks) + offsetof(rtsetavl::Set, count) == 0x20, "Application Set count @ 0x20");
-static_assert(offsetof(Application, _quitRequested)        == 0x28, "Application._quitRequested @ 0x28");
+RT_PIN_LAYOUT(alignof(Application) == 8, "qword-aligned");
+RT_PIN_SIZE(sizeof(Application::MessageCallbackEntry), 0x10, "message-callback element is 0x10 (two qwords)");
+RT_PIN_LAYOUT(offsetof(Application::MessageCallbackEntry, pad04) == 0x4, "MessageCallbackEntry::pad04");
+RT_PIN_LAYOUT(offsetof(Application::MessageCallbackEntry, message)  == 0x00, "element::message @ +0x00");
+RT_PIN_LAYOUT(offsetof(Application::MessageCallbackEntry, callback) == 0x08, "element::callback @ +0x08");
+RT_PIN_LAYOUT(offsetof(Application, _windowHandle)         == 0x00, "Application._windowHandle @ 0x00");
+RT_PIN_LAYOUT(offsetof(Application, _platformHandle)       == 0x08, "Application._platformHandle @ 0x08");
+RT_PIN_LAYOUT(offsetof(Application, _cursorEnabled)        == 0x10, "Application._cursorEnabled @ 0x10");
+RT_PIN_LAYOUT(offsetof(Application, _running)              == 0x11, "Application._running @ 0x11");
+RT_PIN_LAYOUT(offsetof(Application, _messageCallbacks)     == 0x18, "Application._messageCallbacks @ 0x18");
+RT_PIN_LAYOUT(offsetof(Application, _messageCallbacks) + offsetof(rtsetavl::Set, count) == 0x20, "Application Set count @ 0x20");
+RT_PIN_LAYOUT(offsetof(Application, _quitRequested)        == 0x28, "Application._quitRequested @ 0x28");
 // Wave 12 lane B. Pinned by retail's own allocation at Engine::Startup
 // 0x1800dbbb3 (`MemAlloc(0x30, 4)`), not by this struct's field list.
-static_assert(sizeof(Application) == 0x30,
-              "Application is 0x30 bytes -- Engine::Startup 0x1800dbbb3 allocates 0x30");
-static_assert(offsetof(Application, _pad12) == 0x12, "Application::_pad12");
+RT_PIN_SIZE(sizeof(Application), 0x30, "Application is 0x30 bytes -- Engine::Startup 0x1800dbbb3 allocates 0x30");
+RT_PIN_LAYOUT(offsetof(Application, _pad12) == 0x12, "Application::_pad12");
 
 }  // namespace Application
 

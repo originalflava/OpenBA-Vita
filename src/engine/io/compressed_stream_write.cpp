@@ -552,8 +552,8 @@ void CompressedFileStream::Close() {
 // The two offsets `?Close@CompressedFileStream` used to spell as the literal
 // +0x88, now pinned so the class expression above cannot drift from the body
 // the disassembly shows.
-static_assert(offsetof(IO::CompressedFileStream, _file) == 0x68, "the member");
-static_assert(offsetof(IO::CompressedFileStream, _file) +
+RT_PIN_LAYOUT(offsetof(IO::CompressedFileStream, _file) == 0x68, "the member");
+RT_PIN_LAYOUT(offsetof(IO::CompressedFileStream, _file) +
                   offsetof(IO::FileStream, _file) == 0x88,
               "?Close@CompressedFileStream 0x1800a94aa reads this+0x88");
 

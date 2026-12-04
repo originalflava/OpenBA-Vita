@@ -101,15 +101,15 @@ public:
     WorkerList workers;            // +0x58 the roster (count +0x60, capacity +0x64)
 };
 
-static_assert(sizeof(WorkPlaceComponent) == 0x68, "WorkPlaceComponent is 0x68 (create 0x14003a030)");
-static_assert(alignof(WorkPlaceComponent) == 8, "WorkPlaceComponent alignment");
-static_assert(offsetof(WorkPlaceComponent, _controller) == 0x28,
+RT_PIN_SIZE(sizeof(WorkPlaceComponent), 0x68, "WorkPlaceComponent is 0x68 (create 0x14003a030)");
+RT_PIN_LAYOUT(alignof(WorkPlaceComponent) == 8, "WorkPlaceComponent alignment");
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, _controller) == 0x28,
               "WorkPlaceComponent's controller member at +0x28 (slot 17 0x140004080)");
-static_assert(offsetof(WorkPlaceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x40,
               "controller back-pointer at +0x40 (ctor 0x14012f33c)");
-static_assert(offsetof(WorkPlaceComponent, profession) == 0x48, "WorkPlaceComponent::profession @ +0x48 (0x140018020)");
-static_assert(offsetof(WorkPlaceComponent, isAccepting) == 0x50, "WorkPlaceComponent +0x50 (ctor 0x14012f344)");
-static_assert(offsetof(WorkPlaceComponent, _pad51) == 0x51, "WorkPlaceComponent +0x51 padding");
-static_assert(offsetof(WorkPlaceComponent, workers) == 0x58, "WorkPlaceComponent roster data @ +0x58");
-static_assert(offsetof(WorkPlaceComponent, workers) + offsetof(WorkPlaceComponent::WorkerList, _size) == 0x60, "WorkPlaceComponent roster count @ +0x60");
-static_assert(offsetof(WorkPlaceComponent, workers) + offsetof(WorkPlaceComponent::WorkerList, _capacity) == 0x64, "WorkPlaceComponent roster capacity @ +0x64");
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, profession) == 0x48, "WorkPlaceComponent::profession @ +0x48 (0x140018020)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, isAccepting) == 0x50, "WorkPlaceComponent +0x50 (ctor 0x14012f344)");
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, _pad51) == 0x51, "WorkPlaceComponent +0x51 padding");
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, workers) == 0x58, "WorkPlaceComponent roster data @ +0x58");
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, workers) + offsetof(WorkPlaceComponent::WorkerList, _size) == 0x60, "WorkPlaceComponent roster count @ +0x60");
+RT_PIN_LAYOUT(offsetof(WorkPlaceComponent, workers) + offsetof(WorkPlaceComponent::WorkerList, _capacity) == 0x64, "WorkPlaceComponent roster capacity @ +0x64");

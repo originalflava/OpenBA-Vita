@@ -124,16 +124,16 @@ struct CaptureEntry {
     float   rotation;     // +0x20
     uint32_t color;       // +0x24
 };
-static_assert(sizeof(CaptureEntry) == 0x28, "CaptureEntry must be 0x28 bytes");
-static_assert(offsetof(CaptureEntry, pad04) == 0x4, "CaptureEntry::pad04");
-static_assert(offsetof(CaptureEntry, sheetIndex) == 0x00, "");
-static_assert(offsetof(CaptureEntry, name)       == 0x08, "");
-static_assert(offsetof(CaptureEntry, x1)         == 0x10, "");
-static_assert(offsetof(CaptureEntry, y1)         == 0x14, "");
-static_assert(offsetof(CaptureEntry, x2)         == 0x18, "");
-static_assert(offsetof(CaptureEntry, y2)         == 0x1c, "");
-static_assert(offsetof(CaptureEntry, rotation)   == 0x20, "");
-static_assert(offsetof(CaptureEntry, color)      == 0x24, "");
+RT_PIN_SIZE(sizeof(CaptureEntry), 0x28, "CaptureEntry must be 0x28 bytes");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, pad04) == 0x4, "CaptureEntry::pad04");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, sheetIndex) == 0x00, "");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, name)       == 0x08, "");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, x1)         == 0x10, "");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, y1)         == 0x14, "");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, x2)         == 0x18, "");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, y2)         == 0x1c, "");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, rotation)   == 0x20, "");
+RT_PIN_LAYOUT(offsetof(CaptureEntry, color)      == 0x24, "");
 
 // `pad04` is the ONE window in a CaptureEntry that neither body writes: the
 // stack block is filled field by field and +0x04 is never stored. An oracle
@@ -272,15 +272,14 @@ public:
         return false;
     }
 };
-static_assert(sizeof(SpriteCapture) == 0x58,
-              "UI::SpriteCapture is 0x58 bytes (MOV EDX,0x58 in slot 0, 0x18003ccf0)");
-static_assert(alignof(SpriteCapture) == 8, "UI::SpriteCapture aligns to 8 (the vptr)");
-static_assert(offsetof(SpriteCapture, _sheets)  == 0x20, "_sheets at +0x20");
-static_assert(offsetof(SpriteCapture, _entries) == 0x30, "_entries at +0x30");
-static_assert(offsetof(SpriteCapture, _sprites) == 0x40, "_sprites at +0x40");
-static_assert(offsetof(SpriteCapture, _width)   == 0x50, "GetWidth 0x1800d9220 reads +0x50");
-static_assert(offsetof(SpriteCapture, _height)  == 0x54, "GetHeight 0x1800d9210 reads +0x54");
-static_assert(offsetof(SpriteCapture, _sheets) == sizeof(Object::External),
+RT_PIN_SIZE(sizeof(SpriteCapture), 0x58, "UI::SpriteCapture is 0x58 bytes (MOV EDX,0x58 in slot 0, 0x18003ccf0)");
+RT_PIN_LAYOUT(alignof(SpriteCapture) == 8, "UI::SpriteCapture aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(SpriteCapture, _sheets)  == 0x20, "_sheets at +0x20");
+RT_PIN_LAYOUT(offsetof(SpriteCapture, _entries) == 0x30, "_entries at +0x30");
+RT_PIN_LAYOUT(offsetof(SpriteCapture, _sprites) == 0x40, "_sprites at +0x40");
+RT_PIN_LAYOUT(offsetof(SpriteCapture, _width)   == 0x50, "GetWidth 0x1800d9220 reads +0x50");
+RT_PIN_LAYOUT(offsetof(SpriteCapture, _height)  == 0x54, "GetHeight 0x1800d9210 reads +0x54");
+RT_PIN_LAYOUT(offsetof(SpriteCapture, _sheets) == sizeof(Object::External),
               "SpriteCapture's own bytes begin right after Object::External");
 
 }  // namespace UI

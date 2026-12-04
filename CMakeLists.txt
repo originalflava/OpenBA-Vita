@@ -55,6 +55,10 @@ set(BANISHED_GAME_DIR "C:/GOG Games/Banished" CACHE PATH "where sa-deploy copies
 # down, with the sources. dx11 is Windows-only: its backend.cmake answers not-ready elsewhere.
 if(APPLE)
   set(BANISHED_RENDER_BACKEND_DEFAULT metal)
+elseif(VITA)
+  # The PS Vita (VitaSDK's toolchain file sets VITA): the null backend until a renderer runs there
+  # (docs/PORTING_VITA_DESIGN.md §6.4: VkVita through the Vulkan backend first, native GXM later).
+  set(BANISHED_RENDER_BACKEND_DEFAULT null)
 elseif(WIN32)
   set(BANISHED_RENDER_BACKEND_DEFAULT dx11+vulkan)
 else()
@@ -92,14 +96,24 @@ set(BANISHED_LIFETIME_DSE_FLAG)
 if(BANISHED_HAVE_NO_LIFETIME_DSE)
   set(BANISHED_LIFETIME_DSE_FLAG -fno-lifetime-dse)
 endif()
+# The retail layout pins (RT_PIN_SIZE / RT_PIN_LAYOUT, src/engine/abi.h) reach every C++ file of the
+# tree, OpenBA, unit, fuzz and the font tools alike: the header is the data model's asserts and the
+# two macros, nothing else. Force-included rather than included by the ~640 headers that pin, the way
+# log_strip.h and one_write_stdio.h reach every file. C sources (the vendored libraries) do not get it.
+set(BANISHED_ABI_FLAGS "$<$<COMPILE_LANGUAGE:CXX>:--include=${CMAKE_SOURCE_DIR}/src/engine/abi.h>")
 set(BANISHED_CXX_FLAGS
   -fexceptions -fno-strict-aliasing ${BANISHED_LIFETIME_DSE_FLAG} -ffp-contract=off
-  -Wall -Wextra -Wno-cast-function-type -Wno-invalid-offsetof)
+  -Wall -Wextra -Wno-cast-function-type -Wno-invalid-offsetof ${BANISHED_ABI_FLAGS})
 # Off Windows, two flags pin what MinGW gives for free (docs/runtime_port/phase_d/plans/ABI.md C.7):
 # `char` is signed (abi.h asserts it; ARM64 Linux defaults to unsigned) and bit-fields lay out MSVC-style
 # (the tree has none today; abi_audit keeps it that way).
 if(NOT WIN32)
-  set(BANISHED_PORTABLE_FLAGS -fsigned-char -mms-bitfields)
+  set(BANISHED_PORTABLE_FLAGS -fsigned-char)
+  # -mms-bitfields is an x86 GCC option (32-bit ARM GCC rejects it; Clang ignores it). The tree has no
+  # bit-fields (abi_audit), so the ARMv7 build (the PS Vita, docs/PORTING_VITA_DESIGN.md §5) loses nothing.
+  if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(armv7-a|armv7|arm)$")
+    list(APPEND BANISHED_PORTABLE_FLAGS -mms-bitfields)
+  endif()
   list(APPEND BANISHED_CXX_FLAGS ${BANISHED_PORTABLE_FLAGS})
 endif()
 # Android (P12): libmain.so exports nothing but `main` (src/app/main.cpp marks it). With the default
@@ -389,6 +403,16 @@ else()
       list(REMOVE_ITEM PLATFORM_SRCS ${CMAKE_SOURCE_DIR}/src/platform/posix/${android_stem}_posix.cpp)
     endforeach()
     list(APPEND PLATFORM_SRCS ${PLATFORM_ANDROID_SRCS})
+  elseif(VITA)
+    # src/platform/vita/README.md: the android rule with the suffix _vita. A vita/<name>_vita.cpp
+    # replaces posix/<name>_posix.cpp whole-file; a vita file with no posix twin is simply added.
+    file(GLOB PLATFORM_VITA_SRCS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/platform/vita/*.cpp)
+    foreach(vita_src ${PLATFORM_VITA_SRCS})
+      get_filename_component(vita_name ${vita_src} NAME)
+      string(REGEX REPLACE "_vita\\.cpp$" "" vita_stem ${vita_name})
+      list(REMOVE_ITEM PLATFORM_SRCS ${CMAKE_SOURCE_DIR}/src/platform/posix/${vita_stem}_posix.cpp)
+    endforeach()
+    list(APPEND PLATFORM_SRCS ${PLATFORM_VITA_SRCS})
   endif()
 endif()
 # The renderer backend: src/render/${BANISHED_RENDER_BACKEND}/backend.cmake sets RENDER_SRCS (its own
@@ -534,7 +558,12 @@ if(ANDROID)
   set(SDL_JOYSTICK ON CACHE BOOL "Banished: SDL3 vendored build option" FORCE)
   set(SDL_HIDAPI ON CACHE BOOL "Banished: SDL3 vendored build option" FORCE)
 endif()
-if(NOT WIN32)
+if(VITA)
+  # The PS Vita: one static executable (no dynamic loader), so SDL3 stays static. Its joystick
+  # driver is the Vita's buttons and sticks; the system file dialog does not exist there.
+  set(SDL_JOYSTICK ON CACHE BOOL "Banished: SDL3 vendored build option" FORCE)
+  set(SDL_DIALOG OFF CACHE BOOL "Banished: SDL3 vendored build option" FORCE)
+elseif(NOT WIN32)
   # The Linux game links SDL3 shared (libSDL3.so.0 beside the exe; see OpenBA below).
   set(SDL_SHARED ON CACHE BOOL "Banished: SDL3 vendored build option" FORCE)
 endif()
@@ -647,6 +676,15 @@ if(RENDER_BACKEND_READY)
       list(REMOVE_ITEM DIAG_POSIX_SRCS ${CMAKE_SOURCE_DIR}/src/diag/posix/${posix_name})
     endforeach()
     list(APPEND DIAG_POSIX_SRCS ${DIAG_ANDROID_SRCS})
+  elseif(VITA)
+    # The same rule with src/diag/vita (src/platform/vita/README.md).
+    file(GLOB DIAG_VITA_SRCS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/src/diag/vita/*.cpp)
+    foreach(vita_src ${DIAG_VITA_SRCS})
+      get_filename_component(vita_name ${vita_src} NAME)
+      string(REGEX REPLACE "_vita\\.cpp$" "_posix.cpp" posix_name ${vita_name})
+      list(REMOVE_ITEM DIAG_POSIX_SRCS ${CMAKE_SOURCE_DIR}/src/diag/posix/${posix_name})
+    endforeach()
+    list(APPEND DIAG_POSIX_SRCS ${DIAG_VITA_SRCS})
   endif()
   if(ANDROID)
     # Android (docs/android/README.md): the game is libmain.so, loaded by the app's SDLActivity
@@ -656,6 +694,13 @@ if(RENDER_BACKEND_READY)
       ${GAME_SRCS} ${ENGINE_SRCS} ${PLATFORM_SRCS} ${RENDER_SRCS} ${APP_SRCS} ${DIAG_SRCS}
       ${DIAG_POSIX_SRCS})
     set_target_properties(OpenBA PROPERTIES OUTPUT_NAME main)
+  elseif(VITA)
+    # The PS Vita (src/platform/vita/README.md): one statically linked ELF, made into eboot.bin and
+    # OpenBA.vpk below. No RPATH: there is no dynamic loader.
+    add_executable(OpenBA
+      ${GAME_SRCS} ${ENGINE_SRCS} ${PLATFORM_SRCS} ${RENDER_SRCS} ${APP_SRCS} ${DIAG_SRCS}
+      ${DIAG_POSIX_SRCS})
+    set_target_properties(OpenBA PROPERTIES OUTPUT_NAME OpenBA RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
   else()
     add_executable(OpenBA
       ${GAME_SRCS} ${ENGINE_SRCS} ${PLATFORM_SRCS} ${RENDER_SRCS} ${APP_SRCS} ${DIAG_SRCS}
@@ -681,6 +726,11 @@ if(RENDER_BACKEND_READY)
     # creator may be pinned to (src/platform/android/thread_start_android.h).
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} ${PGO_LINK_FLAGS} ${LTO_FLAGS}
                         -Wl,--no-undefined -Wl,--exclude-libs,ALL -Wl,--wrap=pthread_create)
+  elseif(VITA)
+    # No -rdynamic: nothing reads a dynamic symbol table (a fault is a system core dump, read
+    # against this ELF with vita-parse-core). The toolchain file adds -Wl,-q (the relocations
+    # vita-elf-create needs).
+    target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS})
   else()
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -rdynamic)
   endif()
@@ -697,11 +747,38 @@ if(RENDER_BACKEND_READY)
     # __android_log_write (the logcat copy of the log lines, src/platform/android).
     target_link_libraries(OpenBA PRIVATE SDL3::SDL3-shared wmadec freetype_min Threads::Threads ${CMAKE_DL_LIBS}
                           log)
+  elseif(VITA)
+    # SDL3 static carries its own Vita stubs (GXM, display, controls, audio, ...). The stubs below
+    # are the modules src/platform/vita and src/diag/vita call themselves (vita-headers db names):
+    # memblocks, the process clock and exit, threads and affinity, clocks and the power tick, sceIo.
+    target_link_libraries(OpenBA PRIVATE SDL3::SDL3-static wmadec freetype_min Threads::Threads
+                          SceSysmem_stub SceLibKernel_stub SceKernelThreadMgr_stub ScePower_stub
+                          SceIofilemgr_stub SceProcessmgr_stub)
   else()
     target_link_libraries(OpenBA PRIVATE SDL3::SDL3-shared wmadec freetype_min Threads::Threads ${CMAKE_DL_LIBS})
   endif()
   # The backend's own link libraries (metal: the Metal and QuartzCore frameworks; vulkan: dxbc_spv).
   target_link_libraries(OpenBA PRIVATE ${RENDER_BACKEND_LINK_LIBRARIES})
+  if(VITA)
+    # eboot.bin and OpenBA.vpk (VitaSDK's vita.cmake). ATTRIBUTE2=12: the extended memory mode
+    # (docs/PORTING_VITA_DESIGN.md §5). The fonts and licence texts ride in the VPK; game data never
+    # does (AGENTS.md §1): the player copies their own install to ux0:data/OpenBA/WinData.
+    # VITASDK is the cache path the toolchain file sets (vita.toolchain.cmake).
+    include("${VITASDK}/share/vita.cmake")
+    set(OPENBA_VITA_TITLEID "OPBA00001" CACHE STRING "PS Vita title ID (9 characters)")
+    set(VITA_MKSFOEX_FLAGS "${VITA_MKSFOEX_FLAGS} -d ATTRIBUTE2=12")
+    # UNSAFE (full user-mode permissions), as most homebrew ports: whether the clock setters in
+    # app_vita.cpp work from a safe self is not verified [H].
+    vita_create_self(eboot.bin OpenBA UNSAFE)
+    set(OPENBA_VITA_VPK_FILES)
+    if(EXISTS ${CMAKE_SOURCE_DIR}/fonts)
+      list(APPEND OPENBA_VITA_VPK_FILES FILE ${CMAKE_SOURCE_DIR}/fonts fonts)
+    endif()
+    list(APPEND OPENBA_VITA_VPK_FILES FILE ${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
+                                      FILE ${CMAKE_SOURCE_DIR}/LICENSE LICENSE)
+    vita_create_vpk(OpenBA.vpk ${OPENBA_VITA_TITLEID} eboot.bin VERSION 01.00 NAME "OpenBA"
+                    ${OPENBA_VITA_VPK_FILES})
+  endif()
 else()
   message(STATUS "OpenBA target skipped: the ${BANISHED_RENDER_BACKEND} backend is not ready on this host (see above)")
 endif()
@@ -763,7 +840,7 @@ target_include_directories(unit PRIVATE ${BANISHED_INCLUDES} ${CMAKE_SOURCE_DIR}
 # lifetime-DSE flag, -ffp-contract=off) are the same at any level.
 target_compile_options(unit PRIVATE
   -fexceptions -fno-strict-aliasing ${BANISHED_LIFETIME_DSE_FLAG} -ffp-contract=off -Wall -Wextra -Wno-invalid-offsetof
-  -g -Og -D_DEBUG -DBANISHED_UNIT_TEST ${BANISHED_PORTABLE_FLAGS} ${BANISHED_ONE_WRITE_STDIO})
+  -g -Og -D_DEBUG -DBANISHED_UNIT_TEST ${BANISHED_PORTABLE_FLAGS} ${BANISHED_ONE_WRITE_STDIO} ${BANISHED_ABI_FLAGS})
 # The checking builds reach the suite too (BANISHED_SANITIZE, above).
 target_compile_options(unit PRIVATE ${SANITIZE_FLAGS} ${THREAD_SAFETY_FLAGS})
 target_link_options(unit PRIVATE ${SANITIZE_LINK})
@@ -821,7 +898,7 @@ if(WIN32 AND BANISHED_FLAVOUR STREQUAL "debug")
     ${CMAKE_SOURCE_DIR}/src/platform/win/font_raster_win.cpp)
   set_target_properties(font_dump PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
   target_include_directories(font_dump PRIVATE ${BANISHED_INCLUDES})
-  target_compile_options(font_dump PRIVATE -g -O0 -Wall -Wextra ${BANISHED_PORTABLE_FLAGS})
+  target_compile_options(font_dump PRIVATE -g -O0 -Wall -Wextra ${BANISHED_PORTABLE_FLAGS} ${BANISHED_ABI_FLAGS})
   target_link_options(font_dump PRIVATE -static -static-libgcc -static-libstdc++)
   target_link_libraries(font_dump PRIVATE gdi32)
 endif()
@@ -841,7 +918,7 @@ if(BANISHED_SANITIZE STREQUAL "fuzz")
     ${CMAKE_SOURCE_DIR}/tests/fuzz)
   target_compile_options(fuzz_tree PUBLIC
     -fexceptions -fno-strict-aliasing ${BANISHED_LIFETIME_DSE_FLAG} -ffp-contract=off -g -O1 -D_DEBUG
-    -DBANISHED_UNIT_TEST -DBANISHED_FUZZ ${BANISHED_PORTABLE_FLAGS} ${SANITIZE_FLAGS})
+    -DBANISHED_UNIT_TEST -DBANISHED_FUZZ ${BANISHED_PORTABLE_FLAGS} ${SANITIZE_FLAGS} ${BANISHED_ABI_FLAGS})
   find_package(Threads REQUIRED)
   target_link_libraries(fuzz_tree PUBLIC Threads::Threads ${UNIT_POSIX_LIBS} wmadec freetype_min)
   add_dependencies(fuzz_tree ext-rsc-text)

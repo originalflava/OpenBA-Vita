@@ -71,10 +71,10 @@ struct BlockDesc {
     uint32_t offset;   // +0x04
     uint32_t size;     // +0x08
 };
-static_assert(offsetof(BlockDesc, offset) == 0x04, "BlockDesc.offset @ 0x04");
-static_assert(offsetof(BlockDesc, size)   == 0x08, "BlockDesc.size @ 0x08");
-static_assert(sizeof(BlockDesc) == 0xc, "the +0x60 array strides 0xc");
-static_assert(offsetof(BlockDesc, id) == 0x0, "BlockDesc::id");
+RT_PIN_LAYOUT(offsetof(BlockDesc, offset) == 0x04, "BlockDesc.offset @ 0x04");
+RT_PIN_LAYOUT(offsetof(BlockDesc, size)   == 0x08, "BlockDesc.size @ 0x08");
+RT_PIN_SIZE(sizeof(BlockDesc), 0xc, "the +0x60 array strides 0xc");
+RT_PIN_LAYOUT(offsetof(BlockDesc, id) == 0x0, "BlockDesc::id");
 
 // The save-file container header (the Persistence worker writes it, the save-info
 // job checks it): u32 fileHeader = blockCount << 16 | version; version 2 adds a
@@ -86,7 +86,7 @@ constexpr uint32_t kSaveHeaderBytesV1 = 4;             // fileHeader alone
 constexpr uint32_t kSaveHeaderBytesV2 = 0xC;           // fileHeader + magic + crc
 constexpr uint32_t kBlockDescBytes    = 0xC;           // one BlockDesc row on disk
 constexpr uint32_t kSaveCrcChunkBytes = 0x8000;        // the CRC chunk / read buffer
-static_assert(kBlockDescBytes == sizeof(BlockDesc), "the on-disk row is the struct");
+RT_PIN_LAYOUT(kBlockDescBytes == sizeof(BlockDesc), "the on-disk row is the struct");
 
 // The `RtIo::Persistence` POD mirror that stood here was deleted by B.4 wave X
 // (X7-RT): `IO::Persistence` below holds the worker and the String as typed
@@ -212,10 +212,10 @@ struct SaveBlock {
     uint32_t size;   // +0x08
     uint32_t id;     // +0x0c
 };
-static_assert(offsetof(SaveBlock, size) == 0x08, "SaveBlock.size @ 0x08");
-static_assert(offsetof(SaveBlock, id)   == 0x0c, "SaveBlock.id @ 0x0c");
-static_assert(sizeof(SaveBlock) == 0x10, "sizeof(IO::Persistence::SaveBlock) == 0x10");
-static_assert(offsetof(SaveBlock, data) == 0x0, "SaveBlock::data");
+RT_PIN_LAYOUT(offsetof(SaveBlock, size) == 0x08, "SaveBlock.size @ 0x08");
+RT_PIN_LAYOUT(offsetof(SaveBlock, id)   == 0x0c, "SaveBlock.id @ 0x0c");
+RT_PIN_SIZE(sizeof(SaveBlock), 0x10, "sizeof(IO::Persistence::SaveBlock) == 0x10");
+RT_PIN_LAYOUT(offsetof(SaveBlock, data) == 0x0, "SaveBlock::data");
 
 // ============================================================================
 // IO::Persistence::SaveGameInfo — 0x10 bytes, RETURNED BY VALUE.
@@ -259,9 +259,9 @@ struct SaveGameInfo {
     System::DateTime sortKey;  // +0x00 — a FILETIME; see the note above
     System::String   name;     // +0x08
 };
-static_assert(offsetof(SaveGameInfo, name) == 0x08, "SaveGameInfo.name @ 0x08");
-static_assert(sizeof(SaveGameInfo) == 0x10, "sizeof(IO::Persistence::SaveGameInfo) == 0x10");
-static_assert(offsetof(SaveGameInfo, sortKey) == 0x0, "SaveGameInfo::sortKey");
+RT_PIN_LAYOUT(offsetof(SaveGameInfo, name) == 0x08, "SaveGameInfo.name @ 0x08");
+RT_PIN_SIZE(sizeof(SaveGameInfo), 0x10, "sizeof(IO::Persistence::SaveGameInfo) == 0x10");
+RT_PIN_LAYOUT(offsetof(SaveGameInfo, sortKey) == 0x0, "SaveGameInfo::sortKey");
 
 }  // namespace RtIo
 
@@ -342,19 +342,19 @@ using SettingPair  = Collection::Pair<System::String, System::String>;
 using SettingsSet  = Collection::Set<SettingPair, Collection::AVLCompare,
                                      Collection::DefaultAllocator, char*>;
 using SettingsNode = SettingsSet::Node;
-static_assert(sizeof(SettingPair) == 0x10, "the element of a 0x30-byte node");
-static_assert(offsetof(SettingPair, key)   == 0x00, "key @ +0x00 (0x18002ace0: MOV R9,[R8])");
-static_assert(offsetof(SettingPair, value) == 0x08, "value @ +0x08 (Persistence::Get, 0x1800c533b)");
-static_assert(offsetof(SettingsNode, element) == 0x00, "the pair leads the node");
-static_assert(offsetof(SettingsNode, parent)  == 0x10, "parent @ +0x10 (0x1800b8a9c)");
-static_assert(offsetof(SettingsNode, left)    == 0x18, "left @ +0x18 (0x18000f7f4)");
-static_assert(offsetof(SettingsNode, right)   == 0x20, "right @ +0x20 (0x18000f7fd)");
-static_assert(offsetof(SettingsNode, balance) == 0x28, "balance @ +0x28");
-static_assert(offsetof(SettingsNode, height)  == 0x2a, "height @ +0x2a");
-static_assert(sizeof(SettingsNode) == 0x30, "0x18000f970 allocates 0x30");
-static_assert(sizeof(SettingsSet) == 0x10, "the {root, count} Set header");
-static_assert(offsetof(SettingsSet, _root)  == 0x00, "root @ +0x00");
-static_assert(offsetof(SettingsSet, _count) == 0x08, "count @ +0x08 (Map_Clear's dword store)");
+RT_PIN_SIZE(sizeof(SettingPair), 0x10, "the element of a 0x30-byte node");
+RT_PIN_LAYOUT(offsetof(SettingPair, key)   == 0x00, "key @ +0x00 (0x18002ace0: MOV R9,[R8])");
+RT_PIN_LAYOUT(offsetof(SettingPair, value) == 0x08, "value @ +0x08 (Persistence::Get, 0x1800c533b)");
+RT_PIN_LAYOUT(offsetof(SettingsNode, element) == 0x00, "the pair leads the node");
+RT_PIN_LAYOUT(offsetof(SettingsNode, parent)  == 0x10, "parent @ +0x10 (0x1800b8a9c)");
+RT_PIN_LAYOUT(offsetof(SettingsNode, left)    == 0x18, "left @ +0x18 (0x18000f7f4)");
+RT_PIN_LAYOUT(offsetof(SettingsNode, right)   == 0x20, "right @ +0x20 (0x18000f7fd)");
+RT_PIN_LAYOUT(offsetof(SettingsNode, balance) == 0x28, "balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(SettingsNode, height)  == 0x2a, "height @ +0x2a");
+RT_PIN_SIZE(sizeof(SettingsNode), 0x30, "0x18000f970 allocates 0x30");
+RT_PIN_SIZE(sizeof(SettingsSet), 0x10, "the {root, count} Set header");
+RT_PIN_LAYOUT(offsetof(SettingsSet, _root)  == 0x00, "root @ +0x00");
+RT_PIN_LAYOUT(offsetof(SettingsSet, _count) == 0x08, "count @ +0x08 (Map_Clear's dword store)");
 
 }  // namespace RtIo
 
@@ -457,20 +457,20 @@ protected:
     friend class Persistence;   // ??1Persistence ends the embedded worker
 };
 
-static_assert(sizeof(PersistenceWorker) == 0x80, "the worker spans Persistence +0x10..+0x8F");
-static_assert(offsetof(PersistenceWorker, _runFlags)        == 0x08, "Persistence+0x18 flags (0x1800b7c60 testb $1,0x18)");
-static_assert(offsetof(PersistenceWorker, _hStart)          == 0x18, "Persistence+0x28 workEvent (0x1800b7911)");
-static_assert(offsetof(PersistenceWorker, _hFinished)       == 0x28, "Persistence+0x38 doneEvent (0x1800b791b)");
-static_assert(offsetof(PersistenceWorker, _pendingFilename) == 0x30, "worker+0x30");
-static_assert(offsetof(PersistenceWorker, _status)          == 0x38, "worker+0x38");
-static_assert(offsetof(PersistenceWorker, _command)         == 0x3c, "Run 0x1800b7260: mov 0x3c(%rcx),%edx");
-static_assert(offsetof(PersistenceWorker, _blockCount)      == 0x40, "worker+0x40");
-static_assert(offsetof(PersistenceWorker, _fileHeader)      == 0x44, "SAVE job worker+0x44");
-static_assert(offsetof(PersistenceWorker, _magic)           == 0x48, "SAVE job worker+0x48");
-static_assert(offsetof(PersistenceWorker, _crc)             == 0x4c, "SAVE job worker+0x4c");
-static_assert(offsetof(PersistenceWorker, _blockDescs)      == 0x50, "worker+0x50");
-static_assert(offsetof(PersistenceWorker, _blockPtrs)       == 0x60, "worker+0x60");
-static_assert(offsetof(PersistenceWorker, _saves)           == 0x70, "worker+0x70");
+RT_PIN_SIZE(sizeof(PersistenceWorker), 0x80, "the worker spans Persistence +0x10..+0x8F");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _runFlags)        == 0x08, "Persistence+0x18 flags (0x1800b7c60 testb $1,0x18)");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _hStart)          == 0x18, "Persistence+0x28 workEvent (0x1800b7911)");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _hFinished)       == 0x28, "Persistence+0x38 doneEvent (0x1800b791b)");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _pendingFilename) == 0x30, "worker+0x30");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _status)          == 0x38, "worker+0x38");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _command)         == 0x3c, "Run 0x1800b7260: mov 0x3c(%rcx),%edx");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _blockCount)      == 0x40, "worker+0x40");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _fileHeader)      == 0x44, "SAVE job worker+0x44");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _magic)           == 0x48, "SAVE job worker+0x48");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _crc)             == 0x4c, "SAVE job worker+0x4c");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _blockDescs)      == 0x50, "worker+0x50");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _blockPtrs)       == 0x60, "worker+0x60");
+RT_PIN_LAYOUT(offsetof(PersistenceWorker, _saves)           == 0x70, "worker+0x70");
 static_assert(!std::has_virtual_destructor<PersistenceWorker>::value,
               "B.3.9 D1.3: non-virtual (the 2-slot table has no dtor slot)");
 
@@ -556,10 +556,10 @@ public:
     static Persistence* _singleton;
 };
 
-static_assert(sizeof(Persistence) == 0x98, "Engine startup: MemAlloc(0x98, 4)");
-static_assert(offsetof(Persistence, _settingsMap) == 0x00, "Map_Find / Map_Insert take `this`");
-static_assert(offsetof(Persistence, _worker)      == 0x10, "??0Persistence: LEA RBX,[RCX+0x10]");
-static_assert(offsetof(Persistence, _savePath)    == 0x90, "GetSavePath 0x180007ad0 / ctor 0x1800b8095");
+RT_PIN_SIZE(sizeof(Persistence), 0x98, "Engine startup: MemAlloc(0x98, 4)");
+RT_PIN_LAYOUT(offsetof(Persistence, _settingsMap) == 0x00, "Map_Find / Map_Insert take `this`");
+RT_PIN_LAYOUT(offsetof(Persistence, _worker)      == 0x10, "??0Persistence: LEA RBX,[RCX+0x10]");
+RT_PIN_LAYOUT(offsetof(Persistence, _savePath)    == 0x90, "GetSavePath 0x180007ad0 / ctor 0x1800b8095");
 static_assert(!std::is_polymorphic<Persistence>::value,
               "IO::Persistence must never acquire a vtable: retail has none for it, and the "
               "vptr at +0x10 is the EMBEDDED worker's, not this class's");

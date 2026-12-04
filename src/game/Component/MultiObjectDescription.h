@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x140035fb0
 };
 
-static_assert(sizeof(MultiObjectDescription) == 0x20, "MultiObjectDescription is 0x20 (create 0x140035f50 MemAlloc(0x20))");
-static_assert(alignof(MultiObjectDescription) == 8, "MultiObjectDescription alignment");
+RT_PIN_SIZE(sizeof(MultiObjectDescription), 0x20, "MultiObjectDescription is 0x20 (create 0x140035f50 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(MultiObjectDescription) == 8, "MultiObjectDescription alignment");

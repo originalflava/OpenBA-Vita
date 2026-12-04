@@ -266,8 +266,8 @@ struct Viewport {
     // reproduces its own four compares (see src/engine/video/context.cpp).
     bool operator!=(const Viewport& other) const;
 };
-static_assert(sizeof(Viewport) == 0x10, "Video::Viewport is 16 bytes");
-static_assert(alignof(Viewport) == 4, "Video::Viewport is dword-aligned");
+RT_PIN_SIZE(sizeof(Viewport), 0x10, "Video::Viewport is 16 bytes");
+RT_PIN_LAYOUT(alignof(Viewport) == 4, "Video::Viewport is dword-aligned");
 static_assert(std::is_trivially_copyable<Viewport>::value,
               "RULE B5-4: Video::Context holds two Viewports by value and "
               "returns one by value through a hidden retslot door");
@@ -275,10 +275,10 @@ static_assert(std::is_trivially_default_constructible<Viewport>::value,
               "RULE B5-4: a non-trivial default ctor here gives Video::Context "
               "a constructor it must not have (B4b-2) — and retail's own "
               "??0Viewport@Video@@QEAA@XZ zeroes, so `= default` would diverge");
-static_assert(offsetof(Viewport, x)      == 0x00, "Viewport::x");
-static_assert(offsetof(Viewport, y)      == 0x04, "Viewport::y");
-static_assert(offsetof(Viewport, width)  == 0x08, "Viewport::width");
-static_assert(offsetof(Viewport, height) == 0x0c, "Viewport::height");
+RT_PIN_LAYOUT(offsetof(Viewport, x)      == 0x00, "Viewport::x");
+RT_PIN_LAYOUT(offsetof(Viewport, y)      == 0x04, "Viewport::y");
+RT_PIN_LAYOUT(offsetof(Viewport, width)  == 0x08, "Viewport::width");
+RT_PIN_LAYOUT(offsetof(Viewport, height) == 0x0c, "Viewport::height");
 
 // ============================================================================
 // Video::Context
@@ -600,94 +600,94 @@ public:
 
 // Every offset the ported bodies touch, asserted. A mismatch here is a compile
 // error rather than a wild write into a live render context.
-static_assert(offsetof(Context, _device)                == 0x0000, "Context::_device");
-static_assert(offsetof(Context, _frameIndex)            == 0x0008, "Context::_frameIndex");
-static_assert(offsetof(Context, _shaderDetail)          == 0x000c, "Context::_shaderDetail");
-static_assert(offsetof(Context, _dirty)                 == 0x0010, "Context::_dirty");
-static_assert(offsetof(Context, _imageBufferDirty)      == 0x0018, "Context::_imageBufferDirty");
-static_assert(offsetof(Context, _vertexBufferDirty)     == 0x001c, "Context::_vertexBufferDirty");
-static_assert(offsetof(Context, _transformCount)        == 0x0020, "Context::_transformCount");
-static_assert(offsetof(Context, _boneCount)           == 0x0024, "Context::_boneCount (BindResources' second counter)");
-static_assert(offsetof(Context, _renderBuffer)          == 0x0028, "Context::_renderBuffer");
-static_assert(offsetof(Context, _imageBuffers)          == 0x0030, "Context::_imageBuffers");
-static_assert(offsetof(Context, _dynamicIndexCursor)    == 0x20f0, "Context::_dynamicIndexCursor");
-static_assert(offsetof(Context, _vertexLayout)          == 0x00b0, "Context::_vertexLayout");
-static_assert(offsetof(Context, _vertexBuffers)         == 0x00b8, "Context::_vertexBuffers");
-static_assert(offsetof(Context, _vertexOffsets)         == 0x0138, "Context::_vertexOffsets");
-static_assert(offsetof(Context, _vertexStrides)         == 0x0178, "Context::_vertexStrides");
-static_assert(offsetof(Context, _indexBuffer)           == 0x01b8, "Context::_indexBuffer");
-static_assert(offsetof(Context, _indexOffset)           == 0x01c0, "Context::_indexOffset");
-static_assert(offsetof(Context, _renderState)           == 0x01c8, "Context::_renderState");
-static_assert(offsetof(Context, _viewport)              == 0x01d0, "Context::_viewport");
-static_assert(offsetof(Context, _scissor)               == 0x01e0, "Context::_scissor");
-static_assert(offsetof(Context, _vertexProgram)         == 0x01f0, "Context::_vertexProgram");
-static_assert(offsetof(Context, _pixelProgram)          == 0x01f8, "Context::_pixelProgram");
-static_assert(offsetof(Context, _pixelConstantStaging)  == 0x0200, "Context::_pixelConstantStaging");
-static_assert(sizeof(Context::PixelConstantStaging) == 0x98, "Context +0x200 .. +0x297");
-static_assert(offsetof(Context::PixelConstantStaging, videoProgram) == 0x00, "Context +0x200 _videoProgram");
-static_assert(offsetof(Context::PixelConstantStaging, material)     == 0x08, "Context +0x208 material staging (Reset 0x208 len 0x40)");
-static_assert(offsetof(Context::PixelConstantStaging, pixel)        == 0x48, "Context +0x248 pixel staging (Reset 0x248 len 0x50)");
-static_assert(offsetof(Context, _materialConstants)     == 0x0298, "Context::_materialConstants");
-static_assert(offsetof(Context, _pixelConstants)        == 0x02e0, "Context::_pixelConstants");
-static_assert(offsetof(Context, _viewProjection)        == 0x0328, "Context::_viewProjection");
-static_assert(offsetof(Context, _inverseView)           == 0x0368, "Context::_inverseView");
-static_assert(offsetof(Context, _cameraPosition)        == 0x03a8, "Context::_cameraPosition");
-static_assert(offsetof(Context, _time)                  == 0x03c8, "Context::_time");
-static_assert(offsetof(Context, _fogParams)             == 0x03d8, "Context::_fogParams");
-static_assert(offsetof(Context, _fogColor)              == 0x03e8, "Context::_fogColor");
-static_assert(offsetof(Context, _inverseScale)          == 0x03f8, "Context::_inverseScale");
-static_assert(offsetof(Context, _color)                 == 0x0408, "Context::_color");
-static_assert(offsetof(Context, _boneAndProjectionStaging) == 0x0418, "Context::_boneAndProjectionStaging");
-static_assert(offsetof(Context, _transforms)            == 0x10d8, "Context::_transforms");
-static_assert(offsetof(Context, _lightStaging)          == 0x1dd8, "Context::_lightStaging");
-static_assert(sizeof(Context::LightStaging) == 0x1a0, "Context::LightStaging is 0x1a0 bytes");
-static_assert(offsetof(Context::LightStaging, colour) == 0x0, "LightStaging::colour");
-static_assert(offsetof(Context::LightStaging, position)       == 0x10, "LightStaging::position");
-static_assert(offsetof(Context::LightStaging, direction)      == 0x20, "LightStaging::direction");
-static_assert(offsetof(Context::LightStaging, attenuation)    == 0x30, "LightStaging::attenuation");
-static_assert(offsetof(Context::LightStaging, attenuationDot) == 0x3c, "LightStaging::attenuationDot");
-static_assert(offsetof(Context::LightStaging, farPlane)       == 0x40, "LightStaging::farPlane");
-static_assert(offsetof(Context::LightStaging, negNearPlane)   == 0x44, "LightStaging::negNearPlane");
-static_assert(offsetof(Context::LightStaging, invRange)       == 0x48, "LightStaging::invRange");
-static_assert(offsetof(Context::LightStaging, depthRangeW)         == 0x4c, "LightStaging::depthRangeW");
-static_assert(offsetof(Context::LightStaging, shadow)         == 0x50, "LightStaging::shadow");
-static_assert(offsetof(Context::LightStaging, _unwritten60)   == 0x60, "LightStaging +0x60");
-static_assert(offsetof(Context::LightStaging, shadowMatrix)   == 0xa0, "LightStaging::shadowMatrix (Context+0x1e78)");
-static_assert(offsetof(Context::LightStaging, _unwrittenE0)   == 0xe0, "LightStaging tail");
-static_assert(offsetof(Context, _globalConstants)       == 0x1f78, "Context::_globalConstants");
-static_assert(offsetof(Context, _instanceConstants)     == 0x1fc0, "Context::_instanceConstants");
-static_assert(offsetof(Context, _boneConstants)         == 0x2008, "Context::_boneConstants");
-static_assert(offsetof(Context, _transformConstants)    == 0x2050, "Context::_transformConstants");
-static_assert(offsetof(Context, _lightConstants)        == 0x2098, "Context::_lightConstants");
-static_assert(offsetof(Context, _dynamicVertexCursor)   == 0x20e0, "Context::_dynamicVertexCursor");
-static_assert(offsetof(Context, _dynamicVertexStride)   == 0x20e8, "Context::_dynamicVertexStride");
-static_assert(offsetof(Context, _dynamicVertexBuffer)   == 0x20f8, "Context::_dynamicVertexBuffer");
-static_assert(offsetof(Context, _instanceCount)         == 0x2110, "Context::_instanceCount");
-static_assert(offsetof(Context, _dynamicIndexBuffer)    == 0x2118, "Context::_dynamicIndexBuffer");
-static_assert(offsetof(Context, _dynamicInstanceBuffer) == 0x2130, "Context::_dynamicInstanceBuffer");
-static_assert(offsetof(Context, _defaultRenderBuffer)   == 0x2138, "Context::_defaultRenderBuffer");
-static_assert(offsetof(Context, _defaultColorImage)     == 0x2140, "Context::_defaultColorImage");
-static_assert(offsetof(Context, _defaultDepthImage)     == 0x2148, "Context::_defaultDepthImage");
-static_assert(offsetof(Context, _trianglesSubmitted)    == 0x2150, "Context::_trianglesSubmitted");
-static_assert(offsetof(Context, _verticesSubmitted)     == 0x2154, "Context::_verticesSubmitted");
-static_assert(offsetof(Context, _drawsSubmitted)        == 0x2158, "Context::_drawsSubmitted");
-static_assert(offsetof(Context, _objectsSubmitted)      == 0x215c, "Context::_objectsSubmitted");
-static_assert(offsetof(Context, _contextData)           == 0x2160, "Context::_contextData");
+RT_PIN_LAYOUT(offsetof(Context, _device)                == 0x0000, "Context::_device");
+RT_PIN_LAYOUT(offsetof(Context, _frameIndex)            == 0x0008, "Context::_frameIndex");
+RT_PIN_LAYOUT(offsetof(Context, _shaderDetail)          == 0x000c, "Context::_shaderDetail");
+RT_PIN_LAYOUT(offsetof(Context, _dirty)                 == 0x0010, "Context::_dirty");
+RT_PIN_LAYOUT(offsetof(Context, _imageBufferDirty)      == 0x0018, "Context::_imageBufferDirty");
+RT_PIN_LAYOUT(offsetof(Context, _vertexBufferDirty)     == 0x001c, "Context::_vertexBufferDirty");
+RT_PIN_LAYOUT(offsetof(Context, _transformCount)        == 0x0020, "Context::_transformCount");
+RT_PIN_LAYOUT(offsetof(Context, _boneCount)           == 0x0024, "Context::_boneCount (BindResources' second counter)");
+RT_PIN_LAYOUT(offsetof(Context, _renderBuffer)          == 0x0028, "Context::_renderBuffer");
+RT_PIN_LAYOUT(offsetof(Context, _imageBuffers)          == 0x0030, "Context::_imageBuffers");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicIndexCursor)    == 0x20f0, "Context::_dynamicIndexCursor");
+RT_PIN_LAYOUT(offsetof(Context, _vertexLayout)          == 0x00b0, "Context::_vertexLayout");
+RT_PIN_LAYOUT(offsetof(Context, _vertexBuffers)         == 0x00b8, "Context::_vertexBuffers");
+RT_PIN_LAYOUT(offsetof(Context, _vertexOffsets)         == 0x0138, "Context::_vertexOffsets");
+RT_PIN_LAYOUT(offsetof(Context, _vertexStrides)         == 0x0178, "Context::_vertexStrides");
+RT_PIN_LAYOUT(offsetof(Context, _indexBuffer)           == 0x01b8, "Context::_indexBuffer");
+RT_PIN_LAYOUT(offsetof(Context, _indexOffset)           == 0x01c0, "Context::_indexOffset");
+RT_PIN_LAYOUT(offsetof(Context, _renderState)           == 0x01c8, "Context::_renderState");
+RT_PIN_LAYOUT(offsetof(Context, _viewport)              == 0x01d0, "Context::_viewport");
+RT_PIN_LAYOUT(offsetof(Context, _scissor)               == 0x01e0, "Context::_scissor");
+RT_PIN_LAYOUT(offsetof(Context, _vertexProgram)         == 0x01f0, "Context::_vertexProgram");
+RT_PIN_LAYOUT(offsetof(Context, _pixelProgram)          == 0x01f8, "Context::_pixelProgram");
+RT_PIN_LAYOUT(offsetof(Context, _pixelConstantStaging)  == 0x0200, "Context::_pixelConstantStaging");
+RT_PIN_SIZE(sizeof(Context::PixelConstantStaging), 0x98, "Context +0x200 .. +0x297");
+RT_PIN_LAYOUT(offsetof(Context::PixelConstantStaging, videoProgram) == 0x00, "Context +0x200 _videoProgram");
+RT_PIN_LAYOUT(offsetof(Context::PixelConstantStaging, material)     == 0x08, "Context +0x208 material staging (Reset 0x208 len 0x40)");
+RT_PIN_LAYOUT(offsetof(Context::PixelConstantStaging, pixel)        == 0x48, "Context +0x248 pixel staging (Reset 0x248 len 0x50)");
+RT_PIN_LAYOUT(offsetof(Context, _materialConstants)     == 0x0298, "Context::_materialConstants");
+RT_PIN_LAYOUT(offsetof(Context, _pixelConstants)        == 0x02e0, "Context::_pixelConstants");
+RT_PIN_LAYOUT(offsetof(Context, _viewProjection)        == 0x0328, "Context::_viewProjection");
+RT_PIN_LAYOUT(offsetof(Context, _inverseView)           == 0x0368, "Context::_inverseView");
+RT_PIN_LAYOUT(offsetof(Context, _cameraPosition)        == 0x03a8, "Context::_cameraPosition");
+RT_PIN_LAYOUT(offsetof(Context, _time)                  == 0x03c8, "Context::_time");
+RT_PIN_LAYOUT(offsetof(Context, _fogParams)             == 0x03d8, "Context::_fogParams");
+RT_PIN_LAYOUT(offsetof(Context, _fogColor)              == 0x03e8, "Context::_fogColor");
+RT_PIN_LAYOUT(offsetof(Context, _inverseScale)          == 0x03f8, "Context::_inverseScale");
+RT_PIN_LAYOUT(offsetof(Context, _color)                 == 0x0408, "Context::_color");
+RT_PIN_LAYOUT(offsetof(Context, _boneAndProjectionStaging) == 0x0418, "Context::_boneAndProjectionStaging");
+RT_PIN_LAYOUT(offsetof(Context, _transforms)            == 0x10d8, "Context::_transforms");
+RT_PIN_LAYOUT(offsetof(Context, _lightStaging)          == 0x1dd8, "Context::_lightStaging");
+RT_PIN_SIZE(sizeof(Context::LightStaging), 0x1a0, "Context::LightStaging is 0x1a0 bytes");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, colour) == 0x0, "LightStaging::colour");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, position)       == 0x10, "LightStaging::position");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, direction)      == 0x20, "LightStaging::direction");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, attenuation)    == 0x30, "LightStaging::attenuation");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, attenuationDot) == 0x3c, "LightStaging::attenuationDot");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, farPlane)       == 0x40, "LightStaging::farPlane");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, negNearPlane)   == 0x44, "LightStaging::negNearPlane");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, invRange)       == 0x48, "LightStaging::invRange");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, depthRangeW)         == 0x4c, "LightStaging::depthRangeW");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, shadow)         == 0x50, "LightStaging::shadow");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, _unwritten60)   == 0x60, "LightStaging +0x60");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, shadowMatrix)   == 0xa0, "LightStaging::shadowMatrix (Context+0x1e78)");
+RT_PIN_LAYOUT(offsetof(Context::LightStaging, _unwrittenE0)   == 0xe0, "LightStaging tail");
+RT_PIN_LAYOUT(offsetof(Context, _globalConstants)       == 0x1f78, "Context::_globalConstants");
+RT_PIN_LAYOUT(offsetof(Context, _instanceConstants)     == 0x1fc0, "Context::_instanceConstants");
+RT_PIN_LAYOUT(offsetof(Context, _boneConstants)         == 0x2008, "Context::_boneConstants");
+RT_PIN_LAYOUT(offsetof(Context, _transformConstants)    == 0x2050, "Context::_transformConstants");
+RT_PIN_LAYOUT(offsetof(Context, _lightConstants)        == 0x2098, "Context::_lightConstants");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicVertexCursor)   == 0x20e0, "Context::_dynamicVertexCursor");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicVertexStride)   == 0x20e8, "Context::_dynamicVertexStride");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicVertexBuffer)   == 0x20f8, "Context::_dynamicVertexBuffer");
+RT_PIN_LAYOUT(offsetof(Context, _instanceCount)         == 0x2110, "Context::_instanceCount");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicIndexBuffer)    == 0x2118, "Context::_dynamicIndexBuffer");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicInstanceBuffer) == 0x2130, "Context::_dynamicInstanceBuffer");
+RT_PIN_LAYOUT(offsetof(Context, _defaultRenderBuffer)   == 0x2138, "Context::_defaultRenderBuffer");
+RT_PIN_LAYOUT(offsetof(Context, _defaultColorImage)     == 0x2140, "Context::_defaultColorImage");
+RT_PIN_LAYOUT(offsetof(Context, _defaultDepthImage)     == 0x2148, "Context::_defaultDepthImage");
+RT_PIN_LAYOUT(offsetof(Context, _trianglesSubmitted)    == 0x2150, "Context::_trianglesSubmitted");
+RT_PIN_LAYOUT(offsetof(Context, _verticesSubmitted)     == 0x2154, "Context::_verticesSubmitted");
+RT_PIN_LAYOUT(offsetof(Context, _drawsSubmitted)        == 0x2158, "Context::_drawsSubmitted");
+RT_PIN_LAYOUT(offsetof(Context, _objectsSubmitted)      == 0x215c, "Context::_objectsSubmitted");
+RT_PIN_LAYOUT(offsetof(Context, _contextData)           == 0x2160, "Context::_contextData");
 
 // The allocation size in Engine::MainLoop::CreateVideoContext (0x1800dd500).
-static_assert(sizeof(Context) == 0x2168, "sizeof(Video::Context) == 0x2168");
-static_assert(offsetof(Context, _unreadDirtyCompanion) == 0x14, "Context::_unreadDirtyCompanion");
-static_assert(offsetof(Context, _pad01c4) == 0x1C4, "Context::_pad01c4");
-static_assert(offsetof(Context, _userPosition) == 0x3B8, "Context::_userPosition");
-static_assert(offsetof(Context, _pad20ec) == 0x20EC, "Context::_pad20ec");
-static_assert(offsetof(Context, _dynamicVertexOffset) == 0x2100, "Context::_dynamicVertexOffset");
-static_assert(offsetof(Context, _dynamicVertexCount) == 0x2104, "Context::_dynamicVertexCount");
-static_assert(offsetof(Context, _dynamicVertexBase) == 0x2108, "Context::_dynamicVertexBase");
-static_assert(offsetof(Context, _pad2114) == 0x2114, "Context::_pad2114");
-static_assert(offsetof(Context, _dynamicIndexOffset) == 0x2120, "Context::_dynamicIndexOffset");
-static_assert(offsetof(Context, _dynamicIndexCount) == 0x2124, "Context::_dynamicIndexCount");
-static_assert(offsetof(Context, _dynamicIndexBase) == 0x2128, "Context::_dynamicIndexBase");
-static_assert(alignof(Context) == 8, "Video::Context is qword-aligned (MemAlloc's align 8)");
+RT_PIN_SIZE(sizeof(Context), 0x2168, "sizeof(Video::Context) == 0x2168");
+RT_PIN_LAYOUT(offsetof(Context, _unreadDirtyCompanion) == 0x14, "Context::_unreadDirtyCompanion");
+RT_PIN_LAYOUT(offsetof(Context, _pad01c4) == 0x1C4, "Context::_pad01c4");
+RT_PIN_LAYOUT(offsetof(Context, _userPosition) == 0x3B8, "Context::_userPosition");
+RT_PIN_LAYOUT(offsetof(Context, _pad20ec) == 0x20EC, "Context::_pad20ec");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicVertexOffset) == 0x2100, "Context::_dynamicVertexOffset");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicVertexCount) == 0x2104, "Context::_dynamicVertexCount");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicVertexBase) == 0x2108, "Context::_dynamicVertexBase");
+RT_PIN_LAYOUT(offsetof(Context, _pad2114) == 0x2114, "Context::_pad2114");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicIndexOffset) == 0x2120, "Context::_dynamicIndexOffset");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicIndexCount) == 0x2124, "Context::_dynamicIndexCount");
+RT_PIN_LAYOUT(offsetof(Context, _dynamicIndexBase) == 0x2128, "Context::_dynamicIndexBase");
+RT_PIN_LAYOUT(alignof(Context) == 8, "Video::Context is qword-aligned (MemAlloc's align 8)");
 
 // The property that makes the 0x2168-byte block a flat block: nine files read
 // and write it through `memcpy`, `memset` and `reinterpret_cast`.
@@ -750,10 +750,9 @@ using Vector4Raw = ::Math::Vector4;
 //
 // ----------------------------------------------------------------------------
 using RenderBufferPrefix = ::Video::RenderBuffer;
-static_assert(offsetof(RenderBufferPrefix, width)  == 0x10, "RenderBuffer::width");
-static_assert(offsetof(RenderBufferPrefix, height) == 0x14, "RenderBuffer::height");
-static_assert(sizeof(RenderBufferPrefix) == 0x30,
-              "RULE B5-2.3: the real class, not a 0x18-byte prefix view");
+RT_PIN_LAYOUT(offsetof(RenderBufferPrefix, width)  == 0x10, "RenderBuffer::width");
+RT_PIN_LAYOUT(offsetof(RenderBufferPrefix, height) == 0x14, "RenderBuffer::height");
+RT_PIN_SIZE(sizeof(RenderBufferPrefix), 0x30, "RULE B5-2.3: the real class, not a 0x18-byte prefix view");
 
 // The number of transform slots is 0xd00 / 0x40 = 52, from the byte count
 // Reset (0x1800f1e50) memsets over the array at +0x10d8.

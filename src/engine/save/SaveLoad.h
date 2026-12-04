@@ -135,11 +135,11 @@ public:
     uint32_t _size;    // +0x04
     void*    _data;    // +0x08
 };
-static_assert(offsetof(SavedState, _size) == 0x04, "SavedState._size @ 0x04");
-static_assert(offsetof(SavedState, _data) == 0x08, "SavedState._data @ 0x08");
-static_assert(sizeof(SavedState)  == 0x10, "sizeof(Save::SavedState) == 0x10");
-static_assert(offsetof(SavedState, _id) == 0x0, "SavedState::_id");
-static_assert(alignof(SavedState) == 8,    "Save::SavedState aligns to 8 (the buffer pointer)");
+RT_PIN_LAYOUT(offsetof(SavedState, _size) == 0x04, "SavedState._size @ 0x04");
+RT_PIN_LAYOUT(offsetof(SavedState, _data) == 0x08, "SavedState._data @ 0x08");
+RT_PIN_SIZE(sizeof(SavedState), 0x10, "sizeof(Save::SavedState) == 0x10");
+RT_PIN_LAYOUT(offsetof(SavedState, _id) == 0x0, "SavedState::_id");
+RT_PIN_LAYOUT(alignof(SavedState) == 8,    "Save::SavedState aligns to 8 (the buffer pointer)");
 static_assert(!std::is_polymorphic<SavedState>::value, "no vtable: the ctor's first store is _id");
 
 // ############################################################################
@@ -524,66 +524,66 @@ public:
 };
 
 // ---- ModInfo ----------------------------------------------------------------
-static_assert(offsetof(SaveLoad::ModInfo, name)         == 0x00, "ModInfo.name @ 0x00");
-static_assert(offsetof(SaveLoad::ModInfo, path)         == 0x08, "ModInfo.path @ 0x08");
-static_assert(offsetof(SaveLoad::ModInfo, versionMajor) == 0x10, "ModInfo.versionMajor @ 0x10");
-static_assert(offsetof(SaveLoad::ModInfo, gameVersion)  == 0x14, "ModInfo.gameVersion @ 0x14");
-static_assert(offsetof(SaveLoad::ModInfo, versionMinor) == 0x18, "ModInfo.versionMinor @ 0x18");
-static_assert(offsetof(SaveLoad::ModInfo, pad1c)        == 0x1c, "ModInfo.pad1c @ 0x1c");
-static_assert(sizeof(SaveLoad::ModInfo)  == 0x20, "sizeof(Save::SaveLoad::ModInfo) == 0x20 (SHL 5, three bodies)");
-static_assert(alignof(SaveLoad::ModInfo) == 8,    "ModInfo aligns to 8 (0x180034010's MemAlloc(n*0x20, 8))");
+RT_PIN_LAYOUT(offsetof(SaveLoad::ModInfo, name)         == 0x00, "ModInfo.name @ 0x00");
+RT_PIN_LAYOUT(offsetof(SaveLoad::ModInfo, path)         == 0x08, "ModInfo.path @ 0x08");
+RT_PIN_LAYOUT(offsetof(SaveLoad::ModInfo, versionMajor) == 0x10, "ModInfo.versionMajor @ 0x10");
+RT_PIN_LAYOUT(offsetof(SaveLoad::ModInfo, gameVersion)  == 0x14, "ModInfo.gameVersion @ 0x14");
+RT_PIN_LAYOUT(offsetof(SaveLoad::ModInfo, versionMinor) == 0x18, "ModInfo.versionMinor @ 0x18");
+RT_PIN_LAYOUT(offsetof(SaveLoad::ModInfo, pad1c)        == 0x1c, "ModInfo.pad1c @ 0x1c");
+RT_PIN_SIZE(sizeof(SaveLoad::ModInfo), 0x20, "sizeof(Save::SaveLoad::ModInfo) == 0x20 (SHL 5, three bodies)");
+RT_PIN_LAYOUT(alignof(SaveLoad::ModInfo) == 8,    "ModInfo aligns to 8 (0x180034010's MemAlloc(n*0x20, 8))");
 static_assert(!std::is_trivially_copyable<SaveLoad::ModInfo>::value,
               "RULE B7-8: ModInfo's copy AddRefs two Strings; it is not trivially copyable");
 
 // ---- SaveInfo ---------------------------------------------------------------
-static_assert(offsetof(SaveLoad::SaveInfo, thumbnail)   == 0x00, "SaveInfo.thumbnail @ 0x00");
-static_assert(offsetof(SaveLoad::SaveInfo, description) == 0x10, "SaveInfo.description @ 0x10");
-static_assert(offsetof(SaveLoad::SaveInfo, imageBuffer) == 0x18, "SaveInfo.imageBuffer @ 0x18");
-static_assert(offsetof(SaveLoad::SaveInfo, thumbWidth)  == 0x20, "SaveInfo.thumbWidth @ 0x20");
-static_assert(offsetof(SaveLoad::SaveInfo, thumbHeight) == 0x24, "SaveInfo.thumbHeight @ 0x24");
-static_assert(offsetof(SaveLoad::SaveInfo, thumbPixels) == 0x28, "SaveInfo.thumbPixels @ 0x28");
-static_assert(offsetof(SaveLoad::SaveInfo, sortKey)     == 0x30, "SaveInfo.sortKey @ 0x30");
-static_assert(offsetof(SaveLoad::SaveInfo, name)        == 0x38, "SaveInfo.name @ 0x38");
-static_assert(offsetof(SaveLoad::SaveInfo, saveIndex)   == 0x40, "SaveInfo.saveIndex @ 0x40");
-static_assert(offsetof(SaveLoad::SaveInfo, formatVersion)     == 0x44, "SaveInfo.formatVersion @ 0x44");
-static_assert(offsetof(SaveLoad::SaveInfo, mods)        == 0x48, "SaveInfo.mods @ 0x48");
-static_assert(offsetof(SaveLoad::SaveInfo, mods) + offsetof(Collection::Array<SaveLoad::ModInfo>, _size) == 0x50,
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, thumbnail)   == 0x00, "SaveInfo.thumbnail @ 0x00");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, description) == 0x10, "SaveInfo.description @ 0x10");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, imageBuffer) == 0x18, "SaveInfo.imageBuffer @ 0x18");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, thumbWidth)  == 0x20, "SaveInfo.thumbWidth @ 0x20");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, thumbHeight) == 0x24, "SaveInfo.thumbHeight @ 0x24");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, thumbPixels) == 0x28, "SaveInfo.thumbPixels @ 0x28");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, sortKey)     == 0x30, "SaveInfo.sortKey @ 0x30");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, name)        == 0x38, "SaveInfo.name @ 0x38");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, saveIndex)   == 0x40, "SaveInfo.saveIndex @ 0x40");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, formatVersion)     == 0x44, "SaveInfo.formatVersion @ 0x44");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, mods)        == 0x48, "SaveInfo.mods @ 0x48");
+RT_PIN_LAYOUT(offsetof(SaveLoad::SaveInfo, mods) + offsetof(Collection::Array<SaveLoad::ModInfo>, _size) == 0x50,
               "SaveInfo.mods._size @ 0x50 (saveloaddialog.cpp:1088)");
-static_assert(sizeof(SaveLoad::SaveInfo)  == 0x58, "sizeof(Save::SaveLoad::SaveInfo) == 0x58 (IMUL 0x58)");
-static_assert(alignof(SaveLoad::SaveInfo) == 8,    "SaveInfo aligns to 8 (kSpec_MetaData58 align 8)");
+RT_PIN_SIZE(sizeof(SaveLoad::SaveInfo), 0x58, "sizeof(Save::SaveLoad::SaveInfo) == 0x58 (IMUL 0x58)");
+RT_PIN_LAYOUT(alignof(SaveLoad::SaveInfo) == 8,    "SaveInfo aligns to 8 (kSpec_MetaData58 align 8)");
 static_assert(!std::is_trivially_copyable<SaveLoad::SaveInfo>::value,
               "RULE B7-8: SaveInfo's copy (0x180032f70) AddRefs two Strings and deep-copies its Array");
 
 // ---- SaveLoad ---------------------------------------------------------------
-static_assert(offsetof(SaveLoad, _operation)        == 0x00, "SaveLoad._operation @ 0x00");
-static_assert(offsetof(SaveLoad, _elapsed)          == 0x08, "SaveLoad._elapsed @ 0x08");
-static_assert(offsetof(SaveLoad, _minOperationTime) == 0x10, "SaveLoad._minOperationTime @ 0x10");
-static_assert(offsetof(SaveLoad, _progress)         == 0x18, "SaveLoad._progress @ 0x18");
-static_assert(sizeof(SaveLoad::Progress) == 4, "SaveLoad._progress is a dword (uint32_t)");
-static_assert(offsetof(SaveLoad, _operationSaveName)         == 0x20, "SaveLoad._operationSaveName @ 0x20");
-static_assert(offsetof(SaveLoad, _embeddedState)    == 0x28, "SaveLoad._embeddedState @ 0x28");
-static_assert(offsetof(SaveLoad, _embeddedState) + offsetof(SavedState, _data) == 0x30,
+RT_PIN_LAYOUT(offsetof(SaveLoad, _operation)        == 0x00, "SaveLoad._operation @ 0x00");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _elapsed)          == 0x08, "SaveLoad._elapsed @ 0x08");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _minOperationTime) == 0x10, "SaveLoad._minOperationTime @ 0x10");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _progress)         == 0x18, "SaveLoad._progress @ 0x18");
+RT_PIN_SIZE(sizeof(SaveLoad::Progress), 4, "SaveLoad._progress is a dword (uint32_t)");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _operationSaveName)         == 0x20, "SaveLoad._operationSaveName @ 0x20");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _embeddedState)    == 0x28, "SaveLoad._embeddedState @ 0x28");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _embeddedState) + offsetof(SavedState, _data) == 0x30,
               "the embedded SavedState puts its _data at SaveLoad+0x30 — the old _buffer30");
-static_assert(offsetof(SaveLoad, _metadataCursor)           == 0x38, "SaveLoad._metadataCursor @ 0x38");
-static_assert(offsetof(SaveLoad, _saveState)        == 0x40, "SaveLoad._saveState @ 0x40");
-static_assert(offsetof(SaveLoad, _selectedIndex)    == 0x48, "SaveLoad._selectedIndex @ 0x48");
-static_assert(offsetof(SaveLoad, _saves)            == 0x50, "SaveLoad._saves @ 0x50");
-static_assert(offsetof(SaveLoad, _saves) + offsetof(SaveLoad::SaveInfoArray, _size) == 0x58,
+RT_PIN_LAYOUT(offsetof(SaveLoad, _metadataCursor)           == 0x38, "SaveLoad._metadataCursor @ 0x38");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _saveState)        == 0x40, "SaveLoad._saveState @ 0x40");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _selectedIndex)    == 0x48, "SaveLoad._selectedIndex @ 0x48");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _saves)            == 0x50, "SaveLoad._saves @ 0x50");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _saves) + offsetof(SaveLoad::SaveInfoArray, _size) == 0x58,
               "GetSaveCount reads +0x58");
-static_assert(offsetof(SaveLoad, _saveSprite)       == 0x60, "SaveLoad._saveSprite @ 0x60");
-static_assert(offsetof(SaveLoad, _saveName)         == 0x70, "SaveLoad._saveName @ 0x70");
-static_assert(offsetof(SaveLoad, _saveNameMode)     == 0x78, "SaveLoad._saveNameMode @ 0x78");
-static_assert(offsetof(SaveLoad, _captureFlags)     == 0x7c, "SaveLoad._captureFlags @ 0x7c");
-static_assert(offsetof(SaveLoad, pad7d)             == 0x7d, "SaveLoad.pad7d @ 0x7d");
-static_assert(offsetof(SaveLoad, _captureWidth)     == 0x80, "SaveLoad._captureWidth @ 0x80");
-static_assert(offsetof(SaveLoad, _captureHeight)    == 0x84, "SaveLoad._captureHeight @ 0x84");
-static_assert(offsetof(SaveLoad, _capturePixels)    == 0x88, "SaveLoad._capturePixels @ 0x88");
-static_assert(sizeof(SaveLoad)  == 0x90, "sizeof(Save::SaveLoad) == 0x90");
-static_assert(offsetof(SaveLoad, pad04) == 0x4, "SaveLoad::pad04");
-static_assert(offsetof(SaveLoad, pad1c) == 0x1C, "SaveLoad::pad1c");
-static_assert(offsetof(SaveLoad, pad3c) == 0x3C, "SaveLoad::pad3c");
-static_assert(offsetof(SaveLoad, pad4c) == 0x4C, "SaveLoad::pad4c");
-static_assert(alignof(SaveLoad) == 8,    "Save::SaveLoad aligns to 8 (pointer members)");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _saveSprite)       == 0x60, "SaveLoad._saveSprite @ 0x60");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _saveName)         == 0x70, "SaveLoad._saveName @ 0x70");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _saveNameMode)     == 0x78, "SaveLoad._saveNameMode @ 0x78");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _captureFlags)     == 0x7c, "SaveLoad._captureFlags @ 0x7c");
+RT_PIN_LAYOUT(offsetof(SaveLoad, pad7d)             == 0x7d, "SaveLoad.pad7d @ 0x7d");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _captureWidth)     == 0x80, "SaveLoad._captureWidth @ 0x80");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _captureHeight)    == 0x84, "SaveLoad._captureHeight @ 0x84");
+RT_PIN_LAYOUT(offsetof(SaveLoad, _capturePixels)    == 0x88, "SaveLoad._capturePixels @ 0x88");
+RT_PIN_SIZE(sizeof(SaveLoad), 0x90, "sizeof(Save::SaveLoad) == 0x90");
+RT_PIN_LAYOUT(offsetof(SaveLoad, pad04) == 0x4, "SaveLoad::pad04");
+RT_PIN_LAYOUT(offsetof(SaveLoad, pad1c) == 0x1C, "SaveLoad::pad1c");
+RT_PIN_LAYOUT(offsetof(SaveLoad, pad3c) == 0x3C, "SaveLoad::pad3c");
+RT_PIN_LAYOUT(offsetof(SaveLoad, pad4c) == 0x4C, "SaveLoad::pad4c");
+RT_PIN_LAYOUT(alignof(SaveLoad) == 8,    "Save::SaveLoad aligns to 8 (pointer members)");
 static_assert(!std::is_polymorphic<SaveLoad>::value, "no vtable: the ctor's first store is _operation");
 static_assert(!std::is_trivially_copyable<SaveLoad>::value,
               "RULE B7-8: retail's copy (0x180030d50) is deep; SaveLoad is not trivially copyable");
@@ -609,8 +609,8 @@ constexpr Operation kOpSave         = Save::SaveLoad::kOpSave;
 constexpr Operation kOpDelete       = Save::SaveLoad::kOpDelete;
 // ENDGAME B.3.6 block D (RULE B6-4.2): ONE definition of UI::Sprite.
 using Sprite = UI::Sprite;
-static_assert(offsetof(Sprite, spriteIndex) == 0x08, "Sprite.index @ 0x08");
-static_assert(sizeof(Sprite) == 0x10, "sizeof(UI::Sprite) == 0x10");
+RT_PIN_LAYOUT(offsetof(Sprite, spriteIndex) == 0x08, "Sprite.index @ 0x08");
+RT_PIN_SIZE(sizeof(Sprite), 0x10, "sizeof(UI::Sprite) == 0x10");
 }  // namespace RtSave
 
 // ==== B3R W0-P0c: Runtime bodies called by name ====

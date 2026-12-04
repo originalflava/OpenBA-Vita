@@ -79,12 +79,12 @@ public:
     StateController _controller;   // +0x38 the embedded controller (D6)
 };
 
-static_assert(sizeof(AttendanceComponent) == 0x58, "AttendanceComponent is 0x58 (create 0x140002670)");
-static_assert(alignof(AttendanceComponent) == 8, "AttendanceComponent alignment");
-static_assert(offsetof(AttendanceComponent, _controller) == 0x38,
+RT_PIN_SIZE(sizeof(AttendanceComponent), 0x58, "AttendanceComponent is 0x58 (create 0x140002670)");
+RT_PIN_LAYOUT(alignof(AttendanceComponent) == 8, "AttendanceComponent alignment");
+RT_PIN_LAYOUT(offsetof(AttendanceComponent, _controller) == 0x38,
               "AttendanceComponent's controller member at +0x38 (slot 17 0x1400026b0: LEA RAX,[RCX+0x38])");
-static_assert(offsetof(AttendanceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x50,
+RT_PIN_LAYOUT(offsetof(AttendanceComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x50,
               "controller back-pointer at +0x50 (ctor 0x140044580)");
-static_assert(offsetof(AttendanceComponent, queue) == 0x28, "AttendanceComponent +0x28 queue");
-static_assert(offsetof(AttendanceComponent, queue) + offsetof(AttendanceComponent::QueueList, _size) == 0x30, "AttendanceComponent +0x30 queue count");
-static_assert(offsetof(AttendanceComponent, queue) + offsetof(AttendanceComponent::QueueList, _capacity) == 0x34, "AttendanceComponent +0x34 queue capacity");
+RT_PIN_LAYOUT(offsetof(AttendanceComponent, queue) == 0x28, "AttendanceComponent +0x28 queue");
+RT_PIN_LAYOUT(offsetof(AttendanceComponent, queue) + offsetof(AttendanceComponent::QueueList, _size) == 0x30, "AttendanceComponent +0x30 queue count");
+RT_PIN_LAYOUT(offsetof(AttendanceComponent, queue) + offsetof(AttendanceComponent::QueueList, _capacity) == 0x34, "AttendanceComponent +0x34 queue capacity");

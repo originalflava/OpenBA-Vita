@@ -69,18 +69,18 @@ public:
     uint8_t  _pad5C[4];            // +0x5C: padding
 };
 
-static_assert(sizeof(Profession) == 0x60, "Profession is 0x60");
-static_assert(offsetof(Profession, stringTable) == 0x20, "+0x20");
-static_assert(offsetof(Profession, spriteSheet) == 0x28, "+0x28");
-static_assert(offsetof(Profession, stringName) == 0x30, "+0x30");
-static_assert(offsetof(Profession, stringDesc) == 0x38, "+0x38");
-static_assert(offsetof(Profession, stringTool) == 0x40, "+0x40");
-static_assert(offsetof(Profession, sortPriority) == 0x48, "+0x48");
-static_assert(offsetof(Profession, transient) == 0x4C, "+0x4C");
-static_assert(offsetof(Profession, immuneToDisease) == 0x4D, "+0x4D");
-static_assert(offsetof(Profession, isAvailable) == 0x4E, "+0x4E");
-static_assert(offsetof(Profession, _pad4F) == 0x4F, "+0x4F");
-static_assert(offsetof(Profession, priority) == 0x50, "+0x50");
-static_assert(offsetof(Profession, skillMult1) == 0x54, "+0x54");
-static_assert(offsetof(Profession, skillMult2) == 0x58, "+0x58");
-static_assert(offsetof(Profession, _pad5C) == 0x5C, "+0x5C");
+RT_PIN_SIZE(sizeof(Profession), 0x60, "Profession is 0x60");
+RT_PIN_LAYOUT(offsetof(Profession, stringTable) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(Profession, spriteSheet) == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(Profession, stringName) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(Profession, stringDesc) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(Profession, stringTool) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(Profession, sortPriority) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(Profession, transient) == 0x4C, "+0x4C");
+RT_PIN_LAYOUT(offsetof(Profession, immuneToDisease) == 0x4D, "+0x4D");
+RT_PIN_LAYOUT(offsetof(Profession, isAvailable) == 0x4E, "+0x4E");
+RT_PIN_LAYOUT(offsetof(Profession, _pad4F) == 0x4F, "+0x4F");
+RT_PIN_LAYOUT(offsetof(Profession, priority) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(Profession, skillMult1) == 0x54, "+0x54");
+RT_PIN_LAYOUT(offsetof(Profession, skillMult2) == 0x58, "+0x58");
+RT_PIN_LAYOUT(offsetof(Profession, _pad5C) == 0x5C, "+0x5C");

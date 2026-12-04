@@ -108,8 +108,8 @@ inline const double* TimerSecondsPerTick() {
 // `Collection::LinkedList` node shape {element, prev, next}, 0x18 bytes.
 using DialogNode = Collection::LinkedList<UI::DialogInstancePtr>::Node;
 using ChildNode  = Collection::LinkedList<Object::InternalPtr<UI::DialogInstance> >::Node;
-static_assert(sizeof(DialogNode) == 0x18, "LinkedList node is value/prev/next");
-static_assert(sizeof(ChildNode) == 0x18, "LinkedList node is value/prev/next");
+RT_PIN_SIZE(sizeof(DialogNode), 0x18, "LinkedList node is value/prev/next");
+RT_PIN_SIZE(sizeof(ChildNode), 0x18, "LinkedList node is value/prev/next");
 
 // ---------------------------------------------------------------------------
 // The shared unlink — 0x180121074..0x180121109 and 0x180121270..0x180121307

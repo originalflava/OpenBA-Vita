@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x14000c830
 };
 
-static_assert(sizeof(StorageDisplayDescription) == 0x20, "StorageDisplayDescription is 0x20 (create 0x14000c7d0 MemAlloc(0x20))");
-static_assert(alignof(StorageDisplayDescription) == 8, "StorageDisplayDescription alignment");
+RT_PIN_SIZE(sizeof(StorageDisplayDescription), 0x20, "StorageDisplayDescription is 0x20 (create 0x14000c7d0 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(StorageDisplayDescription) == 8, "StorageDisplayDescription alignment");

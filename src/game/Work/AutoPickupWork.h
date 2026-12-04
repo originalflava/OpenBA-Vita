@@ -45,5 +45,5 @@ public:
     // Vtable() (DECLARE_EXE_TYPE): served at 0x140160fa0 (B38 D5)
 };
 
-static_assert(sizeof(AutoPickupWork) == 0x48, "AutoPickupWork adds no bytes to Work");
-static_assert(alignof(AutoPickupWork) == 8, "AutoPickupWork is 8-aligned");
+RT_PIN_SIZE(sizeof(AutoPickupWork), 0x48, "AutoPickupWork adds no bytes to Work");
+RT_PIN_LAYOUT(alignof(AutoPickupWork) == 8, "AutoPickupWork is 8-aligned");

@@ -327,55 +327,50 @@ public:
     RenderStateData* _data;       // +0x78  from DeviceData slot 17
 };
 
-static_assert(sizeof(RenderState) == 0x80,
-              "Video::RenderState is 0x80 (MOV EDX,0x80 at 0x18004ba02)");
-static_assert(offsetof(RenderState, _pad71) == 0x71, "RenderState::_pad71");
-static_assert(alignof(RenderState) == 8, "Video::RenderState is qword-aligned");
-static_assert(offsetof(RenderState, _alphaBlend) == 0x20, "RenderState::_alphaBlend @ +0x20");
-static_assert(offsetof(RenderState, _depth)      == 0x34, "RenderState::_depth @ +0x34");
-static_assert(offsetof(RenderState, _stencil)    == 0x44, "RenderState::_stencil @ +0x44");
-static_assert(offsetof(RenderState, _cullMode)   == 0x68, "RenderState::_cullMode @ +0x68");
-static_assert(offsetof(RenderState, _fillMode)   == 0x6c, "RenderState::_fillMode @ +0x6c");
-static_assert(offsetof(RenderState, _scissorEnable)     == 0x70, "RenderState::_scissorEnable @ +0x70");
-static_assert(offsetof(RenderState, _data)       == 0x78, "RenderState::_data @ +0x78");
+RT_PIN_SIZE(sizeof(RenderState), 0x80, "Video::RenderState is 0x80 (MOV EDX,0x80 at 0x18004ba02)");
+RT_PIN_LAYOUT(offsetof(RenderState, _pad71) == 0x71, "RenderState::_pad71");
+RT_PIN_LAYOUT(alignof(RenderState) == 8, "Video::RenderState is qword-aligned");
+RT_PIN_LAYOUT(offsetof(RenderState, _alphaBlend) == 0x20, "RenderState::_alphaBlend @ +0x20");
+RT_PIN_LAYOUT(offsetof(RenderState, _depth)      == 0x34, "RenderState::_depth @ +0x34");
+RT_PIN_LAYOUT(offsetof(RenderState, _stencil)    == 0x44, "RenderState::_stencil @ +0x44");
+RT_PIN_LAYOUT(offsetof(RenderState, _cullMode)   == 0x68, "RenderState::_cullMode @ +0x68");
+RT_PIN_LAYOUT(offsetof(RenderState, _fillMode)   == 0x6c, "RenderState::_fillMode @ +0x6c");
+RT_PIN_LAYOUT(offsetof(RenderState, _scissorEnable)     == 0x70, "RenderState::_scissorEnable @ +0x70");
+RT_PIN_LAYOUT(offsetof(RenderState, _data)       == 0x78, "RenderState::_data @ +0x78");
 
-static_assert(sizeof(RenderState::AlphaBlend) == 0x14,
-              "RenderState::AlphaBlend is 0x14 (5 dwords copied by Initialize)");
-static_assert(offsetof(RenderState::AlphaBlend, enabled) == 0x0, "AlphaBlend::enabled");
-static_assert(offsetof(RenderState::AlphaBlend, _pad01) == 0x1, "AlphaBlend::_pad01");
-static_assert(offsetof(RenderState::AlphaBlend, srcBlend) == 0x4, "AlphaBlend::srcBlend");
-static_assert(offsetof(RenderState::AlphaBlend, dstBlend) == 0x8, "AlphaBlend::dstBlend");
-static_assert(offsetof(RenderState::AlphaBlend, blendOp) == 0xC, "AlphaBlend::blendOp");
-static_assert(sizeof(RenderState::Depth) == 0x10,
-              "RenderState::Depth is 0x10 (4 dwords copied by Initialize)");
-static_assert(offsetof(RenderState::Depth, test) == 0x0, "Depth::test");
-static_assert(offsetof(RenderState::Depth, write) == 0x1, "Depth::write");
-static_assert(offsetof(RenderState::Depth, _pad02) == 0x2, "Depth::_pad02");
-static_assert(offsetof(RenderState::Depth, bias) == 0x8, "Depth::bias");
-static_assert(offsetof(RenderState::Depth, slopeBias) == 0xC, "Depth::slopeBias");
-static_assert(sizeof(RenderState::Stencil) == 0x24,
-              "RenderState::Stencil is 0x24 (9 dwords copied by Initialize)");
-static_assert(offsetof(RenderState::Stencil, enabled) == 0x0, "Stencil::enabled");
-static_assert(offsetof(RenderState::Stencil, twoSided) == 0x1, "Stencil::twoSided");
-static_assert(offsetof(RenderState::Stencil, _pad02) == 0x2, "Stencil::_pad02");
-static_assert(offsetof(RenderState::Stencil, func) == 0x4, "Stencil::func");
-static_assert(offsetof(RenderState::Stencil, _pad09) == 0x9, "Stencil::_pad09");
-static_assert(offsetof(RenderState::Stencil, failOp) == 0xC, "Stencil::failOp");
-static_assert(offsetof(RenderState::Stencil, depthFailOp) == 0x10, "Stencil::depthFailOp");
-static_assert(offsetof(RenderState::Stencil, passOp) == 0x14, "Stencil::passOp");
-static_assert(offsetof(RenderState::Stencil, backFailOp) == 0x18, "Stencil::backFailOp");
-static_assert(offsetof(RenderState::Stencil, backDepthFailOp) == 0x1C, "Stencil::backDepthFailOp");
-static_assert(alignof(RenderState::AlphaBlend) == 4, "AlphaBlend is dword-aligned");
-static_assert(alignof(RenderState::Depth) == 4, "Depth is dword-aligned");
-static_assert(alignof(RenderState::Stencil) == 4, "Stencil is dword-aligned");
-static_assert(offsetof(RenderState::AlphaBlend, writeMask) == 0x10, "AlphaBlend::writeMask @ +0x10");
-static_assert(offsetof(RenderState::Depth, func) == 0x04, "Depth::func @ +0x04");
-static_assert(offsetof(RenderState::Stencil, reference) == 0x08,
+RT_PIN_SIZE(sizeof(RenderState::AlphaBlend), 0x14, "RenderState::AlphaBlend is 0x14 (5 dwords copied by Initialize)");
+RT_PIN_LAYOUT(offsetof(RenderState::AlphaBlend, enabled) == 0x0, "AlphaBlend::enabled");
+RT_PIN_LAYOUT(offsetof(RenderState::AlphaBlend, _pad01) == 0x1, "AlphaBlend::_pad01");
+RT_PIN_LAYOUT(offsetof(RenderState::AlphaBlend, srcBlend) == 0x4, "AlphaBlend::srcBlend");
+RT_PIN_LAYOUT(offsetof(RenderState::AlphaBlend, dstBlend) == 0x8, "AlphaBlend::dstBlend");
+RT_PIN_LAYOUT(offsetof(RenderState::AlphaBlend, blendOp) == 0xC, "AlphaBlend::blendOp");
+RT_PIN_SIZE(sizeof(RenderState::Depth), 0x10, "RenderState::Depth is 0x10 (4 dwords copied by Initialize)");
+RT_PIN_LAYOUT(offsetof(RenderState::Depth, test) == 0x0, "Depth::test");
+RT_PIN_LAYOUT(offsetof(RenderState::Depth, write) == 0x1, "Depth::write");
+RT_PIN_LAYOUT(offsetof(RenderState::Depth, _pad02) == 0x2, "Depth::_pad02");
+RT_PIN_LAYOUT(offsetof(RenderState::Depth, bias) == 0x8, "Depth::bias");
+RT_PIN_LAYOUT(offsetof(RenderState::Depth, slopeBias) == 0xC, "Depth::slopeBias");
+RT_PIN_SIZE(sizeof(RenderState::Stencil), 0x24, "RenderState::Stencil is 0x24 (9 dwords copied by Initialize)");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, enabled) == 0x0, "Stencil::enabled");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, twoSided) == 0x1, "Stencil::twoSided");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, _pad02) == 0x2, "Stencil::_pad02");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, func) == 0x4, "Stencil::func");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, _pad09) == 0x9, "Stencil::_pad09");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, failOp) == 0xC, "Stencil::failOp");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, depthFailOp) == 0x10, "Stencil::depthFailOp");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, passOp) == 0x14, "Stencil::passOp");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, backFailOp) == 0x18, "Stencil::backFailOp");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, backDepthFailOp) == 0x1C, "Stencil::backDepthFailOp");
+RT_PIN_LAYOUT(alignof(RenderState::AlphaBlend) == 4, "AlphaBlend is dword-aligned");
+RT_PIN_LAYOUT(alignof(RenderState::Depth) == 4, "Depth is dword-aligned");
+RT_PIN_LAYOUT(alignof(RenderState::Stencil) == 4, "Stencil is dword-aligned");
+RT_PIN_LAYOUT(offsetof(RenderState::AlphaBlend, writeMask) == 0x10, "AlphaBlend::writeMask @ +0x10");
+RT_PIN_LAYOUT(offsetof(RenderState::Depth, func) == 0x04, "Depth::func @ +0x04");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, reference) == 0x08,
               "Stencil::reference @ +0x08 — serialized as UChar (0x1800f48e0)");
-static_assert(sizeof(RenderState::Stencil::reference) == 1,
-              "Stencil::reference is the byte the UChar serializer and dx11's "
+RT_PIN_SIZE(sizeof(RenderState::Stencil::reference), 1, "Stencil::reference is the byte the UChar serializer and dx11's "
               "MOVZX byte [+0x4c] read");
-static_assert(offsetof(RenderState::Stencil, backPassOp) == 0x20, "Stencil::backPassOp @ +0x20");
+RT_PIN_LAYOUT(offsetof(RenderState::Stencil, backPassOp) == 0x20, "Stencil::backPassOp @ +0x20");
 
 // `?Initialize@` copies each sub-struct dword by dword, INCLUDING the padding
 // bytes after `AlphaBlend::enabled` and `Depth::test`/`write`. The member

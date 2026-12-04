@@ -95,33 +95,33 @@ public:
     Collection::Array<Surface*> _surfaces;  // +0x60  ExternalPtr<Surface> (B4 H4: typed; same array traits as void*)
 };
 
-static_assert(sizeof(CollisionMesh::Vec2) == 8, "Vec2 is 8 bytes");
-static_assert(offsetof(CollisionMesh::Vec2, x) == 0x0, "Vec2::x");
-static_assert(offsetof(CollisionMesh::Vec2, y) == 0x4, "Vec2::y");
-static_assert(sizeof(CollisionMesh::Triple3) == 6, "Triple3 is 6 bytes");
-static_assert(offsetof(CollisionMesh::Triple3, a) == 0x0, "Triple3::a");
-static_assert(offsetof(CollisionMesh::Triple3, b) == 0x2, "Triple3::b");
-static_assert(offsetof(CollisionMesh::Triple3, c) == 0x4, "Triple3::c");
-static_assert(sizeof(CollisionMesh::Quad4) == 8, "Quad4 is 8 bytes");
-static_assert(offsetof(CollisionMesh::Quad4, a) == 0x0, "Quad4::a");
-static_assert(offsetof(CollisionMesh::Quad4, b) == 0x2, "Quad4::b");
-static_assert(offsetof(CollisionMesh::Quad4, c) == 0x4, "Quad4::c");
-static_assert(offsetof(CollisionMesh::Quad4, d) == 0x6, "Quad4::d");
-static_assert(sizeof(CollisionMesh::Face) == 0x28, "CollisionMesh::Face is 0x28 bytes");
-static_assert(offsetof(CollisionMesh::Face, surfaceIndex) == 0x0, "Face::surfaceIndex");
-static_assert(offsetof(CollisionMesh::Face, _pad04) == 0x4, "Face::_pad04");
-static_assert(offsetof(CollisionMesh::Face, triples) == 0x08, "Face +0x08");
-static_assert(offsetof(CollisionMesh::Face, quads)   == 0x18, "Face +0x18");
+RT_PIN_SIZE(sizeof(CollisionMesh::Vec2), 8, "Vec2 is 8 bytes");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Vec2, x) == 0x0, "Vec2::x");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Vec2, y) == 0x4, "Vec2::y");
+RT_PIN_SIZE(sizeof(CollisionMesh::Triple3), 6, "Triple3 is 6 bytes");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Triple3, a) == 0x0, "Triple3::a");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Triple3, b) == 0x2, "Triple3::b");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Triple3, c) == 0x4, "Triple3::c");
+RT_PIN_SIZE(sizeof(CollisionMesh::Quad4), 8, "Quad4 is 8 bytes");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Quad4, a) == 0x0, "Quad4::a");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Quad4, b) == 0x2, "Quad4::b");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Quad4, c) == 0x4, "Quad4::c");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Quad4, d) == 0x6, "Quad4::d");
+RT_PIN_SIZE(sizeof(CollisionMesh::Face), 0x28, "CollisionMesh::Face is 0x28 bytes");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Face, surfaceIndex) == 0x0, "Face::surfaceIndex");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Face, _pad04) == 0x4, "Face::_pad04");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Face, triples) == 0x08, "Face +0x08");
+RT_PIN_LAYOUT(offsetof(CollisionMesh::Face, quads)   == 0x18, "Face +0x18");
 
-static_assert(sizeof(CollisionMesh) == 0x70, "Collision2D::CollisionMesh is 0x70 bytes");
-static_assert(alignof(CollisionMesh) == 8, "Collision2D::CollisionMesh aligns to 8 (the vptr)");
-static_assert(offsetof(CollisionMesh, _name1)    == 0x20, "+0x20");
-static_assert(offsetof(CollisionMesh, _name2)    == 0x28, "+0x28");
-static_assert(offsetof(CollisionMesh, _ptsA)     == 0x30, "+0x30");
-static_assert(offsetof(CollisionMesh, _ptsB)     == 0x40, "+0x40");
-static_assert(offsetof(CollisionMesh, _faces)    == 0x50, "+0x50");
-static_assert(offsetof(CollisionMesh, _surfaces) == 0x60, "+0x60");
-static_assert(offsetof(CollisionMesh, _name1) == sizeof(Object::External),
+RT_PIN_SIZE(sizeof(CollisionMesh), 0x70, "Collision2D::CollisionMesh is 0x70 bytes");
+RT_PIN_LAYOUT(alignof(CollisionMesh) == 8, "Collision2D::CollisionMesh aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(CollisionMesh, _name1)    == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(CollisionMesh, _name2)    == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(CollisionMesh, _ptsA)     == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(CollisionMesh, _ptsB)     == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(CollisionMesh, _faces)    == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(CollisionMesh, _surfaces) == 0x60, "+0x60");
+RT_PIN_LAYOUT(offsetof(CollisionMesh, _name1) == sizeof(Object::External),
               "CollisionMesh's own bytes begin right after Object::External");
 
 }  // namespace Collision2D

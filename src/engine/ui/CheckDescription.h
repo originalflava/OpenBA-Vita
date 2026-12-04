@@ -100,12 +100,11 @@ public:
                                    //        Construct: MOV [RBX+0xa0],0 @ 0x1800488cc
 };
 
-static_assert(sizeof(CheckDescription) == 0xa8,
-              "UI::CheckDescription is 0xa8 bytes (MOV EDX,0xa8 in 0x1800489c0)");
-static_assert(alignof(CheckDescription) == 8, "UI::CheckDescription aligns to 8");
+RT_PIN_SIZE(sizeof(CheckDescription), 0xa8, "UI::CheckDescription is 0xa8 bytes (MOV EDX,0xa8 in 0x1800489c0)");
+RT_PIN_LAYOUT(alignof(CheckDescription) == 8, "UI::CheckDescription aligns to 8");
 static_assert(std::has_virtual_destructor<CheckDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<CheckDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(CheckDescription, _checkDesc) == sizeof(ButtonDescription), "");
-static_assert(offsetof(CheckDescription, _checkDesc) == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(CheckDescription, _checkDesc) == sizeof(ButtonDescription), "");
+RT_PIN_LAYOUT(offsetof(CheckDescription, _checkDesc) == 0xa0, "");
 
 }  // namespace UI

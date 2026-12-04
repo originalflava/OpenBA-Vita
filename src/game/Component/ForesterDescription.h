@@ -43,8 +43,8 @@ public:
     uint8_t _pad2c[4];                          // +0x2c never written by the ctor
 };
 
-static_assert(sizeof(ForesterDescription) == 0x30, "ForesterDescription is 0x30 (create 0x1400348e0 MemAlloc(0x30))");
-static_assert(offsetof(ForesterDescription, _pad2c) == 0x2C, "ForesterDescription::_pad2c");
-static_assert(alignof(ForesterDescription) == 8, "ForesterDescription alignment");
-static_assert(offsetof(ForesterDescription, _naturalResource) == 0x20, "ForesterDescription::_naturalResource @ +0x20");
-static_assert(offsetof(ForesterDescription, _type) == 0x28, "ForesterDescription::_type @ +0x28");
+RT_PIN_SIZE(sizeof(ForesterDescription), 0x30, "ForesterDescription is 0x30 (create 0x1400348e0 MemAlloc(0x30))");
+RT_PIN_LAYOUT(offsetof(ForesterDescription, _pad2c) == 0x2C, "ForesterDescription::_pad2c");
+RT_PIN_LAYOUT(alignof(ForesterDescription) == 8, "ForesterDescription alignment");
+RT_PIN_LAYOUT(offsetof(ForesterDescription, _naturalResource) == 0x20, "ForesterDescription::_naturalResource @ +0x20");
+RT_PIN_LAYOUT(offsetof(ForesterDescription, _type) == 0x28, "ForesterDescription::_type @ +0x28");

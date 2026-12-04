@@ -54,10 +54,10 @@ public:
     System::Time igniteAccum;   // +0x40 idle accumulator for the roll
 };
 
-static_assert(sizeof(FireComponent) == 0x48, "FireComponent is 0x48 (create 0x1400055e0)");
-static_assert(alignof(FireComponent) == 8, "FireComponent alignment");
-static_assert(offsetof(FireComponent, bucketsApplied)  == 0x28, "");
-static_assert(offsetof(FireComponent, bucketsAtSpread) == 0x2c, "");
-static_assert(offsetof(FireComponent, fireTimer)       == 0x30, "");
-static_assert(offsetof(FireComponent, spreadTimer)     == 0x38, "");
-static_assert(offsetof(FireComponent, igniteAccum)     == 0x40, "");
+RT_PIN_SIZE(sizeof(FireComponent), 0x48, "FireComponent is 0x48 (create 0x1400055e0)");
+RT_PIN_LAYOUT(alignof(FireComponent) == 8, "FireComponent alignment");
+RT_PIN_LAYOUT(offsetof(FireComponent, bucketsApplied)  == 0x28, "");
+RT_PIN_LAYOUT(offsetof(FireComponent, bucketsAtSpread) == 0x2c, "");
+RT_PIN_LAYOUT(offsetof(FireComponent, fireTimer)       == 0x30, "");
+RT_PIN_LAYOUT(offsetof(FireComponent, spreadTimer)     == 0x38, "");
+RT_PIN_LAYOUT(offsetof(FireComponent, igniteAccum)     == 0x40, "");

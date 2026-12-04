@@ -122,17 +122,16 @@ public:
     uint32_t _pad94;                        // +0x94  written by nothing
 };
 
-static_assert(sizeof(AnimatedImageDescription) == 0x98,
-              "UI::AnimatedImageDescription is 0x98 bytes (MOV EDX,0x98 at 0x180036a12)");
-static_assert(offsetof(AnimatedImageDescription, _pad94) == 0x94, "AnimatedImageDescription::_pad94");
-static_assert(alignof(AnimatedImageDescription) == 8, "aligns to 8");
+RT_PIN_SIZE(sizeof(AnimatedImageDescription), 0x98, "UI::AnimatedImageDescription is 0x98 bytes (MOV EDX,0x98 at 0x180036a12)");
+RT_PIN_LAYOUT(offsetof(AnimatedImageDescription, _pad94) == 0x94, "AnimatedImageDescription::_pad94");
+RT_PIN_LAYOUT(alignof(AnimatedImageDescription) == 8, "aligns to 8");
 static_assert(std::has_virtual_destructor<AnimatedImageDescription>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<AnimatedImageDescription>::value, "B39 D1: concrete");
-static_assert(offsetof(AnimatedImageDescription, _frameNames) == sizeof(ImageDescription),
+RT_PIN_LAYOUT(offsetof(AnimatedImageDescription, _frameNames) == sizeof(ImageDescription),
               "AnimatedImageDescription's own fields begin at the end of ImageDescription");
-static_assert(offsetof(AnimatedImageDescription, _frameNames)      == 0x80, "");
-static_assert(offsetof(AnimatedImageDescription, _frameNames) +
+RT_PIN_LAYOUT(offsetof(AnimatedImageDescription, _frameNames)      == 0x80, "");
+RT_PIN_LAYOUT(offsetof(AnimatedImageDescription, _frameNames) +
               offsetof(Collection::Array<char*>, _size)            == 0x88, "");
-static_assert(offsetof(AnimatedImageDescription, _framesPerSecond) == 0x90, "");
+RT_PIN_LAYOUT(offsetof(AnimatedImageDescription, _framesPerSecond) == 0x90, "");
 
 }  // namespace UI

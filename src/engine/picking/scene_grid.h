@@ -41,8 +41,8 @@ struct CellIter {
     int32_t link;         // +0x1c
     const Scene* scene;   // +0x20  read only by CellIterAdvance
 };
-static_assert(sizeof(CellIter) == 0x28, "Picking cell iterator must be 0x28 bytes");
-static_assert(offsetof(CellIter, scene) == 0x20, "CellIter::scene @ +0x20");
+RT_PIN_SIZE(sizeof(CellIter), 0x28, "Picking cell iterator must be 0x28 bytes");
+RT_PIN_LAYOUT(offsetof(CellIter, scene) == 0x20, "CellIter::scene @ +0x20");
 
 // ---------------------------------------------------------------------------
 // The nineteen bodies, in dependency order. The five the address-door census

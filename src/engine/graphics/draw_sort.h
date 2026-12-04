@@ -172,7 +172,7 @@ inline void DrawItemSwap(RendererDrawItem* a, RendererDrawItem* b) {
 struct Key {
     uint64_t w[5];
 };
-static_assert(sizeof(Key) == 40, "DrawSort::Key is five words");
+RT_PIN_SIZE(sizeof(Key), 40, "DrawSort::Key is five words");
 
 inline bool KeyLess(const Key& a, const Key& b) {
     if (a.w[0] != b.w[0]) return a.w[0] < b.w[0];

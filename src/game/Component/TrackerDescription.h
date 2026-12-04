@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x14000d890
 };
 
-static_assert(sizeof(TrackerDescription) == 0x20, "TrackerDescription is 0x20 (create 0x14000d830 MemAlloc(0x20))");
-static_assert(alignof(TrackerDescription) == 8, "TrackerDescription alignment");
+RT_PIN_SIZE(sizeof(TrackerDescription), 0x20, "TrackerDescription is 0x20 (create 0x14000d830 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(TrackerDescription) == 8, "TrackerDescription alignment");

@@ -40,6 +40,6 @@ public:
     System::Time huntProgress;  // +0x50 Time::Serialize (Persist 0x140122820); Update advances it
 };
 
-static_assert(sizeof(HuntComponent) == 0x58, "HuntComponent is 0x58 (create 0x140034f30)");
-static_assert(alignof(HuntComponent) == 8, "HuntComponent alignment");
-static_assert(offsetof(HuntComponent, huntProgress) == 0x50, "HuntComponent +0x50 (ctor 0x14012290b)");
+RT_PIN_SIZE(sizeof(HuntComponent), 0x58, "HuntComponent is 0x58 (create 0x140034f30)");
+RT_PIN_LAYOUT(alignof(HuntComponent) == 8, "HuntComponent alignment");
+RT_PIN_LAYOUT(offsetof(HuntComponent, huntProgress) == 0x50, "HuntComponent +0x50 (ctor 0x14012290b)");

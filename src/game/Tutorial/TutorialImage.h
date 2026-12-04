@@ -54,8 +54,8 @@ public:
     int32_t  imageHeight;        // +0x2C: serialized int
 };
 
-static_assert(offsetof(TutorialImage, imageRef) == 0x20, "TutorialImage::imageRef offset");
-static_assert(offsetof(TutorialImage, imageWidth) == 0x28, "TutorialImage::imageWidth offset");
-static_assert(offsetof(TutorialImage, imageHeight) == 0x2C, "TutorialImage::imageHeight offset");
-static_assert(sizeof(TutorialImage) == 0x30, "TutorialImage is 0x30 (create 0x140027980)");
-static_assert(alignof(TutorialImage) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialImage, imageRef) == 0x20, "TutorialImage::imageRef offset");
+RT_PIN_LAYOUT(offsetof(TutorialImage, imageWidth) == 0x28, "TutorialImage::imageWidth offset");
+RT_PIN_LAYOUT(offsetof(TutorialImage, imageHeight) == 0x2C, "TutorialImage::imageHeight offset");
+RT_PIN_SIZE(sizeof(TutorialImage), 0x30, "TutorialImage is 0x30 (create 0x140027980)");
+RT_PIN_LAYOUT(alignof(TutorialImage) == 8, "qword-aligned");

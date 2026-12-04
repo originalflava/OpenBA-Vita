@@ -48,8 +48,8 @@ public:
     int32_t    _height;       // +0xd4 minimap height (ctor -1)
 };
 
-static_assert(sizeof(FrustumOutlineElement) == 0xd8, "FrustumOutlineElement is 0xd8 (create 0x140012400)");
-static_assert(alignof(FrustumOutlineElement) == 8, "FrustumOutlineElement alignment");
-static_assert(offsetof(FrustumOutlineElement, _lineSprite) == 0xc0, "+0xc0 Sprite (0x14006c390)");
-static_assert(offsetof(FrustumOutlineElement, _width) == 0xd0, "+0xd0 (0x14006c39d)");
-static_assert(offsetof(FrustumOutlineElement, _height) == 0xd4, "+0xd4");
+RT_PIN_SIZE(sizeof(FrustumOutlineElement), 0xd8, "FrustumOutlineElement is 0xd8 (create 0x140012400)");
+RT_PIN_LAYOUT(alignof(FrustumOutlineElement) == 8, "FrustumOutlineElement alignment");
+RT_PIN_LAYOUT(offsetof(FrustumOutlineElement, _lineSprite) == 0xc0, "+0xc0 Sprite (0x14006c390)");
+RT_PIN_LAYOUT(offsetof(FrustumOutlineElement, _width) == 0xd0, "+0xd0 (0x14006c39d)");
+RT_PIN_LAYOUT(offsetof(FrustumOutlineElement, _height) == 0xd4, "+0xd4");

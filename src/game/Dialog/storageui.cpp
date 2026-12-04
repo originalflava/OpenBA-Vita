@@ -47,7 +47,7 @@ struct StorageUIItem {
     RawMaterialDescription* rawMaterial;   // +0x08 its RawMaterialDescription (or null)
     int64_t                 count;         // +0x10 the amount (read as its low int)
 };
-static_assert(sizeof(StorageUIItem) == 0x18, "StorageUI item stride 0x18 (0x1400213f0)");
+RT_PIN_SIZE(sizeof(StorageUIItem), 0x18, "StorageUI item stride 0x18 (0x1400213f0)");
 
 static void StorageUI_SortItems(StorageUIItem* items, int count);
 

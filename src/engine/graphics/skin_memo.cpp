@@ -98,7 +98,7 @@ const Math::Matrix* Bones(const Graphics::MeshInstance& src, float t,
     if (instanced) {
         for (uint32_t& r : key.root) r = 0;   // GetBones ignores the root here
     } else {
-        static_assert(sizeof(Math::Transform) == sizeof(key.root), "seven dwords");
+        RT_PIN_LAYOUT(sizeof(Math::Transform) == sizeof(key.root), "seven dwords");
         std::memcpy(key.root, &root, sizeof(key.root));
     }
 

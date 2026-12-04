@@ -119,15 +119,15 @@ public:
     StateController _controller;   // +0x78 the embedded controller (D6)
 };
 
-static_assert(sizeof(BoatComponent) == 0x98, "BoatComponent is 0x98 (create 0x1400036e0)");
-static_assert(offsetof(BoatComponent, _pad5C) == 0x5C, "BoatComponent::_pad5C");
-static_assert(offsetof(BoatComponent, _pad74) == 0x74, "BoatComponent::_pad74");
-static_assert(alignof(BoatComponent) == 8, "BoatComponent alignment");
-static_assert(offsetof(BoatComponent, _controller) == 0x78,
+RT_PIN_SIZE(sizeof(BoatComponent), 0x98, "BoatComponent is 0x98 (create 0x1400036e0)");
+RT_PIN_LAYOUT(offsetof(BoatComponent, _pad5C) == 0x5C, "BoatComponent::_pad5C");
+RT_PIN_LAYOUT(offsetof(BoatComponent, _pad74) == 0x74, "BoatComponent::_pad74");
+RT_PIN_LAYOUT(alignof(BoatComponent) == 8, "BoatComponent alignment");
+RT_PIN_LAYOUT(offsetof(BoatComponent, _controller) == 0x78,
               "BoatComponent's controller member at +0x78 (slot 17 0x140003720: LEA RAX,[RCX+0x78])");
-static_assert(offsetof(BoatComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x90,
+RT_PIN_LAYOUT(offsetof(BoatComponent, _controller) + offsetof(ControllerComponent::Controller, _owner) == 0x90,
               "controller back-pointer at +0x90 (ctor 0x140046800)");
-static_assert(offsetof(BoatComponent, destination) == 0x28, "BoatComponent::destination @ +0x28");
+RT_PIN_LAYOUT(offsetof(BoatComponent, destination) == 0x28, "BoatComponent::destination @ +0x28");
 // NOT RETAIL. Whether the world has a boat polyline SetDestination can build a route from (polyline 0: two
 // or more points, one of them in the play area; ext.custom_maps' bmap.h BoatRouteExists). Retail's maps
 // always do; a custom map with no water path has none, and the route builder then reads a missing
@@ -135,15 +135,15 @@ static_assert(offsetof(BoatComponent, destination) == 0x28, "BoatComponent::dest
 // retail's path stays retail's.
 bool MerchantRouteExists();
 
-static_assert(offsetof(BoatComponent, model) == 0x30, "BoatComponent::model @ +0x30");
-static_assert(offsetof(BoatComponent, character) == 0x38, "BoatComponent::character @ +0x38");
-static_assert(offsetof(BoatComponent, dockPosition) == 0x40, "BoatComponent::dockPosition @ +0x40");
-static_assert(offsetof(BoatComponent, dockHeading) == 0x4c, "BoatComponent::dockHeading @ +0x4c");
-static_assert(offsetof(BoatComponent, waypoint) == 0x50, "BoatComponent::waypoint @ +0x50");
-static_assert(offsetof(BoatComponent, route) == 0x60, "BoatComponent::route @ +0x60");
-static_assert(offsetof(BoatComponent, route) + offsetof(Collection::Array<Math::Vector3>, _size) == 0x68, "BoatComponent::route count @ +0x68");
-static_assert(offsetof(BoatComponent, route) + offsetof(Collection::Array<Math::Vector3>, _capacity) == 0x6c, "BoatComponent::route capacity @ +0x6c");
-static_assert(offsetof(BoatComponent, routeIndex) == 0x70, "BoatComponent::routeIndex @ +0x70");
+RT_PIN_LAYOUT(offsetof(BoatComponent, model) == 0x30, "BoatComponent::model @ +0x30");
+RT_PIN_LAYOUT(offsetof(BoatComponent, character) == 0x38, "BoatComponent::character @ +0x38");
+RT_PIN_LAYOUT(offsetof(BoatComponent, dockPosition) == 0x40, "BoatComponent::dockPosition @ +0x40");
+RT_PIN_LAYOUT(offsetof(BoatComponent, dockHeading) == 0x4c, "BoatComponent::dockHeading @ +0x4c");
+RT_PIN_LAYOUT(offsetof(BoatComponent, waypoint) == 0x50, "BoatComponent::waypoint @ +0x50");
+RT_PIN_LAYOUT(offsetof(BoatComponent, route) == 0x60, "BoatComponent::route @ +0x60");
+RT_PIN_LAYOUT(offsetof(BoatComponent, route) + offsetof(Collection::Array<Math::Vector3>, _size) == 0x68, "BoatComponent::route count @ +0x68");
+RT_PIN_LAYOUT(offsetof(BoatComponent, route) + offsetof(Collection::Array<Math::Vector3>, _capacity) == 0x6c, "BoatComponent::route capacity @ +0x6c");
+RT_PIN_LAYOUT(offsetof(BoatComponent, routeIndex) == 0x70, "BoatComponent::routeIndex @ +0x70");
 static_assert(std::is_trivially_copyable<Math::Vector3>::value && std::is_trivially_destructible<Math::Vector3>::value &&
               !std::is_trivially_default_constructible<Math::Vector3>::value,
               "route's trait row: byte copy, no destroy, a zeroing init (exe 0x14000d030)");

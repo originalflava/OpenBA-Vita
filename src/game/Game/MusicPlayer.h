@@ -32,8 +32,8 @@ public:
     void Update();                // 0x1400a40e0 (body: unreg_lane5_musicplayer.cpp, B4 GAME-c)
 };
 
-static_assert(sizeof(MusicPlayer) == 0x18, "MusicPlayer is 0x18 (Load MemAlloc(0x18, 4))");
-static_assert(offsetof(MusicPlayer, effect) == 0x00, "MusicPlayer::effect @ +0x00");
-static_assert(offsetof(MusicPlayer, _pad04) == 0x04, "MusicPlayer +0x04");
-static_assert(offsetof(MusicPlayer, trackList) == 0x08, "MusicPlayer::trackList @ +0x08");
-static_assert(offsetof(MusicPlayer, lastTrack) == 0x10, "MusicPlayer +0x10");
+RT_PIN_SIZE(sizeof(MusicPlayer), 0x18, "MusicPlayer is 0x18 (Load MemAlloc(0x18, 4))");
+RT_PIN_LAYOUT(offsetof(MusicPlayer, effect) == 0x00, "MusicPlayer::effect @ +0x00");
+RT_PIN_LAYOUT(offsetof(MusicPlayer, _pad04) == 0x04, "MusicPlayer +0x04");
+RT_PIN_LAYOUT(offsetof(MusicPlayer, trackList) == 0x08, "MusicPlayer::trackList @ +0x08");
+RT_PIN_LAYOUT(offsetof(MusicPlayer, lastTrack) == 0x10, "MusicPlayer +0x10");

@@ -43,9 +43,9 @@ struct RawArray {
     int32_t size;                // +0x08
     int32_t capacity;            // +0x0C
 };
-static_assert(sizeof(RawArray<int32_t>) == 0x10, "RawArray is Collection::Array's 0x10");
-static_assert(offsetof(RawArray<int32_t>, size) == 0x08, "RawArray::size @ +0x08");
-static_assert(offsetof(RawArray<int32_t>, capacity) == 0x0C, "RawArray::capacity @ +0x0C");
+RT_PIN_SIZE(sizeof(RawArray<int32_t>), 0x10, "RawArray is Collection::Array's 0x10");
+RT_PIN_LAYOUT(offsetof(RawArray<int32_t>, size) == 0x08, "RawArray::size @ +0x08");
+RT_PIN_LAYOUT(offsetof(RawArray<int32_t>, capacity) == 0x0C, "RawArray::capacity @ +0x0C");
 
 // B.4 Y GAMEB: the two Collection::Array<T> bodies a RawArray's owner runs by
 // hand, as typed wrappers over the one erased core (the Array header is the
@@ -89,8 +89,8 @@ inline void RawArrayFree(RawArray<T>& a) {
 struct PathPoolLink {
     PathPoolLink* next;          // +0x00 chunk list / free list link
 };
-static_assert(sizeof(PathPoolLink) == 8, "PathPoolLink is one qword");
-static_assert(offsetof(PathPoolLink, next) == 0x0, "PathPoolLink::next");
+RT_PIN_SIZE(sizeof(PathPoolLink), 8, "PathPoolLink is one qword");
+RT_PIN_LAYOUT(offsetof(PathPoolLink, next) == 0x0, "PathPoolLink::next");
 
 struct PathNodePool {
     PathPoolLink* chunks;        // +0x00 chunk list (0x14001a9b0: `*chunk = pool->chunks`)
@@ -114,15 +114,15 @@ struct PathNodePool {
         freeList = link;
     }
 };
-static_assert(sizeof(PathNodePool) == 0x28, "PathNodePool is 0x28");
-static_assert(offsetof(PathNodePool, _pad24) == 0x24, "PathNodePool::_pad24");
-static_assert(offsetof(PathNodePool, chunks) == 0x00, "PathNodePool::chunks @ +0x00");
-static_assert(offsetof(PathNodePool, freeList) == 0x08, "PathNodePool::freeList @ +0x08");
-static_assert(offsetof(PathNodePool, growCount) == 0x10, "PathNodePool::growCount @ +0x10");
-static_assert(offsetof(PathNodePool, stride) == 0x14, "PathNodePool::stride @ +0x14");
-static_assert(offsetof(PathNodePool, total) == 0x18, "PathNodePool::total @ +0x18");
-static_assert(offsetof(PathNodePool, inUse) == 0x1C, "PathNodePool::inUse @ +0x1C");
-static_assert(offsetof(PathNodePool, available) == 0x20, "PathNodePool::available @ +0x20");
+RT_PIN_SIZE(sizeof(PathNodePool), 0x28, "PathNodePool is 0x28");
+RT_PIN_LAYOUT(offsetof(PathNodePool, _pad24) == 0x24, "PathNodePool::_pad24");
+RT_PIN_LAYOUT(offsetof(PathNodePool, chunks) == 0x00, "PathNodePool::chunks @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathNodePool, freeList) == 0x08, "PathNodePool::freeList @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathNodePool, growCount) == 0x10, "PathNodePool::growCount @ +0x10");
+RT_PIN_LAYOUT(offsetof(PathNodePool, stride) == 0x14, "PathNodePool::stride @ +0x14");
+RT_PIN_LAYOUT(offsetof(PathNodePool, total) == 0x18, "PathNodePool::total @ +0x18");
+RT_PIN_LAYOUT(offsetof(PathNodePool, inUse) == 0x1C, "PathNodePool::inUse @ +0x1C");
+RT_PIN_LAYOUT(offsetof(PathNodePool, available) == 0x20, "PathNodePool::available @ +0x20");
 static_assert(std::is_trivially_copyable<PathNodePool>::value, "raw record");
 
 // ---------------------------------------------------------------------------
@@ -180,9 +180,9 @@ struct PathCellXY {
     int32_t x;                   // +0x00
     int32_t y;                   // +0x04
 };
-static_assert(sizeof(PathCellXY) == 8, "PathCellXY is one qword");
-static_assert(offsetof(PathCellXY, x) == 0x0, "PathCellXY::x");
-static_assert(offsetof(PathCellXY, y) == 0x4, "PathCellXY::y");
+RT_PIN_SIZE(sizeof(PathCellXY), 8, "PathCellXY is one qword");
+RT_PIN_LAYOUT(offsetof(PathCellXY, x) == 0x0, "PathCellXY::x");
+RT_PIN_LAYOUT(offsetof(PathCellXY, y) == 0x4, "PathCellXY::y");
 
 // Map's queue holds one cell index; the node's high dword of the first qword is
 // never written (0x14001a9b0 stores a dword).
@@ -190,25 +190,25 @@ struct PathCellIndex {
     int32_t  cell;               // +0x00
     uint8_t  _pad04[4];          // +0x04 not written by 0x14001a9b0
 };
-static_assert(sizeof(PathCellIndex) == 8, "PathCellIndex is one qword");
-static_assert(offsetof(PathCellIndex, cell) == 0x0, "PathCellIndex::cell");
-static_assert(offsetof(PathCellIndex, _pad04) == 0x4, "PathCellIndex::_pad04");
+RT_PIN_SIZE(sizeof(PathCellIndex), 8, "PathCellIndex is one qword");
+RT_PIN_LAYOUT(offsetof(PathCellIndex, cell) == 0x0, "PathCellIndex::cell");
+RT_PIN_LAYOUT(offsetof(PathCellIndex, _pad04) == 0x4, "PathCellIndex::_pad04");
 
 using MapCellQueue    = PathCellQueue<PathCellIndex>;
 using RegionCellQueue = PathCellQueue<PathCellXY>;
 template <> MapCellQueue::Node* MapCellQueue::NewNode(const PathCellIndex* value);      // 0x14001a9b0
 template <> RegionCellQueue::Node* RegionCellQueue::NewNode(const PathCellXY* value);   // 0x14001df40
 
-static_assert(sizeof(MapCellQueue) == 0x40, "the pooled queue is 0x40 (Map +0xA8..+0xE8)");
-static_assert(offsetof(MapCellQueue, tail) == 0x00, "queue tail @ +0x00");
-static_assert(offsetof(MapCellQueue, head) == 0x08, "queue head @ +0x08");
-static_assert(offsetof(MapCellQueue, count) == 0x10, "queue count @ +0x10");
-static_assert(offsetof(MapCellQueue, pool) == 0x18, "queue pool @ +0x18");
-static_assert(sizeof(MapCellQueue::Node) == 0x18, "queue node stride 0x18 (0x14001a9b0)");
-static_assert(offsetof(MapCellQueue::Node, next) == 0x08, "queue node next @ +0x08");
-static_assert(offsetof(MapCellQueue::Node, prev) == 0x10, "queue node prev @ +0x10");
-static_assert(sizeof(RegionCellQueue) == 0x40, "the pooled queue is 0x40 (RegionGraph +0xC8)");
-static_assert(sizeof(RegionCellQueue::Node) == 0x18, "queue node stride 0x18 (0x14001df40)");
+RT_PIN_SIZE(sizeof(MapCellQueue), 0x40, "the pooled queue is 0x40 (Map +0xA8..+0xE8)");
+RT_PIN_LAYOUT(offsetof(MapCellQueue, tail) == 0x00, "queue tail @ +0x00");
+RT_PIN_LAYOUT(offsetof(MapCellQueue, head) == 0x08, "queue head @ +0x08");
+RT_PIN_LAYOUT(offsetof(MapCellQueue, count) == 0x10, "queue count @ +0x10");
+RT_PIN_LAYOUT(offsetof(MapCellQueue, pool) == 0x18, "queue pool @ +0x18");
+RT_PIN_SIZE(sizeof(MapCellQueue::Node), 0x18, "queue node stride 0x18 (0x14001a9b0)");
+RT_PIN_LAYOUT(offsetof(MapCellQueue::Node, next) == 0x08, "queue node next @ +0x08");
+RT_PIN_LAYOUT(offsetof(MapCellQueue::Node, prev) == 0x10, "queue node prev @ +0x10");
+RT_PIN_SIZE(sizeof(RegionCellQueue), 0x40, "the pooled queue is 0x40 (RegionGraph +0xC8)");
+RT_PIN_SIZE(sizeof(RegionCellQueue::Node), 0x18, "queue node stride 0x18 (0x14001df40)");
 
 // ---------------------------------------------------------------------------
 // The A* open set: an AVL tree ordered by (fcost, seq), nodes from its own pool.
@@ -219,10 +219,10 @@ struct PathOpenKey {             // the 3-int key 0x14001d450 / 0x14001d730 read
     int32_t seq;                 // +0x04 tie-break (the search's sequence counter)
     int32_t fcost;               // +0x08 sort key
 };
-static_assert(sizeof(PathOpenKey) == 0x0C, "PathOpenKey is three ints");
-static_assert(offsetof(PathOpenKey, cell) == 0x0, "PathOpenKey::cell");
-static_assert(offsetof(PathOpenKey, seq) == 0x4, "PathOpenKey::seq");
-static_assert(offsetof(PathOpenKey, fcost) == 0x8, "PathOpenKey::fcost");
+RT_PIN_SIZE(sizeof(PathOpenKey), 0x0C, "PathOpenKey is three ints");
+RT_PIN_LAYOUT(offsetof(PathOpenKey, cell) == 0x0, "PathOpenKey::cell");
+RT_PIN_LAYOUT(offsetof(PathOpenKey, seq) == 0x4, "PathOpenKey::seq");
+RT_PIN_LAYOUT(offsetof(PathOpenKey, fcost) == 0x8, "PathOpenKey::fcost");
 
 struct PathOpenNode {
     int32_t       cell;          // +0x00
@@ -236,17 +236,17 @@ struct PathOpenNode {
     int16_t       height;        // +0x2A
     uint8_t       _pad2C[4];     // +0x2C
 };
-static_assert(sizeof(PathOpenNode) == 0x30, "open-set node stride 0x30 (0x14001d730)");
-static_assert(offsetof(PathOpenNode, _pad0C) == 0xC, "PathOpenNode::_pad0C");
-static_assert(offsetof(PathOpenNode, _pad2C) == 0x2C, "PathOpenNode::_pad2C");
-static_assert(offsetof(PathOpenNode, cell) == 0x00, "PathOpenNode::cell @ +0x00");
-static_assert(offsetof(PathOpenNode, seq) == 0x04, "PathOpenNode::seq @ +0x04");
-static_assert(offsetof(PathOpenNode, fcost) == 0x08, "PathOpenNode::fcost @ +0x08");
-static_assert(offsetof(PathOpenNode, parent) == 0x10, "PathOpenNode::parent @ +0x10");
-static_assert(offsetof(PathOpenNode, left) == 0x18, "PathOpenNode::left @ +0x18");
-static_assert(offsetof(PathOpenNode, right) == 0x20, "PathOpenNode::right @ +0x20");
-static_assert(offsetof(PathOpenNode, balance) == 0x28, "PathOpenNode::balance @ +0x28");
-static_assert(offsetof(PathOpenNode, height) == 0x2A, "PathOpenNode::height @ +0x2A");
+RT_PIN_SIZE(sizeof(PathOpenNode), 0x30, "open-set node stride 0x30 (0x14001d730)");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, _pad0C) == 0xC, "PathOpenNode::_pad0C");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, _pad2C) == 0x2C, "PathOpenNode::_pad2C");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, cell) == 0x00, "PathOpenNode::cell @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, seq) == 0x04, "PathOpenNode::seq @ +0x04");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, fcost) == 0x08, "PathOpenNode::fcost @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, parent) == 0x10, "PathOpenNode::parent @ +0x10");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, left) == 0x18, "PathOpenNode::left @ +0x18");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, right) == 0x20, "PathOpenNode::right @ +0x20");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, balance) == 0x28, "PathOpenNode::balance @ +0x28");
+RT_PIN_LAYOUT(offsetof(PathOpenNode, height) == 0x2A, "PathOpenNode::height @ +0x2A");
 
 struct PathOpenSet {
     PathOpenNode* root;          // +0x00
@@ -261,11 +261,11 @@ struct PathOpenSet {
     void           Delete(PathOpenNode* node);                              // 0x14001d550
     void           Clear();   // 0x14001ced0 (GAME-b, keystone_a_gamedtor.cpp): the tree back onto the free list, the chunks freed
 };
-static_assert(sizeof(PathOpenSet) == 0x38, "PathOpenSet is 0x38");
-static_assert(offsetof(PathOpenSet, _pad0C) == 0xC, "PathOpenSet::_pad0C");
-static_assert(offsetof(PathOpenSet, root) == 0x00, "PathOpenSet::root @ +0x00");
-static_assert(offsetof(PathOpenSet, count) == 0x08, "PathOpenSet::count @ +0x08");
-static_assert(offsetof(PathOpenSet, pool) == 0x10, "PathOpenSet::pool @ +0x10");
+RT_PIN_SIZE(sizeof(PathOpenSet), 0x38, "PathOpenSet is 0x38");
+RT_PIN_LAYOUT(offsetof(PathOpenSet, _pad0C) == 0xC, "PathOpenSet::_pad0C");
+RT_PIN_LAYOUT(offsetof(PathOpenSet, root) == 0x00, "PathOpenSet::root @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathOpenSet, count) == 0x08, "PathOpenSet::count @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathOpenSet, pool) == 0x10, "PathOpenSet::pool @ +0x10");
 
 // ---------------------------------------------------------------------------
 // One search node per graph vertex (grid cell or region), stride 0x18; the array
@@ -280,12 +280,12 @@ struct PathSearchNode {
     int32_t       closedStamp;   // +0x10
     int32_t       gCost;         // +0x14 cost so far
 };
-static_assert(sizeof(PathSearchNode) == 0x18, "search node stride 0x18 (0x14001d830)");
-static_assert(offsetof(PathSearchNode, openNode) == 0x00, "PathSearchNode::openNode @ +0x00");
-static_assert(offsetof(PathSearchNode, parent) == 0x08, "PathSearchNode::parent @ +0x08");
-static_assert(offsetof(PathSearchNode, openStamp) == 0x0C, "PathSearchNode::openStamp @ +0x0C");
-static_assert(offsetof(PathSearchNode, closedStamp) == 0x10, "PathSearchNode::closedStamp @ +0x10");
-static_assert(offsetof(PathSearchNode, gCost) == 0x14, "PathSearchNode::gCost @ +0x14");
+RT_PIN_SIZE(sizeof(PathSearchNode), 0x18, "search node stride 0x18 (0x14001d830)");
+RT_PIN_LAYOUT(offsetof(PathSearchNode, openNode) == 0x00, "PathSearchNode::openNode @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathSearchNode, parent) == 0x08, "PathSearchNode::parent @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathSearchNode, openStamp) == 0x0C, "PathSearchNode::openStamp @ +0x0C");
+RT_PIN_LAYOUT(offsetof(PathSearchNode, closedStamp) == 0x10, "PathSearchNode::closedStamp @ +0x10");
+RT_PIN_LAYOUT(offsetof(PathSearchNode, gCost) == 0x14, "PathSearchNode::gCost @ +0x14");
 
 // ---------------------------------------------------------------------------
 // The search context both A* variants share: the grid search (0x14001d040, run
@@ -302,11 +302,11 @@ struct PathSearch {
     // 0x14001d320: (re)open `vertex` with its predecessor and costs (action_pf_astar.cpp).
     void Relax(int vertex, int parent, int gCost, int fCost);
 };
-static_assert(sizeof(PathSearch) == 0x50, "PathSearch is 0x50");
-static_assert(offsetof(PathSearch, generation) == 0x00, "PathSearch::generation @ +0x00");
-static_assert(offsetof(PathSearch, sequence) == 0x04, "PathSearch::sequence @ +0x04");
-static_assert(offsetof(PathSearch, nodes) == 0x08, "PathSearch::nodes @ +0x08");
-static_assert(offsetof(PathSearch, open) == 0x18, "PathSearch::open @ +0x18");
+RT_PIN_SIZE(sizeof(PathSearch), 0x50, "PathSearch is 0x50");
+RT_PIN_LAYOUT(offsetof(PathSearch, generation) == 0x00, "PathSearch::generation @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathSearch, sequence) == 0x04, "PathSearch::sequence @ +0x04");
+RT_PIN_LAYOUT(offsetof(PathSearch, nodes) == 0x08, "PathSearch::nodes @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathSearch, open) == 0x18, "PathSearch::open @ +0x18");
 static_assert(std::is_trivially_copyable<PathSearch>::value, "raw record");
 
 // ---------------------------------------------------------------------------
@@ -345,17 +345,17 @@ struct GridPathSearch {
     // NOT RETAIL (action_pf_astar.cpp): Run's g_verifyOn shadow, RunAvl vs the bucket search.
     void     VerifyRun(int start, int goal, int count, const int32_t* path);
 };
-static_assert(sizeof(GridPathSearch) == 0xE8, "GridPathSearch is 0xE8 (PathfinderThread +0x78..+0x160)");
-static_assert(offsetof(GridPathSearch, _padD7) == 0xD7, "GridPathSearch::_padD7");
-static_assert(offsetof(GridPathSearch, _padDC) == 0xDC, "GridPathSearch::_padDC");
-static_assert(offsetof(GridPathSearch, search) == 0x00, "GridPathSearch::search @ +0x00");
-static_assert(offsetof(GridPathSearch, stepCost) == 0x50, "GridPathSearch::stepCost @ +0x50");
-static_assert(offsetof(GridPathSearch, passableTypes) == 0xD0, "GridPathSearch::passableTypes @ +0xD0");
-static_assert(offsetof(GridPathSearch, allowDiagonal) == 0xD4, "GridPathSearch::allowDiagonal @ +0xD4");
-static_assert(offsetof(GridPathSearch, manhattan) == 0xD5, "GridPathSearch::manhattan @ +0xD5");
-static_assert(offsetof(GridPathSearch, respectBlocked) == 0xD6, "GridPathSearch::respectBlocked @ +0xD6");
-static_assert(offsetof(GridPathSearch, width) == 0xD8, "GridPathSearch::width @ +0xD8");
-static_assert(offsetof(GridPathSearch, cellFlags) == 0xE0, "GridPathSearch::cellFlags @ +0xE0");
+RT_PIN_SIZE(sizeof(GridPathSearch), 0xE8, "GridPathSearch is 0xE8 (PathfinderThread +0x78..+0x160)");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, _padD7) == 0xD7, "GridPathSearch::_padD7");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, _padDC) == 0xDC, "GridPathSearch::_padDC");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, search) == 0x00, "GridPathSearch::search @ +0x00");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, stepCost) == 0x50, "GridPathSearch::stepCost @ +0x50");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, passableTypes) == 0xD0, "GridPathSearch::passableTypes @ +0xD0");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, allowDiagonal) == 0xD4, "GridPathSearch::allowDiagonal @ +0xD4");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, manhattan) == 0xD5, "GridPathSearch::manhattan @ +0xD5");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, respectBlocked) == 0xD6, "GridPathSearch::respectBlocked @ +0xD6");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, width) == 0xD8, "GridPathSearch::width @ +0xD8");
+RT_PIN_LAYOUT(offsetof(GridPathSearch, cellFlags) == 0xE0, "GridPathSearch::cellFlags @ +0xE0");
 static_assert(std::is_trivially_copyable<GridPathSearch>::value, "raw record");
 
 // ============================================================
@@ -410,21 +410,21 @@ struct PathCommandArgs {
     int32_t arg2;                // +0x08
     int32_t arg3;                // +0x0C
 };
-static_assert(sizeof(PathCommandArgs) == 0x10, "PathCommandArgs is four ints");
-static_assert(offsetof(PathCommandArgs, type) == 0x00, "PathCommandArgs::type @ +0x00");
-static_assert(offsetof(PathCommandArgs, arg1) == 0x04, "PathCommandArgs::arg1 @ +0x04");
-static_assert(offsetof(PathCommandArgs, arg2) == 0x08, "PathCommandArgs::arg2 @ +0x08");
-static_assert(offsetof(PathCommandArgs, arg3) == 0x0C, "PathCommandArgs::arg3 @ +0x0C");
+RT_PIN_SIZE(sizeof(PathCommandArgs), 0x10, "PathCommandArgs is four ints");
+RT_PIN_LAYOUT(offsetof(PathCommandArgs, type) == 0x00, "PathCommandArgs::type @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathCommandArgs, arg1) == 0x04, "PathCommandArgs::arg1 @ +0x04");
+RT_PIN_LAYOUT(offsetof(PathCommandArgs, arg2) == 0x08, "PathCommandArgs::arg2 @ +0x08");
+RT_PIN_LAYOUT(offsetof(PathCommandArgs, arg3) == 0x0C, "PathCommandArgs::arg3 @ +0x0C");
 
 struct PathCommand {
     PathCommandArgs args;        // +0x00
     PathCommand*    next;        // +0x10 toward the tail
     PathCommand*    prev;        // +0x18 toward the head
 };
-static_assert(sizeof(PathCommand) == 0x20, "PathCommand is MemAlloc(0x20)");
-static_assert(offsetof(PathCommand, args) == 0x00, "PathCommand::args @ +0x00");
-static_assert(offsetof(PathCommand, next) == 0x10, "PathCommand::next @ +0x10");
-static_assert(offsetof(PathCommand, prev) == 0x18, "PathCommand::prev @ +0x18");
+RT_PIN_SIZE(sizeof(PathCommand), 0x20, "PathCommand is MemAlloc(0x20)");
+RT_PIN_LAYOUT(offsetof(PathCommand, args) == 0x00, "PathCommand::args @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathCommand, next) == 0x10, "PathCommand::next @ +0x10");
+RT_PIN_LAYOUT(offsetof(PathCommand, prev) == 0x18, "PathCommand::prev @ +0x18");
 
 // ---------------------------------------------------------------------------
 // A path request's result slot (PathfinderThread +0x160, stride 0x18): allocated
@@ -437,20 +437,20 @@ struct PathResult {
     int32_t  token;              // +0x04 0 = free slot
     Collection::Array<int32_t> path;   // +0x08 cell indices, start first
 };
-static_assert(sizeof(PathResult) == 0x18, "result slot stride 0x18 (0x14001d940)");
-static_assert(offsetof(PathResult, _pad01) == 0x1, "PathResult::_pad01");
-static_assert(offsetof(PathResult, ready) == 0x00, "PathResult::ready @ +0x00");
-static_assert(offsetof(PathResult, token) == 0x04, "PathResult::token @ +0x04");
-static_assert(offsetof(PathResult, path) == 0x08, "PathResult::path @ +0x08");
+RT_PIN_SIZE(sizeof(PathResult), 0x18, "result slot stride 0x18 (0x14001d940)");
+RT_PIN_LAYOUT(offsetof(PathResult, _pad01) == 0x1, "PathResult::_pad01");
+RT_PIN_LAYOUT(offsetof(PathResult, ready) == 0x00, "PathResult::ready @ +0x00");
+RT_PIN_LAYOUT(offsetof(PathResult, token) == 0x04, "PathResult::token @ +0x04");
+RT_PIN_LAYOUT(offsetof(PathResult, path) == 0x08, "PathResult::path @ +0x08");
 
 // The {slot, token} pair 0x1400a6240 / 0x1400a6c10 hand back to the requester.
 struct PathTicket {
     int32_t slot;                // +0x00
     int32_t token;               // +0x04
 };
-static_assert(sizeof(PathTicket) == 8, "PathTicket is two ints");
-static_assert(offsetof(PathTicket, slot) == 0x0, "PathTicket::slot");
-static_assert(offsetof(PathTicket, token) == 0x4, "PathTicket::token");
+RT_PIN_SIZE(sizeof(PathTicket), 8, "PathTicket is two ints");
+RT_PIN_LAYOUT(offsetof(PathTicket, slot) == 0x0, "PathTicket::slot");
+RT_PIN_LAYOUT(offsetof(PathTicket, token) == 0x4, "PathTicket::token");
 
 // ---------------------------------------------------------------------------
 // The coarse region graph (Map +0x70; MemAlloc(0x108) + ctor 0x1400a8670). The
@@ -467,13 +467,13 @@ struct RegionNode {                          // stride 0x30 (0x14001e210)
     Collection::Array<int32_t> neighbours;   // +0x10 adjacent region ids
     Collection::Array<int32_t> borderCells;  // +0x20 cells just outside the block
 };
-static_assert(sizeof(RegionNode) == 0x30, "RegionNode stride 0x30 (0x14001e210)");
-static_assert(offsetof(RegionNode, _pad0C) == 0xC, "RegionNode::_pad0C");
-static_assert(offsetof(RegionNode, x) == 0x00, "RegionNode::x @ +0x00");
-static_assert(offsetof(RegionNode, y) == 0x04, "RegionNode::y @ +0x04");
-static_assert(offsetof(RegionNode, block) == 0x08, "RegionNode::block @ +0x08");
-static_assert(offsetof(RegionNode, neighbours) == 0x10, "RegionNode::neighbours @ +0x10");
-static_assert(offsetof(RegionNode, borderCells) == 0x20, "RegionNode::borderCells @ +0x20");
+RT_PIN_SIZE(sizeof(RegionNode), 0x30, "RegionNode stride 0x30 (0x14001e210)");
+RT_PIN_LAYOUT(offsetof(RegionNode, _pad0C) == 0xC, "RegionNode::_pad0C");
+RT_PIN_LAYOUT(offsetof(RegionNode, x) == 0x00, "RegionNode::x @ +0x00");
+RT_PIN_LAYOUT(offsetof(RegionNode, y) == 0x04, "RegionNode::y @ +0x04");
+RT_PIN_LAYOUT(offsetof(RegionNode, block) == 0x08, "RegionNode::block @ +0x08");
+RT_PIN_LAYOUT(offsetof(RegionNode, neighbours) == 0x10, "RegionNode::neighbours @ +0x10");
+RT_PIN_LAYOUT(offsetof(RegionNode, borderCells) == 0x20, "RegionNode::borderCells @ +0x20");
 
 struct RegionBlock {                         // stride 0x20 (0x14001e060)
     int32_t x;                               // +0x00 in blocks
@@ -483,13 +483,13 @@ struct RegionBlock {                         // stride 0x20 (0x14001e060)
     uint8_t _pad0A[6];                       // +0x0A
     Collection::Array<int32_t> regions;      // +0x10 region ids in this block
 };
-static_assert(sizeof(RegionBlock) == 0x20, "RegionBlock stride 0x20 (0x14001e060)");
-static_assert(offsetof(RegionBlock, _pad0A) == 0xA, "RegionBlock::_pad0A");
-static_assert(offsetof(RegionBlock, x) == 0x00, "RegionBlock::x @ +0x00");
-static_assert(offsetof(RegionBlock, y) == 0x04, "RegionBlock::y @ +0x04");
-static_assert(offsetof(RegionBlock, needsRebuild) == 0x08, "RegionBlock::needsRebuild @ +0x08");
-static_assert(offsetof(RegionBlock, needsAdjacency) == 0x09, "RegionBlock::needsAdjacency @ +0x09");
-static_assert(offsetof(RegionBlock, regions) == 0x10, "RegionBlock::regions @ +0x10");
+RT_PIN_SIZE(sizeof(RegionBlock), 0x20, "RegionBlock stride 0x20 (0x14001e060)");
+RT_PIN_LAYOUT(offsetof(RegionBlock, _pad0A) == 0xA, "RegionBlock::_pad0A");
+RT_PIN_LAYOUT(offsetof(RegionBlock, x) == 0x00, "RegionBlock::x @ +0x00");
+RT_PIN_LAYOUT(offsetof(RegionBlock, y) == 0x04, "RegionBlock::y @ +0x04");
+RT_PIN_LAYOUT(offsetof(RegionBlock, needsRebuild) == 0x08, "RegionBlock::needsRebuild @ +0x08");
+RT_PIN_LAYOUT(offsetof(RegionBlock, needsAdjacency) == 0x09, "RegionBlock::needsAdjacency @ +0x09");
+RT_PIN_LAYOUT(offsetof(RegionBlock, regions) == 0x10, "RegionBlock::regions @ +0x10");
 
 struct RegionGraph {
     PathSearch  search;                      // +0x00
@@ -539,20 +539,20 @@ struct RegionGraph {
     // a C++ destructor on it, so the body is a named member).
     void ReleaseStorage();
 };
-static_assert(sizeof(RegionGraph) == 0x108, "RegionGraph is MemAlloc(0x108)");
-static_assert(offsetof(RegionGraph, search) == 0x00, "RegionGraph::search @ +0x00");
-static_assert(offsetof(RegionGraph, map) == 0x50, "RegionGraph::map @ +0x50");
-static_assert(offsetof(RegionGraph, blockWidth) == 0x58, "RegionGraph::blockWidth @ +0x58");
-static_assert(offsetof(RegionGraph, blockHeight) == 0x5C, "RegionGraph::blockHeight @ +0x5C");
-static_assert(offsetof(RegionGraph, blocksWide) == 0x60, "RegionGraph::blocksWide @ +0x60");
-static_assert(offsetof(RegionGraph, blocksHigh) == 0x64, "RegionGraph::blocksHigh @ +0x64");
-static_assert(offsetof(RegionGraph, regions) == 0x68, "RegionGraph::regions @ +0x68");
-static_assert(offsetof(RegionGraph, blocks) == 0x78, "RegionGraph::blocks @ +0x78");
-static_assert(offsetof(RegionGraph, dirtyRebuild) == 0x88, "RegionGraph::dirtyRebuild @ +0x88");
-static_assert(offsetof(RegionGraph, dirtyAdjacency) == 0x98, "RegionGraph::dirtyAdjacency @ +0x98");
-static_assert(offsetof(RegionGraph, freeRegions) == 0xA8, "RegionGraph::freeRegions @ +0xA8");
-static_assert(offsetof(RegionGraph, labels) == 0xB8, "RegionGraph::labels @ +0xB8");
-static_assert(offsetof(RegionGraph, queue) == 0xC8, "RegionGraph::queue @ +0xC8");
+RT_PIN_SIZE(sizeof(RegionGraph), 0x108, "RegionGraph is MemAlloc(0x108)");
+RT_PIN_LAYOUT(offsetof(RegionGraph, search) == 0x00, "RegionGraph::search @ +0x00");
+RT_PIN_LAYOUT(offsetof(RegionGraph, map) == 0x50, "RegionGraph::map @ +0x50");
+RT_PIN_LAYOUT(offsetof(RegionGraph, blockWidth) == 0x58, "RegionGraph::blockWidth @ +0x58");
+RT_PIN_LAYOUT(offsetof(RegionGraph, blockHeight) == 0x5C, "RegionGraph::blockHeight @ +0x5C");
+RT_PIN_LAYOUT(offsetof(RegionGraph, blocksWide) == 0x60, "RegionGraph::blocksWide @ +0x60");
+RT_PIN_LAYOUT(offsetof(RegionGraph, blocksHigh) == 0x64, "RegionGraph::blocksHigh @ +0x64");
+RT_PIN_LAYOUT(offsetof(RegionGraph, regions) == 0x68, "RegionGraph::regions @ +0x68");
+RT_PIN_LAYOUT(offsetof(RegionGraph, blocks) == 0x78, "RegionGraph::blocks @ +0x78");
+RT_PIN_LAYOUT(offsetof(RegionGraph, dirtyRebuild) == 0x88, "RegionGraph::dirtyRebuild @ +0x88");
+RT_PIN_LAYOUT(offsetof(RegionGraph, dirtyAdjacency) == 0x98, "RegionGraph::dirtyAdjacency @ +0x98");
+RT_PIN_LAYOUT(offsetof(RegionGraph, freeRegions) == 0xA8, "RegionGraph::freeRegions @ +0xA8");
+RT_PIN_LAYOUT(offsetof(RegionGraph, labels) == 0xB8, "RegionGraph::labels @ +0xB8");
+RT_PIN_LAYOUT(offsetof(RegionGraph, queue) == 0xC8, "RegionGraph::queue @ +0xC8");
 
 // ---------------------------------------------------------------------------
 // The array resizes and frees of the records above (action_pf_pools.cpp). Each is
@@ -581,12 +581,12 @@ struct RegionPairEntry {                     // stride 0x18 (0x14001cca0)
     uint32_t unusedDistanceHigh;                     // +0x0C never read; 0x1400a5b30 stores a stale stack dword
     int64_t time;                            // +0x10 System::Time ticks of `now` when stored
 };
-static_assert(sizeof(RegionPairEntry) == 0x18, "RegionPairEntry stride 0x18");
-static_assert(offsetof(RegionPairEntry, regionA) == 0x00, "RegionPairEntry::regionA @ +0x00");
-static_assert(offsetof(RegionPairEntry, regionB) == 0x04, "RegionPairEntry::regionB @ +0x04");
-static_assert(offsetof(RegionPairEntry, distance) == 0x08, "RegionPairEntry::distance @ +0x08");
-static_assert(offsetof(RegionPairEntry, unusedDistanceHigh) == 0x0C, "RegionPairEntry +0x0C");
-static_assert(offsetof(RegionPairEntry, time) == 0x10, "RegionPairEntry::time @ +0x10");
+RT_PIN_SIZE(sizeof(RegionPairEntry), 0x18, "RegionPairEntry stride 0x18");
+RT_PIN_LAYOUT(offsetof(RegionPairEntry, regionA) == 0x00, "RegionPairEntry::regionA @ +0x00");
+RT_PIN_LAYOUT(offsetof(RegionPairEntry, regionB) == 0x04, "RegionPairEntry::regionB @ +0x04");
+RT_PIN_LAYOUT(offsetof(RegionPairEntry, distance) == 0x08, "RegionPairEntry::distance @ +0x08");
+RT_PIN_LAYOUT(offsetof(RegionPairEntry, unusedDistanceHigh) == 0x0C, "RegionPairEntry +0x0C");
+RT_PIN_LAYOUT(offsetof(RegionPairEntry, time) == 0x10, "RegionPairEntry::time @ +0x10");
 
 struct RegionPairCache {
     int64_t newestTime;                      // +0x00 System::Time, advanced by 0x1400a5d10
@@ -601,13 +601,13 @@ struct RegionPairCache {
     // region_paircache.cpp (B.4 ACT-b): advance the clock by *dt, expire old entries.
     void     Expire(const int64_t* dt);                // 0x1400a5d10
 };
-static_assert(sizeof(RegionPairCache) == 0x38, "RegionPairCache is MemAlloc(0x38)");
-static_assert(offsetof(RegionPairCache, newestTime) == 0x00, "RegionPairCache::newestTime @ +0x00");
-static_assert(offsetof(RegionPairCache, lifetime) == 0x08, "RegionPairCache::lifetime @ +0x08");
-static_assert(offsetof(RegionPairCache, newest) == 0x10, "RegionPairCache::newest @ +0x10");
-static_assert(offsetof(RegionPairCache, oldest) == 0x14, "RegionPairCache::oldest @ +0x14");
-static_assert(offsetof(RegionPairCache, ring) == 0x18, "RegionPairCache::ring @ +0x18");
-static_assert(offsetof(RegionPairCache, index) == 0x28, "RegionPairCache::index @ +0x28");
+RT_PIN_SIZE(sizeof(RegionPairCache), 0x38, "RegionPairCache is MemAlloc(0x38)");
+RT_PIN_LAYOUT(offsetof(RegionPairCache, newestTime) == 0x00, "RegionPairCache::newestTime @ +0x00");
+RT_PIN_LAYOUT(offsetof(RegionPairCache, lifetime) == 0x08, "RegionPairCache::lifetime @ +0x08");
+RT_PIN_LAYOUT(offsetof(RegionPairCache, newest) == 0x10, "RegionPairCache::newest @ +0x10");
+RT_PIN_LAYOUT(offsetof(RegionPairCache, oldest) == 0x14, "RegionPairCache::oldest @ +0x14");
+RT_PIN_LAYOUT(offsetof(RegionPairCache, ring) == 0x18, "RegionPairCache::ring @ +0x18");
+RT_PIN_LAYOUT(offsetof(RegionPairCache, index) == 0x28, "RegionPairCache::index @ +0x28");
 
 // ---------------------------------------------------------------------------
 // CharacterGridWalker (B.4 ACT-a): the stack-allocated box walker the
@@ -625,12 +625,12 @@ struct CharacterGridWalkerNode {             // stride 0x24
     int32_t  depth;                          // +0x1C
     uint32_t flag;                           // +0x20 always written 0
 };
-static_assert(sizeof(CharacterGridWalkerNode) == 0x24, "walker node stride 0x24");
-static_assert(offsetof(CharacterGridWalkerNode, center) == 0x0, "CharacterGridWalkerNode::center");
-static_assert(offsetof(CharacterGridWalkerNode, extent) == 0x0C, "walker node extent @ +0x0C");
-static_assert(offsetof(CharacterGridWalkerNode, cell) == 0x18, "walker node cell @ +0x18");
-static_assert(offsetof(CharacterGridWalkerNode, depth) == 0x1C, "walker node depth @ +0x1C");
-static_assert(offsetof(CharacterGridWalkerNode, flag) == 0x20, "walker node flag @ +0x20");
+RT_PIN_SIZE(sizeof(CharacterGridWalkerNode), 0x24, "walker node stride 0x24");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalkerNode, center) == 0x0, "CharacterGridWalkerNode::center");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalkerNode, extent) == 0x0C, "walker node extent @ +0x0C");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalkerNode, cell) == 0x18, "walker node cell @ +0x18");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalkerNode, depth) == 0x1C, "walker node depth @ +0x1C");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalkerNode, flag) == 0x20, "walker node flag @ +0x20");
 
 class CharacterGrid;   // Component/CharacterGrid.h
 
@@ -646,13 +646,13 @@ struct CharacterGridWalker {
     void Init(const CharacterGrid* root, float lo, float hi);   // 0x140018dd0
     void Subdivide();                                           // 0x140018880
 };
-static_assert(sizeof(CharacterGridWalker) == 0x2430, "walker: the highest touched byte is +0x2430");
-static_assert(offsetof(CharacterGridWalker, _pad00) == 0x0, "CharacterGridWalker::_pad00");
-static_assert(offsetof(CharacterGridWalker, _pad2424) == 0x2424, "CharacterGridWalker::_pad2424");
-static_assert(offsetof(CharacterGridWalker, top) == 0x08, "walker top @ +0x08");
-static_assert(offsetof(CharacterGridWalker, padLo) == 0x0C, "walker padLo @ +0x0C");
-static_assert(offsetof(CharacterGridWalker, padHi) == 0x18, "walker padHi @ +0x18");
-static_assert(offsetof(CharacterGridWalker, nodes) == 0x24, "walker nodes @ +0x24");
-static_assert(offsetof(CharacterGridWalker, grid) == 0x2428, "walker grid @ +0x2428");
+RT_PIN_SIZE(sizeof(CharacterGridWalker), 0x2430, "walker: the highest touched byte is +0x2430");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalker, _pad00) == 0x0, "CharacterGridWalker::_pad00");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalker, _pad2424) == 0x2424, "CharacterGridWalker::_pad2424");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalker, top) == 0x08, "walker top @ +0x08");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalker, padLo) == 0x0C, "walker padLo @ +0x0C");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalker, padHi) == 0x18, "walker padHi @ +0x18");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalker, nodes) == 0x24, "walker nodes @ +0x24");
+RT_PIN_LAYOUT(offsetof(CharacterGridWalker, grid) == 0x2428, "walker grid @ +0x2428");
 static_assert(std::is_trivially_default_constructible<CharacterGridWalker>::value,
               "a stack walker: nothing runs before 0x140018dd0");

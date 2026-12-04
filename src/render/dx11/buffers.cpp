@@ -187,20 +187,19 @@ inline ::Video::Device* VideoDeviceObject() {
 // ============================================================
 using ConstantBufferOwner = ::Video::ConstantBuffer;
 using ConstantEntry       = ::Video::ConstantBuffer::ConstantInfo;
-static_assert(offsetof(ConstantBufferOwner, _uploadIndex)   == 0x14, "ConstantBuffer::_uploadIndex");
-static_assert(offsetof(ConstantBufferOwner, _bindToVertex)  == 0x18, "ConstantBuffer::_bindToVertex");
-static_assert(offsetof(ConstantBufferOwner, _banked)        == 0x19, "ConstantBuffer::_banked");
-static_assert(offsetof(ConstantBufferOwner, _registerCount) == 0x1c, "ConstantBuffer::_registerCount");
-static_assert(offsetof(ConstantBufferOwner, _bankStride)    == 0x20, "ConstantBuffer::_bankStride");
-static_assert(offsetof(ConstantBufferOwner, _constantData)  == 0x28, "ConstantBuffer::_constantData");
-static_assert(offsetof(ConstantBufferOwner, _constantCount) == 0x30, "ConstantBuffer::_constantCount");
-static_assert(offsetof(ConstantBufferOwner, _device)        == 0x38, "ConstantBuffer::_device");
-static_assert(sizeof(ConstantEntry) == 0x18,
-              "the entry stride dx11 used to walk by hand as kConstantEntryStride");
-static_assert(offsetof(::Video::IndexBuffer, size)    == 0x00, "IndexBuffer::size");
-static_assert(offsetof(::Video::IndexBuffer, dynamic) == 0x04, "IndexBuffer::dynamic");
-static_assert(offsetof(::Video::VertexBuffer, size)    == 0x00, "VertexBuffer::size");
-static_assert(offsetof(::Video::VertexBuffer, dynamic) == 0x04, "VertexBuffer::dynamic");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _uploadIndex)   == 0x14, "ConstantBuffer::_uploadIndex");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _bindToVertex)  == 0x18, "ConstantBuffer::_bindToVertex");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _banked)        == 0x19, "ConstantBuffer::_banked");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _registerCount) == 0x1c, "ConstantBuffer::_registerCount");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _bankStride)    == 0x20, "ConstantBuffer::_bankStride");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _constantData)  == 0x28, "ConstantBuffer::_constantData");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _constantCount) == 0x30, "ConstantBuffer::_constantCount");
+RT_PIN_LAYOUT(offsetof(ConstantBufferOwner, _device)        == 0x38, "ConstantBuffer::_device");
+RT_PIN_SIZE(sizeof(ConstantEntry), 0x18, "the entry stride dx11 used to walk by hand as kConstantEntryStride");
+RT_PIN_LAYOUT(offsetof(::Video::IndexBuffer, size)    == 0x00, "IndexBuffer::size");
+RT_PIN_LAYOUT(offsetof(::Video::IndexBuffer, dynamic) == 0x04, "IndexBuffer::dynamic");
+RT_PIN_LAYOUT(offsetof(::Video::VertexBuffer, size)    == 0x00, "VertexBuffer::size");
+RT_PIN_LAYOUT(offsetof(::Video::VertexBuffer, dynamic) == 0x04, "VertexBuffer::dynamic");
 
 // IO::Serializer+0x00 is the IO::Stream* it is attached to; +0x08 on that
 // stream is an int the DLL compares against 0 and 1.

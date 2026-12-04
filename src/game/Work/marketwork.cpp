@@ -463,9 +463,9 @@ struct MW_Supply {
     int32_t _pad14;                  // +0x14 zeroed with accumB
 };
 using MW_SupplyNode = Collection::Set<MW_Supply>::Node;
-static_assert(sizeof(MW_SupplyNode) == 0x38, "supply node is 0x38 (MemAlloc 0x1400f02d1)");
-static_assert(offsetof(MW_SupplyNode, left) == 0x20, "supply node left @ +0x20");
-static_assert(offsetof(MW_SupplyNode, balance) == 0x30, "supply node balance @ +0x30");
+RT_PIN_SIZE(sizeof(MW_SupplyNode), 0x38, "supply node is 0x38 (MemAlloc 0x1400f02d1)");
+RT_PIN_LAYOUT(offsetof(MW_SupplyNode, left) == 0x20, "supply node left @ +0x20");
+RT_PIN_LAYOUT(offsetof(MW_SupplyNode, balance) == 0x30, "supply node balance @ +0x30");
 // The tree header {root, int32 count} the shared retrace 0x140014b40 takes in RCX.
 struct MW_SupplyTree {
     MW_SupplyNode* root;

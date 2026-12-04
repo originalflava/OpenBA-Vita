@@ -18,6 +18,7 @@
 
 #include "game_main.h"
 #include "platform_gfx.h"   // Platform::ReleaseLibrary (FreeLibrary; Phase D.4 LINUX-1 / SDL-5)
+#include "platform_memory.h"   // Platform::Memory::AllocatorRangeMB (the arena size below)
 #include "system/Value.h"
 #include "Game/game.h"   // B3R STORAGE: g_gameContainer
 #include "system/Filename.h"
@@ -322,7 +323,9 @@ int RunGameMain(void* platformHandle, const char* cmdLine) {
     // the allocator's arena-GROWTH path (a second MemoryRange, the range-table
     // realloc-and-copy, every multi-range scan) never executes, and 12.75M
     // shadow-verified operations said nothing about it (WAVE9_LANE_E2.md 5.1).
-    const unsigned arenaMB = 0x200;
+    // Platform::Memory::AllocatorRangeMB answers 0x200 everywhere but a platform with no
+    // reserve-then-commit (the PS Vita: platform_memory.h), where that growth path is the norm.
+    const unsigned arenaMB = Platform::Memory::AllocatorRangeMB(0x200);
     printf("[GameMain] Engine::Startup(cmdLine=%p, %u, 0, false)...\n", (void*)cmdLine, arenaMB);
     ok = eng->Startup(cmdLine, arenaMB, 0, false);
     // Engine::Startup somehow disconnects stdout/stderr from the log files

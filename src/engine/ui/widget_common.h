@@ -155,4 +155,4 @@ inline void InlineGetPaddedSize(::UI::Element* child, int32_t* w, int32_t* h) {
 }  // namespace rtui
 
 #include "ui/Element.h"
-static_assert(sizeof(UI::Element) == 0xC0, "the fourteen widgets all start their own fields at +0xC0");
+RT_PIN_SIZE(sizeof(UI::Element), 0xC0, "the fourteen widgets all start their own fields at +0xC0");

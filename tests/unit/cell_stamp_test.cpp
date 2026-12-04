@@ -21,7 +21,7 @@
 namespace {
 
 struct FakeCell { alignas(8) unsigned char b[CellStamp::kCellStride]; };
-static_assert(sizeof(FakeCell) == CellStamp::kCellStride, "fake cell stride");
+RT_PIN_LAYOUT(sizeof(FakeCell) == CellStamp::kCellStride, "fake cell stride");
 
 uint64_t Mix(uint64_t x) {   // splitmix64
     x += 0x9E3779B97F4A7C15ull;

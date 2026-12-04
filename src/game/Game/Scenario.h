@@ -60,15 +60,15 @@ public:
     System::String saveGame;     // +0x88: the save name
 };
 
-static_assert(offsetof(Scenario, scenarioName) == 0x58, "Scenario +0x58 name");
-static_assert(offsetof(Scenario, randomSeed) == 0x60, "Scenario +0x60");
-static_assert(offsetof(Scenario, terrainSize) == 0x64, "Scenario +0x64");
-static_assert(offsetof(Scenario, disasters) == 0x68, "Scenario +0x68");
-static_assert(offsetof(Scenario, tutorial) == 0x69, "Scenario +0x69");
-static_assert(offsetof(Scenario, mapGenerator) == 0x70, "Scenario +0x70");
-static_assert(offsetof(Scenario, terrainGenerator) == 0x78, "Scenario +0x78");
-static_assert(offsetof(Scenario, climateGenerator) == 0x80, "Scenario +0x80");
-static_assert(offsetof(Scenario, saveGame) == 0x88, "Scenario +0x88");
-static_assert(sizeof(Scenario) == 0x90, "Scenario is 0x90 (create 0x14001e9f0 MemAlloc(0x90))");
-static_assert(offsetof(Scenario, _pad6A) == 0x6A, "Scenario::_pad6A");
-static_assert(alignof(Scenario) == 8, "Scenario is qword-aligned");
+RT_PIN_LAYOUT(offsetof(Scenario, scenarioName) == 0x58, "Scenario +0x58 name");
+RT_PIN_LAYOUT(offsetof(Scenario, randomSeed) == 0x60, "Scenario +0x60");
+RT_PIN_LAYOUT(offsetof(Scenario, terrainSize) == 0x64, "Scenario +0x64");
+RT_PIN_LAYOUT(offsetof(Scenario, disasters) == 0x68, "Scenario +0x68");
+RT_PIN_LAYOUT(offsetof(Scenario, tutorial) == 0x69, "Scenario +0x69");
+RT_PIN_LAYOUT(offsetof(Scenario, mapGenerator) == 0x70, "Scenario +0x70");
+RT_PIN_LAYOUT(offsetof(Scenario, terrainGenerator) == 0x78, "Scenario +0x78");
+RT_PIN_LAYOUT(offsetof(Scenario, climateGenerator) == 0x80, "Scenario +0x80");
+RT_PIN_LAYOUT(offsetof(Scenario, saveGame) == 0x88, "Scenario +0x88");
+RT_PIN_SIZE(sizeof(Scenario), 0x90, "Scenario is 0x90 (create 0x14001e9f0 MemAlloc(0x90))");
+RT_PIN_LAYOUT(offsetof(Scenario, _pad6A) == 0x6A, "Scenario::_pad6A");
+RT_PIN_LAYOUT(alignof(Scenario) == 8, "Scenario is qword-aligned");

@@ -35,5 +35,5 @@ public:
     virtual Object::External* Construct();                                 // [9] 0x1400037c0
 };
 
-static_assert(sizeof(BoatDescription) == 0x20, "BoatDescription is 0x20 (create 0x140003760 MemAlloc(0x20))");
-static_assert(alignof(BoatDescription) == 8, "BoatDescription alignment");
+RT_PIN_SIZE(sizeof(BoatDescription), 0x20, "BoatDescription is 0x20 (create 0x140003760 MemAlloc(0x20))");
+RT_PIN_LAYOUT(alignof(BoatDescription) == 8, "BoatDescription alignment");

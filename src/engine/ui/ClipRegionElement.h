@@ -123,18 +123,17 @@ public:
     int32_t _offsetY;        // +0xd4  ctor 0. child's layout origin.
 };
 
-static_assert(sizeof(ClipRegionElement) == 0xd8,
-              "UI::ClipRegionElement is 0xd8 bytes (MOV EDX,0xd8 in 0x180038370)");
-static_assert(alignof(ClipRegionElement) == 8, "UI::ClipRegionElement aligns to 8");
+RT_PIN_SIZE(sizeof(ClipRegionElement), 0xd8, "UI::ClipRegionElement is 0xd8 bytes (MOV EDX,0xd8 in 0x180038370)");
+RT_PIN_LAYOUT(alignof(ClipRegionElement) == 8, "UI::ClipRegionElement aligns to 8");
 static_assert(std::has_virtual_destructor<ClipRegionElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ClipRegionElement>::value, "B39 D1: concrete");
-static_assert(offsetof(ClipRegionElement, _reqWidth) == sizeof(Element),
+RT_PIN_LAYOUT(offsetof(ClipRegionElement, _reqWidth) == sizeof(Element),
               "ClipRegionElement's own fields begin at the end of UI::Element");
-static_assert(offsetof(ClipRegionElement, _reqWidth)    == 0xc0, "");
-static_assert(offsetof(ClipRegionElement, _reqHeight)   == 0xc4, "");
-static_assert(offsetof(ClipRegionElement, _innerWidth)  == 0xc8, "");
-static_assert(offsetof(ClipRegionElement, _innerHeight) == 0xcc, "");
-static_assert(offsetof(ClipRegionElement, _offsetX)     == 0xd0, "");
-static_assert(offsetof(ClipRegionElement, _offsetY)     == 0xd4, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionElement, _reqWidth)    == 0xc0, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionElement, _reqHeight)   == 0xc4, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionElement, _innerWidth)  == 0xc8, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionElement, _innerHeight) == 0xcc, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionElement, _offsetX)     == 0xd0, "");
+RT_PIN_LAYOUT(offsetof(ClipRegionElement, _offsetY)     == 0xd4, "");
 
 }  // namespace UI

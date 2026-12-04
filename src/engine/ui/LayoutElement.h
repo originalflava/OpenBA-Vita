@@ -117,26 +117,25 @@ public:
     Collection::Array<ChildRecord> _childRecords;   // +0xc0 .. +0xcf
 };
 
-static_assert(sizeof(LayoutElement::ChildRecord) == 0x44, "IMUL R10,R10,0x44 (0x1800d2dc0)");
-static_assert(offsetof(LayoutElement::ChildRecord, alignX) == 0x0, "ChildRecord::alignX");
-static_assert(offsetof(LayoutElement::ChildRecord, alignY) == 0x4, "ChildRecord::alignY");
-static_assert(offsetof(LayoutElement::ChildRecord, refY) == 0xC, "ChildRecord::refY");
-static_assert(offsetof(LayoutElement::ChildRecord, offsetY) == 0x14, "ChildRecord::offsetY");
-static_assert(offsetof(LayoutElement::ChildRecord, _pad19) == 0x19, "ChildRecord::_pad19");
-static_assert(offsetof(LayoutElement::ChildRecord, sizeY) == 0x20, "ChildRecord::sizeY");
-static_assert(offsetof(LayoutElement::ChildRecord, refX)    == 0x08, "");
-static_assert(offsetof(LayoutElement::ChildRecord, offsetX) == 0x10, "");
-static_assert(offsetof(LayoutElement::ChildRecord, force)   == 0x18, "");
-static_assert(offsetof(LayoutElement::ChildRecord, sizeX)   == 0x1c, "");
-static_assert(offsetof(LayoutElement::ChildRecord, left)    == 0x24, "");
-static_assert(offsetof(LayoutElement::ChildRecord, top)     == 0x2c, "");
-static_assert(offsetof(LayoutElement::ChildRecord, right)   == 0x34, "");
-static_assert(offsetof(LayoutElement::ChildRecord, bottom)  == 0x3c, "");
-static_assert(sizeof(LayoutElement) == 0xd0,
-              "UI::LayoutElement is 0xd0 bytes (MOV EDX,0xd0 in its slot-0 "
+RT_PIN_SIZE(sizeof(LayoutElement::ChildRecord), 0x44, "IMUL R10,R10,0x44 (0x1800d2dc0)");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, alignX) == 0x0, "ChildRecord::alignX");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, alignY) == 0x4, "ChildRecord::alignY");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, refY) == 0xC, "ChildRecord::refY");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, offsetY) == 0x14, "ChildRecord::offsetY");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, _pad19) == 0x19, "ChildRecord::_pad19");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, sizeY) == 0x20, "ChildRecord::sizeY");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, refX)    == 0x08, "");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, offsetX) == 0x10, "");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, force)   == 0x18, "");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, sizeX)   == 0x1c, "");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, left)    == 0x24, "");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, top)     == 0x2c, "");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, right)   == 0x34, "");
+RT_PIN_LAYOUT(offsetof(LayoutElement::ChildRecord, bottom)  == 0x3c, "");
+RT_PIN_SIZE(sizeof(LayoutElement), 0xd0, "UI::LayoutElement is 0xd0 bytes (MOV EDX,0xd0 in its slot-0 "
               "vector deleting destructor 0x180043570)");
-static_assert(alignof(LayoutElement) == 8, "UI::LayoutElement aligns to 8");
-static_assert(offsetof(LayoutElement, _childRecords) == sizeof(Element), "");
-static_assert(offsetof(LayoutElement, _childRecords) == 0xc0, "");
+RT_PIN_LAYOUT(alignof(LayoutElement) == 8, "UI::LayoutElement aligns to 8");
+RT_PIN_LAYOUT(offsetof(LayoutElement, _childRecords) == sizeof(Element), "");
+RT_PIN_LAYOUT(offsetof(LayoutElement, _childRecords) == 0xc0, "");
 
 }  // namespace UI

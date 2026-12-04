@@ -82,7 +82,7 @@ struct EntryValue {
     uint32_t            usageMask;   // +0x08 -> ResourceEntry::usageMask
     uint32_t            referenceId; // +0x0c -> ResourceEntry::referenceId
 };
-static_assert(sizeof(EntryValue) == 0x10, "0x18002ca00 copies exactly two qwords");
+RT_PIN_SIZE(sizeof(EntryValue), 0x10, "0x18002ca00 copies exactly two qwords");
 
 // `Collection::Array<Filename>` as `Clean` builds it on its own stack. Same
 // three fields as every other Array in this engine; pinned here by
@@ -92,8 +92,8 @@ struct FilenameArray {
     int32_t             size;      // +0x08
     int32_t             capacity;  // +0x0c
 };
-static_assert(offsetof(FilenameArray, size)     == 0x08, "Array::_size @ +0x08");
-static_assert(offsetof(FilenameArray, capacity) == 0x0c, "Array::_capacity @ +0x0c");
+RT_PIN_LAYOUT(offsetof(FilenameArray, size)     == 0x08, "Array::_size @ +0x08");
+RT_PIN_LAYOUT(offsetof(FilenameArray, capacity) == 0x0c, "Array::_capacity @ +0x0c");
 
 // ---------------------------------------------------------------------------
 // EFFECTIVENESS COUNTERS — branches taken INSIDE the bodies under test.

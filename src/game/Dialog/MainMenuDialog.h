@@ -84,7 +84,7 @@ public:
     MenuDialogLoopT* menuLoop;   // +0xC0: the owning menu loop (front end; 0 in the pause menu)
 };
 
-static_assert(offsetof(MainMenuDialog, game) == 0xB8, "MainMenuDialog +0xb8");
-static_assert(offsetof(MainMenuDialog, menuLoop) == 0xC0, "MainMenuDialog +0xc0");
-static_assert(sizeof(MainMenuDialog) == 0xC8, "MainMenuDialog is 0xc8 (create 0x140020d10)");
-static_assert(alignof(MainMenuDialog) == 8, "MainMenuDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(MainMenuDialog, game) == 0xB8, "MainMenuDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(MainMenuDialog, menuLoop) == 0xC0, "MainMenuDialog +0xc0");
+RT_PIN_SIZE(sizeof(MainMenuDialog), 0xC8, "MainMenuDialog is 0xc8 (create 0x140020d10)");
+RT_PIN_LAYOUT(alignof(MainMenuDialog) == 8, "MainMenuDialog is qword-aligned");

@@ -69,23 +69,23 @@ public:
     Object::InternalPtr<MainMenuDialog> mainMenu; // +0xAE0: the owning menu (StartGame builds through it)
 };
 
-static_assert(offsetof(NewGameDialog, comboTerrain) == 0xB8, "NewGameDialog +0xb8");
-static_assert(offsetof(NewGameDialog, comboTerrainSize) == 0xC0, "NewGameDialog +0xc0");
-static_assert(offsetof(NewGameDialog, comboClimate) == 0xC8, "NewGameDialog +0xc8");
-static_assert(offsetof(NewGameDialog, comboCondition) == 0xD0, "NewGameDialog +0xd0");
-static_assert(offsetof(NewGameDialog, comboDisaster) == 0xD8, "NewGameDialog +0xd8");
-static_assert(offsetof(NewGameDialog, editName) == 0xE0, "NewGameDialog +0xe0");
-static_assert(offsetof(NewGameDialog, editSeed) == 0xE8, "NewGameDialog +0xe8");
-static_assert(offsetof(NewGameDialog, buttonOk) == 0xF0, "NewGameDialog +0xf0");
-static_assert(offsetof(NewGameDialog, textDescription) == 0xF8, "NewGameDialog +0xf8");
-static_assert(offsetof(NewGameDialog, mapGeneratorList) == 0x100, "NewGameDialog +0x100");
-static_assert(offsetof(NewGameDialog, climateGeneratorList) == 0x108, "NewGameDialog +0x108");
-static_assert(offsetof(NewGameDialog, terrainGeneratorList) == 0x110, "NewGameDialog +0x110");
-static_assert(offsetof(NewGameDialog, random) == 0x118, "NewGameDialog +0x118");
-static_assert(offsetof(NewGameDialog, _padADC) == 0xADC, "NewGameDialog +0xadc");
-static_assert(offsetof(NewGameDialog, mainMenu) == 0xAE0, "NewGameDialog +0xae0");
-static_assert(sizeof(NewGameDialog) == 0xAE8, "NewGameDialog is 0xae8 (create 0x140012c70)");
-static_assert(alignof(NewGameDialog) == 8, "NewGameDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, comboTerrain) == 0xB8, "NewGameDialog +0xb8");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, comboTerrainSize) == 0xC0, "NewGameDialog +0xc0");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, comboClimate) == 0xC8, "NewGameDialog +0xc8");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, comboCondition) == 0xD0, "NewGameDialog +0xd0");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, comboDisaster) == 0xD8, "NewGameDialog +0xd8");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, editName) == 0xE0, "NewGameDialog +0xe0");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, editSeed) == 0xE8, "NewGameDialog +0xe8");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, buttonOk) == 0xF0, "NewGameDialog +0xf0");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, textDescription) == 0xF8, "NewGameDialog +0xf8");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, mapGeneratorList) == 0x100, "NewGameDialog +0x100");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, climateGeneratorList) == 0x108, "NewGameDialog +0x108");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, terrainGeneratorList) == 0x110, "NewGameDialog +0x110");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, random) == 0x118, "NewGameDialog +0x118");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, _padADC) == 0xADC, "NewGameDialog +0xadc");
+RT_PIN_LAYOUT(offsetof(NewGameDialog, mainMenu) == 0xAE0, "NewGameDialog +0xae0");
+RT_PIN_SIZE(sizeof(NewGameDialog), 0xAE8, "NewGameDialog is 0xae8 (create 0x140012c70)");
+RT_PIN_LAYOUT(alignof(NewGameDialog) == 8, "NewGameDialog is qword-aligned");
 
 // The dialog MainMenuDialog::OpenNewGame just built, for the auto-new-game
 // driver (defined in src/diag/autostart.cpp).

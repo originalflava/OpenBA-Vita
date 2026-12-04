@@ -112,18 +112,17 @@ public:
     int64_t  _accumTicks;                // +0xF8  ctor 0
 };
 
-static_assert(sizeof(AnimatedImageElement) == 0x100,
-              "UI::AnimatedImageElement is 0x100 bytes (MOV EDX,0x100 at 0x180036de2)");
-static_assert(offsetof(AnimatedImageElement, _padF4) == 0xF4, "AnimatedImageElement::_padF4");
-static_assert(alignof(AnimatedImageElement) == 8, "aligns to 8");
+RT_PIN_SIZE(sizeof(AnimatedImageElement), 0x100, "UI::AnimatedImageElement is 0x100 bytes (MOV EDX,0x100 at 0x180036de2)");
+RT_PIN_LAYOUT(offsetof(AnimatedImageElement, _padF4) == 0xF4, "AnimatedImageElement::_padF4");
+RT_PIN_LAYOUT(alignof(AnimatedImageElement) == 8, "aligns to 8");
 static_assert(std::has_virtual_destructor<AnimatedImageElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<AnimatedImageElement>::value, "B39 D1: concrete");
-static_assert(offsetof(AnimatedImageElement, _frames) == sizeof(ImageElement),
+RT_PIN_LAYOUT(offsetof(AnimatedImageElement, _frames) == sizeof(ImageElement),
               "AnimatedImageElement's own fields begin at the end of ImageElement");
-static_assert(offsetof(AnimatedImageElement, _frames)          == 0xE0, "");
-static_assert(offsetof(AnimatedImageElement, _frames) +
+RT_PIN_LAYOUT(offsetof(AnimatedImageElement, _frames)          == 0xE0, "");
+RT_PIN_LAYOUT(offsetof(AnimatedImageElement, _frames) +
               offsetof(Collection::Array<Sprite>, _size)       == 0xE8, "");
-static_assert(offsetof(AnimatedImageElement, _framesPerSecond) == 0xF0, "");
-static_assert(offsetof(AnimatedImageElement, _accumTicks)      == 0xF8, "");
+RT_PIN_LAYOUT(offsetof(AnimatedImageElement, _framesPerSecond) == 0xF0, "");
+RT_PIN_LAYOUT(offsetof(AnimatedImageElement, _accumTicks)      == 0xF8, "");
 
 }  // namespace UI

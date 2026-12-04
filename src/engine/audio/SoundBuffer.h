@@ -204,23 +204,22 @@ public:
     uint8_t         _format[0x2c];           // +0x54  Format: WAVEFORMATEX(+extra)
 };
 
-static_assert(sizeof(SoundBuffer) == 0x80,
-              "Audio::SoundBuffer is 0x80 bytes (MOV EDX,0x80 in slot 0, 0x18000bef0)");
-static_assert(offsetof(SoundBuffer, _pad22) == 0x22, "SoundBuffer::_pad22");
-static_assert(offsetof(SoundBuffer, _decodedXwma) == 0x44 && sizeof(SoundBuffer::DecodedXwma) == 4,
+RT_PIN_SIZE(sizeof(SoundBuffer), 0x80, "Audio::SoundBuffer is 0x80 bytes (MOV EDX,0x80 in slot 0, 0x18000bef0)");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _pad22) == 0x22, "SoundBuffer::_pad22");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _decodedXwma) == 0x44 && sizeof(SoundBuffer::DecodedXwma) == 4,
               "SoundBuffer::_decodedXwma fills retail's 4-byte pad at +0x44");
-static_assert(alignof(SoundBuffer) == 8, "Audio::SoundBuffer aligns to 8 (the vptr)");
-static_assert(offsetof(SoundBuffer, _loopForever)     == 0x20, "IsLooping 0x18000bc80 reads +0x20");
-static_assert(offsetof(SoundBuffer, _streamed)        == 0x21, "IsStreamed 0x18000bc90 reads +0x21");
-static_assert(offsetof(SoundBuffer, _durationSeconds) == 0x24, "PlayPlatform: MOVSS [buf+0x24]");
-static_assert(offsetof(SoundBuffer, _wave)        == 0x28, "Serialize's first String");
-static_assert(offsetof(SoundBuffer, _streamPath)      == 0x30, "GetStreamPath 0x18000bca0 is LEA +0x30");
-static_assert(offsetof(SoundBuffer, _data)            == 0x38, "GetData 0x18000bcd0 reads +0x38");
-static_assert(offsetof(SoundBuffer, _length)          == 0x40, "GetLength 0x18000bcc0 reads +0x40");
-static_assert(offsetof(SoundBuffer, _wmaData)         == 0x48, "GetWMAData 0x18000bce0 reads +0x48");
-static_assert(offsetof(SoundBuffer, _wmaLength)       == 0x50, "GetWMALength 0x18000bcf0 reads +0x50");
-static_assert(offsetof(SoundBuffer, _format)          == 0x54, "Format 0x18000bcb0 is LEA +0x54");
-static_assert(offsetof(SoundBuffer, _loopForever) == sizeof(Object::CompiledExternal),
+RT_PIN_LAYOUT(alignof(SoundBuffer) == 8, "Audio::SoundBuffer aligns to 8 (the vptr)");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _loopForever)     == 0x20, "IsLooping 0x18000bc80 reads +0x20");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _streamed)        == 0x21, "IsStreamed 0x18000bc90 reads +0x21");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _durationSeconds) == 0x24, "PlayPlatform: MOVSS [buf+0x24]");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _wave)        == 0x28, "Serialize's first String");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _streamPath)      == 0x30, "GetStreamPath 0x18000bca0 is LEA +0x30");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _data)            == 0x38, "GetData 0x18000bcd0 reads +0x38");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _length)          == 0x40, "GetLength 0x18000bcc0 reads +0x40");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _wmaData)         == 0x48, "GetWMAData 0x18000bce0 reads +0x48");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _wmaLength)       == 0x50, "GetWMALength 0x18000bcf0 reads +0x50");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _format)          == 0x54, "Format 0x18000bcb0 is LEA +0x54");
+RT_PIN_LAYOUT(offsetof(SoundBuffer, _loopForever) == sizeof(Object::CompiledExternal),
               "SoundBuffer's own bytes begin right after Object::CompiledExternal");
 
 // Phase D.4 A2 (diag, not retail): the SoundBuffer FORMAT CENSUS. Every

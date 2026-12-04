@@ -75,9 +75,9 @@ public:
     CitizenSet _citizens;
 };
 
-static_assert(sizeof(FireWork) == 0x60, "FireWork is 0x60 (retail create MemAlloc)");
-static_assert(alignof(FireWork) == 8, "FireWork is 8-aligned");
-static_assert(offsetof(FireWork, _maxFirefighters) == 0x48, "FireWork +0x48");
-static_assert(offsetof(FireWork, _pad4C) == 0x4c, "FireWork +0x4c");
-static_assert(offsetof(FireWork, _citizens) == 0x50, "FireWork +0x50");
-static_assert(offsetof(FireWork, _citizens) + offsetof(FireWork::CitizenSet, _count) == 0x58, "FireWork +0x58");
+RT_PIN_SIZE(sizeof(FireWork), 0x60, "FireWork is 0x60 (retail create MemAlloc)");
+RT_PIN_LAYOUT(alignof(FireWork) == 8, "FireWork is 8-aligned");
+RT_PIN_LAYOUT(offsetof(FireWork, _maxFirefighters) == 0x48, "FireWork +0x48");
+RT_PIN_LAYOUT(offsetof(FireWork, _pad4C) == 0x4c, "FireWork +0x4c");
+RT_PIN_LAYOUT(offsetof(FireWork, _citizens) == 0x50, "FireWork +0x50");
+RT_PIN_LAYOUT(offsetof(FireWork, _citizens) + offsetof(FireWork::CitizenSet, _count) == 0x58, "FireWork +0x58");

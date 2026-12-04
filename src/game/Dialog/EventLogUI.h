@@ -63,14 +63,14 @@ public:
     ElementArray notifyButtons;    // +0x70 "notifybuttons"' check boxes (ids 0x67 + i)
 };
 
-static_assert(sizeof(EventLogUI) == 0x80, "EventLogUI is 0x80 (create 0x1400113e0 MemAlloc(0x80))");
-static_assert(offsetof(EventLogUI, _pad4C) == 0x4C, "EventLogUI::_pad4C");
-static_assert(alignof(EventLogUI) == 8, "qword-aligned (the vptr)");
-static_assert(offsetof(EventLogUI, buttonBottom) == 0x30, "EventLogUI::buttonBottom @ 0x30");
-static_assert(offsetof(EventLogUI, buttonPrevious) == 0x38, "EventLogUI::buttonPrevious @ 0x38");
-static_assert(offsetof(EventLogUI, buttonNext) == 0x40, "EventLogUI::buttonNext @ 0x40");
-static_assert(offsetof(EventLogUI, scrollOffset) == 0x48, "EventLogUI::scrollOffset @ 0x48");
-static_assert(offsetof(EventLogUI, displayTexts) == 0x50, "EventLogUI::displayTexts @ 0x50");
-static_assert(offsetof(EventLogUI, displayButtons) == 0x60, "EventLogUI::displayButtons @ 0x60");
-static_assert(offsetof(EventLogUI, notifyButtons) == 0x70, "EventLogUI::notifyButtons @ 0x70");
-static_assert(sizeof(EventLogUI::ElementArray) == 0x10, "Array is {data, count, capacity}");
+RT_PIN_SIZE(sizeof(EventLogUI), 0x80, "EventLogUI is 0x80 (create 0x1400113e0 MemAlloc(0x80))");
+RT_PIN_LAYOUT(offsetof(EventLogUI, _pad4C) == 0x4C, "EventLogUI::_pad4C");
+RT_PIN_LAYOUT(alignof(EventLogUI) == 8, "qword-aligned (the vptr)");
+RT_PIN_LAYOUT(offsetof(EventLogUI, buttonBottom) == 0x30, "EventLogUI::buttonBottom @ 0x30");
+RT_PIN_LAYOUT(offsetof(EventLogUI, buttonPrevious) == 0x38, "EventLogUI::buttonPrevious @ 0x38");
+RT_PIN_LAYOUT(offsetof(EventLogUI, buttonNext) == 0x40, "EventLogUI::buttonNext @ 0x40");
+RT_PIN_LAYOUT(offsetof(EventLogUI, scrollOffset) == 0x48, "EventLogUI::scrollOffset @ 0x48");
+RT_PIN_LAYOUT(offsetof(EventLogUI, displayTexts) == 0x50, "EventLogUI::displayTexts @ 0x50");
+RT_PIN_LAYOUT(offsetof(EventLogUI, displayButtons) == 0x60, "EventLogUI::displayButtons @ 0x60");
+RT_PIN_LAYOUT(offsetof(EventLogUI, notifyButtons) == 0x70, "EventLogUI::notifyButtons @ 0x70");
+RT_PIN_SIZE(sizeof(EventLogUI::ElementArray), 0x10, "Array is {data, count, capacity}");

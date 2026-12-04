@@ -129,19 +129,18 @@ public:
     uint32_t _padDC;          // +0xDC  written by nothing
 };
 
-static_assert(sizeof(ImageElement) == 0xE0,
-              "UI::ImageElement is 0xE0 bytes (MOV EDX,0xe0 in 0x180036600)");
-static_assert(offsetof(ImageElement, _padDC) == 0xDC, "ImageElement::_padDC");
-static_assert(alignof(ImageElement) == 8, "UI::ImageElement aligns to 8");
+RT_PIN_SIZE(sizeof(ImageElement), 0xE0, "UI::ImageElement is 0xE0 bytes (MOV EDX,0xe0 in 0x180036600)");
+RT_PIN_LAYOUT(offsetof(ImageElement, _padDC) == 0xDC, "ImageElement::_padDC");
+RT_PIN_LAYOUT(alignof(ImageElement) == 8, "UI::ImageElement aligns to 8");
 static_assert(std::has_virtual_destructor<ImageElement>::value, "B3X W1: the normal-virtual cutover");
 static_assert(!std::is_abstract<ImageElement>::value, "B39 D1: concrete");
-static_assert(offsetof(ImageElement, _sprite) == sizeof(Element),
+RT_PIN_LAYOUT(offsetof(ImageElement, _sprite) == sizeof(Element),
               "ImageElement's own fields begin at the end of UI::Element");
-static_assert(offsetof(ImageElement, _sprite)   == 0xC0, "sprite at +0xC0");
-static_assert(offsetof(ImageElement, _sprite) + offsetof(Sprite, spriteIndex) == 0xC8,
+RT_PIN_LAYOUT(offsetof(ImageElement, _sprite)   == 0xC0, "sprite at +0xC0");
+RT_PIN_LAYOUT(offsetof(ImageElement, _sprite) + offsetof(Sprite, spriteIndex) == 0xC8,
               "sprite index at +0xC8");
-static_assert(offsetof(ImageElement, _rotation) == 0xD0, "rotation at +0xD0");
-static_assert(offsetof(ImageElement, _width)    == 0xD4, "width override at +0xD4");
-static_assert(offsetof(ImageElement, _height)   == 0xD8, "height override at +0xD8");
+RT_PIN_LAYOUT(offsetof(ImageElement, _rotation) == 0xD0, "rotation at +0xD0");
+RT_PIN_LAYOUT(offsetof(ImageElement, _width)    == 0xD4, "width override at +0xD4");
+RT_PIN_LAYOUT(offsetof(ImageElement, _height)   == 0xD8, "height override at +0xD8");
 
 }  // namespace UI

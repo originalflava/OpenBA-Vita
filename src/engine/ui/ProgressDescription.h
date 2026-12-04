@@ -101,19 +101,18 @@ public:
     ElementDescription*    _childDescription;   // +0xa8  ExternalPtr<UI::ElementDescription>, OPTIONAL
 };
 
-static_assert(sizeof(ProgressDescription) == 0xb0,
-              "UI::ProgressDescription is 0xb0 (MOV EDX,0xb0 in 0x180077c80)");
-static_assert(offsetof(ProgressDescription, _pad6c) == 0x6C, "ProgressDescription::_pad6c");
-static_assert(alignof(ProgressDescription) == 8, "UI::ProgressDescription aligns to 8");
-static_assert(offsetof(ProgressDescription, _backgroundColor) == sizeof(ElementDescription), "");
-static_assert(offsetof(ProgressDescription, _backgroundColor)        == 0x68, "");
-static_assert(offsetof(ProgressDescription, _spriteSheet)      == 0x70, "");
-static_assert(offsetof(ProgressDescription, _fillLeftName)     == 0x78, "");
-static_assert(offsetof(ProgressDescription, _fillMiddleName)   == 0x80, "");
-static_assert(offsetof(ProgressDescription, _fillRightName)    == 0x88, "");
-static_assert(offsetof(ProgressDescription, _trackLeftName)    == 0x90, "");
-static_assert(offsetof(ProgressDescription, _trackMiddleName)  == 0x98, "");
-static_assert(offsetof(ProgressDescription, _trackRightName)   == 0xa0, "");
-static_assert(offsetof(ProgressDescription, _childDescription) == 0xa8, "");
+RT_PIN_SIZE(sizeof(ProgressDescription), 0xb0, "UI::ProgressDescription is 0xb0 (MOV EDX,0xb0 in 0x180077c80)");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _pad6c) == 0x6C, "ProgressDescription::_pad6c");
+RT_PIN_LAYOUT(alignof(ProgressDescription) == 8, "UI::ProgressDescription aligns to 8");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _backgroundColor) == sizeof(ElementDescription), "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _backgroundColor)        == 0x68, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _spriteSheet)      == 0x70, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _fillLeftName)     == 0x78, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _fillMiddleName)   == 0x80, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _fillRightName)    == 0x88, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _trackLeftName)    == 0x90, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _trackMiddleName)  == 0x98, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _trackRightName)   == 0xa0, "");
+RT_PIN_LAYOUT(offsetof(ProgressDescription, _childDescription) == 0xa8, "");
 
 }  // namespace UI

@@ -61,16 +61,16 @@ public:
     Collection::Array<TutorialGoal*>  goals;    // +0x60: Array<ExternalPtr<TutorialGoal>>
 };
 
-static_assert(offsetof(TutorialStep, completed) == 0x20, "+0x20");
-static_assert(offsetof(TutorialStep, stringTable) == 0x28, "+0x28");
-static_assert(offsetof(TutorialStep, titleStr) == 0x30, "+0x30");
-static_assert(offsetof(TutorialStep, descStr) == 0x38, "+0x38");
-static_assert(offsetof(TutorialStep, images) == 0x40, "+0x40");
-static_assert(offsetof(TutorialStep, images._size) == 0x48, "+0x48");
-static_assert(offsetof(TutorialStep, setups) == 0x50, "+0x50");
-static_assert(offsetof(TutorialStep, setups._size) == 0x58, "+0x58");
-static_assert(offsetof(TutorialStep, goals) == 0x60, "+0x60");
-static_assert(offsetof(TutorialStep, goals._size) == 0x68, "+0x68");
-static_assert(sizeof(TutorialStep) == 0x70, "TutorialStep is 0x70 (create 0x140028c50 MemAlloc(0x70))");
-static_assert(offsetof(TutorialStep, _pad21) == 0x21, "TutorialStep::_pad21");
-static_assert(alignof(TutorialStep) == 8, "qword-aligned");
+RT_PIN_LAYOUT(offsetof(TutorialStep, completed) == 0x20, "+0x20");
+RT_PIN_LAYOUT(offsetof(TutorialStep, stringTable) == 0x28, "+0x28");
+RT_PIN_LAYOUT(offsetof(TutorialStep, titleStr) == 0x30, "+0x30");
+RT_PIN_LAYOUT(offsetof(TutorialStep, descStr) == 0x38, "+0x38");
+RT_PIN_LAYOUT(offsetof(TutorialStep, images) == 0x40, "+0x40");
+RT_PIN_LAYOUT(offsetof(TutorialStep, images._size) == 0x48, "+0x48");
+RT_PIN_LAYOUT(offsetof(TutorialStep, setups) == 0x50, "+0x50");
+RT_PIN_LAYOUT(offsetof(TutorialStep, setups._size) == 0x58, "+0x58");
+RT_PIN_LAYOUT(offsetof(TutorialStep, goals) == 0x60, "+0x60");
+RT_PIN_LAYOUT(offsetof(TutorialStep, goals._size) == 0x68, "+0x68");
+RT_PIN_SIZE(sizeof(TutorialStep), 0x70, "TutorialStep is 0x70 (create 0x140028c50 MemAlloc(0x70))");
+RT_PIN_LAYOUT(offsetof(TutorialStep, _pad21) == 0x21, "TutorialStep::_pad21");
+RT_PIN_LAYOUT(alignof(TutorialStep) == 8, "qword-aligned");

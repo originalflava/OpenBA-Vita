@@ -54,7 +54,7 @@ constexpr size_t kTypeInfoNameOffset   = 0x08;
 static_assert(kTypeInfoTypeIdOffset == 0, "BaseTypeInfo::typeId is at +0x00");
 static_assert(kTypeInfoNameOffset == 8,   "BaseTypeInfo::name is at +0x08");
 static_assert(sizeof(uint32_t) == 4,      "typeId is a DWORD (MOV EAX, not RAX)");
-static_assert(sizeof(const char*) == 8,   "name is a QWORD (MOV RAX)");
+RT_PIN_SIZE(sizeof(const char*), 8, "name is a QWORD (MOV RAX)");
 
 
 typedef uint32_t    (*U32ThisFn)(const void*);

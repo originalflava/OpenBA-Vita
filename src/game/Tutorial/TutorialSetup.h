@@ -47,4 +47,4 @@ protected:
     TutorialSetup() = default;
 };
 
-static_assert(sizeof(TutorialSetup) == 0x20, "TutorialSetup adds no bytes to Object::External");
+RT_PIN_SIZE(sizeof(TutorialSetup), 0x20, "TutorialSetup adds no bytes to Object::External");

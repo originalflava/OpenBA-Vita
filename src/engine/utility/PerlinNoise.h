@@ -43,11 +43,11 @@ struct PerlinNoise {
     int32_t _offsetX;      // +0x08  SmoothNoise lattice X offset (ctor's 3rd arg, R9D)
     int32_t _offsetY;      // +0x0c  SmoothNoise lattice Y offset (ctor's 4th arg, stack)
 };
-static_assert(offsetof(PerlinNoise, _octaves)  == 0x04, "PerlinNoise._octaves @ 0x04");
-static_assert(offsetof(PerlinNoise, _offsetX)  == 0x08, "PerlinNoise._offsetX @ 0x08");
-static_assert(offsetof(PerlinNoise, _offsetY)  == 0x0c, "PerlinNoise._offsetY @ 0x0c");
-static_assert(sizeof(PerlinNoise) == 0x10, "sizeof(Utility::PerlinNoise) == 0x10");
-static_assert(offsetof(PerlinNoise, _persistence) == 0x0, "PerlinNoise::_persistence");
+RT_PIN_LAYOUT(offsetof(PerlinNoise, _octaves)  == 0x04, "PerlinNoise._octaves @ 0x04");
+RT_PIN_LAYOUT(offsetof(PerlinNoise, _offsetX)  == 0x08, "PerlinNoise._offsetX @ 0x08");
+RT_PIN_LAYOUT(offsetof(PerlinNoise, _offsetY)  == 0x0c, "PerlinNoise._offsetY @ 0x0c");
+RT_PIN_SIZE(sizeof(PerlinNoise), 0x10, "sizeof(Utility::PerlinNoise) == 0x10");
+RT_PIN_LAYOUT(offsetof(PerlinNoise, _persistence) == 0x0, "PerlinNoise::_persistence");
 
 }  // namespace RtUtility
 

@@ -40,9 +40,9 @@ public:
     int32_t   taskParam;         // +0x34 task parameter
 };
 
-static_assert(sizeof(CompleteTask) == 0x38, "CompleteTask is 0x38 (create 0x140021fc0 MemAlloc)");
-static_assert(alignof(CompleteTask) == 8, "CompleteTask is 8-aligned");
-static_assert(offsetof(CompleteTask, workEntity) == 0x20, "CompleteTask +0x20");
-static_assert(offsetof(CompleteTask, targetEntity) == 0x28, "CompleteTask +0x28");
-static_assert(offsetof(CompleteTask, taskIndex) == 0x30, "CompleteTask +0x30");
-static_assert(offsetof(CompleteTask, taskParam) == 0x34, "CompleteTask +0x34");
+RT_PIN_SIZE(sizeof(CompleteTask), 0x38, "CompleteTask is 0x38 (create 0x140021fc0 MemAlloc)");
+RT_PIN_LAYOUT(alignof(CompleteTask) == 8, "CompleteTask is 8-aligned");
+RT_PIN_LAYOUT(offsetof(CompleteTask, workEntity) == 0x20, "CompleteTask +0x20");
+RT_PIN_LAYOUT(offsetof(CompleteTask, targetEntity) == 0x28, "CompleteTask +0x28");
+RT_PIN_LAYOUT(offsetof(CompleteTask, taskIndex) == 0x30, "CompleteTask +0x30");
+RT_PIN_LAYOUT(offsetof(CompleteTask, taskParam) == 0x34, "CompleteTask +0x34");

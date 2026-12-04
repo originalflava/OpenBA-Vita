@@ -126,13 +126,13 @@
 // asserts read against the same type the header defines.
 using List8 = Collection::LinkedList<void*>;
 using Node8 = List8::Node;
-static_assert(sizeof(Node8) == 0x18, "LinkedList::Node(T=8) is 0x18 bytes");
-static_assert(offsetof(Node8, prev) == 0x08, "Node::prev @ +0x08");
-static_assert(offsetof(Node8, next) == 0x10, "Node::next @ +0x10");
-static_assert(sizeof(List8) == 0x18, "Collection::LinkedList is 0x18 bytes");
-static_assert(offsetof(List8, _head)  == 0x00, "LinkedList::_head @ +0x00");
-static_assert(offsetof(List8, _tail)  == 0x08, "LinkedList::_tail @ +0x08");
-static_assert(offsetof(List8, _count) == 0x10, "LinkedList::_count @ +0x10");
+RT_PIN_SIZE(sizeof(Node8), 0x18, "LinkedList::Node(T=8) is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(Node8, prev) == 0x08, "Node::prev @ +0x08");
+RT_PIN_LAYOUT(offsetof(Node8, next) == 0x10, "Node::next @ +0x10");
+RT_PIN_SIZE(sizeof(List8), 0x18, "Collection::LinkedList is 0x18 bytes");
+RT_PIN_LAYOUT(offsetof(List8, _head)  == 0x00, "LinkedList::_head @ +0x00");
+RT_PIN_LAYOUT(offsetof(List8, _tail)  == 0x08, "LinkedList::_tail @ +0x08");
+RT_PIN_LAYOUT(offsetof(List8, _count) == 0x10, "LinkedList::_count @ +0x10");
 
 #ifndef BANISHED_UNIT_TEST
 namespace {

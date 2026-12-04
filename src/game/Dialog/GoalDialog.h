@@ -32,10 +32,10 @@ struct GoalDialogRow {
     Object::InternalPtr<UI::Element> imageFail;       // +0x08 shown when the goal has failed
     Object::InternalPtr<UI::Element> textGoal;        // +0x10 the goal's text (a TextElement)
 };
-static_assert(sizeof(GoalDialogRow) == 0x18, "GoalDialogRow is 0x18 (the +0xb8 array stride)");
-static_assert(offsetof(GoalDialogRow, imageComplete) == 0x0, "GoalDialogRow::imageComplete");
-static_assert(offsetof(GoalDialogRow, imageFail) == 0x8, "GoalDialogRow::imageFail");
-static_assert(offsetof(GoalDialogRow, textGoal) == 0x10, "GoalDialogRow::textGoal");
+RT_PIN_SIZE(sizeof(GoalDialogRow), 0x18, "GoalDialogRow is 0x18 (the +0xb8 array stride)");
+RT_PIN_LAYOUT(offsetof(GoalDialogRow, imageComplete) == 0x0, "GoalDialogRow::imageComplete");
+RT_PIN_LAYOUT(offsetof(GoalDialogRow, imageFail) == 0x8, "GoalDialogRow::imageFail");
+RT_PIN_LAYOUT(offsetof(GoalDialogRow, textGoal) == 0x10, "GoalDialogRow::textGoal");
 
 class GoalDialog final : public UI::DialogInstance {
     DECLARE_EXE_TYPE(GoalDialog)
@@ -59,6 +59,6 @@ public:
     Collection::Array<GoalDialogRow> goals;   // +0xB8 one row per scenario goal
 };
 
-static_assert(offsetof(GoalDialog, goals) == 0xB8, "GoalDialog +0xb8");
-static_assert(sizeof(GoalDialog) == 0xC8, "GoalDialog is 0xc8 (create 0x140011b60)");
-static_assert(alignof(GoalDialog) == 8, "GoalDialog is qword-aligned");
+RT_PIN_LAYOUT(offsetof(GoalDialog, goals) == 0xB8, "GoalDialog +0xb8");
+RT_PIN_SIZE(sizeof(GoalDialog), 0xC8, "GoalDialog is 0xc8 (create 0x140011b60)");
+RT_PIN_LAYOUT(alignof(GoalDialog) == 8, "GoalDialog is qword-aligned");

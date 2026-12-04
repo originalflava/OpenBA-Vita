@@ -1143,7 +1143,9 @@ const ArraySpec kSpec_PkgEntry = {                // 0x1800298f0  Array<Entry>
     /*seed zero       */ 0, 0 };
 
 const ArraySpec kSpec_Window = {                  // 0x180024c10  Array<Window>
-    "Array<CompressedStream::Window>", 0x18, 8, &Assign18, &InitWindow, nullptr,
+    "Array<CompressedStream::Window>", ElemStride<RtIo::CompressedStreamWindow, 0x18>(),
+    alignof(RtIo::CompressedStreamWindow),
+    sizeof(void*) == 8 ? &Assign18 : &TBytesAssign<RtIo::CompressedStreamWindow>, &InitWindow, nullptr,
     true, 0, 0, 0, 0, 0, 0 };
 
 // WAVE 9 LANE GFX3, 2026-09-08 — 0x18005fb00, Array<Graphics::Scene::Node>.
@@ -2230,8 +2232,9 @@ static void AnimEventInit(Graphics::Animation::Event* d) {
 }
 void InitIdExtPtr10(uint8_t* d) { InitAs<Graphics::Animation::Event, &AnimEventInit>(d); }
 const ArraySpec kSpec_IdExtPtr10 = {              // 0x180059930
-    "Array<{int32,ExternalPtr<AnimationEvent>}>", 0x10, 8,
-    &Assign16, &InitIdExtPtr10, nullptr, true,
+    "Array<{int32,ExternalPtr<AnimationEvent>}>", ElemStride<Graphics::Animation::Event, 0x10>(),
+    alignof(Graphics::Animation::Event),
+    sizeof(void*) == 8 ? &Assign16 : &TBytesAssign<Graphics::Animation::Event>, &InitIdExtPtr10, nullptr, true,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0x04, 0x08,
     /*seed zero       */ 0,    0 };
@@ -2783,7 +2786,12 @@ J3_ENTRY2(180053f00, kSpec_InnerArrayU8) // Video: ShaderProgram::_byteCode     
 J3_ENTRY2(18004ba90, kSpec_CaptureEntryZ) // UI: SpriteCapture::_entries clear
 J3_ENTRY2(1800370c0, kSpec_SpriteIndexZ)  // UI: SpriteCapture::_sprites clear
 // ---- CUTOVER CLOSURE BATCH 2b (2026-09-12) --------------------------------
-J3_ENTRY2(18005cc60, kSpec_Ptr8Zero)    // Graphics:    Array<T*>, plain copy, zero tail
+// Typed (ILP32): the element is an ExternalPtr, 4 bytes on the Vita; Array<T>::Spec()
+// serves this byte-copy row at that width. On LP64 the row is unchanged.
+void RtColl_ArraySetSize_18005cc60(void* a, int n) {
+    AsArray<&kSpec_Ptr8Zero>(static_cast<Collection::Array<Object::ExternalPtr<Graphics::MaterialInstance>>*>(a))
+        ->SetSize(n);
+}
 J3_ENTRY2(1800136f0, kSpec_Tri18A4)     // Graphics:    EdgeMesh's TriangleList (align 4)
 J3_ENTRY2(180061880, kSpec_StringExtZ)  // Graphics:    Material's {String*,ExternalPtr}, zero tail
 // ---- VTABLE BATCH 2 (2026-09-12) -----------------------------------------
@@ -2822,7 +2830,11 @@ J3_ENTRY3(180043b40, kSpec_LayoutInfo44) // UI: LayoutElement's per-cell info ar
 // distance) and came out 79 of 79 instructions IDENTICAL, with a positive
 // control (a function against itself, 79/79) and a negative control (an
 // unrelated function, 0/79) run first. Both are 262-byte flags-0x2 .pdata rows.
-J3_ENTRY3(180063a80, kSpec_Fill16)      // Graphics: Renderer::_drawables push (AddLight)
+// Typed (ILP32): RendererDrawable is 12 bytes on the Vita; Array<T>::Spec() serves this
+// byte-copy row at that width. On LP64 the row is unchanged.
+void RtColl_ArraySetSizeFill_180063a80(void* a, int n, const void* fill) {  // Renderer::_drawables (AddLight)
+    AsArray<&kSpec_Fill16>(static_cast<Collection::Array<Graphics::RendererDrawable>*>(a))->SetSizeFill(n, fill);
+}
 J3_ENTRY3(180076900, kSpec_Fill8Z)      // UI:       Element::AddChild's child array
 J3_ENTRY3(18007a0d0, kSpec_Fill8Z)      // Engine:   the dialog pending-list push
 // WAVE 9 LANE UIW, 2026-09-08 — five more three-argument instantiations, all
@@ -2840,7 +2852,10 @@ J3_ENTRY3(18007a0d0, kSpec_Fill8Z)      // Engine:   the dialog pending-list pus
 //                so kSpec_Fill8Z, same as Element::AddChild's own array.
 // The other two carry the new specs above.
 J3_ENTRY3(180024fe0, kSpec_Fill8)       // UI:       ComboElement::_userData  (+0x108)
-J3_ENTRY3(18004bfc0, kSpec_Fill16)      // UI:       ComboElement::_sprites   (+0xf8)
+// Typed for the same reason as 0x180063a80: UI::Sprite's width on ILP32.
+void RtColl_ArraySetSizeFill_18004bfc0(void* a, int n, const void* fill) {  // ComboElement::_sprites (+0xf8)
+    AsArray<&kSpec_Fill16>(static_cast<Collection::Array<UI::Sprite>*>(a))->SetSizeFill(n, fill);
+}
 J3_ENTRY3(1800298f0, kSpec_PkgEntry)    // IO:       PackageFile's entry array [NON-TRIVIAL]
 J3_ENTRY3(180034860, kSpec_StringRef)   // UI:       ComboElement::_strings   (+0xe8) [NON-TRIVIAL]
 // WAVE 9 LANE GFX3 — the Graphics::Scene node array. Registered HERE and not in
@@ -3508,7 +3523,9 @@ static void SfxVariantInit(Audio::SoundEffect::Variant* d) {
 }
 void InitSfxSample18(uint8_t* d) { InitAs<Audio::SoundEffect::Variant, &SfxVariantInit>(d); }
 const ArraySpec kSpec_SfxSample18 = {             // 0x180052e60
-    "Array<Audio::SoundEffect::Sample>", 0x18, 8, &Assign18, &InitSfxSample18,
+    "Array<Audio::SoundEffect::Sample>", ElemStride<Audio::SoundEffect::Variant, 0x18>(),
+    alignof(Audio::SoundEffect::Variant),
+    sizeof(void*) == 8 ? &Assign18 : &TBytesAssign<Audio::SoundEffect::Variant>, &InitSfxSample18,
     nullptr, true,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0x14, 0x18,

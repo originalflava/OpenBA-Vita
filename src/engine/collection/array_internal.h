@@ -61,6 +61,15 @@ inline ArrayWithSpec<SPEC>* AsArray(void* a) {
     return reinterpret_cast<ArrayWithSpec<SPEC>*>(a);  // CAST-OK: elem_stride
 }
 
+// A caller that hands over a TYPED array keeps its element type: the row is the
+// same, but `Array<T>::Spec()` can then check it against sizeof(T) on ILP32 (the
+// Vita), serving a byte-copy row at T's width and stopping, by name, at a row
+// that releases elements with x64's stride. On LP64 `Spec()` is the row itself.
+template <const ArraySpec* SPEC, class T, class A, class P>
+inline Collection::Array<T, A, Collection::ExplicitSpec<SPEC>>* AsArray(Collection::Array<T, A, P>* a) {
+    return reinterpret_cast<Collection::Array<T, A, Collection::ExplicitSpec<SPEC>>*>(a);  // CAST-OK: elem_stride
+}
+
 // The per-address specs, in the order of the parameterization table in
 // docs/history/runtime_port/WAVE9_LANE_Q.md.
 extern const ArraySpec kSpec_Bool;        // 0x180008b90   tail UNINITIALISED

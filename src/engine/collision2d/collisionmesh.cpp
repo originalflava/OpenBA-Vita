@@ -120,7 +120,14 @@ void PtsASetSize(Collection::Array<Vec2>* a, int32_t n) {
 //              body for both, stride 8, align 8, zero tail)
 template <typename T>
 void PtsBSetSize(Collection::Array<T>* a, int32_t n) {
-    rtcoll::RtColl_ArraySetSize_1800666e0(a, n);
+    if constexpr (sizeof(T) == 8) {
+        rtcoll::RtColl_ArraySetSize_1800666e0(a, n);
+    } else {
+        // ILP32 (the Vita): `_surfaces` holds 4-byte pointers, so retail's shared
+        // stride-8 body would misplace them. The same array at T's width: shrink
+        // or grow, with the new tail zeroed as that body's init arm does.
+        a->SetSize(n, T{});
+    }
 }
 // 0x180066bc0  Array<Quad4>::SetSize   (Face::quads,   stride 8, align 2)
 void QuadArraySetSize(Collection::Array<Quad4>* a, int32_t n) {

@@ -1051,16 +1051,27 @@ void AssignPkgEntry(uint8_t* d, const uint8_t* s) {
 // being carried as one.
 //
 // This forwards by name to array_destroy.cpp's RtColl_DestroyStrings_180026b50.
+// ILP32 (the PS Vita): kD_Str_10's stride is x64's 0x10, and it is shared with element types that
+// shrink to 8 or 12 bytes there, so the entries are released typed instead: each entry's
+// Filename destructor, the same one-reference release, at the entry's real stride.
 void DestroyPkgEntryRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180026b50(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180026b50(ignoredThis, base, count);
+    } else {
+        RtIO::PackageFileEntry* const entries = reinterpret_cast<RtIO::PackageFileEntry*>(base);  // CAST-OK: elem_stride
+        for (int i = 0; i < count; ++i) entries[i].~PackageFileEntry();
+    }
 }
 
 // NO SEED ZEROS, and that is read out of the callee rather than copied from the
 // sibling spec: 0x1800067d0's FIRST action is `MOV qword ptr [RBX],0`
 // (1800067f0), and the read at 1800067f3 reads back the zero it just wrote. It
 // never reads uninitialised memory, so there is nothing for a seed to protect.
+// The stride is the element's own size: 0x10 on x64 (FileSystem.h pins it), 0x0c on ILP32,
+// where GetFileName's typed index steps 12 bytes and a literal 0x10 put every entry past the
+// first at the wrong address (the Vita's first LoadPackages died copying such a name).
 const ArraySpec kSpec_PkgEntry = {                // 0x1800298f0  Array<Entry>
-    "Array<IO::PackageFile::Entry>", 0x10, 8, &AssignPkgEntry, nullptr,
+    "Array<IO::PackageFile::Entry>", sizeof(RtIO::PackageFileEntry), 8, &AssignPkgEntry, nullptr,
     &DestroyPkgEntryRange, true,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,

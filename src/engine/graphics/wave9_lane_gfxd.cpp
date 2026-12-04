@@ -287,7 +287,13 @@ uint8_t* SceneEntryInit(uint8_t* dstv) {
 // row already written for THIS address (array_destroy.cpp:270). Retail calls it
 // from 0x18001c7e0, the `~Array` of Array<RendererSceneEntry>.
 void SceneEntryDestroyRange(void* /*ignoredThis*/, uint8_t* base, int count) {
-    rtcoll::FreeInnerArraysCore(base, count, &rtcoll::kD_InnerArr_110);
+    if constexpr (sizeof(void*) == 8) {
+        rtcoll::FreeInnerArraysCore(base, count, &rtcoll::kD_InnerArr_110);
+    } else {
+        // ILP32: kD_InnerArr_110's one slot (+0x100 on x64) by field.
+        using Entry = Graphics::RendererSceneEntry;
+        rtcoll::ReleaseFieldsRange<Entry, &Entry::_drawableIds>(base, count);
+    }
 }
 
 // `ArraySpec`'s ElemAssign/ElemInit are VOID-returning, and retail's two
@@ -307,7 +313,9 @@ void SceneEntryInitSpec(uint8_t* dst) { SceneEntryInit(dst); }
 // 0x1800627a1 is NOT a zero-fill: it writes qwords at +0x00/+0x08/+0x10, a dword
 // 0 at +0x18, the dword **1** at +0x20 and a dword 0 at +0x30, leaving +0x1c,
 // +0x24..+0x2f and +0x34..+0x37 alone.
-void DrawItemAssign(uint8_t* dst, const uint8_t* src) { std::memcpy(dst, src, 0x38); }
+void DrawItemAssign(uint8_t* dst, const uint8_t* src) {
+    std::memcpy(dst, src, sizeof(Graphics::RendererDrawItem));   // 0x38 on x64 (pinned)
+}
 void DrawItemInit(uint8_t* dstv) {
     Graphics::RendererDrawItem* const dst = reinterpret_cast<Graphics::RendererDrawItem*>(dstv);   // element op of a collection spec row takes void* (the type-erased collection core: one spec-row signature serves every element type)  // CAST-OK: elem_stride
     dst->_geometry = nullptr;                          // +0x00
@@ -322,7 +330,9 @@ void DrawItemInit(uint8_t* dstv) {
 // Renderer::Drawable, stride 0x10. ASSIGN copies two qwords; INIT writes a zero
 // QWORD at +0x00 and a zero DWORD at +0x08, leaving +0x0c..+0x0f alone — a
 // single window, so this spec can express it exactly.
-void DrawableAssign(uint8_t* dst, const uint8_t* src) { std::memcpy(dst, src, 0x10); }
+void DrawableAssign(uint8_t* dst, const uint8_t* src) {
+    std::memcpy(dst, src, sizeof(Graphics::RendererDrawable));   // 0x10 on x64 (pinned)
+}
 // B.4 Z MIRROR2 GFX: by name -- the QWORD is the pointer, the DWORD `_value`;
 // `_pad0c` is not written.
 static void DrawableInitFields(Graphics::RendererDrawable* d) {
@@ -346,7 +356,7 @@ void DrawableInit(uint8_t* dst) { rtcoll::InitAs<Graphics::RendererDrawable, &Dr
 // ============================================================================
 
 const ArraySpec kSpec_SceneEntry = {          // 0x180062ae0, 0x1800637b0
-    "Array<Graphics::Renderer::SceneEntry>", 0x110, 8,
+    "Array<Graphics::Renderer::SceneEntry>", rtcoll::ElemStride<Graphics::RendererSceneEntry, 0x110>(), 8,
     &SceneEntryAssignSpec, &SceneEntryInitSpec, &SceneEntryDestroyRange,
     /*byteCopy*/ false,
     /*assign unwritten*/ 0, 0,       // really {0xe5,0xe8} and {0xfc,0x100}
@@ -354,14 +364,14 @@ const ArraySpec kSpec_SceneEntry = {          // 0x180062ae0, 0x1800637b0
     /*seed zero       */ 0x100, 0x110 };   // the inner Array is DEREFERENCED
 
 const ArraySpec kSpec_DrawItem = {            // inside 0x1800626a0, x3
-    "Array<Graphics::Renderer::DrawItem>", 0x38, 8,
+    "Array<Graphics::Renderer::DrawItem>", rtcoll::ElemStride<Graphics::RendererDrawItem, 0x38>(), 8,
     &DrawItemAssign, &DrawItemInit, nullptr, /*byteCopy*/ true,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,       // really {0x1c,0x20},{0x24,0x30},{0x34,0x38}
     /*seed zero       */ 0, 0 };
 
 const ArraySpec kSpec_Drawable = {            // 0x180062c40
-    "Array<Graphics::Renderer::Drawable>", 0x10, 8,
+    "Array<Graphics::Renderer::Drawable>", rtcoll::ElemStride<Graphics::RendererDrawable, 0x10>(), 8,
     &DrawableAssign, &DrawableInit, nullptr, /*byteCopy*/ true,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0x0c, 0x10,

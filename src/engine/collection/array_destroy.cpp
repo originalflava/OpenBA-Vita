@@ -177,6 +177,22 @@
 #include "video/ShaderProgram.h"        // Video::VertexProgram::Stream
 #include "collision2d/CollisionMesh.h"  // Collision2D::CollisionMesh::Face (the ILP32 ~Array<Face>)
 #include "save/SaveLoad.h"              // Save::SaveLoad::ModInfo (the ILP32 ArrayClearMetaEntry20)
+// The element types the ILP32 releasers (Ilp32Release_<ADDR>) name by field.
+#include "io/Modification.h"            // RtIO::ReloadEntry
+#include "ui/SpriteCapture.h"           // UI::CaptureEntry
+#include "ui/Dialog.h"                  // RtUI::DialogNamedTemplate / DialogControllerConfigEntry
+#include "ui/StringTable.h"             // UI::StringTable::TextEntry
+#include "ui/GraphElement.h"            // UI::GraphSeries
+#include "video/VertexLayout.h"         // Video::VertexLayout::Element
+#include "io/Persistence.h"             // RtIo::SaveGameInfo
+#include "ui/DocumentTextElement.h"     // UI::DocumentTextElement::Link
+#include "io/FileSystem.h"              // RtIO::PackageFileEntry
+#include "object/External.h"            // RtObject::ExternalArrayElement
+#include "graphics/Material.h"          // RtGraphics::MaterialTexture / MaterialConstant / MaterialParameterSet
+#include "graphics/AnimationGroup.h"    // Graphics::AnimationGroup::Tag
+#include "audio/Audio.h"                // Audio::Scene::AttenutedEffect
+#include "audio/SoundEffect.h"          // Audio::SoundEffect::Sample
+#include "engine/MainLoop.h"            // MainLoop::VideoResourceEntry
 
 namespace rtcoll {
 
@@ -451,6 +467,144 @@ static int ReleaseStringsCounted(uint8_t* base, int count, const DestroySpec* s)
     return nonNull;
 }
 
+// ============================================================================
+// ILP32 (the PS Vita): each entry point below, by its retail address
+// ============================================================================
+// Every entry point is one retail address serving one element type, and its DestroySpec row is
+// x64's stride and offsets. On ILP32 the element is narrower and its fields move, so there each
+// entry runs `Ilp32Release_<ADDR>`: the same slots, by field, in the row's own order (Body B's
+// slot is String::~String, Body A's frees the inner buffer raw and clears the header; see
+// Collection.h's ReleaseSlot). LP64 runs the row unchanged. An entry added without its releaser
+// here fails the build on every target, so none can be missed.
+namespace ilp32 {
+using AttenutedEffect = Audio::Scene::AttenutedEffect;
+using GraphSeries     = UI::GraphSeries;
+using ByteArray       = Collection::Array<uint8_t>;
+using MaterialTexture = RtGraphics::MaterialTexture;
+using SpriteInfo      = UI::SpriteInfo;
+using PkgEntry        = RtIO::PackageFileEntry;
+using LayoutElement   = Video::VertexLayout::Element;
+using NamedTemplate   = RtUI::DialogNamedTemplate;
+using CfgEntry        = RtUI::DialogControllerConfigEntry;
+using ExtArrayElement = RtObject::ExternalArrayElement;
+using CaptureEntry    = UI::CaptureEntry;
+using TextEntry       = UI::StringTable::TextEntry;
+using ShaderParam     = Video::ShaderProgram::Parameter;
+using MatConstant     = RtGraphics::MaterialConstant;
+using SaveGameInfo    = RtIo::SaveGameInfo;
+using ReloadEntry     = RtIO::ReloadEntry;
+using ModInfo         = Save::SaveLoad::ModInfo;
+using VideoResource   = RtEngine::VideoResourceEntry;
+using LayoutEntry     = UI::LayoutDescription::Entry;
+using ParamSet        = RtGraphics::MaterialParameterSet;
+using SfxSample       = Audio::SoundEffect::Sample;
+using DocLink         = UI::DocumentTextElement::Link;
+using PpSampler       = Video::PixelProgram::Sampler;
+using AnimTag         = Graphics::AnimationGroup::Tag;
+using VpElement       = Video::VertexProgram::Element;
+using Face            = Collision2D::CollisionMesh::Face;
+}  // namespace ilp32
+
+// Body A rows.
+static void Ilp32Release_180052110(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::AttenutedEffect, &ilp32::AttenutedEffect::positions>(b, n);
+}
+static void Ilp32Release_1800419b0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::GraphSeries, &ilp32::GraphSeries::points>(b, n);
+}
+static void Ilp32Release_18004ff80(uint8_t* b, int n) { ReleaseElementsRange<ilp32::ByteArray>(b, n); }
+static void Ilp32Release_180052220(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::SfxSample, &ilp32::SfxSample::variants>(b, n);
+}
+static void Ilp32Release_1800664c0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::Face, &ilp32::Face::quads, &ilp32::Face::triples>(b, n);
+}
+// Body B rows.
+static void Ilp32Release_180005930(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::MaterialTexture, &ilp32::MaterialTexture::name>(b, n);
+}
+static void Ilp32Release_1800059e0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::SpriteInfo, &ilp32::SpriteInfo::group, &ilp32::SpriteInfo::name>(b, n);
+}
+static void Ilp32Release_180011010(uint8_t* b, int n) { ReleaseElementsRange<System::String>(b, n); }
+static void Ilp32Release_180026b50(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::PkgEntry, &ilp32::PkgEntry::name>(b, n);
+}
+static void Ilp32Release_18004fe20(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::LayoutElement, &ilp32::LayoutElement::name>(b, n);
+}
+static void Ilp32Release_180039640(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::NamedTemplate, &ilp32::NamedTemplate::_name>(b, n);
+}
+static void Ilp32Release_180039580(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::CfgEntry, &ilp32::CfgEntry::_name>(b, n);
+}
+static void Ilp32Release_180006ac0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::ExtArrayElement, &ilp32::ExtArrayElement::owned>(b, n);
+}
+static void Ilp32Release_18003f070(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::CaptureEntry, &ilp32::CaptureEntry::name>(b, n);
+}
+static void Ilp32Release_180005570(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::TextEntry, &ilp32::TextEntry::text, &ilp32::TextEntry::name>(b, n);
+}
+static void Ilp32Release_18004fed0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::ShaderParam, &ilp32::ShaderParam::name>(b, n);
+}
+static void Ilp32Release_180005880(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::MatConstant, &ilp32::MatConstant::name>(b, n);
+}
+static void Ilp32Release_18002afc0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::SaveGameInfo, &ilp32::SaveGameInfo::name>(b, n);
+}
+static void Ilp32Release_180029190(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::ReloadEntry, &ilp32::ReloadEntry::file>(b, n);
+}
+static void Ilp32Release_1800341e0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::ModInfo, &ilp32::ModInfo::path, &ilp32::ModInfo::name>(b, n);
+}
+static void Ilp32Release_18003e3e0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::DocLink, &ilp32::DocLink::text>(b, n);
+}
+static void Ilp32Release_180054920(uint8_t* b, int n) { ReleaseElementsRange<System::String>(b, n); }
+static void Ilp32Release_180054ba0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::PpSampler, &ilp32::PpSampler::name>(b, n);
+}
+static void Ilp32Release_18001cbf0(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::AnimTag, &ilp32::AnimTag::_to, &ilp32::AnimTag::_from>(b, n);
+}
+static void Ilp32Release_180056960(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::VpElement, &ilp32::VpElement::semantic, &ilp32::VpElement::name>(b, n);
+}
+// J2 rows (~Array with an element release): the helper each one CALLs, by field.
+static void Ilp32Release_180010ab0(uint8_t* b, int n) { Ilp32Release_180011010(b, n); }
+static void Ilp32Release_180033880(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::VideoResource, &ilp32::VideoResource::_path>(b, n);
+}
+static void Ilp32Release_1800416d0(uint8_t* b, int n) { Ilp32Release_1800419b0(b, n); }
+static void Ilp32Release_18004fa30(uint8_t* b, int n) { Ilp32Release_18004fe20(b, n); }
+static void Ilp32Release_180043a00(uint8_t* b, int n) {
+    using E = ilp32::LayoutEntry;
+    ReleaseFieldsRange<E, &E::relativeToY, &E::relativeToX, &E::name>(b, n);
+}
+static void Ilp32Release_18002ac40(uint8_t* b, int n) { Ilp32Release_18002afc0(b, n); }
+static void Ilp32Release_180039360(uint8_t* b, int n) { Ilp32Release_180039640(b, n); }
+static void Ilp32Release_180039280(uint8_t* b, int n) { Ilp32Release_180039580(b, n); }
+static void Ilp32Release_180004a90(uint8_t* b, int n) { Ilp32Release_180005570(b, n); }
+static void Ilp32Release_180004f50(uint8_t* b, int n) { Ilp32Release_1800059e0(b, n); }
+static void Ilp32Release_180004c80(uint8_t* b, int n) { Ilp32Release_180005880(b, n); }
+static void Ilp32Release_18004fb00(uint8_t* b, int n) { Ilp32Release_18004fed0(b, n); }
+static void Ilp32Release_18004fbd0(uint8_t* b, int n) { Ilp32Release_18004ff80(b, n); }
+static void Ilp32Release_180004b70(uint8_t* b, int n) {
+    ReleaseFieldsRange<ilp32::ParamSet, &ilp32::ParamSet::constants, &ilp32::ParamSet::textures>(b, n);
+}
+static void Ilp32Release_180004d60(uint8_t* b, int n) { Ilp32Release_180005930(b, n); }
+static void Ilp32Release_18001c2d0(uint8_t* b, int n) { Ilp32Release_18001cbf0(b, n); }
+static void Ilp32Release_18003e310(uint8_t* b, int n) { Ilp32Release_18003e3e0(b, n); }
+static void Ilp32Release_18003e4a0(uint8_t* b, int n) { Ilp32Release_18003f070(b, n); }
+static void Ilp32Release_1800516c0(uint8_t* b, int n) { Ilp32Release_180052220(b, n); }
+static void Ilp32Release_180056610(uint8_t* b, int n) { Ilp32Release_180056960(b, n); }
+
 }  // namespace rtcoll
 
 // ============================================================================
@@ -466,6 +620,10 @@ namespace rtcoll {
 #define A_ENTRY(ADDR, SPEC)                                                   \
     void RtColl_DestroyInner_##ADDR(void* ignoredThis, void* base, int count) { \
         (void)ignoredThis;                                                    \
+        if constexpr (sizeof(void*) != 8) {                                   \
+            Ilp32Release_##ADDR(static_cast<uint8_t*>(base), count);  /* CAST-OK: elem_stride */ \
+            return;                                                           \
+        }                                                                     \
         const int freed = FreeInnerArraysCounted(                             \
             static_cast<uint8_t*>(base), count, &SPEC);  /* CAST-OK: elem_stride (block-comment marker: a macro line cannot end in //) macro: the erased element walk steps the caller's element storage (void* base) as bytes */ \
     }
@@ -513,6 +671,10 @@ A_ENTRY(18004ff80, kD_InnerArr_10)    // Video: ShaderProgram::_byteCode inner A
 #define B_ENTRY(ADDR, SPEC)                                                   \
     void RtColl_DestroyStrings_##ADDR(void* ignoredThis, void* base, int count) { \
         (void)ignoredThis;                                                    \
+        if constexpr (sizeof(void*) != 8) {                                   \
+            Ilp32Release_##ADDR(static_cast<uint8_t*>(base), count);  /* CAST-OK: elem_stride */ \
+            return;                                                           \
+        }                                                                     \
         const int n = ReleaseStringsCounted(                                  \
             static_cast<uint8_t*>(base), count, &SPEC);  /* CAST-OK: elem_stride (block-comment marker: a macro line cannot end in //) macro: the erased element walk steps the caller's element storage (void* base) as bytes */ \
     }
@@ -698,6 +860,10 @@ B_ENTRY(1800341e0, kD_Str2_20)        // Save: Persistence metadata entry
     void* RtColl_ArrayDtorElem_##ADDR(void* self) {                           \
         ArrayHdr* a = static_cast<ArrayHdr*>(self);  /* CAST-OK: elem_stride (block-comment marker: a macro line cannot end in //) macro: the erased entry views its receiver (void* self, a caller's Array<T>) as the ArrayHdr core; M2 bars a self operand */ \
         /* retail: R8D=[RCX+8], RDX=[RCX], RCX unchanged, then CALL helper */  \
+        if constexpr (sizeof(void*) != 8) {                                   \
+            Ilp32Release_##ADDR(a->_data, a->_size);                          \
+            return ArrayDtorImpl(a);                                          \
+        }                                                                     \
         const int freed = CORE(a->_data, a->_size, &SPEC);                    \
         void* r = ArrayDtorImpl(a);                                           \
         return r;                                                             \
@@ -1283,6 +1449,10 @@ static_assert(kD_Str2_18.offs[0] > kD_Str2_18.offs[1],
 #define D1_A_ENTRY(ADDR, SPEC)                                                \
     void RtColl_DestroyInner_##ADDR(void* ignoredThis, void* base, int count) { \
         (void)ignoredThis;                                                    \
+        if constexpr (sizeof(void*) != 8) {                                   \
+            Ilp32Release_##ADDR(static_cast<uint8_t*>(base), count);  /* CAST-OK: elem_stride */ \
+            return;                                                           \
+        }                                                                     \
         const int freed = FreeInnerArraysCounted(                             \
             static_cast<uint8_t*>(base), count, &SPEC);  /* CAST-OK: elem_stride (block-comment marker: a macro line cannot end in //) macro: the erased element walk steps the caller's element storage (void* base) as bytes */ \
     }
@@ -1298,6 +1468,10 @@ D1_A_ENTRY(180052220, kD_InnerArr_18)  // Audio: SoundEffect::Buffer's nested Ar
 #define D1_B_ENTRY(ADDR, SPEC)                                                \
     void RtColl_DestroyStrings_##ADDR(void* ignoredThis, void* base, int count) { \
         (void)ignoredThis;                                                    \
+        if constexpr (sizeof(void*) != 8) {                                   \
+            Ilp32Release_##ADDR(static_cast<uint8_t*>(base), count);  /* CAST-OK: elem_stride */ \
+            return;                                                           \
+        }                                                                     \
         const int n = ReleaseStringsCounted(                                  \
             static_cast<uint8_t*>(base), count, &SPEC);  /* CAST-OK: elem_stride (block-comment marker: a macro line cannot end in //) macro: the erased element walk steps the caller's element storage (void* base) as bytes */ \
     }
@@ -1319,6 +1493,10 @@ D1_B_ENTRY(180056960, kD_Str2_18)     // Video: VertexProgram::Element
 #define D1_J2_ENTRY(ADDR, CORE, SPEC)                                         \
     void* RtColl_ArrayDtorElem_##ADDR(void* self) {                           \
         ArrayHdr* a = static_cast<ArrayHdr*>(self);  /* CAST-OK: elem_stride (block-comment marker: a macro line cannot end in //) macro: the erased entry views its receiver (void* self, a caller's Array<T>) as the ArrayHdr core; M2 bars a self operand */ \
+        if constexpr (sizeof(void*) != 8) {                                   \
+            Ilp32Release_##ADDR(a->_data, a->_size);                          \
+            return ArrayDtorImpl(a);                                          \
+        }                                                                     \
         const int freed = CORE(a->_data, a->_size, &SPEC);                    \
         void* r = ArrayDtorImpl(a);                                           \
         return r;                                                             \
@@ -1478,6 +1656,10 @@ static_assert(kD_InnerArr2_28.offs[0] > kD_InnerArr2_28.offs[1], "descending");
 #define A_ENTRY(ADDR, SPEC)                                                   \
     void RtColl_DestroyInner_##ADDR(void* ignoredThis, void* base, int count) { \
         (void)ignoredThis;                                                    \
+        if constexpr (sizeof(void*) != 8) {                                   \
+            Ilp32Release_##ADDR(static_cast<uint8_t*>(base), count);  /* CAST-OK: elem_stride */ \
+            return;                                                           \
+        }                                                                     \
         const int freed = FreeInnerArraysCounted(                             \
             static_cast<uint8_t*>(base), count, &SPEC);  /* CAST-OK: elem_stride (block-comment marker: a macro line cannot end in //) macro: the erased element walk steps the caller's element storage (void* base) as bytes */ \
     }

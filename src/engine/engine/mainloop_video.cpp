@@ -156,7 +156,13 @@
 extern "C" void RtEngine_VideoResourceDestroyRange_180034440(void* ignoredThis,
                                                              uint8_t* base, int count) {
     (void)ignoredThis;
-    rtcoll::ReleaseStringsCore(base, count, &rtcoll::kD_Str_18);
+    if constexpr (sizeof(void*) == 8) {
+        rtcoll::ReleaseStringsCore(base, count, &rtcoll::kD_Str_18);
+    } else {
+        // ILP32: kD_Str_18's one slot (+0x10 on x64), the path, by field.
+        using Entry = RtEngine::VideoResourceEntry;
+        rtcoll::ReleaseFieldsRange<Entry, &Entry::_path>(base, count);
+    }
 }
 
 namespace {
@@ -276,7 +282,7 @@ void AssignVideoResource(uint8_t* dst, const uint8_t* src) {
 // because an all-zero element is the one seed under which the +0x04 window
 // cannot be seen.
 const ArraySpec kSpec_VideoResource = {           // 0x18004f620
-    "Array<MainLoop::VideoResource:0x18>", 0x18, 8,
+    "Array<MainLoop::VideoResource:0x18>", ElemStride<VideoResourceEntry, 0x18>(), 8,
     &AssignVideoResource, nullptr, &RtEngine_VideoResourceDestroyRange_180034440,
     /*byteCopy       */ false,
     /*assign unwritten*/ 0x04, 0x08,

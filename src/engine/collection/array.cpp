@@ -395,6 +395,7 @@ static void ZeroThenCopyPtr(void** d, void* const* s) {
     *d = *s;
 }
 void AssignPtrZ(uint8_t* d, const uint8_t* s) { AssignAs<void*, &ZeroThenCopyPtr>(d, s); }
+void AssignPtr(uint8_t* d, const uint8_t* s) { AssignAs<void*, &CopyWords<void*, 1>>(d, s); }
 void Assign16(uint8_t* d, const uint8_t* s) { AssignAs<uint64_t, &CopyWords<uint64_t, 2>>(d, s); }
 // 0x180059140, Math::Transform: seven dwords at +0,+4,...,+0x18.
 void Assign1c(uint8_t* d, const uint8_t* s) { AssignAs<uint32_t, &CopyWords<uint32_t, 7>>(d, s); }
@@ -1260,7 +1261,8 @@ const ArraySpec kSpec_I32Neg1 = {                 // 0x18007b960  Array<int>, fi
     "Array<int32>(-1)", 4, 4, &Assign4, &InitNeg1, nullptr, true, 0, 0, 0, 0, 0, 0 };
 
 const ArraySpec kSpec_Fill8 = {                   // 0x18001f990  Array<T*>
-    "Array<ptr>", 8, 8, &Assign8, nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };
+    "Array<ptr>", ElemStride<void*, 8>(), alignof(void*), sizeof(void*) == 8 ? &Assign8 : &AssignPtr,
+    nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };   // ILP32: one pointer wide (LP64 row unchanged)
 
 // BATCH 4 — 0x18000c300, `Array<T>::SetSize(4)` for a 0x8ba0-byte element, the
 // one-argument constant-folded shape. Read off its own body:
@@ -1279,7 +1281,9 @@ const ArraySpec kSpec_Blob8ba0 = {                // 0x18000c300
     0, 0, 0, 0, 0, 0 };
 
 const ArraySpec kSpec_Fill8Z = {                  // 0x180076900, 0x18007a0d0
-    "Array<InternalPtr>(fill)", 8, 8, &Assign8Z, nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };
+    "Array<InternalPtr>(fill)", ElemStride<void*, 8>(), alignof(void*),
+    sizeof(void*) == 8 ? &Assign8Z : &AssignPtrZ, nullptr, nullptr, true,
+    0, 0, 0, 0, 0, 0 };   // ILP32: one pointer wide (LP64 row unchanged)
 
 const ArraySpec kSpec_Fill4 = {                   // 0x180023830  Array<uint32>
     "Array<uint32>", 4, 4, &Assign4, nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };
@@ -1314,7 +1318,8 @@ const ArraySpec kSpec_Fill16A4 = {                // 0x180051aa0
 // Array<SpriteDraw>::SetSize, which would be the first caller that can reach
 // it; the extent belongs to the ARM, not to the type.
 const ArraySpec kSpec_SpriteDraw = {              // 0x180078520, 0x1800783d0
-    "Array<UI::SpriteDraw>", 0x28, 8, &Assign28, &InitSpriteDraw, nullptr, true,
+    "Array<UI::SpriteDraw>", ElemStride<UI::SpriteDraw, 0x28>(), 8,
+    sizeof(void*) == 8 ? &Assign28 : &TBytesAssign<UI::SpriteDraw>, &InitSpriteDraw, nullptr, true,
     0, 0, 0x1c, 0x20, 0, 0 };
 
 // --- the non-trivial three --------------------------------------------------
@@ -1360,7 +1365,8 @@ const ArraySpec kSpec_CaptureEntryZ = {           // 0x18004ba90 (2-arg, default
 // in this worklist). TRIVIAL: no owned resource, no destroy -- same
 // classification kSpec_PtrZero gets for its own zero-then-copy idiom.
 const ArraySpec kSpec_Event30 = {                 // 0x180033690
-    "Array<UI::UserInterface::Event>", 0x30, 8, &AssignEvent30, nullptr, nullptr, true,
+    "Array<UI::UserInterface::Event>", ElemStride<UI::Event, 0x30>(), 8, &AssignEvent30, nullptr, nullptr,
+    true,
     /*assign unwritten*/ 0x24, 0x28,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0,    0 };
@@ -1370,7 +1376,8 @@ const ArraySpec kSpec_Event30 = {                 // 0x180033690
 // pair to size 0). TRIVIAL: Assign16 is the existing pure byte copy: no
 // refcount touch anywhere in this element, so no destroy is needed either.
 const ArraySpec kSpec_SpriteIndexZ = {            // 0x1800370c0
-    "Array<UI::Sprite> (2-arg, index=-1 tail)", 0x10, 8, &Assign16,
+    "Array<UI::Sprite> (2-arg, index=-1 tail)", ElemStride<UI::Sprite, 0x10>(), 8,
+    sizeof(void*) == 8 ? &Assign16 : &TBytesAssign<UI::Sprite>,
     &InitSpriteIndexNeg1, nullptr, true,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0x0c, 0x10,
@@ -1728,8 +1735,15 @@ const ArraySpec kSpec_StringPair10 = {            // 0x180078c90
 // shrink, against a class whose own destructor takes none. The three numbers
 // were read from 0x18004cdf0's own body (`<< 4` at the MemAlloc -> stride 0x10,
 // `MOV EDX,0x8` -> align 8, the else arm writing two zero qwords -> InitZero10).
+// The element's width per ABI: two pointer slots (8 bytes on ILP32).
+struct ExtPtrPairSlots {
+    void* first;
+    void* second;
+};
 const ArraySpec kSpec_ExtPtrPair10 = {            // 0x18004cdf0
-    "Array<UI::TabDescription::Tab>", 0x10, 8, &Assign16, &InitZero10, nullptr, true,
+    "Array<UI::TabDescription::Tab>", ElemStride<ExtPtrPairSlots, 0x10>(), 8,
+    sizeof(void*) == 8 ? &Assign16 : &TBytesAssign<ExtPtrPairSlots>,
+    ZeroInitFor<ExtPtrPairSlots>(&InitZero10), nullptr, true,
     0, 0, 0, 0, 0, 0 };
 
 // 0x1800799a0 - UI::TableDescription's cell array: {int32 col, int32 row,
@@ -1750,7 +1764,8 @@ static void TableCellInit(UI::TableDescription::Cell* d) {
 }
 void InitCellNeg1Ptr0(uint8_t* d) { InitAs<UI::TableDescription::Cell, &TableCellInit>(d); }
 const ArraySpec kSpec_TableCell10 = {             // 0x1800799a0
-    "Array<UI::TableDescription::Cell>", 0x10, 8, &Assign16, &InitCellNeg1Ptr0,
+    "Array<UI::TableDescription::Cell>", ElemStride<UI::TableDescription::Cell, 0x10>(), 8,
+    sizeof(void*) == 8 ? &Assign16 : &TBytesAssign<UI::TableDescription::Cell>, &InitCellNeg1Ptr0,
     nullptr, true, 0, 0, 0, 0, 0, 0 };
 
 // 0x180043d80 - UI::LayoutDescription's entry array. Element 0x38: an
@@ -2103,7 +2118,7 @@ void AssignDrawGroup1f0(uint8_t* d, const uint8_t* s) {
     RtGraphics_DrawGroup_CopyCtor(d, s);
 }
 const ArraySpec kSpec_DrawGroup1f0 = {            // 0x1800638e0
-    "Array<Graphics::DrawGroup>", 0x1f0, 8,
+    "Array<Graphics::DrawGroup>", ElemStride<::Graphics::RendererDrawGroup, 0x1f0>(), 8,
     &AssignDrawGroup1f0, nullptr, &DestroyDrawGroup1f0Range, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -2133,7 +2148,8 @@ static void AudioChannelInit(Audio::Scene::Channel* d) {
 }
 void InitAudioChannel70(uint8_t* d) { InitAs<Audio::Scene::Channel, &AudioChannelInit>(d); }
 const ArraySpec kSpec_AudioChannel70 = {          // 0x180051020
-    "Array<Audio::Channel>", 0x70, 8, &Assign70, &InitAudioChannel70, nullptr,
+    "Array<Audio::Channel>", ElemStride<Audio::Scene::Channel, 0x70>(), 8,
+    sizeof(void*) == 8 ? &Assign70 : &TBytesAssign<Audio::Scene::Channel>, &InitAudioChannel70, nullptr,
     true,
     /*assign unwritten*/ 0,    0,
     // The init arm leaves +0x0c..+0x0f and +0x6d..+0x6f unwritten; ArraySpec
@@ -3271,7 +3287,9 @@ J3_ENTRY3(180028cd0, kSpec_ModExternal18)  // IO: SetupFileSystem's reload list
 // align 4 but has NO init arm; reusing it would leave a tail retail zeroes.
 // It is NOT kSpec_Fill16 either, whose align is 8.
 const ArraySpec kSpec_EmitterInstance = {        // 0x180052330
-    "Array<Audio::EmitterInstance>", 0x10, 4, &Assign16, &InitZero10, nullptr,
+    "Array<Audio::EmitterInstance>", ElemStride<RtAudio::EmitterInstance, 0x10>(), 4,
+    sizeof(void*) == 8 ? &Assign16 : &TBytesAssign<RtAudio::EmitterInstance>,
+    ZeroInitFor<RtAudio::EmitterInstance>(&InitZero10), nullptr,
     true, 0, 0, 0, 0, 0, 0 };
 
 

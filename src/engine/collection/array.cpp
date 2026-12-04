@@ -2337,6 +2337,41 @@ void ArrayRemove8(ArrayHdr* a, const void* key) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// NOT RETAIL. The 4-byte twins of ArrayFind8 / ArrayRemove8, for an ILP32 build (the PS Vita,
+// docs/PORTING_VITA_DESIGN.md §5, task V2-8): the elements retail stores as 8-byte pointers are 4 bytes
+// there. Same semantics, element for element: Find returns the first match's index or -1; Remove
+// removes every match, shifting the tail down and comparing the shifted-in element too. Array<T>
+// picks the twin by sizeof(T) (Collection.h); an LP64 build never calls these.
+// ---------------------------------------------------------------------------
+int ArrayFind4(const ArrayHdr* a, const void* key) {
+    const uint32_t* const k = static_cast<const uint32_t*>(key);   // the 4-byte element  // CAST-OK: elem_stride
+    int count = a->_size;
+    for (int i = 0; i < count; i++) {
+        const uint32_t* base = reinterpret_cast<const uint32_t*>(a->_data);   // the 4-byte element view  // CAST-OK: elem_stride
+        if (base[i] == *k) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void ArrayRemove4(ArrayHdr* a, const void* key) {
+    const uint32_t* const k = static_cast<const uint32_t*>(key);   // the 4-byte element  // CAST-OK: elem_stride
+    int i = 0;
+    while (i < a->_size) {
+        uint32_t* data = reinterpret_cast<uint32_t*>(a->_data);   // the 4-byte element view  // CAST-OK: elem_stride
+        if (data[i] == *k) {
+            for (int j = i + 1; j < a->_size; ++j) {
+                data[j - 1] = data[j];
+            }
+            a->_size = a->_size - 1;
+            --i;
+        }
+        ++i;
+    }
+}
+
 }  // namespace rtcoll
 
 // ============================================================================

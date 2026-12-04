@@ -111,7 +111,7 @@ if(NOT WIN32)
   set(BANISHED_PORTABLE_FLAGS -fsigned-char)
   # -mms-bitfields is an x86 GCC option (32-bit ARM GCC rejects it; Clang ignores it). The tree has no
   # bit-fields (abi_audit), so the ARMv7 build (the PS Vita, docs/PORTING_VITA_DESIGN.md §5) loses nothing.
-  if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(armv7-a|armv7|arm)$")
+  if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^arm")
     list(APPEND BANISHED_PORTABLE_FLAGS -mms-bitfields)
   endif()
   list(APPEND BANISHED_CXX_FLAGS ${BANISHED_PORTABLE_FLAGS})

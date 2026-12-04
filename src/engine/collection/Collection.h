@@ -542,6 +542,9 @@ using ArrayClearFn = void (*)(ArrayHdr*);
 // element, defined in src/engine/collection/array.cpp. `key` is the element.
 int  ArrayFind8(const ArrayHdr* a, const void* key);
 void ArrayRemove8(ArrayHdr* a, const void* key);
+// NOT RETAIL: the 4-byte twins for an ILP32 build (array.cpp).
+int  ArrayFind4(const ArrayHdr* a, const void* key);
+void ArrayRemove4(ArrayHdr* a, const void* key);
 
 }  // namespace rtcoll
 
@@ -606,14 +609,27 @@ inline void Array<T, Allocator, SpecPolicy>::Serialize(IO::Serializer& s) {
 
 template <class T, class Allocator, class SpecPolicy>
 inline int Array<T, Allocator, SpecPolicy>::Find(const T& value) const {
-    static_assert(sizeof(T) == 8, "retail's Find (0x140017550) is the 8-byte element's");
-    return rtcoll::ArrayFind8(reinterpret_cast<const rtcoll::ArrayHdr*>(this), &value);   // Array<T> hands its own header to the erased core  // CAST-OK: elem_stride
+    // Retail's Find (0x140017550) is the 8-byte element's; a 4-byte element is a pointer-sized one on
+    // an ILP32 build (the PS Vita), which takes the 4-byte twin.
+    static_assert(sizeof(T) == 8 || (sizeof(T) == 4 && sizeof(void*) == 4),
+                  "retail's Find (0x140017550) is the 8-byte element's");
+    if constexpr (sizeof(T) == 8) {
+        return rtcoll::ArrayFind8(reinterpret_cast<const rtcoll::ArrayHdr*>(this), &value);   // Array<T> hands its own header to the erased core  // CAST-OK: elem_stride
+    } else {
+        return rtcoll::ArrayFind4(reinterpret_cast<const rtcoll::ArrayHdr*>(this), &value);   // the same, 4-byte twin  // CAST-OK: elem_stride
+    }
 }
 
 template <class T, class Allocator, class SpecPolicy>
 inline void Array<T, Allocator, SpecPolicy>::Remove(const T& value) {
-    static_assert(sizeof(T) == 8, "retail's Remove (0x140002cc0) is the 8-byte element's");
-    rtcoll::ArrayRemove8(reinterpret_cast<rtcoll::ArrayHdr*>(this), &value);   // Array<T> hands its own header to the erased core  // CAST-OK: elem_stride
+    // Retail's Remove (0x140002cc0) is the 8-byte element's; the ILP32 twin as in Find.
+    static_assert(sizeof(T) == 8 || (sizeof(T) == 4 && sizeof(void*) == 4),
+                  "retail's Remove (0x140002cc0) is the 8-byte element's");
+    if constexpr (sizeof(T) == 8) {
+        rtcoll::ArrayRemove8(reinterpret_cast<rtcoll::ArrayHdr*>(this), &value);   // Array<T> hands its own header to the erased core  // CAST-OK: elem_stride
+    } else {
+        rtcoll::ArrayRemove4(reinterpret_cast<rtcoll::ArrayHdr*>(this), &value);   // the same, 4-byte twin  // CAST-OK: elem_stride
+    }
 }
 
 // ============================================================

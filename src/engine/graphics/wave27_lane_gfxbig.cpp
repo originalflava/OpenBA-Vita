@@ -276,7 +276,9 @@ void Binding8Assign(uint8_t* dst, const uint8_t* src) {
 }
 
 const ArraySpec kSpec_MatPass = {                 // 0x180060d30
-    "Array<Graphics::MaterialParameterSet>", 0x20, 8,
+    // ILP32: the element is two 12-byte Array headers (0x18); ElemStride pins 0x20 on LP64.
+    "Array<Graphics::MaterialParameterSet>", rtcoll::ElemStride<MaterialParameterSet, 0x20>(),
+    alignof(MaterialParameterSet),
     &PassAssign, &PassInit, &PassDestroy,
     /*byteCopy=*/false,
     /*assignUnwritten=*/0, 0, /*initUnwritten=*/0, 0, /*seedZero=*/0, 0x20 };

@@ -261,13 +261,34 @@ extern "C" CitizenBucketCore::Node** ResidenceComponent_impl_7230(CitizenBucketC
                                                                   const uint64_t* key,
                                                                   const CitizenBucketEntities* entities);  // 0x140017230
 
+// ILP32 (the Vita): the core's view is the x64 node (an 8-byte key, the links from +0x18), which
+// is not this Set's node there (a 4-byte key, the links from +0x10). There the typed Set inserts:
+// the same unsigned key compare (null lowest, as the core's), the same duplicate rule (the existing
+// node, nothing inserted, the count unchanged) and the same AVL retrace; a new node's array is a
+// copy of `entities`, as the core's node ctor copies it.
 template <class Key>
 CitizenBucketNode<Key>** InsertCitizenBucket(CitizenBucketSet<Key>* set, CitizenBucketNode<Key>** out,
                                              const Key* const* key, const CitizenBucketEntities* entities) {
-    ResidenceComponent_impl_7230(reinterpret_cast<CitizenBucketCore::Tree*>(set),  // CAST-OK: elem_stride
-                                 reinterpret_cast<CitizenBucketCore::Node**>(out),  // CAST-OK: elem_stride
-                                 reinterpret_cast<const uint64_t*>(key),           // CAST-OK: elem_stride
-                                 entities);
+    if constexpr (sizeof(void*) == 8) {
+        ResidenceComponent_impl_7230(reinterpret_cast<CitizenBucketCore::Tree*>(set),  // CAST-OK: elem_stride
+                                     reinterpret_cast<CitizenBucketCore::Node**>(out),  // CAST-OK: elem_stride
+                                     reinterpret_cast<const uint64_t*>(key),           // CAST-OK: elem_stride
+                                     entities);
+    } else {
+        static_assert(sizeof(Object::InternalPtr<ComponentEntity>) == sizeof(ComponentEntity*),
+                      "an entity slot is one pointer");
+        const int32_t before = set->GetCount();
+        CitizenBucket<Key> element{};
+        element.key = const_cast<Key*>(*key);
+        CitizenBucketNode<Key>* node = set->Insert(element);
+        if (set->GetCount() != before && entities->count > 0) {
+            CitizenIbpList<ComponentEntity>& list = node->element.entities;
+            list.SetSize(entities->count);
+            __builtin_memcpy(list.GetData(), entities->data,
+                             static_cast<size_t>(entities->count) * sizeof(ComponentEntity*));
+        }
+        *out = node;
+    }
     return out;
 }
 

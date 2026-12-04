@@ -115,7 +115,12 @@ inline void WorkCellBST_Remove_ca60(Node*& root, int32_t& count, Node* node) {
 // The header each caller holds: retail's RCX, its root and count handed to the core.
 template <class T>
 inline void WorkCellBST_Remove_ca60(Collection::Set<T>* set, typename Collection::Set<T>::Node* node) {
-    static_assert(sizeof(T) == 0x10, "0x14001ca60's element is 0x10 bytes (the 0x30 node)");
+    // Retail's element is 0x10 bytes (the 0x30 node). The core above is a template over the node and
+    // reads its fields by name, so on ILP32 (the PS Vita), where the elements shrink to 0x0c
+    // ({key, pad, pointer}) or 0x08 (WorkEntityAssignment's two pointers), any size is right: the pin
+    // is retail's, on LP64.
+    static_assert(sizeof(void*) != 8 || sizeof(T) == 0x10,
+                  "0x14001ca60's element is 0x10 bytes (the 0x30 node)");
     WorkCellBST_Remove_ca60(set->_root, set->_count, node);
 }
 template <class Node>

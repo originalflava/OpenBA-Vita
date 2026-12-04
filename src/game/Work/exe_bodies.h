@@ -107,7 +107,8 @@ void WorkCellBST_Serialize_9de0(uintptr_t* root, IO::Serializer* ser);  // 0x140
 // every such set (ICF), so the Set's {root, count} header is given to the ONE erased core here.
 template <class T>
 inline void* WorkCellBST_Insert_9a40(Collection::Set<T>* set, void* outResult, void* keyRec) {
-    static_assert(sizeof(T) == 0x10, "the cell core's element is 0x10 bytes");
+    // {int key, pad, pointer}: 0x10 bytes, 0x0c on ILP32 (the PS Vita; Work/CellBst.h).
+    static_assert(sizeof(T) == (sizeof(void*) == 8 ? 0x10 : 0x0c), "the cell core's element is 0x10 bytes");
     return WorkCellBST_Insert_9a40(reinterpret_cast<uintptr_t*>(set), outResult, keyRec);  // CAST-OK: elem_stride
 }
 // The work scheduler's {root, count} trees (Game/WorkScheduler.h: the id map at
@@ -118,7 +119,7 @@ inline void* WorkCellBST_Insert_9a40(WorkSchedulerTree* tree, void* outResult, v
 }
 template <class T>
 inline void WorkCellBST_Serialize_9de0(Collection::Set<T>* set, IO::Serializer* ser) {
-    static_assert(sizeof(T) == 0x10, "the cell core's element is 0x10 bytes");
+    static_assert(sizeof(T) == (sizeof(void*) == 8 ? 0x10 : 0x0c), "the cell core's element is 0x10 bytes");
     WorkCellBST_Serialize_9de0(reinterpret_cast<uintptr_t*>(set), ser);  // CAST-OK: elem_stride
 }
 

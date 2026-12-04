@@ -31,6 +31,19 @@
 #include "object/Internal.h"   // ENDGAME B.3.4 caller batch G
 #include "Work/Work.h"         // WorkCellAssignment / WorkCellSetNode
 #include "Component/CitizenComponent.h"   // ENDGAME B.3.9 D5: CitizenComponent::TypeId()
+#include "Game/WorkSchedulerNodes.h"       // WorkSchedulerIdNode: the same core's other node type
+
+#include <cstddef>
+
+// The one core reads the scheduler's id trees through WorkCellSetNode (ICF): the two node types
+// must agree field for field. Checked on every ABI, not only retail's (on ILP32, the PS Vita, both
+// are {key, pad, 4-byte pointer, parent +0x0c, left +0x10, right +0x14, balance +0x18}).
+static_assert(offsetof(WorkSchedulerIdNode, key) == offsetof(WorkCellSetNode, element.cell), "key");
+static_assert(offsetof(WorkSchedulerIdNode, work) == offsetof(WorkCellSetNode, element.citizen), "value");
+static_assert(offsetof(WorkSchedulerIdNode, parent) == offsetof(WorkCellSetNode, parent), "parent");
+static_assert(offsetof(WorkSchedulerIdNode, left) == offsetof(WorkCellSetNode, left), "left");
+static_assert(offsetof(WorkSchedulerIdNode, right) == offsetof(WorkCellSetNode, right), "right");
+static_assert(offsetof(WorkSchedulerIdNode, balance) == offsetof(WorkCellSetNode, balance), "balance");
 
 namespace {
 using CellSet = Collection::Set<WorkCellAssignment>;

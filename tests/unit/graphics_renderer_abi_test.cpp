@@ -64,6 +64,7 @@
 // are real ones.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 // The shipped headers. The tests measure THESE, not local copies, so a failure
 // means the header and the ABI disagree.

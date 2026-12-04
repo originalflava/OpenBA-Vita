@@ -27,6 +27,7 @@
 // the real run and the resave gate verify them.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "abi.h"   // RT_ASM_LABEL
 
 #include "ui/DialogInstance.h"

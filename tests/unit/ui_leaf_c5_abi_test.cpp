@@ -28,6 +28,7 @@
 // defined below as MARKERS.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 #include "b39_uib_test_util.h"   // ENDGAME B.3.9 UI-B: the concrete-class checks
 
@@ -308,8 +309,8 @@ constexpr unsigned kOwn4567 = kOwn456 | (1u << 7);
 // ===========================================================================
 template <class C, class Base>
 static void CheckShape(size_t size, bool concrete = false) {
-    CHECK_EQ(sizeof(C), size);
-    CHECK_EQ(alignof(C), (size_t)8);
+    CHECK_PIN_SIZE(sizeof(C), size);
+    CHECK_PIN_EQ(alignof(C), (size_t)8);
     CHECK(std::has_virtual_destructor<C>::value);   // B3X W1: retail slot 0 = D1 + D0
     CHECK((std::is_base_of<Base, C>::value));
     if (concrete) {
@@ -435,7 +436,7 @@ UNIT_TEST(ui_c5_slider_layout) {
     CheckShape<UI::SliderElement, UI::Element>(0x130, true);                 // 0x18004a180
     CHECK_EQ(offsetof(UI::SliderDescription, _childDescription), sizeof(UI::ElementDescription));
     CHECK_EQ(offsetof(UI::SliderElement, _trackStart), sizeof(UI::Element));
-    CHECK_EQ(offsetof(UI::SliderElement, _value), (size_t)UI::SliderElementOffsets::kValue);
+    CHECK_PIN_EQ(offsetof(UI::SliderElement, _value), (size_t)UI::SliderElementOffsets::kValue);
 }
 
 UNIT_TEST(ui_c5_slider_slots) {

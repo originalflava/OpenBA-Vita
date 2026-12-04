@@ -16,6 +16,7 @@
 // which do not link into the host test.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 
 #include "Action/Action.h"

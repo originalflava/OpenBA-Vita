@@ -29,6 +29,7 @@
 //     catches a deliberately corrupted entry.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("its pointer values are x64 addresses (48-bit keys, some above 4 GB)");
 
 #include <cmath>
 #include <cstdint>
@@ -71,7 +72,10 @@ float AnyKey(Rng& r, bool allowNaN) {
 }
 
 template <class T>
-void SetPtr(T*& field, uint64_t v) { std::memcpy(&field, &v, 8); }
+void SetPtr(T*& field, uint64_t v) {
+    const uintptr_t p = static_cast<uintptr_t>(v);
+    std::memcpy(&field, &p, sizeof(p));
+}
 
 // A pointer value from a pool of `pool` values below 2^48 (or, when `high`, one
 // at or above 2^48 now and then).

@@ -97,8 +97,8 @@ UNIT_TEST(wrk_base_class_shape_rules) {
 // concrete, a virtual destructor (B3X W1), and every override on retail's slot index.
 // ===========================================================================
 #define WRK_LEAF_SHAPE(Class, Parent, Size)                                     \
-    CHECK_EQ(sizeof(Class), (size_t)(Size));                                    \
-    CHECK_EQ(alignof(Class), (size_t)8);                                        \
+    CHECK_PIN_SIZE(sizeof(Class), (size_t)(Size));                              \
+    CHECK_PIN_EQ(alignof(Class), (size_t)8);                                    \
     CHECK(!std::is_abstract<Class>::value);                                     \
     CHECK(std::has_virtual_destructor<Class>::value);                          \
     CHECK((std::is_base_of<Parent, Class>::value));                             \
@@ -122,73 +122,73 @@ UNIT_TEST(wrk_leaf_buildroad) {
 
 UNIT_TEST(wrk_leaf_buildstructure) {
     WRK_LEAF_SHAPE(BuildStructure, Work, 0x70);   // create 0x140029630, table 0x1401610a0
-    CHECK_EQ(offsetof(BuildStructure, _slots) + offsetof(Collection::Array<uint8_t>, _capacity), (size_t)0x5c);
-    CHECK_EQ(offsetof(BuildStructure, _citizens) + offsetof(BuildStructure::CitizenSet, _count), (size_t)0x68);
+    CHECK_PIN_EQ(offsetof(BuildStructure, _slots) + offsetof(Collection::Array<uint8_t>, _capacity), (size_t)0x5c);
+    CHECK_PIN_EQ(offsetof(BuildStructure, _citizens) + offsetof(BuildStructure::CitizenSet, _count), (size_t)0x68);
 }
 
 UNIT_TEST(wrk_leaf_cleararea) {
     WRK_LEAF_SHAPE(ClearArea, Work, 0x78);
-    CHECK_EQ(offsetof(ClearArea, _entities) + offsetof(ClearArea::EntitySet, _count), (size_t)0x50);
-    CHECK_EQ(offsetof(ClearArea, _cells) + offsetof(ClearArea::CellSet, _count), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(ClearArea, _entities) + offsetof(ClearArea::EntitySet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(ClearArea, _cells) + offsetof(ClearArea::CellSet, _count), (size_t)0x60);
 }
 
 UNIT_TEST(wrk_leaf_clearstorage) {
     WRK_LEAF_SHAPE(ClearStorage, Work, 0x68);
-    CHECK_EQ(offsetof(ClearStorage, _citizens) + offsetof(ClearStorage::CitizenSet, _count), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(ClearStorage, _citizens) + offsetof(ClearStorage::CitizenSet, _count), (size_t)0x60);
 }
 
 UNIT_TEST(wrk_leaf_consumeproduce) {
     WRK_LEAF_SHAPE(ConsumeProduce, Work, 0x78);
-    CHECK_EQ(offsetof(ConsumeProduce, _slotCitizens) + offsetof(ConsumeProduce::CitizenRefList, _size), (size_t)0x60);
-    CHECK_EQ(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x70);
-    CHECK_EQ(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _capacity), (size_t)0x74);
+    CHECK_PIN_EQ(offsetof(ConsumeProduce, _slotCitizens) + offsetof(ConsumeProduce::CitizenRefList, _size), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x70);
+    CHECK_PIN_EQ(offsetof(ConsumeProduce, _spotStates) + offsetof(Collection::Array<int32_t>, _capacity), (size_t)0x74);
 }
 
 UNIT_TEST(wrk_leaf_firework) {
     WRK_LEAF_SHAPE(FireWork, Work, 0x60);
-    CHECK_EQ(offsetof(FireWork, _citizens) + offsetof(FireWork::CitizenSet, _count), (size_t)0x58);
+    CHECK_PIN_EQ(offsetof(FireWork, _citizens) + offsetof(FireWork::CitizenSet, _count), (size_t)0x58);
 }
 
 UNIT_TEST(wrk_leaf_fishingwork) {
     WRK_LEAF_SHAPE(FishingWork, Work, 0x70);
-    CHECK_EQ(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _size), (size_t)0x50);
-    CHECK_EQ(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _capacity), (size_t)0x54);
-    CHECK_EQ(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x60);
-    CHECK_EQ(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _capacity), (size_t)0x64);
+    CHECK_PIN_EQ(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _size), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(FishingWork, citizenRefs) + offsetof(FishingWork::CitizenRefList, _capacity), (size_t)0x54);
+    CHECK_PIN_EQ(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(FishingWork, spotStates) + offsetof(Collection::Array<int32_t>, _capacity), (size_t)0x64);
 }
 
 UNIT_TEST(wrk_leaf_foresterwork) {
     WRK_LEAF_SHAPE(ForesterWork, AutoPickupWork, 0x60);
-    CHECK_EQ(offsetof(ForesterWork, _citizens) + offsetof(ForesterWork::CitizenSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(ForesterWork, _citizens) + offsetof(ForesterWork::CitizenSet, _count), (size_t)0x50);
 }
 
 UNIT_TEST(wrk_leaf_gatherrawmaterials) {
     WRK_LEAF_SHAPE(GatherRawMaterials, Work, 0x78);
-    CHECK_EQ(offsetof(GatherRawMaterials, _present) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x50);
-    CHECK_EQ(offsetof(GatherRawMaterials, _inFlight) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x60);
-    CHECK_EQ(offsetof(GatherRawMaterials, _citizens) + offsetof(GatherRawMaterials::CitizenSet, _count), (size_t)0x70);
+    CHECK_PIN_EQ(offsetof(GatherRawMaterials, _present) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(GatherRawMaterials, _inFlight) + offsetof(Collection::Array<int32_t>, _size), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(GatherRawMaterials, _citizens) + offsetof(GatherRawMaterials::CitizenSet, _count), (size_t)0x70);
 }
 
 UNIT_TEST(wrk_leaf_harvestarea) {
     WRK_LEAF_SHAPE(HarvestArea, AutoPickupWork, 0x68);
-    CHECK_EQ(offsetof(HarvestArea, _cells) + offsetof(HarvestArea::CellSet, _count), (size_t)0x50);
-    CHECK_EQ(offsetof(HarvestArea, _slotsAvailable) + offsetof(HarvestArea::SlotFlags, _size), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(HarvestArea, _cells) + offsetof(HarvestArea::CellSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(HarvestArea, _slotsAvailable) + offsetof(HarvestArea::SlotFlags, _size), (size_t)0x60);
 }
 
 UNIT_TEST(wrk_leaf_harvestorchard) {
     WRK_LEAF_SHAPE(HarvestOrchard, AutoPickupWork, 0x68);
-    CHECK_EQ(offsetof(HarvestOrchard, _cells) + offsetof(HarvestOrchard::CellSet, _count), (size_t)0x50);
-    CHECK_EQ(offsetof(HarvestOrchard, _slotsAvailable) + offsetof(HarvestOrchard::SlotFlags, _size), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(HarvestOrchard, _cells) + offsetof(HarvestOrchard::CellSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(HarvestOrchard, _slotsAvailable) + offsetof(HarvestOrchard::SlotFlags, _size), (size_t)0x60);
 }
 
 UNIT_TEST(wrk_leaf_herbalistwork) {
     WRK_LEAF_SHAPE(HerbalistWork, AutoPickupWork, 0x60);
-    CHECK_EQ(offsetof(HerbalistWork, _citizens) + offsetof(HerbalistWork::CitizenSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(HerbalistWork, _citizens) + offsetof(HerbalistWork::CitizenSet, _count), (size_t)0x50);
 }
 
 UNIT_TEST(wrk_leaf_huntwork) {
     WRK_LEAF_SHAPE(HuntWork, AutoPickupWork, 0x58);
-    CHECK_EQ(offsetof(HuntWork, _citizens) + offsetof(HuntWork::CitizenSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(HuntWork, _citizens) + offsetof(HuntWork::CitizenSet, _count), (size_t)0x50);
 }
 
 UNIT_TEST(wrk_leaf_locationwork) {
@@ -197,12 +197,12 @@ UNIT_TEST(wrk_leaf_locationwork) {
 
 UNIT_TEST(wrk_leaf_marketwork) {
     WRK_LEAF_SHAPE(MarketWork, Work, 0x58);
-    CHECK_EQ(offsetof(MarketWork, _claims.count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(MarketWork, _claims.count), (size_t)0x50);
 }
 
 UNIT_TEST(wrk_leaf_pasturework) {
     WRK_LEAF_SHAPE(PastureWork, AutoPickupWork, 0x58);
-    CHECK_EQ(offsetof(PastureWork, _citizens) + offsetof(PastureWork::CitizenSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(PastureWork, _citizens) + offsetof(PastureWork::CitizenSet, _count), (size_t)0x50);
 }
 
 UNIT_TEST(wrk_leaf_pickup) {
@@ -211,26 +211,26 @@ UNIT_TEST(wrk_leaf_pickup) {
 
 UNIT_TEST(wrk_leaf_plantarea) {
     WRK_LEAF_SHAPE(PlantArea, Work, 0x70);
-    CHECK_EQ(offsetof(PlantArea, _cells) + offsetof(PlantArea::CellSet, _count), (size_t)0x50);
-    CHECK_EQ(offsetof(PlantArea, _unplantedCells) + offsetof(PlantArea::SlotFlags, _size), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(PlantArea, _cells) + offsetof(PlantArea::CellSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(PlantArea, _unplantedCells) + offsetof(PlantArea::SlotFlags, _size), (size_t)0x60);
 }
 
 UNIT_TEST(wrk_leaf_plantorchard) {
     WRK_LEAF_SHAPE(PlantOrchard, Work, 0x70);
-    CHECK_EQ(offsetof(PlantOrchard, _cells) + offsetof(PlantOrchard::CellSet, _count), (size_t)0x50);
-    CHECK_EQ(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _size), (size_t)0x60);
-    CHECK_EQ(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _capacity), (size_t)0x64);
+    CHECK_PIN_EQ(offsetof(PlantOrchard, _cells) + offsetof(PlantOrchard::CellSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _size), (size_t)0x60);
+    CHECK_PIN_EQ(offsetof(PlantOrchard, _claimedSlots) + offsetof(PlantOrchard::SlotFlags, _capacity), (size_t)0x64);
 }
 
 UNIT_TEST(wrk_leaf_tendarea) {
     WRK_LEAF_SHAPE(TendArea, Work, 0x60);
-    CHECK_EQ(offsetof(TendArea, _citizens) + offsetof(TendArea::CitizenSet, _count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(TendArea, _citizens) + offsetof(TendArea::CitizenSet, _count), (size_t)0x50);
 }
 
 UNIT_TEST(wrk_leaf_tradework) {
     WRK_LEAF_SHAPE(TradeWork, Work, 0x58);
-    CHECK_EQ(offsetof(TradeWork, assignments.root), (size_t)0x48);
-    CHECK_EQ(offsetof(TradeWork, assignments.count), (size_t)0x50);
+    CHECK_PIN_EQ(offsetof(TradeWork, assignments.root), (size_t)0x48);
+    CHECK_PIN_EQ(offsetof(TradeWork, assignments.count), (size_t)0x50);
 }
 
 // ENDGAME B.3.9 EXA: ClearArea's parameterised ctor (0x1400e6960 = Work_Ctor25 +

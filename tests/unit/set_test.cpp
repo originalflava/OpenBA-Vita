@@ -179,7 +179,7 @@ UNIT_TEST(set_layout_is_unchanged) {
     RT_PIN_LAYOUT(offsetof(S16::Node, balance) == 0x28, "T=0x10 balance @ +0x28");
     RT_PIN_LAYOUT(offsetof(S16::Node, height)  == 0x2a, "T=0x10 height @ +0x2a");
 
-    CHECK(sizeof(typename S8::Iterator) == 8);   // one node pointer, nothing else
+    CHECK(sizeof(typename S8::Iterator) == sizeof(void*));   // one node pointer, nothing else
 }
 
 // ============================================================================
@@ -549,14 +549,13 @@ template <> struct KeyTraits<FilenameLike> {
 }  // namespace Collection
 
 UNIT_TEST(set_width8_node_is_0x28_and_the_element_is_the_key) {
-    CHECK_EQ(sizeof(PathSet), static_cast<size_t>(0x10));
-    CHECK_EQ(sizeof(PathSet::Node), static_cast<size_t>(0x28));
-    CHECK_EQ(offsetof(PathSet::Node, parent),  static_cast<size_t>(0x08));
-    CHECK_EQ(offsetof(PathSet::Node, left),    static_cast<size_t>(0x10));
-    CHECK_EQ(offsetof(PathSet::Node, right),   static_cast<size_t>(0x18));
-    CHECK_EQ(offsetof(PathSet::Node, balance), static_cast<size_t>(0x20));
-    CHECK_EQ(offsetof(PathSet::Node, height),  static_cast<size_t>(0x22));
-}
+    CHECK_PIN_EQ(sizeof(PathSet), static_cast<size_t>(0x10));
+    CHECK_PIN_EQ(sizeof(PathSet::Node), static_cast<size_t>(0x28));
+    CHECK_PIN_EQ(offsetof(PathSet::Node, parent),  static_cast<size_t>(0x08));
+    CHECK_PIN_EQ(offsetof(PathSet::Node, left),    static_cast<size_t>(0x10));
+    CHECK_PIN_EQ(offsetof(PathSet::Node, right),   static_cast<size_t>(0x18));
+    CHECK_PIN_EQ(offsetof(PathSet::Node, balance), static_cast<size_t>(0x20));
+    CHECK_PIN_EQ(offsetof(PathSet::Node, height),  static_cast<size_t>(0x22));}
 
 UNIT_TEST(set_width8_insert_find_erase_and_duplicates) {
     CountingAllocator::Reset();

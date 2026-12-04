@@ -34,6 +34,7 @@
 // placement-newed, inspected, and never destroyed.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 #include "save/SaveLoad.h"
 #include "system/String.h"

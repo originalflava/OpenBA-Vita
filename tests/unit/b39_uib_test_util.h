@@ -82,12 +82,13 @@ void B39CheckElementPmf() {
 // caller's FactoryScope for an Internal-rooted class.
 template <typename T, size_t Size>
 void B39CheckDestructorArms(const void* probeVt) {
-    static_assert(sizeof(T) == Size, "the row's element size is sizeof");
+    // Size is retail's (x64) size: pinned on LP64; an ILP32 build has its own sizeof(T).
+    static_assert(sizeof(void*) != 8 || sizeof(T) == Size, "the row's element size is sizeof");
     static_assert(dtor_check::HasClassDelete<T>::value,
                   "D0 frees through a class-scope operator delete (MemFree)");
-    alignas(8) uint8_t buf[Size];
+    alignas(8) uint8_t buf[sizeof(T)];
     T* a = ::new (static_cast<void*>(buf)) T();
-    void* q = Object::detail::InternalMemAlloc(Size, 8);
+    void* q = Object::detail::InternalMemAlloc(sizeof(T), 8);
     CHECK(q != nullptr);
     T* b = ::new (q) T();
     const void* vtA = *reinterpret_cast<const void* const*>(a);

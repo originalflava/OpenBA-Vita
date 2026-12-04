@@ -21,6 +21,7 @@
 // constructors themselves are the REAL bodies — they are inline.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "abi.h"   // RT_ASM_LABEL
 #include "dtor_check.h"
 
@@ -167,9 +168,10 @@ struct GoalLeaf : Goal {
 // becomes `delete[]` of a `new T[3]`: three destructors, downward.
 template <class T, int kSize>
 void CheckBothArms() {
-    static_assert(sizeof(T) == kSize, "the row's element size");
+    // kSize is retail's (x64) size: pinned on LP64; an ILP32 build has its own sizeof(T).
+    static_assert(sizeof(void*) != 8 || sizeof(T) == kSize, "the row's element size");
     static_assert(dtor_check::HasClassDelete<T>::value, "D0 frees through a class-scope operator delete");
-    void* m = Object::detail::InternalMemAlloc(kSize, 8);
+    void* m = Object::detail::InternalMemAlloc(sizeof(T), 8);
     CHECK(m != nullptr);
     T* p = ::new (m) T();
     g_dtorCount = 0;

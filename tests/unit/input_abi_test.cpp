@@ -21,6 +21,7 @@
 // below is layout and declared type, not behaviour.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 #include "input/Input.h"
 #include "application/Application.h"

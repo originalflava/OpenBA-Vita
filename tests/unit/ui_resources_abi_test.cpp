@@ -26,6 +26,7 @@
 // .cpp files is in UNIT_TREE_SRCS), which also makes GCC emit the vtables here.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 #include "dtor_check.h"
 
@@ -211,9 +212,9 @@ struct StringTableProbe final : UI::StringTable {
 };
 
 UNIT_TEST(ui_stringtable_layout) {
-    CHECK_EQ((int)alignof(UI::StringTable), 8);
-    CHECK_EQ((int)(offsetof(UI::StringTable, _entries) + 0x08),  0x28);   // _size
-    CHECK_EQ((int)(offsetof(UI::StringTable, _entries) + 0x0c),  0x2c);   // _capacity
+    CHECK_PIN_EQ((int)alignof(UI::StringTable), 8);
+    CHECK_PIN_EQ((int)(offsetof(UI::StringTable, _entries) + 0x08),  0x28);   // _size
+    CHECK_PIN_EQ((int)(offsetof(UI::StringTable, _entries) + 0x0c),  0x2c);   // _capacity
     CHECK_EQ((int)offsetof(UI::StringTable, _entries), (int)sizeof(Object::External));
     CHECK((std::is_base_of<Object::External, UI::StringTable>::value));
     CHECK(!std::is_abstract<UI::StringTable>::value);       // B.3.9 UI-D: concrete
@@ -379,7 +380,7 @@ UNIT_TEST(ui_block_d_resources_construct_at_slot8) {
 template <typename T, typename Make>
 void B39ExpectBothArms(size_t elemSize, Make make) {
     static_assert(dtor_check::HasClassDelete<T>::value, "D0 frees through a class-scope operator delete");
-    CHECK_EQ(sizeof(T), elemSize);
+    CHECK_PIN_SIZE(sizeof(T), elemSize);
     void* p = Object::detail::InternalMemAlloc(elemSize, 8);
     CHECK(p != nullptr);
     T* one = make(p);

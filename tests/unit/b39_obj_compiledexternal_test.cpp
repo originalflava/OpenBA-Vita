@@ -54,7 +54,7 @@ UNIT_TEST(b39_obj_compiledexternal_abstract_with_public_virtual_dtor) {
     // B3X W1: a public virtual destructor (retail slot 0 = D1 + D0).
     CHECK(std::is_destructible<Object::CompiledExternal>::value);
     CHECK(std::has_virtual_destructor<Object::CompiledExternal>::value);
-    CHECK_EQ(sizeof(Object::CompiledExternal), (size_t)0x20);
+    CHECK_PIN_SIZE(sizeof(Object::CompiledExternal), (size_t)0x20);
 }
 
 // ??_7CompiledExternal@Object@@6B@ 0x180154a30, eight slots.

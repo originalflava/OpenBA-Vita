@@ -23,6 +23,7 @@
 //   bare code address, exactly as a retail caller reaches it.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 #include "ui/UserInterface.h"
 #include "engine/UpdateLoop.h"

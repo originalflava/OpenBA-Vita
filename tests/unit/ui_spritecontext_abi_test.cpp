@@ -28,7 +28,7 @@
 namespace {
 
 UNIT_TEST(ui_spritecontext_size_is_0x88) {
-    CHECK_EQ((int)alignof(UI::SpriteContext), 8);
+    CHECK_PIN_EQ((int)alignof(UI::SpriteContext), 8);
     CHECK(!std::is_polymorphic<UI::SpriteContext>::value);
     CHECK(std::is_default_constructible<UI::SpriteContext>::value);
     CHECK(!std::is_trivially_copyable<UI::SpriteContext>::value);

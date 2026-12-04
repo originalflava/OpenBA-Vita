@@ -30,6 +30,7 @@
 // members as its own markers (src/engine/ui does not link into a host test).
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 #include "dtor_check.h"
 
@@ -412,12 +413,12 @@ void CheckSlot8Retslot(void* raw, int who, uintptr_t tag) {
 // ===========================================================================
 UNIT_TEST(ui_leaf_c2_group_chain_sizes_match_retail) {
     // `MOV EDX,imm` in each class's own slot-0 vector deleting destructor.
-    CHECK_EQ(alignof(UI::GroupDescription), (size_t)8);
-    CHECK_EQ(alignof(UI::PageDescription),  (size_t)8);
-    CHECK_EQ(alignof(UI::RadioDescription), (size_t)8);
-    CHECK_EQ(alignof(UI::GroupElement),     (size_t)8);
-    CHECK_EQ(alignof(UI::PageElement),      (size_t)8);
-    CHECK_EQ(alignof(UI::RadioElement),     (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::GroupDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::PageDescription),  (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::RadioDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::GroupElement),     (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::PageElement),      (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::RadioElement),     (size_t)8);
 
     // The parent edges, from the `_ParentTypeName` literals.
     CHECK((std::is_base_of<UI::ElementDescription, UI::GroupDescription>::value));
@@ -444,7 +445,7 @@ UNIT_TEST(ui_leaf_c2_group_chain_sizes_match_retail) {
     CHECK(std::has_virtual_destructor<UI::RadioElement>::value);
 
     // PageElementOffsets agrees with the class.
-    CHECK_EQ((size_t)UI::PageElementOffsets::kActivePage, offsetof(UI::PageElement, _activePage));
+    CHECK_PIN_EQ((size_t)UI::PageElementOffsets::kActivePage, offsetof(UI::PageElement, _activePage));
 }
 
 // ===========================================================================
@@ -542,10 +543,10 @@ UNIT_TEST(ui_leaf_c2_group_slot8_createinstance_retslot) {
 // The Image chain (commit 2)
 // ===========================================================================
 UNIT_TEST(ui_leaf_c2_image_chain_sizes_match_retail) {
-    CHECK_EQ(alignof(UI::ImageDescription),         (size_t)8);
-    CHECK_EQ(alignof(UI::AnimatedImageDescription), (size_t)8);
-    CHECK_EQ(alignof(UI::ImageElement),             (size_t)8);
-    CHECK_EQ(alignof(UI::AnimatedImageElement),     (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ImageDescription),         (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::AnimatedImageDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ImageElement),             (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::AnimatedImageElement),     (size_t)8);
 
     CHECK((std::is_base_of<UI::ElementDescription, UI::ImageDescription>::value));
     CHECK((std::is_base_of<UI::ImageDescription,   UI::AnimatedImageDescription>::value));
@@ -591,7 +592,8 @@ UNIT_TEST(ui_leaf_c2_image_descriptions_slot_order) {
     CHECK_EQ(g_trailN, 2);
     CHECK_EQ(g_trail[0], kAnimD * 100 + 8);
     CHECK_EQ(g_trail[1], kImageD * 100 + 80);
-    CHECK_EQ(g_arg, 0xA1A1A1A1);
+    // The marker went through intptr_t (negative at ILP32): compare it the same way.
+    CHECK_EQ(g_arg, static_cast<long long>(static_cast<intptr_t>(0xA1A1A1A1u)));
 }
 
 UNIT_TEST(ui_leaf_c2_image_elements_slot_order) {

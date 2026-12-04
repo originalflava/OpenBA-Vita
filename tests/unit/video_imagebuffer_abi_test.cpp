@@ -16,6 +16,7 @@
 #include <type_traits>
 
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 #include "video/ImageBuffer.h"
 #include "io/Stream.h"   // IO::MemoryStream: Serialize takes IO::Stream&
@@ -81,7 +82,7 @@ UNIT_TEST(graphics_imagebuffer_chain_layout) {
 // both, so the test is the NEGATIVE one.
 // ===========================================================================
 UNIT_TEST(video_renderstate_layout) {
-    CHECK_EQ(alignof(Video::RenderState), (size_t)8);
+    CHECK_PIN_EQ(alignof(Video::RenderState), (size_t)8);
 
     CHECK( (std::is_base_of<Object::External, Video::RenderState>::value) );
     // THE ONE THAT MATTERS: NOT through CompiledExternal.

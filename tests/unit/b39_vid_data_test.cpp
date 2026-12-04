@@ -15,6 +15,7 @@
 // (which cannot link into the host test), so they are defined HERE as markers.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 
 #include "video/CompanionData.h"

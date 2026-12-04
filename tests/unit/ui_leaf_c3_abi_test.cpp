@@ -30,6 +30,7 @@
 // PART D — the QUALIFIED call on the slot this block introduces (12).
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 #include "dtor_check.h"
 
@@ -552,7 +553,7 @@ namespace {
 template <typename T, typename Make>
 void B39ExpectBothArms(size_t elemSize, Make make) {
     static_assert(dtor_check::HasClassDelete<T>::value, "D0 frees through a class-scope operator delete");
-    CHECK_EQ(sizeof(T), elemSize);
+    CHECK_PIN_SIZE(sizeof(T), elemSize);
     void* p = Object::detail::InternalMemAlloc(elemSize, 8);
     CHECK(p != nullptr);
     T* one = make(p);

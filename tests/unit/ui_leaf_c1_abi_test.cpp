@@ -31,6 +31,7 @@
 // members as its own markers (src/engine/ui does not link into a host test).
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 #include "dtor_check.h"
 
@@ -442,10 +443,10 @@ void ExpectDescriptionSlot(void* raw, int off, int who) {
 // ===========================================================================
 UNIT_TEST(ui_c1_button_check_sizes_and_parents) {
     // `MOV EDX,imm` in each class's own slot-0 vector deleting destructor.
-    CHECK_EQ(alignof(UI::ButtonElement), (size_t)8);
-    CHECK_EQ(alignof(UI::CheckElement), (size_t)8);
-    CHECK_EQ(alignof(UI::ButtonDescription), (size_t)8);
-    CHECK_EQ(alignof(UI::CheckDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ButtonElement), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::CheckElement), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ButtonDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::CheckDescription), (size_t)8);
 
     // The parent edges `_ParentTypeName` proves (B36_SLOTS.md section 3).
     CHECK((std::is_base_of<UI::Element, UI::ButtonElement>::value));
@@ -587,8 +588,8 @@ UNIT_TEST(ui_c1_button_check_createinstance_carries_the_hidden_return_slot) {
 // COMBO — layout, slot order, retslot
 // ===========================================================================
 UNIT_TEST(ui_c1_combo_layout) {
-    CHECK_EQ(alignof(UI::ComboElement), (size_t)8);
-    CHECK_EQ(alignof(UI::ComboDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ComboElement), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ComboDescription), (size_t)8);
     CHECK((std::is_base_of<UI::ButtonElement, UI::ComboElement>::value));
     CHECK((std::is_base_of<UI::ButtonDescription, UI::ComboDescription>::value));
     CHECK(!std::is_abstract<UI::ComboElement>::value);      // B.3.9 UI-A: concrete
@@ -657,10 +658,10 @@ UNIT_TEST(ui_c1_combodescription_slot_order_is_retails) {
 // BORDER and CLIPREGION — layout, slot order, retslot, qualified Contains
 // ===========================================================================
 UNIT_TEST(ui_c1_border_clipregion_layout) {
-    CHECK_EQ(alignof(UI::BorderElement), (size_t)8);
-    CHECK_EQ(alignof(UI::BorderDescription), (size_t)8);
-    CHECK_EQ(alignof(UI::ClipRegionElement), (size_t)8);
-    CHECK_EQ(alignof(UI::ClipRegionDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::BorderElement), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::BorderDescription), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ClipRegionElement), (size_t)8);
+    CHECK_PIN_EQ(alignof(UI::ClipRegionDescription), (size_t)8);
     CHECK((std::is_base_of<UI::Element, UI::BorderElement>::value));
     CHECK((std::is_base_of<UI::Element, UI::ClipRegionElement>::value));
     CHECK((std::is_base_of<UI::ElementDescription, UI::BorderDescription>::value));
@@ -785,7 +786,7 @@ namespace {
 template <typename T, typename Make>
 void B39ExpectBothArms(size_t elemSize, Make make) {
     static_assert(dtor_check::HasClassDelete<T>::value, "D0 frees through a class-scope operator delete");
-    CHECK_EQ(sizeof(T), elemSize);
+    CHECK_PIN_SIZE(sizeof(T), elemSize);
     void* p = Object::detail::InternalMemAlloc(elemSize, 8);
     CHECK(p != nullptr);
     T* one = make(p);

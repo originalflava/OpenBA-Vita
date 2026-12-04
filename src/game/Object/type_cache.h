@@ -77,14 +77,16 @@ inline uint32_t Lookup(std::atomic<uint64_t>* table, uint64_t vptr, uint64_t win
 
 // The high 32 bits of this image's addresses (the table lives in the same image as every vtable).
 inline uint64_t Window() {
-    return reinterpret_cast<uint64_t>(&g_table[0]) >> 32;   // CAST-OK: ptr_int (the table's address window)
+    // Through uintptr_t: a 32-bit pointer zero-extends (a direct cast to uint64_t sign-extends
+    // an address at or above 2 GB on GCC's 32-bit targets).
+    return static_cast<uint64_t>(reinterpret_cast<uintptr_t>(&g_table[0])) >> 32;   // CAST-OK: ptr_int (the table's address window)
 }
 
 // obj->Type(), the same answer. No null check: Type() has none either (a null object faults on the
 // vptr load, as the virtual call would).
 inline uint32_t TypeOf(const Object::Base* obj) {
     const void* const vptr = *reinterpret_cast<const void* const*>(obj);   // CAST-OK: vslot (the object's vptr, the cache key)
-    return Lookup(g_table, reinterpret_cast<uint64_t>(vptr), Window(),   // CAST-OK: ptr_int (the vptr's bits as the key)
+    return Lookup(g_table, static_cast<uint64_t>(reinterpret_cast<uintptr_t>(vptr)), Window(),   // CAST-OK: ptr_int (the vptr's bits as the key)
                   [obj]() { return obj->Type(); });
 }
 

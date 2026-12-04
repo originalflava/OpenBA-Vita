@@ -28,6 +28,7 @@
 // what makes GCC emit their vtables in this translation unit.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 #include "dtor_check.h"
 
@@ -331,8 +332,8 @@ UNIT_TEST(ui_dialogcontrollerconfig_slot_order_is_retails) {
 // ---------------------------------------------------------------------------
 UNIT_TEST(ui_dialog_family_layout) {
     FactoryScope scope;   // the probes are Object::Internal objects
-    CHECK_EQ((int)alignof(UI::DialogInstance), 8);
-    CHECK_EQ((int)alignof(UI::Dialog), 8);
+    CHECK_PIN_EQ((int)alignof(UI::DialogInstance), 8);
+    CHECK_PIN_EQ((int)alignof(UI::Dialog), 8);
 
     // Parents, as the `_ParentTypeName` literals prove them.
     CHECK((std::is_base_of<Object::Internal, UI::DialogInstance>::value));
@@ -363,8 +364,9 @@ UNIT_TEST(ui_dialog_family_layout) {
     CHECK_EQ((int)offsetof(UI::DialogInstance, _ui), (int)sizeof(Object::Internal));
     CHECK_EQ((int)offsetof(UI::DialogController, _config), (int)sizeof(Object::Internal));
     CHECK_EQ((int)offsetof(UI::Dialog, _spriteSheet), (int)sizeof(Object::External));
-    CHECK_EQ((int)offsetof(UI::ComboDialog, _list), (int)sizeof(UI::DialogInstance));
-    CHECK_EQ((int)offsetof(UI::ToolTipDialog, _unreadCopiedHead), (int)sizeof(UI::DialogInstance));
+    // x64: no tail padding in DialogInstance; at ILP32 the derived fields may sit in it.
+    CHECK_PIN_EQ((int)offsetof(UI::ComboDialog, _list), (int)sizeof(UI::DialogInstance));
+    CHECK_PIN_EQ((int)offsetof(UI::ToolTipDialog, _unreadCopiedHead), (int)sizeof(UI::DialogInstance));
 
     // A write through the probe lands in its DialogInstance fields.
     DialogInstanceProbe probe;
@@ -395,7 +397,7 @@ namespace {
 template <typename T, typename Make>
 void B39ExpectBothArms(size_t elemSize, Make make) {
     static_assert(dtor_check::HasClassDelete<T>::value, "D0 frees through a class-scope operator delete");
-    CHECK_EQ(sizeof(T), elemSize);
+    CHECK_PIN_SIZE(sizeof(T), elemSize);
     void* p = Object::detail::InternalMemAlloc(elemSize, 8);
     CHECK(p != nullptr);
     T* one = make(p);

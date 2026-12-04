@@ -62,7 +62,7 @@ UNIT_TEST(b39_obj_externallist_is_concrete_with_public_virtual_dtor) {
     CHECK(!std::is_abstract<Object::ExternalList>::value);
     CHECK(std::is_destructible<Object::ExternalList>::value);
     CHECK(std::has_virtual_destructor<Object::ExternalList>::value);
-    CHECK_EQ(sizeof(Object::ExternalList), (size_t)0x30);
+    CHECK_PIN_SIZE(sizeof(Object::ExternalList), (size_t)0x30);
 }
 
 // Slot order read off the REAL header's pointers-to-virtual-member

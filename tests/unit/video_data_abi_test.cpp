@@ -13,6 +13,7 @@
 #include <type_traits>
 
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 #include "video/CompanionData.h"
 #include "video/VertexLayout.h"

@@ -40,6 +40,7 @@
 #include <utility>
 
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 #include <cstdlib>
 
@@ -138,7 +139,8 @@ UNIT_TEST(video_device_lock_is_opaque_and_pinned_rule_b5_6) NO_THREAD_SAFETY_ANA
     alignas(8) uint8_t raw[sizeof(Dev)];
     std::memset(raw, 0, sizeof(raw));
     Dev* d = new (raw) Dev;
-    At<int32_t>(raw, 0x8C) = 3;
+    At<int32_t>(raw, offsetof(Dev, lockRecursionCount)) = 3;   // retail +0x8C
+    CHECK_PIN_EQ(offsetof(Dev, lockRecursionCount), (size_t)0x8C);
     CHECK_EQ(d->lockRecursionCount, 3);
 }
 

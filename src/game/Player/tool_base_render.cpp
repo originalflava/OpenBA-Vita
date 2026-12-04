@@ -705,7 +705,9 @@ void SetSelectionHighlight(ComponentEntity* selected, uint8_t flag) {
 void EditTool::HighlightClear() {
     if (lastEntityRef == nullptr) return;
     {
-        const uint64_t ref = reinterpret_cast<uint64_t>(lastEntityRef);   // CAST-OK: ptr_int (the tree's tripwire range probe)
+        // Through uintptr_t: a 32-bit pointer zero-extends (a direct cast to uint64_t
+        // sign-extends an address at or above 2 GB, which the Vita's heap is).
+        const uint64_t ref = reinterpret_cast<uintptr_t>(lastEntityRef);   // CAST-OK: ptr_int (the tree's tripwire range probe)
         if (ref < 0x10000 || ref > 0x00007FFFFFFFFFFFULL) {
             ReportBadSelectionRef(reinterpret_cast<int64_t>(this), (int64_t)ref);   // LEFT: FLOOR? vtable probe: ReportBadSelectionRef keeps the tool as an integer so GCC cannot devirtualise its Type() probe (EditTool is final); S4 ruling: no marker (FLOOR section 4 bars a marker on a this / self operand), the cast stays listed
         } else {
@@ -714,7 +716,7 @@ void EditTool::HighlightClear() {
             // take, since the finder faults on entity+0x30 (component array) rather
             // than on the entity pointer. Screen the two fields the finder reads.
             const ComponentEntity* e = lastEntityRef;
-            const uint64_t arr = reinterpret_cast<uint64_t>(e->_components._data);   // CAST-OK: ptr_int
+            const uint64_t arr = reinterpret_cast<uintptr_t>(e->_components._data);   // CAST-OK: ptr_int
             const int32_t  cnt = e->_components._size;
             const bool badArr = (cnt != 0) && (arr < 0x10000 || arr > 0x00007FFFFFFFFFFFULL);
             if (badArr || cnt < 0 || cnt > 64) ReportDeadSelectedEntity(this, e, arr, cnt);
@@ -791,7 +793,8 @@ namespace {
 // ===========================================================================
 void Impl_HighlightFollow(EditTool* self) {
     if (self->lastEntityRef == nullptr) return;      // nothing selected
-    const uint64_t entityBits = reinterpret_cast<uint64_t>(self->lastEntityRef);   // CAST-OK: ptr_int (the tree's dead-reference probe)
+    // Through uintptr_t: zero-extended at ILP32 (see EditTool::HighlightClear).
+    const uint64_t entityBits = reinterpret_cast<uintptr_t>(self->lastEntityRef);   // CAST-OK: ptr_int (the tree's dead-reference probe)
     // Dead / non-canonical ref (a torn-down entity leaves the -1 sentinel) — the
     // finder would deref it. Treat as "nothing to follow" (mirrors edittool.cpp:328).
     if (entityBits < 0x10000 || entityBits > 0x00007FFFFFFFFFFFULL) return;

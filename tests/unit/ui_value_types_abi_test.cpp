@@ -23,6 +23,7 @@
 // tests/unit/sources.cmake).
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 
 #include "ui/Sprite.h"
 #include "ui/String.h"

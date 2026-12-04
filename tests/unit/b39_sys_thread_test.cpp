@@ -62,7 +62,7 @@ UNIT_TEST(b39_sys_thread_shape) {
     CHECK(std::is_polymorphic<System::Thread>::value);
     CHECK(!std::is_destructible<System::Thread>::value);         // protected dtor (D1.3)
     CHECK(!std::has_virtual_destructor<System::Thread>::value);  // non-virtual until the cutover
-    CHECK_EQ(sizeof(System::Thread), static_cast<size_t>(0x30));
+    CHECK_PIN_SIZE(sizeof(System::Thread), static_cast<size_t>(0x30));
     CHECK((std::is_constructible<RealCtorThread, unsigned int>::value));
     CHECK(!std::is_abstract<RealCtorThread>::value);
 }

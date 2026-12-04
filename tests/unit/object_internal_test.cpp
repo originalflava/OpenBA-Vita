@@ -140,7 +140,7 @@ UNIT_TEST(internal_layout_matches_the_alias_pod) {
     static_assert(std::has_virtual_destructor<TestInternal>::value, "derived");
     static_assert(RetailSlot<TestInternal>(kSlotTypeName) == 2, "retail 1 -> compiler 2");
 
-    CHECK_EQ(sizeof(::Object::Internal), (size_t)0x10);
+    CHECK_PIN_SIZE(sizeof(::Object::Internal), (size_t)0x10);
 }
 
 // ===========================================================================

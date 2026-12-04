@@ -46,6 +46,7 @@
 // retail.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 #include "dtor_check.h"
 
@@ -1155,7 +1156,8 @@ UNIT_TEST(serializer_serialize_int64_lands_on_slot_0x90_and_round_trips) {
     RwStorage rw{};
     rw.vptr = static_cast<void*>(g_table);
     // The retail offset, translated: the entry the by-name call reads.
-    static_assert(RetailByteOffset<IO::ReaderWriter>(rt::io::rw_vtbl::kScalarInt64) == 0x98,
+    static_assert(RetailByteOffset<IO::ReaderWriter>(rt::io::rw_vtbl::kScalarInt64) ==
+                      (0x90 / 8 + 1) * sizeof(void*),
                   "retail +0x90 is compiler +0x98 behind D1/D0");
     CHECK(g_table[RetailSlot<IO::ReaderWriter>(rt::io::rw_vtbl::kScalarInt64 / 8)] ==
           reinterpret_cast<void*>(&ScalarInt64));

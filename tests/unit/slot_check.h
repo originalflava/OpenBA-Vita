@@ -50,10 +50,11 @@ constexpr int32_t RetailSlot(int n) {
     return n + (std::has_virtual_destructor<T>::value && n >= 1 ? 1 : 0);
 }
 
-// The same for a retail BYTE offset into T's table (a raw `vt + off` read).
+// The same for a retail BYTE offset into T's table (a raw `vt + off` read). A retail
+// offset is x64's (8 bytes a slot) on every build; the answer is this build's offset.
 template <class T>
 constexpr uintptr_t RetailByteOffset(uintptr_t retailOff) {
-    return static_cast<uintptr_t>(RetailSlot<T>(static_cast<int>(retailOff / sizeof(void*)))) *
+    return static_cast<uintptr_t>(RetailSlot<T>(static_cast<int>(retailOff / 8))) *
            sizeof(void*);
 }
 

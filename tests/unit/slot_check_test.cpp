@@ -79,8 +79,9 @@ UNIT_TEST(slot_check_raw_reads_take_retail_slots) {
     CHECK_EQ(RetailSlot<WithVirtualDtor>(0), 0L);
     CHECK_EQ(RetailSlot<WithVirtualDtor>(1), 2L);
     CHECK_EQ(RetailSlot<WithDeletingDtor>(1), 1L);
-    CHECK_EQ(RetailByteOffset<WithVirtualDtor>(0x10), (uintptr_t)0x18);
-    CHECK_EQ(RetailByteOffset<NoDtorSlot>(0x08), (uintptr_t)0x08);
+    // A retail byte offset is x64's (8 bytes a slot); the answer is this build's.
+    CHECK_EQ(RetailByteOffset<WithVirtualDtor>(0x10), (uintptr_t)(3 * sizeof(void*)));
+    CHECK_EQ(RetailByteOffset<NoDtorSlot>(0x08), (uintptr_t)(1 * sizeof(void*)));
 
     using IntFn = int (*)(void*);
     WithVirtualDtor v;

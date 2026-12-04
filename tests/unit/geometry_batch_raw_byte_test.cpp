@@ -21,7 +21,7 @@
 UNIT_TEST(GeometryBatchRawByte_FieldIsAByte) {
     // A bool member may only hold 0 or 1; retail stores any byte at +0x5C.
     CHECK((std::is_same<decltype(GeometryBatch::isDecal), uint8_t>::value));
-    CHECK_EQ(offsetof(GeometryBatch, isDecal), static_cast<size_t>(0x5C));
+    CHECK_PIN_EQ(offsetof(GeometryBatch, isDecal), static_cast<size_t>(0x5C));
 }
 
 UNIT_TEST(GeometryBatchRawByte_CopyKeepsTheByte) {
@@ -31,14 +31,16 @@ UNIT_TEST(GeometryBatchRawByte_CopyKeepsTheByte) {
     std::memset(src, 0x40, sizeof(src));
     GeometryBatch* s = new (src) GeometryBatch();
     const unsigned char* sb = reinterpret_cast<const unsigned char*>(s);
-    CHECK_EQ(static_cast<int>(sb[0x5C]), 0x40);
+    const size_t kDecal = offsetof(GeometryBatch, isDecal);           // retail +0x5C
+    const size_t kAlternate = offsetof(GeometryBatch, alternateKey);  // retail +0x5D
+    CHECK_EQ(static_cast<int>(sb[kDecal]), 0x40);
 
     alignas(GeometryBatch) unsigned char dst[sizeof(GeometryBatch)];
     std::memset(dst, 0, sizeof(dst));
     GeometryBatch* d = new (dst) GeometryBatch(*s);   // 0x14001f5e0
     const unsigned char* db = reinterpret_cast<const unsigned char*>(d);
-    CHECK_EQ(static_cast<int>(db[0x5C]), 0x40);
-    CHECK_EQ(static_cast<int>(db[0x5D]), 0);         // alternateKey: zeroed by the default ctor
+    CHECK_EQ(static_cast<int>(db[kDecal]), 0x40);
+    CHECK_EQ(static_cast<int>(db[kAlternate]), 0);   // alternateKey: zeroed by the default ctor
 
     d->~GeometryBatch();
     s->~GeometryBatch();

@@ -28,6 +28,10 @@ namespace {
 using rtcoll::ArrayHdr;
 using rtcoll::SetSizeCore;
 
+// kSpec_Fill8 and the Reserve(16384) list hold one pointer per element: 8 bytes on x64,
+// 4 at ILP32 (the row's stride is sizeof(void*)).
+constexpr size_t kPtr = sizeof(void*);
+
 void InitA5(uint8_t* d) { std::memset(d, 0xA5, 8); }
 void Assign8Bytes(uint8_t* d, const uint8_t* s) { std::memcpy(d, s, 8); }
 
@@ -52,7 +56,7 @@ UNIT_TEST(setsize_fast_reserve_from_empty_writes_no_tail) {
     CHECK_EQ(h._capacity, 0x4000);
     // Paint the buffer, then reserve again (no realloc: capacity is enough) and
     // grow in place with no fill: nothing may be written.
-    std::memset(h._data, 0xCD, 0x4000 * 8);
+    std::memset(h._data, 0xCD, 0x4000 * kPtr);
     uint8_t* const before = h._data;
     rtcoll::RtColl_ArrayReserve_18005f980(&h);
     CHECK(h._data == before);
@@ -61,7 +65,7 @@ UNIT_TEST(setsize_fast_reserve_from_empty_writes_no_tail) {
     CHECK(h._data == before);
     CHECK_EQ(h._size, 0x3000);
     CHECK_EQ(h._capacity, 0x4000);
-    CHECK(AllBytes(h._data, 0x4000 * 8, 0xCD));
+    CHECK(AllBytes(h._data, 0x4000 * kPtr, 0xCD));
     rtcoll::ArrayDtorImpl(&h);
 }
 
@@ -69,12 +73,12 @@ UNIT_TEST(setsize_fast_realloc_copies_prefix_only) {
     ArrayHdr h = Empty();
     // Five elements, each with a known value, through the fill form.
     for (int i = 0; i < 5; ++i) {
-        uint64_t v = 0x1111111111111111ull * static_cast<uint64_t>(i + 1);
+        uintptr_t v = static_cast<uintptr_t>(0x1111111111111111ull * static_cast<uint64_t>(i + 1));
         SetSizeCore(&h, h._size + 1, reinterpret_cast<const uint8_t*>(&v), &rtcoll::kSpec_Fill8);  // CAST-OK: elem_stride
     }
     CHECK_EQ(h._size, 5);
     CHECK_EQ(h._capacity, 6);    // 0->1 allocates 1; 1->2 is a by-one append from non-empty: 2*3
-    uint64_t prefix[5];
+    uintptr_t prefix[5];
     std::memcpy(prefix, h._data, sizeof(prefix));
     uint8_t* const old = h._data;
 
@@ -87,7 +91,7 @@ UNIT_TEST(setsize_fast_realloc_copies_prefix_only) {
 
     // The reserve on a non-empty list: realloc, prefix kept, size restored.
     h._size = 5;
-    std::memset(h._data + 5 * 8, 0xEE, 45 * 8);
+    std::memset(h._data + 5 * kPtr, 0xEE, 45 * kPtr);
     rtcoll::RtColl_ArrayReserve_18005f980(&h);
     CHECK_EQ(h._size, 5);
     CHECK_EQ(h._capacity, 0x4000);
@@ -97,9 +101,9 @@ UNIT_TEST(setsize_fast_realloc_copies_prefix_only) {
 
 UNIT_TEST(setsize_fast_fill_and_init_still_write_the_tail) {
     ArrayHdr h = Empty();
-    const uint64_t v = 0x0123456789ABCDEFull;
+    const uintptr_t v = static_cast<uintptr_t>(0x0123456789ABCDEFull);
     SetSizeCore(&h, 32, reinterpret_cast<const uint8_t*>(&v), &rtcoll::kSpec_Fill8);  // CAST-OK: elem_stride
-    for (int i = 0; i < 32; ++i) CHECK(std::memcmp(h._data + i * 8, &v, 8) == 0);
+    for (int i = 0; i < 32; ++i) CHECK(std::memcmp(h._data + i * kPtr, &v, kPtr) == 0);
     rtcoll::ArrayDtorImpl(&h);
 
     ArrayHdr g = Empty();
@@ -122,7 +126,7 @@ UNIT_TEST(setsize_fast_counter_attributes_iterations) {
 
     ArrayHdr h = Empty();
     rtcoll::RtColl_ArrayReserve_18005f980(&h);           // grow0 from 0: 16384 iterations, all empty
-    const uint64_t v = 7;
+    const uintptr_t v = 7;
     SetSizeCore(&h, 1, reinterpret_cast<const uint8_t*>(&v), &rtcoll::kSpec_Fill8);  // append: 1 iteration, not empty  // CAST-OK: elem_stride
     SetSizeCore(&h, 0, nullptr, &rtcoll::kSpec_Fill8);  // clear: 0 iterations
     rtcoll::g_setSizeProfOn = 0;

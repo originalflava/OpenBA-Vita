@@ -198,13 +198,16 @@ void DriveWidth(const char* what) {
 UNIT_TEST(set_ported_specialisations_are_selected) {
     using namespace Collection::detail;
     using S8  = PSet<P8>;  using S16 = PSet<P16>; using S24 = PSet<P24>; using S48 = PSet<P48>; using S32 = PSet<G32>;
-    CHECK((&AvlOps<S8::Node,  0x08>::template Retrace<S8>  != &AvlGeneric<S8::Node>::template Retrace<S8>));
-    CHECK((&AvlOps<S16::Node, 0x10>::template Retrace<S16> != &AvlGeneric<S16::Node>::template Retrace<S16>));
-    CHECK((&AvlOps<S24::Node, 0x18>::template Retrace<S24> != &AvlGeneric<S24::Node>::template Retrace<S24>));
-    CHECK((&AvlOps<S48::Node, 0x30>::template Retrace<S48> != &AvlGeneric<S48::Node>::template Retrace<S48>));
+    // The ported bodies read retail's x64 node layout: an ILP32 build (the Vita port) selects
+    // none of them and runs AvlGeneric at every width (Collection.h, AvlOps' Ported argument).
+    constexpr bool kPorted = sizeof(void*) == 8;
+    CHECK(((&AvlOps<S8::Node,  0x08>::template Retrace<S8>  != &AvlGeneric<S8::Node>::template Retrace<S8>) == kPorted));
+    CHECK(((&AvlOps<S16::Node, 0x10>::template Retrace<S16> != &AvlGeneric<S16::Node>::template Retrace<S16>) == kPorted));
+    CHECK(((&AvlOps<S24::Node, 0x18>::template Retrace<S24> != &AvlGeneric<S24::Node>::template Retrace<S24>) == kPorted));
+    CHECK(((&AvlOps<S48::Node, 0x30>::template Retrace<S48> != &AvlGeneric<S48::Node>::template Retrace<S48>) == kPorted));
     CHECK((&AvlOps<S32::Node, 0x20>::template Retrace<S32> == &AvlGeneric<S32::Node>::template Retrace<S32>));
     // Width 0x10's erase is the ported one only for retail's own free door.
-    CHECK((&AvlOps<S16::Node, 0x10>::template Erase<S16> != &AvlGeneric<S16::Node>::template Erase<S16>));
+    CHECK(((&AvlOps<S16::Node, 0x10>::template Erase<S16> != &AvlGeneric<S16::Node>::template Erase<S16>) == kPorted));
 }
 
 UNIT_TEST(set_ported_width8_random_sequences)  { DriveWidth<P8>("width 8"); }

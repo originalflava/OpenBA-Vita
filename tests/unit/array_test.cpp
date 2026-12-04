@@ -175,7 +175,7 @@ UNIT_TEST(array_int32_realloc_keeps_the_old_contents) {
 
 UNIT_TEST(array_filename_spec_is_the_copy_ctor_shape) {
     const rtcoll::ArraySpec* s = Collection::Array<System::Filename>::Spec();
-    CHECK_EQ(s->stride, 8u);
+    CHECK_EQ(s->stride, (uint32_t)sizeof(System::Filename));   // 8 on x64
     CHECK(!s->byteCopy);               // a copy ctor, so NOT a byte copy
     CHECK(s->destroy != nullptr);      // Filename releases its block
     CHECK(s->init != nullptr);         // Filename() is not trivial
@@ -325,9 +325,10 @@ UNIT_TEST(array_pkgentry_shrink_arm_destroys_the_tail_in_place) {
         CHECK_EQ(a.GetCapacity(), 4);
         uint8_t* buf = a.GetData();
         CHECK(buf != nullptr);
-        std::memset(buf, 0, 4 * 0x10);      // the row's init is null
+        const size_t e = rtcoll::kSpec_PkgEntry.stride;   // 0x10 on x64, its ILP32 width otherwise
+        std::memset(buf, 0, 4 * e);         // the row's init is null
         for (int i = 0; i < 4; ++i) {       // each element takes a reference
-            new (buf + i * 0x10) System::Filename(names[i]);
+            new (buf + i * e) System::Filename(names[i]);
             CHECK_EQ(RefCount(names[i]), 2);
         }
 
@@ -350,10 +351,10 @@ UNIT_TEST(array_pkgentry_shrink_arm_destroys_the_tail_in_place) {
         CHECK_EQ(RefCount(names[0]), 2);    // +1 copy, -1 old element
         CHECK_EQ(RefCount(names[1]), 2);
         CHECK(*reinterpret_cast<char**>(nbuf + 0x00) == names[0]._data);   // shared
-        CHECK(*reinterpret_cast<char**>(nbuf + 0x10) == names[1]._data);
+        CHECK(*reinterpret_cast<char**>(nbuf + e) == names[1]._data);
         // The grown tail (elements 2..4) is NOT initialised -- the row has no
         // init arm -- so null it before the final shrink releases all five.
-        std::memset(nbuf + 2 * 0x10, 0, 3 * 0x10);
+        std::memset(nbuf + 2 * e, 0, 3 * e);
 
         a.SetSize(0);                       // releases the two survivors
         CHECK_EQ(RefCount(names[0]), 1);

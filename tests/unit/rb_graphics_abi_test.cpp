@@ -23,6 +23,7 @@
 // link here; the inline ctor bodies of Particle / ParticleInstance are REAL.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "abi.h"   // RT_ASM_LABEL
 #include "slot_check.h"
 #include "dtor_check.h"

@@ -21,6 +21,7 @@
 // pointer (RCX = this, RDX = out), not as a hidden return: no retslot here.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 
 #include "Component/ResourceProduceComponent.h"

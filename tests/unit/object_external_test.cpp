@@ -284,14 +284,17 @@ UNIT_TEST(object_external_reference_find_at_two_depths) {
 
     // The two layouts really ARE different — which is the whole reason the trap
     // exists and the reason both finds above had to be driven below the root.
-    CHECK(sizeof(Object::ResourceSet::Node) == 0x38);
-    CHECK(sizeof(Object::ReferenceSet::Node) == 0x30);
-    CHECK(offsetof(Object::ResourceSet::Node, parent) == 0x18);
-    CHECK(offsetof(Object::ResourceSet::Node, left)   == 0x20);
-    CHECK(offsetof(Object::ResourceSet::Node, right)  == 0x28);
-    CHECK(offsetof(Object::ReferenceSet::Node, parent) == 0x10);
-    CHECK(offsetof(Object::ReferenceSet::Node, left)   == 0x18);
-    CHECK(offsetof(Object::ReferenceSet::Node, right)  == 0x20);
+    CHECK(sizeof(Object::ResourceSet::Node) != sizeof(Object::ReferenceSet::Node));
+    CHECK(offsetof(Object::ResourceSet::Node, parent) != offsetof(Object::ReferenceSet::Node, parent));
+    // The x64 numbers (retail's).
+    CHECK_PIN_EQ(sizeof(Object::ResourceSet::Node), (size_t)0x38);
+    CHECK_PIN_EQ(sizeof(Object::ReferenceSet::Node), (size_t)0x30);
+    CHECK_PIN_EQ(offsetof(Object::ResourceSet::Node, parent), (size_t)0x18);
+    CHECK_PIN_EQ(offsetof(Object::ResourceSet::Node, left),   (size_t)0x20);
+    CHECK_PIN_EQ(offsetof(Object::ResourceSet::Node, right),  (size_t)0x28);
+    CHECK_PIN_EQ(offsetof(Object::ReferenceSet::Node, parent), (size_t)0x10);
+    CHECK_PIN_EQ(offsetof(Object::ReferenceSet::Node, left),   (size_t)0x18);
+    CHECK_PIN_EQ(offsetof(Object::ReferenceSet::Node, right),  (size_t)0x20);
 }
 
 // ---------------------------------------------------------------------------

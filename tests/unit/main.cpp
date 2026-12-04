@@ -6,6 +6,7 @@
 // --shards N` starts them in parallel and adds up their summaries (tests/unit/README.md).
 // `--filter TEXT` runs only the tests whose name contains TEXT (applied before the shard cut); given
 // more than once, a test runs when its name contains any of them (tools/mull/run.sh passes one per test).
+// `--list` prints the names the other options select, one per line, and runs nothing.
 #include "unit.h"
 
 #include <chrono>
@@ -32,7 +33,12 @@ int main(int argc, char** argv) {
     int shardIndex = 0;
     int shardCount = 1;
     std::vector<const char*> filters;
+    bool list = false;
     for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "--list") == 0) {
+            list = true;
+            continue;
+        }
         if (std::strcmp(argv[i], "--filter") == 0 && i + 1 < argc) {
             filters.push_back(argv[++i]);
             continue;
@@ -41,7 +47,7 @@ int main(int argc, char** argv) {
             ++i;
             continue;
         }
-        std::fprintf(stderr, "usage: unit [--shard K/N] [--filter TEXT]...   (0 <= K < N)\n");
+        std::fprintf(stderr, "usage: unit [--list] [--shard K/N] [--filter TEXT]...   (0 <= K < N)\n");
         return 2;
     }
     int tests = 0;
@@ -49,9 +55,19 @@ int main(int argc, char** argv) {
     for (unit::Test* t = unit::Head(); t; t = t->next) {
         if (!MatchesAny(t->name, filters)) continue;
         if (position++ % shardCount != shardIndex) continue;
+        if (list) {
+            std::printf("%s\n", t->name);
+            continue;
+        }
         const int before = unit::Failures();
         const int skippedBefore = unit::Skipped();
         unit::Current() = t->name;
+        if (const char* lp64Only = unit::Lp64OnlyReason(t)) {
+            ++tests;
+            unit::RecordSkip(lp64Only);
+            unit::Current() = nullptr;
+            continue;
+        }
         const auto t0 = std::chrono::steady_clock::now();
         t->fn();
         const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
@@ -68,6 +84,7 @@ int main(int argc, char** argv) {
         // would otherwise lose the lines that say which test was running.
         std::fflush(stdout);
     }
+    if (list) return 0;
     std::printf("%d tests, %d failures, %d skipped\n", tests, unit::Failures(), unit::Skipped());
     for (unit::Skip* s = unit::Skips(); s; s = s->next)
         std::printf("  skipped %s: %s\n", s->name, s->reason);

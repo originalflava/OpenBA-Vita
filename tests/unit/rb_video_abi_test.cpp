@@ -21,6 +21,7 @@
 // in src/engine/video/buffers.cpp, which does not link here.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "abi.h"   // RT_ASM_LABEL
 #include "dtor_check.h"
 

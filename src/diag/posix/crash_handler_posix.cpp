@@ -207,11 +207,23 @@ void CrashHandler(int sig, siginfo_t* si, void* ucv) {
     }
 
     const ucontext_t* uc = static_cast<const ucontext_t*>(ucv);  // CAST-OK: posix (sigaction's void* is the ucontext_t)
-    const greg_t* g = uc->uc_mcontext.gregs;
 
     CrashLogRaw("\n=== STANDALONE CRASH ===\n");
     CrashLogf("Exception: signal %d (%s) si_code=%d\n", sig, SignalName(sig), si->si_code);
-    CrashLogf("Address:   %p\n", reinterpret_cast<void*>(g[REG_RIP]));  // CAST-OK: crash_walk
+
+    // The registers, by ABI: x86_64 (the desktop Linux exe) and 32-bit ARM (the armhf qemu test
+    // build of the Vita port, cmake/toolchain-linux-armhf-qemu.cmake).
+    uintptr_t pc = 0;
+    uintptr_t sp = 0;
+    bool fetchFault = false;
+    bool writeFault = false;
+    uintptr_t candidates[2] = {0, 0};   // `this` of a VCALL-of-0
+    uintptr_t lrCaller = 0;             // the return address where the ABI has a link register
+#if defined(__x86_64__)
+    const greg_t* g = uc->uc_mcontext.gregs;
+    pc = static_cast<uintptr_t>(g[REG_RIP]);
+    sp = static_cast<uintptr_t>(g[REG_RSP]);
+    CrashLogf("Address:   %p\n", reinterpret_cast<void*>(pc));  // CAST-OK: crash_walk
 
     CrashLogf("RAX=%016llX RCX=%016llX RDX=%016llX RBX=%016llX\n",
               (unsigned long long)g[REG_RAX], (unsigned long long)g[REG_RCX],
@@ -224,28 +236,51 @@ void CrashHandler(int sig, siginfo_t* si, void* ucv) {
               (unsigned long long)g[REG_R11], (unsigned long long)g[REG_R12]);
     CrashLogf("RIP=%016llX RSP=%016llX\n",
               (unsigned long long)g[REG_RIP], (unsigned long long)g[REG_RSP]);
+    // x86 page-fault error code: bit 1 = write, bit 4 = instruction fetch.
+    const unsigned long long err = static_cast<unsigned long long>(g[REG_ERR]);
+    fetchFault = (err & 0x10) != 0;
+    writeFault = (err & 0x2) != 0;
+    // `this` in RCX under the ms_abi member calls, RDI under SysV.
+    candidates[0] = static_cast<uintptr_t>(g[REG_RCX]);
+    candidates[1] = static_cast<uintptr_t>(g[REG_RDI]);
+#elif defined(__arm__)
+    const mcontext_t& mc = uc->uc_mcontext;
+    pc = static_cast<uintptr_t>(mc.arm_pc);
+    sp = static_cast<uintptr_t>(mc.arm_sp);
+    CrashLogf("Address:   %p\n", reinterpret_cast<void*>(pc));  // CAST-OK: crash_walk
+    CrashLogf("R0 =%08lX R1 =%08lX R2 =%08lX R3 =%08lX\n", mc.arm_r0, mc.arm_r1, mc.arm_r2, mc.arm_r3);
+    CrashLogf("R4 =%08lX R5 =%08lX R6 =%08lX R7 =%08lX\n", mc.arm_r4, mc.arm_r5, mc.arm_r6, mc.arm_r7);
+    CrashLogf("R8 =%08lX R9 =%08lX R10=%08lX FP =%08lX\n", mc.arm_r8, mc.arm_r9, mc.arm_r10, mc.arm_fp);
+    CrashLogf("IP =%08lX SP =%08lX LR =%08lX PC =%08lX CPSR=%08lX\n",
+              mc.arm_ip, mc.arm_sp, mc.arm_lr, mc.arm_pc, mc.arm_cpsr);
+    // The kernel's error_code is the fault status register; bit 11 (WnR) = write.
+    writeFault = (mc.error_code & (1ul << 11)) != 0;
+    // `this` in r0 (AAPCS).
+    candidates[0] = static_cast<uintptr_t>(mc.arm_r0);
+    // A call through a null pointer leaves the return address in LR, not on the stack.
+    lrCaller = static_cast<uintptr_t>(mc.arm_lr);
+#else
+#error "src/diag/posix: no signal-frame registers for this ABI (x86_64 and 32-bit ARM only)"
+#endif
 
-    LogModuleLine("Module:    ", reinterpret_cast<void*>(g[REG_RIP]));  // CAST-OK: crash_walk
-    // A call through a null pointer leaves RIP = 0 with the CALL's return address at [RSP];
-    // the unwinder cannot step out of a frame at address 0, so name the caller here.
-    if (g[REG_RIP] == 0) {
-        void* const* const sp = reinterpret_cast<void* const*>(g[REG_RSP]);  // CAST-OK: crash_walk
-        if (Readable(sp, sizeof(void*))) LogModuleLine("Caller:    ", *sp);
+    LogModuleLine("Module:    ", reinterpret_cast<void*>(pc));  // CAST-OK: crash_walk
+    // A call through a null pointer leaves RIP = 0 with the CALL's return address at [RSP]
+    // (in LR on ARM); the unwinder cannot step out of a frame at address 0, so name the caller.
+    if (pc == 0 && lrCaller != 0) {
+        LogModuleLine("Caller:    ", reinterpret_cast<void*>(lrCaller));  // CAST-OK: crash_walk
+    } else if (pc == 0) {
+        void* const* const spp = reinterpret_cast<void* const*>(sp);  // CAST-OK: crash_walk
+        if (Readable(spp, sizeof(void*))) LogModuleLine("Caller:    ", *spp);
     }
 
-    const bool exec0 = sig == SIGSEGV && g[REG_RIP] == 0;
+    const bool exec0 = sig == SIGSEGV && pc == 0;
     if (sig == SIGSEGV || sig == SIGBUS) {
-        // x86 page-fault error code: bit 1 = write, bit 4 = instruction fetch.
-        const unsigned long long err = static_cast<unsigned long long>(g[REG_ERR]);
-        const char* op = (err & 0x10) || exec0 ? "EXEC" : (err & 0x2) ? "WRITE" : "READ";
+        const char* op = fetchFault || exec0 ? "EXEC" : writeFault ? "WRITE" : "READ";
         CrashLogf("Fault: %s of %p\n", op, si->si_addr);
     }
 
-    // EXEC-of-0 through a virtual call (RIP == 0): the Windows dump's VCALL-of-0
-    // block, `this` in RCX under the ms_abi member calls, RDI under SysV.
+    // EXEC-of-0 through a virtual call (pc == 0): the Windows dump's VCALL-of-0 block.
     if (exec0) {
-        const uintptr_t candidates[2] = {static_cast<uintptr_t>(g[REG_RCX]),
-                                         static_cast<uintptr_t>(g[REG_RDI])};
         for (uintptr_t c : candidates) {
             void* target = reinterpret_cast<void*>(c);  // CAST-OK: crash_walk
             if (c == 0 || !Readable(target, 8)) continue;

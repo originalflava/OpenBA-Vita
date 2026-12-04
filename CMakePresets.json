@@ -1,0 +1,40 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "linux-armhf-null-asan",
+      "displayName": "ARMv7 Linux under qemu-arm, null renderer, ASan + UBSan (the Vita's ILP32 ABI, for testing)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-armhf",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-linux-armhf-qemu.cmake",
+      "cacheVariables": {
+        "BANISHED_RENDER_BACKEND": "null",
+        "BANISHED_SANITIZE": "asan",
+        "BANISHED_FLAVOUR": "debug",
+        "SDL_UNIX_CONSOLE_BUILD": "ON"
+      }
+    },
+    {
+      "name": "linux-armhf-null-perf",
+      "displayName": "ARMv7 Linux under qemu-arm, null renderer, -O2, no sanitizers (memory measurements)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux-armhf-perf",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-linux-armhf-qemu.cmake",
+      "cacheVariables": {
+        "BANISHED_RENDER_BACKEND": "null",
+        "BANISHED_FLAVOUR": "perf",
+        "SDL_UNIX_CONSOLE_BUILD": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "linux-armhf-null-asan",
+      "configurePreset": "linux-armhf-null-asan"
+    },
+    {
+      "name": "linux-armhf-null-perf",
+      "configurePreset": "linux-armhf-null-perf"
+    }
+  ]
+}

@@ -6,7 +6,7 @@
 #include <cstring>
 
 namespace unit {
-struct Test { const char* name; void (*fn)(); Test* next; };
+struct Test { const char* name; void (*fn)(); Test* next; const char* file; };
 inline Test*& Head() { static Test* head = nullptr; return head; }
 inline int& Failures() { static int n = 0; return n; }
 // Skips: a test that cannot run on this host (no game install, a compile-time switch off)
@@ -25,11 +25,38 @@ inline void RecordSkip(const char* reason) {
     std::printf("skip %s: %s\n", s->name, reason);
 }
 struct Register { Register(Test* t) { t->next = Head(); Head() = t; } };
+
+// Files whose tests only mean something on LP64 (UNIT_FILE_LP64_ONLY below).
+struct Lp64File { const char* file; const char* reason; Lp64File* next; };
+inline Lp64File*& Lp64Files() { static Lp64File* head = nullptr; return head; }
+struct RegisterLp64File {
+    Lp64File entry;
+    RegisterLp64File(const char* file, const char* reason) : entry{file, reason, Lp64Files()} {
+        Lp64Files() = &entry;
+    }
+};
+// The reason t is a skip on this build, or null when it runs: a test in a UNIT_FILE_LP64_ONLY
+// file is a skip on an ILP32 build (the Vita port).
+inline const char* Lp64OnlyReason(const Test* t) {
+    if constexpr (sizeof(void*) == 8) return nullptr;
+    for (const Lp64File* f = Lp64Files(); f; f = f->next) {
+        if (std::strcmp(f->file, t->file) == 0) return f->reason;
+    }
+    return nullptr;
+}
 }  // namespace unit
+
+// Once at file scope, in a test file whose checks are x64 facts: retail's x64 layout (sizes,
+// alignments, raw offsets into an object's bytes, which src/engine/abi.h makes documentation
+// at ILP32 through RT_PIN_LAYOUT) or 64-bit pointer values. Its tests run on LP64 and are
+// reported as skips at ILP32 with `reason`. Checks that must also hold on the Vita belong in a
+// file without it.
+#define UNIT_FILE_LP64_ONLY(reason) \
+    static unit::RegisterLp64File unit_lp64_file_reg(__FILE__, "LP64 only: " reason)
 
 #define UNIT_TEST(Name) \
     static void Name(); \
-    static unit::Test Name##_test{#Name, &Name, nullptr}; \
+    static unit::Test Name##_test{#Name, &Name, nullptr, __FILE__}; \
     static unit::Register Name##_reg(&Name##_test); \
     static void Name()
 
@@ -40,6 +67,13 @@ struct Register { Register(Test* t) { t->next = Head(); Head() = t; } };
     std::printf("  FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); ++unit::Failures(); } } while (0)
 #define CHECK_EQ(a, b) do { auto _a = (a); auto _b = (b); if (!(_a == _b)) { \
     std::printf("  FAIL %s:%d: %s == %s\n", __FILE__, __LINE__, #a, #b); ++unit::Failures(); } } while (0)
+// An x64 layout literal (a retail offset or alignment), the runtime twin of RT_PIN_LAYOUT
+// (src/engine/abi.h): checked on LP64, documentation only at ILP32 (the Vita port).
+#define CHECK_PIN_EQ(a, b) do { if constexpr (sizeof(void*) == 8) CHECK_EQ(a, b); } while (0)
+// A retail (x64) object size, the runtime twin of RT_PIN_SIZE: equal on LP64; at ILP32 the
+// object fits in the retail size, so a retail-sized allocation still holds it.
+#define CHECK_PIN_SIZE(a, b) do { if constexpr (sizeof(void*) == 8) CHECK_EQ(a, b); \
+    else CHECK((a) <= (b)); } while (0)
 // Compare within one function call so temporary strings keep their c_str() alive
 // until both arguments have been compared on every compiler.
 namespace unit {

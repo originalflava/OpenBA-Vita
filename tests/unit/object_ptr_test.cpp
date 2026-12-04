@@ -56,10 +56,9 @@ Object::Internal* const g_objB = std::allocator<Object::Internal>().allocate(1);
 // ---------------------------------------------------------------------------
 UNIT_TEST(object_ptr_sizeof_is_one_pointer) {
     CHECK_EQ(sizeof(ExtPtr), sizeof(void*));
-    CHECK_EQ(sizeof(ExtPtr), (size_t)8);
-    CHECK_EQ(sizeof(Object::ExternalPtr<Object::ExternalList>), (size_t)8);
-    CHECK_EQ(sizeof(BasePtr), (size_t)8);
-    CHECK_EQ(sizeof(IntPtr), (size_t)8);   // the typed wrapper adds nothing
+    CHECK_EQ(sizeof(Object::ExternalPtr<Object::ExternalList>), sizeof(void*));
+    CHECK_EQ(sizeof(BasePtr), sizeof(void*));
+    CHECK_EQ(sizeof(IntPtr), sizeof(void*));   // the typed wrapper adds nothing
     CHECK_EQ(alignof(ExtPtr), alignof(void*));
     CHECK_EQ(alignof(BasePtr), alignof(void*));
 }

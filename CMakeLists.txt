@@ -184,11 +184,15 @@ endif()
 #   fuzz   asan + ubsan + libFuzzer instrumentation (clang; the tests/fuzz targets)
 # Every sanitizer aborts on its first report (-fno-sanitize-recover): a report is a failed run.
 # UBSan's vptr and alignment checks are off: the binary-compatible type headers reinterpret raw
-# memory on purpose (.claude/rules/type-headers.md); they are enabled by hand for a sweep.
+# memory on purpose (.claude/rules/type-headers.md); they are enabled by hand for a sweep
+# (-DBANISHED_UBSAN_CHECKS=<the list>,alignment with BANISHED_SANITIZE_RECOVER=ON: the ARMv7 test
+# build's sweep for accesses the Vita's strict-alignment loads would fault on, which qemu-user
+# emulates without complaint).
 set(BANISHED_SANITIZE "none" CACHE STRING "none | check | asan | ubsan | tsan | fuzz")
 set_property(CACHE BANISHED_SANITIZE PROPERTY STRINGS none check asan ubsan tsan fuzz)
 set(BANISHED_UBSAN_CHECKS
-  "bounds,null,shift,return,unreachable,vla-bound,float-cast-overflow,integer-divide-by-zero,signed-integer-overflow,bool,enum,builtin,pointer-overflow,nonnull-attribute,returns-nonnull-attribute")
+  "bounds,null,shift,return,unreachable,vla-bound,float-cast-overflow,integer-divide-by-zero,signed-integer-overflow,bool,enum,builtin,pointer-overflow,nonnull-attribute,returns-nonnull-attribute"
+  CACHE STRING "the -fsanitize= UBSan checks of the asan / ubsan / check builds")
 # BANISHED_SANITIZE_RECOVER=ON: a survey run that reports every finding instead of stopping at the
 # first (UBSan continues; ASan continues with ASAN_OPTIONS=halt_on_error=0).
 option(BANISHED_SANITIZE_RECOVER "checking builds: report and continue (survey) instead of aborting" OFF)

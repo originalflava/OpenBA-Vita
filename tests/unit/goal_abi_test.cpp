@@ -18,6 +18,7 @@
 // real run and the resave gate verify those.
 // ============================================================================
 #include "unit.h"
+UNIT_FILE_LP64_ONLY("pins retail's x64 byte layout");
 #include "slot_check.h"
 
 #include "Goal/BuildingGoal.h"

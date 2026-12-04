@@ -515,18 +515,22 @@ static void DumpVideoState() {
 extern "C" void RunStartupSelfTests() {
     printf("\n[Standalone] === Running factory self-tests ===\n");
 
+    // By offsetof: retail's x64 offsets (+0x30 .. +0x7c, pinned in StatGoal.h), and the
+    // ILP32 layout's own on the Vita, where the class is narrower.
     static const FieldCheck statGoalFields[] = {
-        { 0x30, 5,    4, "statTypeA" },
-        { 0x34, 5,    4, "statTypeB" },
-        { 0x38, 10,   4, "comparisonType" },
-        { 0x3c, 1,    4, "fixedValue" },
-        { 0x40, 0,    1, "requireOtherGoalsMet" },
-        { 0x50, 0xFFFFFFFFu, 4, "statAGeneration" },
-        { 0x68, 0xFFFFFFFFu, 4, "statBGeneration" },
-        { 0x78, 0x20, 4, "statFlags" },
-        { 0x7c, 1,    4, "statSubType" },
+        { offsetof(StatGoal, statTypeA),            5,    4, "statTypeA" },
+        { offsetof(StatGoal, statTypeB),            5,    4, "statTypeB" },
+        { offsetof(StatGoal, comparisonType),       10,   4, "comparisonType" },
+        { offsetof(StatGoal, fixedValue),           1,    4, "fixedValue" },
+        { offsetof(StatGoal, requireOtherGoalsMet), 0,    1, "requireOtherGoalsMet" },
+        { offsetof(StatGoal, statA) + offsetof(NamedExternalRef, generation), 0xFFFFFFFFu, 4,
+          "statAGeneration" },
+        { offsetof(StatGoal, statB) + offsetof(NamedExternalRef, generation), 0xFFFFFFFFu, 4,
+          "statBGeneration" },
+        { offsetof(StatGoal, statFlags),            0x20, 4, "statFlags" },
+        { offsetof(StatGoal, statSubType),          1,    4, "statSubType" },
     };
-    RunFactorySelfTest("StatGoal", StatGoal::GetTypeInfo(), 0x80,
+    RunFactorySelfTest("StatGoal", StatGoal::GetTypeInfo(), sizeof(StatGoal),
                        statGoalFields, sizeof(statGoalFields)/sizeof(*statGoalFields));
 
     DumpVideoState();

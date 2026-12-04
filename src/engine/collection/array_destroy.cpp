@@ -175,6 +175,8 @@
 #include "graphics/AnimationManager.h"  // AnimationManager::Instance
 #include "picking/PickingMesh.h"        // Picking::PickingMesh::SubMesh
 #include "video/ShaderProgram.h"        // Video::VertexProgram::Stream
+#include "collision2d/CollisionMesh.h"  // Collision2D::CollisionMesh::Face (the ILP32 ~Array<Face>)
+#include "save/SaveLoad.h"              // Save::SaveLoad::ModInfo (the ILP32 ArrayClearMetaEntry20)
 
 namespace rtcoll {
 
@@ -879,14 +881,31 @@ static void DestroyNestedPair(AnimInstance* base, int count) {
         AnimInstance* e = base + i;
 
         auto& states = e->_states;   // +0x20
-        FreeInnerArraysCore(reinterpret_cast<uint8_t*>(states._data), states._size, &kD_InnerArr3_48);  // CAST-OK: elem_stride
+        if constexpr (sizeof(void*) == 8) {
+            FreeInnerArraysCore(reinterpret_cast<uint8_t*>(states._data), states._size, &kD_InnerArr3_48);  // CAST-OK: elem_stride
+        } else {
+            // ILP32: kD_InnerArr3_48's slots by field, retail's order (+0x38, +0x28, +0x08).
+            Graphics::InstancedAnimationState* const st =
+                reinterpret_cast<Graphics::InstancedAnimationState*>(states._data);  // CAST-OK: elem_stride
+            for (int32_t k = 0; k < states._size; ++k) {
+                ReleaseSlot(st[k]._nodes);
+                ReleaseSlot(st[k]._pose);
+                ReleaseSlot(st[k]._state._layers);
+            }
+        }
         if (states._data) MemFree(states._data);
         states._data = nullptr;
         states._size = 0;                         // one qword (H7)
         states._capacity = 0;
 
         Graphics::GraphicsMesh::NodeArray& nodes = e->_nodes; // +0x10
-        ReleaseStringsCore(reinterpret_cast<uint8_t*>(nodes._data), nodes._size, &kD_Str_48);  // CAST-OK: elem_stride
+        if constexpr (sizeof(void*) == 8) {
+            ReleaseStringsCore(reinterpret_cast<uint8_t*>(nodes._data), nodes._size, &kD_Str_48);  // CAST-OK: elem_stride
+        } else {
+            for (int32_t k = 0; k < nodes._size; ++k) {
+                nodes._data[k]._name.~String();   // ILP32: kD_Str_48's one slot, by field
+            }
+        }
         if (nodes._data) MemFree(nodes._data);
         nodes._data = nullptr;
         nodes._size = 0;                          // one qword (H7)
@@ -1116,7 +1135,13 @@ void ArrayClearTrivial(ArrayHdr* a) { ArrayDtorImpl(a); }
 // every element (Body B, kD_Str2_20) and THEN the J1 body. Written out rather
 // than resolved by address so the element spec and the clear cannot drift apart.
 void ArrayClearMetaEntry20(ArrayHdr* a) {
-    ReleaseStringsCounted(a->_data, a->_size, &kD_Str2_20);
+    if constexpr (sizeof(void*) == 8) {
+        ReleaseStringsCounted(a->_data, a->_size, &kD_Str2_20);
+    } else {
+        // ILP32: kD_Str2_20's two slots by field, +0x08 (path) then +0x00 (name).
+        using ModInfo = Save::SaveLoad::ModInfo;
+        ReleaseFieldsRange<ModInfo, &ModInfo::path, &ModInfo::name>(a->_data, a->_size);
+    }
     ArrayDtorImpl(a);
 }
 
@@ -1328,10 +1353,20 @@ void RtColl_DestroyVtxStream_180056cb0(void* ignoredThis, void* basev, int count
     int freed = 0;
     for (int64_t i = 0; i < n; ++i) {
         Video::VertexProgram::Stream* e = base + i;  // stride 0x18
-        ReleaseStringsCore(reinterpret_cast<uint8_t*>(e), 1, &kD_Str_18);      // the String at +0x10 (kD_Str_18)  // CAST-OK: elem_stride
         Video::VertexProgram::Element* inner = e->elements.data;
         const int32_t innerN = e->elements.size;
-        freed += ReleaseStringsCounted(reinterpret_cast<uint8_t*>(inner), innerN, &kD_Str2_18);  // CAST-OK: elem_stride
+        if constexpr (sizeof(void*) == 8) {
+            ReleaseStringsCore(reinterpret_cast<uint8_t*>(e), 1, &kD_Str_18);      // the String at +0x10 (kD_Str_18)  // CAST-OK: elem_stride
+            freed += ReleaseStringsCounted(reinterpret_cast<uint8_t*>(inner), innerN, &kD_Str2_18);  // CAST-OK: elem_stride
+        } else {
+            // ILP32: the same releases by field (the x64 tables' offsets and strides do not hold):
+            // the stream's name, then each element's +0x08 (semantic) then +0x00 (name).
+            e->name.~String();
+            for (int32_t k = 0; k < innerN; ++k) {
+                inner[k].semantic.~String();
+                inner[k].name.~String();
+            }
+        }
         if (inner) MemFree(inner);                 // 0x180056d53..0x180056d83
         e->elements.data     = nullptr;            // 0x180056d89
         e->elements.size     = 0;                  // 0x180056d8c, one qword in retail (H7)
@@ -1498,7 +1533,17 @@ void RtColl_DestroySubMesh_180073ee0(void* ignoredThis, void* base, int count) {
 // body); only the helper differs.
 void* RtColl_ArrayDtorElem_180065d40(void* self) {          // ~Array<Face>
     ArrayHdr* a = static_cast<ArrayHdr*>(self);   // the erased core views its receiver (void* self) as the header  // CAST-OK: elem_stride
-    const int freed = FreeInnerArraysCounted(a->_data, a->_size, &kD_InnerArr2_28);
+    if constexpr (sizeof(void*) == 8) {
+        const int freed = FreeInnerArraysCounted(a->_data, a->_size, &kD_InnerArr2_28);
+    } else {
+        // ILP32: kD_InnerArr2_28's two slots (+0x18 quads, then +0x08 triples) by field.
+        using Face = Collision2D::CollisionMesh::Face;
+        Face* const faces = reinterpret_cast<Face*>(a->_data);  // CAST-OK: elem_stride
+        for (int32_t i = 0; i < a->_size; ++i) {
+            FreeArrayField(faces[i].quads);
+            FreeArrayField(faces[i].triples);
+        }
+    }
     void* r = ArrayDtorImpl(a);
     return r;
 }

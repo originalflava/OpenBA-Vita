@@ -195,12 +195,36 @@ void InitInterpTransform(uint8_t* p) { InitAs<InterpTransform, &InterpTransformI
 // "a RECURSIVE destroy that calls one of each body before freeing" — the only
 // one of the eleven that has never had a caller until this batch.
 
+// ILP32: the same slots by field (the x64 tables' strides and offsets do not hold there).
+static void ReleaseMeshNodes(uint8_t* base, int count) {
+    if constexpr (sizeof(void*) == 8) {
+        ReleaseStringsCore(base, count, &kD_Str_48);        // 0x180014a40
+    } else {
+        using Node = Graphics::GraphicsMesh::Node;
+        rtcoll::ReleaseFieldsRange<Node, &Node::_name>(base, count);
+    }
+}
+static void FreeAnimStateArrays(uint8_t* base, int count) {
+    if constexpr (sizeof(void*) == 8) {
+        FreeInnerArraysCore(base, count, &kD_InnerArr3_48); // 0x18005bce0
+    } else {
+        // kD_InnerArr3_48's slots in retail's order: +0x38 _nodes, +0x28 _pose, +0x08 _layers.
+        Graphics::InstancedAnimationState* const s =
+            reinterpret_cast<Graphics::InstancedAnimationState*>(base);  // CAST-OK: elem_stride
+        for (int i = 0; i < count; ++i) {
+            rtcoll::ReleaseSlot(s[i]._nodes);
+            rtcoll::ReleaseSlot(s[i]._pose);
+            rtcoll::ReleaseSlot(s[i]._state._layers);
+        }
+    }
+}
+
 void DestroyMeshNodeRange(void*, uint8_t* base, int count) {
-    ReleaseStringsCore(base, count, &kD_Str_48);        // 0x180014a40
+    ReleaseMeshNodes(base, count);
 }
 
 void DestroyAnimStateRange(void*, uint8_t* base, int count) {
-    FreeInnerArraysCore(base, count, &kD_InnerArr3_48); // 0x18005bce0
+    FreeAnimStateArrays(base, count);
 }
 
 // 0x18005c550 — Array<AnimationManager::Instance>'s element destroy. Per
@@ -221,12 +245,12 @@ static void InstanceDestroy(Graphics::AnimationManager::Instance* base, int coun
         Graphics::AnimationManager::Instance* e = base + i;
 
         auto& states = e->_states;
-        FreeInnerArraysCore(reinterpret_cast<uint8_t*>(states._data), states._size, &kD_InnerArr3_48);  // CAST-OK: elem_stride
+        FreeAnimStateArrays(reinterpret_cast<uint8_t*>(states._data), states._size);  // CAST-OK: elem_stride
         if (states._data) MemFree(states._data);
         states._data = nullptr; states._size = 0; states._capacity = 0;
 
         Graphics::GraphicsMesh::NodeArray& nodes = e->_nodes;
-        ReleaseStringsCore(reinterpret_cast<uint8_t*>(nodes._data), nodes._size, &kD_Str_48);  // CAST-OK: elem_stride
+        ReleaseMeshNodes(reinterpret_cast<uint8_t*>(nodes._data), nodes._size);  // CAST-OK: elem_stride
         if (nodes._data) MemFree(nodes._data);
         nodes._data = nullptr; nodes._size = 0; nodes._capacity = 0;
     }
@@ -248,28 +272,29 @@ void DestroyInstanceRange(void* ignoredThis, uint8_t* base, int count) {
 // batch), and the honest record is the comment either way.
 
 constexpr ArraySpec kSpec_MeshNode = {
-    "Array<GraphicsMesh::Node>", 0x48, 8,
+    "Array<GraphicsMesh::Node>", ElemStride<Graphics::GraphicsMesh::Node, 0x48>(), 8,
     &AssignMeshNode, &InitMeshNode, &DestroyMeshNodeRange, false,
     0, 0,          // the copy ctor writes +0x00..+0x44 (it skips +0x45..+0x47)
     0x44, 0x48,    // init skips +0x44..+0x47 (retail also skips the parent index: zeroed, F-049)
     0x00, 0x08 };  // the name slot is refcounted — a probe must seed it null
 
 constexpr ArraySpec kSpec_AnimState = {
-    "Array<Graphics::AnimationState>", 0x48, 8,
+    "Array<Graphics::AnimationState>", ElemStride<Graphics::InstancedAnimationState, 0x48>(), 8,
     &AssignAnimState, &InitAnimState, &DestroyAnimStateRange, false,
     0, 0,
     0x01, 0x08,
     0x08, 0x48 };  // three inner Array headers; every one is dereferenced
 
 constexpr ArraySpec kSpec_AnimLayer = {
-    "Array<Graphics::AnimationState::Layer>", 0x38, 8,
-    &Assign38Q, &InitAnimLayer, nullptr, true,
+    "Array<Graphics::AnimationState::Layer>", ElemStride<Graphics::AnimationState::Layer, 0x38>(), 8,
+    sizeof(void*) == 8 ? &Assign38Q : &TBytesAssign<Graphics::AnimationState::Layer>, &InitAnimLayer,
+    nullptr, true,
     0, 0,
     0x10, 0x18,    // init skips the speed; it ALSO skips +0x31..+0x37
     0, 0 };
 
 constexpr ArraySpec kSpec_AnimInstance = {
-    "Array<Graphics::AnimationManager::Instance>", 0x30, 8,
+    "Array<Graphics::AnimationManager::Instance>", ElemStride<Graphics::AnimationManager::Instance, 0x30>(), 8,
     &AssignAnimInstance, &InitAnimInstance, &DestroyInstanceRange, false,
     0, 0,
     0, 0,
@@ -285,12 +310,14 @@ constexpr ArraySpec kSpec_InterpTransform = {
 // Compile-time checks on the transcription, in array_destroy.cpp's spirit: an
 // init hole has to lie inside its own stride, or the window names bytes of the
 // NEXT element.
-static_assert(kSpec_MeshNode.initUnwrittenHi  <= kSpec_MeshNode.stride,  "MeshNode hole");
-static_assert(kSpec_AnimState.initUnwrittenHi <= kSpec_AnimState.stride, "AnimState hole");
-static_assert(kSpec_AnimLayer.initUnwrittenHi <= kSpec_AnimLayer.stride, "AnimLayer hole");
-static_assert(kSpec_MeshNode.seedZeroHi       <= kSpec_MeshNode.stride,  "MeshNode seed");
-static_assert(kSpec_AnimState.seedZeroHi      <= kSpec_AnimState.stride, "AnimState seed");
-static_assert(kSpec_AnimInstance.seedZeroHi   <= kSpec_AnimInstance.stride, "Instance seed");
+// The windows are x64 offsets (documentation only), so they are checked on LP64.
+constexpr bool kWindowsApply = sizeof(void*) == 8;
+static_assert(!kWindowsApply || kSpec_MeshNode.initUnwrittenHi  <= kSpec_MeshNode.stride,  "MeshNode hole");
+static_assert(!kWindowsApply || kSpec_AnimState.initUnwrittenHi <= kSpec_AnimState.stride, "AnimState hole");
+static_assert(!kWindowsApply || kSpec_AnimLayer.initUnwrittenHi <= kSpec_AnimLayer.stride, "AnimLayer hole");
+static_assert(!kWindowsApply || kSpec_MeshNode.seedZeroHi       <= kSpec_MeshNode.stride,  "MeshNode seed");
+static_assert(!kWindowsApply || kSpec_AnimState.seedZeroHi      <= kSpec_AnimState.stride, "AnimState seed");
+static_assert(!kWindowsApply || kSpec_AnimInstance.seedZeroHi   <= kSpec_AnimInstance.stride, "Instance seed");
 
 // J4 -- Collection::Array<T>::operator= for the four non-pointer rows here is
 // Collection.h's ArrayAssignCore over the row (the typed `Assign` of each

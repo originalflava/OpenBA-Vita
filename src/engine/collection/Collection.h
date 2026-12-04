@@ -527,6 +527,65 @@ void  MemFree(void* p);
 }
 #endif
 
+// ============================================================================
+// ILP32 (the PS Vita) RANGE RELEASES. The DestroySpec rows (array_destroy.cpp) carry x64's
+// stride and field offsets as literals; on ILP32 an element holding Strings, pointers or inner
+// Arrays is smaller and its fields move. There a row's helper runs the same per-slot work over
+// the element's own fields, named, in retail's slot order, at the element's real stride:
+//   Body B's slot — one String reference released: `String::~String` (or ~Filename, which is
+//                   it), which IS that sequence (String::Release, the same asymmetry).
+//   Body A's slot — the inner Array's buffer freed RAW (its elements are not destroyed) and its
+//                   header cleared, unconditionally. Not `~Array`, which runs the element spec.
+// Only the slots retail's row names are touched: a field the row leaves alone (an ExternalPtr
+// beside the String) is left alone here too. LP64 callers keep retail's body unchanged.
+// ============================================================================
+template <class S>
+inline void ReleaseSlot(S& s) {
+    s.~S();
+}
+template <class T, class A, class P>
+inline void ReleaseSlot(Collection::Array<T, A, P>& a) {
+    if (a._data != nullptr) {
+        MemFree(a._data);
+    }
+    a._data     = nullptr;
+    a._size     = 0;
+    a._capacity = 0;
+}
+template <class E, auto... Fields>
+void ReleaseFieldsRange(uint8_t* base, int count) {
+    E* const e = reinterpret_cast<E*>(base);  // CAST-OK: elem_stride
+    for (int i = 0; i < count; ++i) {
+        (ReleaseSlot(e[i].*Fields), ...);
+    }
+}
+// The element IS the slot (an Array<System::String>, an Array<Array<T>>).
+template <class E>
+void ReleaseElementsRange(uint8_t* base, int count) {
+    E* const e = reinterpret_cast<E*>(base);  // CAST-OK: elem_stride
+    for (int i = 0; i < count; ++i) {
+        ReleaseSlot(e[i]);
+    }
+}
+
+// The init arm a row shares as raw qword zeros (InitZero8 / 10 / 16 / 18) over an element that
+// holds pointers: on ILP32 those widths overrun or miss the element, so there the same slots are
+// zeroed by field (none named: the whole element, which is what the qwords cover on x64). LP64
+// keeps the row's own function pointer, unchanged.
+template <class E, auto... Fields>
+void ZeroFields(uint8_t* d) {
+    E* const e = reinterpret_cast<E*>(d);  // CAST-OK: elem_stride
+    if constexpr (sizeof...(Fields) == 0) {
+        __builtin_memset(static_cast<void*>(e), 0, sizeof(E));
+    } else {
+        (__builtin_memset(static_cast<void*>(&(e->*Fields)), 0, sizeof(e->*Fields)), ...);
+    }
+}
+template <class E, auto... Fields>
+constexpr ElemInit ZeroInitFor(ElemInit lp64) {
+    return sizeof(void*) == 8 ? lp64 : &ZeroFields<E, Fields...>;
+}
+
 // The J1 body (array.cpp's banner reads it at 0x18001c750 / 0x18001c100 and
 // nine twins): null test first, MemFree (a call, 0x1800c7ad0), then the three
 // header zero stores; RAX == 0 at the RET. Header-inline (B7 D4) because retail

@@ -141,63 +141,7 @@ RT_PIN_LAYOUT(offsetof(ArrayHdr, _data)     == 0x00, "Array::_data @ +0x00");
 RT_PIN_LAYOUT(offsetof(ArrayHdr, _size)     == 0x08, "Array::_size @ +0x08");
 RT_PIN_LAYOUT(offsetof(ArrayHdr, _capacity) == 0x0c, "Array::_capacity @ +0x0c");
 
-// ============================================================================
-// ILP32 (the PS Vita) RANGE RELEASES. The DestroySpec rows in array_destroy.cpp carry x64's
-// stride and field offsets as literals; on ILP32 an element holding Strings, pointers or inner
-// Arrays is smaller and its fields move. There a row's helper runs the same per-slot work over
-// the element's own fields, named, in retail's slot order, at the element's real stride:
-//   Body B's slot — one String reference released: `String::~String`, which IS that sequence
-//                   (String::Release, the same freeing/sharing asymmetry).
-//   Body A's slot — the inner Array's buffer freed RAW (its elements are not destroyed) and its
-//                   header cleared, unconditionally. Not `~Array`, which runs the element spec.
-// Only the slots retail's row names are touched: a field the row leaves alone (an ExternalPtr
-// beside the String) is left alone here too. LP64 keeps retail's body unchanged.
-// ============================================================================
-inline void ReleaseSlot(System::String& s) {
-    s.~String();
-}
-template <class T, class A, class P>
-inline void ReleaseSlot(Collection::Array<T, A, P>& a) {
-    if (a._data != nullptr) {
-        MemFree(a._data);
-    }
-    a._data     = nullptr;
-    a._size     = 0;
-    a._capacity = 0;
-}
-template <class E, auto... Fields>
-void ReleaseFieldsRange(uint8_t* base, int count) {
-    E* const e = reinterpret_cast<E*>(base);  // CAST-OK: elem_stride
-    for (int i = 0; i < count; ++i) {
-        (ReleaseSlot(e[i].*Fields), ...);
-    }
-}
-// The element IS the slot (an Array<System::String>).
-template <class E>
-void ReleaseElementsRange(uint8_t* base, int count) {
-    E* const e = reinterpret_cast<E*>(base);  // CAST-OK: elem_stride
-    for (int i = 0; i < count; ++i) {
-        ReleaseSlot(e[i]);
-    }
-}
-
-// The init arm a row shares as raw qword zeros (InitZero8 / 10 / 16 / 18) over an element that
-// holds pointers: on ILP32 those widths overrun or miss the element, so there the same slots are
-// zeroed by field (none named: the whole element, which is what the qwords cover on x64). LP64
-// keeps the row's own function pointer, unchanged.
-template <class E, auto... Fields>
-void ZeroFields(uint8_t* d) {
-    E* const e = reinterpret_cast<E*>(d);  // CAST-OK: elem_stride
-    if constexpr (sizeof...(Fields) == 0) {
-        std::memset(static_cast<void*>(e), 0, sizeof(E));
-    } else {
-        (std::memset(static_cast<void*>(&(e->*Fields)), 0, sizeof(e->*Fields)), ...);
-    }
-}
-template <class E, auto... Fields>
-constexpr ElemInit ZeroInitFor(ElemInit lp64) {
-    return sizeof(void*) == 8 ? lp64 : &ZeroFields<E, Fields...>;
-}
+// ILP32: ReleaseFieldsRange / ReleaseElementsRange / ZeroInitFor live in Collection.h.
 
 // Collection.h's Ilp32Spec stops here for a typed Array whose row is x64-wide and cannot be
 // re-derived (it releases elements or copies by field). Reached only on ILP32. Out of line and
@@ -3498,8 +3442,8 @@ void DestroyVtxStreamRange(void* ignoredThis, uint8_t* base, int count) {
     RtColl_DestroyVtxStream_180056cb0(ignoredThis, base, count);
 }
 const ArraySpec kSpec_VtxStream18 = {             // 0x180056af0
-    "Array<Video::VertexProgram::Stream>", 0x18, 8, &AssignVtxStream18,
-    &InitZero18, &DestroyVtxStreamRange, false,
+    "Array<Video::VertexProgram::Stream>", ElemStride<Video::VertexProgram::Stream, 0x18>(), 8,
+    &AssignVtxStream18, ZeroInitFor<Video::VertexProgram::Stream>(&InitZero18), &DestroyVtxStreamRange, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0x00, 0x18 };   // header freed, String dereferenced
@@ -3832,7 +3776,11 @@ static void FaceInit(CollisionFace* d) {
 }
 void InitFace28(uint8_t* d) { InitAs<CollisionFace, &FaceInit>(d); }
 void DestroyFace28Range(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyInner_1800664c0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyInner_1800664c0(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<CollisionFace, &CollisionFace::quads, &CollisionFace::triples>(base, count);
+    }
 }
 
 // 0x1800734a0 -- `Picking::SubMesh::SubMesh(const SubMesh&)`, the element copy
@@ -3942,7 +3890,7 @@ const ArraySpec kSpecD2_Edge6A2Z = {              // 0x180066e80
 // 0x180066350  CollisionMesh::_faces. NON-TRIVIAL: element copy ctor
 // 0x180065b70, shrink/realloc destroy 0x1800664c0.
 const ArraySpec kSpecD2_Face28 = {                // 0x180066350
-    "Array<Collision2D::Face>", 0x28, 8,
+    "Array<Collision2D::Face>", ElemStride<CollisionFace, 0x28>(), 8,
     &AssignFace28, &InitFace28, &DestroyFace28Range, false,
     /*assign unwritten*/ 0x04, 0x08,   // the pad after surfaceIndex
     /*init   unwritten*/ 0x00, 0x08,   // surfaceIndex AND its pad
@@ -3990,7 +3938,7 @@ const ArraySpec kSpecD2_U32A2 = {                 // 0x18007a900
 // 0x1800734a0, shrink/realloc destroy 0x180073ee0 (four inner Arrays AND a
 // String per element).
 const ArraySpec kSpecD2_SubMesh80 = {             // 0x18007aa40
-    "Array<Picking::SubMesh>", 0x80, 8,
+    "Array<Picking::SubMesh>", ElemStride<PickingSubMesh, 0x80>(), 8,
     &AssignSubMesh80, &InitSubMesh80, &DestroySubMesh80Range, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,

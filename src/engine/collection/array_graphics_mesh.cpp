@@ -67,7 +67,7 @@
 namespace rtcoll {
 namespace gfxmesh {
 
-constexpr uint32_t kTriStride   = 0xb0;
+constexpr uint32_t kTriStride   = 0xb0;   // x64; the row below takes ElemStride (sizeof on ILP32)
 constexpr uint32_t kInnerStride = 0x10;
 
 // B.4 (X-RL): the 0xb0 element this file calls "TriangleList" IS
@@ -258,7 +258,11 @@ void DestroyTriangleListRange(DetailLevel* base, int count) {
 const DestroySpec kD_InnerArr_10 = { "Array<Collection::Array<T>>", 0x10, 1, { 0x00, 0, 0 } };
 
 void DestroyInnerArrayRange(void*, uint8_t* base, int count) {
-    FreeInnerArraysCore(base, count, &kD_InnerArr_10);
+    if constexpr (sizeof(void*) == 8) {
+        FreeInnerArraysCore(base, count, &kD_InnerArr_10);
+    } else {
+        rtcoll::ReleaseElementsRange<ArrayHdr>(base, count);  // ILP32: a 12-byte header per element
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -295,7 +299,7 @@ void AssignInnerArray(uint8_t* d, const uint8_t* s) { AssignAs<ArrayHdr, &InnerA
 // Both alignments are 8: `MOV EDX,0x8` at 0x18005d8a3 and 0x18005ce02.
 // ---------------------------------------------------------------------------
 constexpr ArraySpec kSpec_TriangleList = {
-    "Array<Graphics::GraphicsMesh::TriangleList>", kTriStride, 8,
+    "Array<Graphics::GraphicsMesh::TriangleList>", ElemStride<DetailLevel, kTriStride>(), 8,
     &AssignAs<DetailLevel, &AssignTriangleList>, &InitAs<DetailLevel, &InitTriangleList>,
     &DestroyAs<DetailLevel, &DestroyTriangleListRange>, false,
     0xac, 0xb0,    // the copy ctor's last store ends at +0xac
@@ -303,17 +307,18 @@ constexpr ArraySpec kSpec_TriangleList = {
     0x00, 0x08 };  // the name slot is refcounted — a probe must seed it null
 
 constexpr ArraySpec kSpec_InnerArray = {
-    "Array<Collection::Array<T>>", kInnerStride, 8,
+    "Array<Collection::Array<T>>", ElemStride<ArrayHdr, kInnerStride>(), 8,
     &AssignInnerArray, &InitInnerArray, &DestroyInnerArrayRange, false,
     0, 0,
     0, 0,
     0x00, 0x10 };  // the whole element is an Array header and IS dereferenced
 
-static_assert(kSpec_TriangleList.initUnwrittenHi <= kSpec_TriangleList.stride,
+// The windows are x64 offsets (documentation only), so they are checked on LP64.
+static_assert(sizeof(void*) != 8 || kSpec_TriangleList.initUnwrittenHi <= kSpec_TriangleList.stride,
               "TriangleList init hole must lie inside its own stride");
-static_assert(kSpec_TriangleList.seedZeroHi <= kSpec_TriangleList.stride,
+static_assert(sizeof(void*) != 8 || kSpec_TriangleList.seedZeroHi <= kSpec_TriangleList.stride,
               "TriangleList seed window must lie inside its own stride");
-static_assert(kSpec_InnerArray.seedZeroHi <= kSpec_InnerArray.stride,
+static_assert(sizeof(void*) != 8 || kSpec_InnerArray.seedZeroHi <= kSpec_InnerArray.stride,
               "inner-array seed window must lie inside its own stride");
 
 }  // namespace gfxmesh

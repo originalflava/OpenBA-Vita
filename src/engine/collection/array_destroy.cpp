@@ -1315,6 +1315,7 @@ void ArrayClearMetaEntry20(ArrayHdr* a) {
 // A_ENTRY banner). Declared rather than duplicated: a second copy of
 // AssignMetaEntry20 is exactly how this family produces divergences.
 void Assign8(uint8_t* d, const uint8_t* s);
+void AssignPtr(uint8_t* d, const uint8_t* s);
 void AssignMetaEntry20(uint8_t* d, const uint8_t* s);
 
 // Element specs for the three J4 addresses. Only `stride`, `align` and `assign`
@@ -1326,10 +1327,15 @@ void AssignMetaEntry20(uint8_t* d, const uint8_t* s);
 //                `MOV EDX,0x4`; assuming 8 from the sibling would hand the
 //                allocator a wrong alignment on every UI list copy.
 //   0x180033f30  Save:     Array<Save::MetaDataEntry>, stride 0x20, align 8
+// The two Array<T*> rows are one pointer wide, as kSpec_Fill8 (array.cpp): every holder
+// is a pointer array (GraphicsMesh's skin materials, MeshInstance::_materials, the UI
+// document's fonts and sheets), 4 bytes an element at ILP32. The LP64 rows are unchanged.
 const ArraySpec kAsgn_Ptr8A8 = {
-    "Array<T*>", 8, 8, &Assign8, nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };
+    "Array<T*>", ElemStride<void*, 8>(), alignof(void*), sizeof(void*) == 8 ? &Assign8 : &AssignPtr,
+    nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };
 const ArraySpec kAsgn_Ptr8A4 = {
-    "Array<T*>(align 4)", 8, 4, &Assign8, nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };
+    "Array<T*>(align 4)", ElemStride<void*, 8>(), 4, sizeof(void*) == 8 ? &Assign8 : &AssignPtr,
+    nullptr, nullptr, true, 0, 0, 0, 0, 0, 0 };
 const ArraySpec kAsgn_MetaEntry20 = {
     "Array<Save::MetaDataEntry>", 0x20, 8, &AssignMetaEntry20, nullptr, nullptr,
     false, 0x1c, 0x20, 0, 0, 0x00, 0x10 };

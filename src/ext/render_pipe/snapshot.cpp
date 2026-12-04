@@ -37,6 +37,7 @@
 #include <cstring>
 #include <functional>   // std::hash<const void*>, std::less<const void*>: no pointer casts
 #include <memory>
+#include <new>   // std::align_val_t (the arena's aligned new)
 #include <type_traits>
 #include <typeinfo>
 #include <vector>
@@ -63,8 +64,19 @@ using Graphics::Geometry;
 using Graphics::InstancedAnimationState;
 using Graphics::MeshInstance;
 
-static_assert(__STDCPP_DEFAULT_NEW_ALIGNMENT__ >= 16, "the arena's base is 16-byte aligned");
+// The arena's base is 16-byte aligned. It is asked for (aligned new, AlignedFree below) rather than
+// taken from the default: an ILP32 ARM target (the PS Vita) aligns a plain new[] to 8 only.
 constexpr size_t kAlign = 16;
+
+struct AlignedFree {
+    void operator()(unsigned char* p) const {
+        ::operator delete[](p, std::align_val_t(kAlign));
+    }
+};
+
+unsigned char* NewAligned(size_t bytes) {
+    return static_cast<unsigned char*>(::operator new[](bytes, std::align_val_t(kAlign)));
+}
 
 constexpr size_t Round(size_t n) {
     return (n + kAlign - 1) & ~(kAlign - 1);
@@ -85,7 +97,7 @@ T* Place(unsigned char* at) {
 // thread alone writes them (BuildSnapshot, FreeSnapshots) and both threads read them
 // without a lock in FrozenInstancedState, hence the atomics (relaxed: see there).
 struct Arena {
-    std::unique_ptr<unsigned char[]>        storage;
+    std::unique_ptr<unsigned char[], AlignedFree> storage;   // NewAligned: kAlign-aligned
     size_t                                  capacity = 0;
     std::atomic<const unsigned char*>       begin{nullptr};
     std::atomic<const unsigned char*>       end{nullptr};
@@ -516,7 +528,7 @@ unsigned char* CopyAll(Builder& b, int32_t slot, size_t bytes, bool parallel) {
     arena.Clear();   // nothing of the slot is a copy until its items point at the new ones
     if (arena.capacity < bytes) {
         const size_t grown = bytes + bytes / 2 + 4096;
-        arena.storage.reset(new unsigned char[grown]);
+        arena.storage.reset(NewAligned(grown));
         arena.capacity = grown;
     }
     unsigned char* const base = arena.Base();

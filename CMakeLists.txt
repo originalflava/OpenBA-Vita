@@ -729,8 +729,12 @@ if(RENDER_BACKEND_READY)
   elseif(VITA)
     # No -rdynamic: nothing reads a dynamic symbol table (a fault is a system core dump, read
     # against this ELF with vita-parse-core). The toolchain file adds -Wl,-q (the relocations
-    # vita-elf-create needs).
-    target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS})
+    # vita-elf-create needs). __sce_headroom: vita-elf-create appends the SCE module info and
+    # import stubs to the END of the text segment, and VitaSDK's linker script only leaves the
+    # gap up to the next 64 KiB boundary unless this symbol asks for more -- a text segment that
+    # happens to end within ~2.5 KiB of a boundary fails with "segment 1 overlaps". 64 KiB of
+    # headroom (`. += __sce_headroom` before the data segment's ALIGN) makes that impossible.
+    target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -Wl,--defsym=__sce_headroom=0x10000)
   else()
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -rdynamic)
   endif()

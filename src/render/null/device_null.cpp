@@ -285,7 +285,22 @@ class ContextData final : public ::Video::ContextData {
 public:
     explicit ContextData(::Video::Context* owner) : ::Video::ContextData(owner) {}
 
-    bool BeginCommands() override { return true; }
+    // A frame starts on the back buffer, as every backend starts it (DX11 contextdata.cpp,
+    // Vulkan device.cpp): the context's render buffer is the default one and the viewport
+    // the whole back buffer. Context::Reset clears the render buffer, and UI::SpriteContext::
+    // Begin reads it unguarded, as retail does; nothing else sets it before a frame's UI.
+    bool BeginCommands() override {
+        ::Video::Context* const ctx = _owner;
+        ::Video::Device* const device = ctx->_device;
+        ctx->SetRenderBuffer(ctx->_defaultRenderBuffer);
+        ::Video::Viewport vp{};
+        vp.x = 0;
+        vp.y = 0;
+        vp.width = device->backBufferWidth;
+        vp.height = device->backBufferHeight;
+        ctx->SetViewport(vp);
+        return true;
+    }
     void EndCommands() override {}
 
     // The end of the frame: held to kFrameNs since the previous one.

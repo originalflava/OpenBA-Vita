@@ -74,3 +74,12 @@ echo "[armhf_run] $ROUTE: exit $RC wall=$(( $(date +%s) - T0 ))s crashlog=$crash
 echo "[armhf_run] sanitizer reports: ASan=$asan UBSan=$ubsan ILP32-net=$ilp32 (run.out, standalone_error.log)"
 echo "[armhf_run] final: $(cat standalone_boot_state.txt 2>/dev/null)"
 echo "[armhf_run] qemu-arm peak RSS (VmHWM): $(( peak / 1024 )) MiB"
+# The reports themselves: the game sends stderr (ASan's and UBSan's output) to standalone_error.log.
+if [ "$asan" -gt 0 ]; then
+  echo "[armhf_run] ---- first ASan report ----"
+  grep -h -m1 -A40 'ERROR: AddressSanitizer' run.out standalone_error.log 2>/dev/null | head -40
+fi
+if [ "$ubsan" -gt 0 ]; then
+  echo "[armhf_run] ---- UBSan reports (first 20) ----"
+  grep -h -A3 'runtime error:' run.out standalone_error.log 2>/dev/null | head -80
+fi

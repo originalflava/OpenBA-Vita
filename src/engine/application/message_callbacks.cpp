@@ -32,6 +32,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 
 #include "application/Application.h"
 #include "../collection/set_avl.h"
@@ -58,6 +59,15 @@ namespace {
 // the caller's stack rather than zeroed — see AllocNode. The callback type is
 // the mangled `P6AHPEAUHWND__@@I_K_J@Z`, Application::MessageCallback.
 using Element = App::MessageCallbackEntry;
+static_assert(sizeof(Element) <= sizeof(Node::element), "the element fits the node's slot");
+
+// The element copy into a fresh node: the whole element, padding included. On x64 the
+// element is 16 bytes and this is retail's two qword moves; at ILP32 (the Vita) the
+// callback pointer is 4 bytes, the element 12, and a fixed 16-byte copy would read past
+// the caller's stack local.
+void CopyElement(Node* n, const void* src) {
+    std::memcpy(n->element, src, sizeof(Element));
+}
 
 
 // ---------------------------------------------------------------------------
@@ -106,10 +116,7 @@ extern "C" Node* RtApp_SetAllocNode(void* /*unused, never read*/,
     Node* n = static_cast<Node*>(MemAlloc(0x30, 8));
     if (!n) return nullptr;
 
-    const uint64_t* s = static_cast<const uint64_t*>(src);  // CAST-OK: elem_stride
-    uint64_t* d = reinterpret_cast<uint64_t*>(n);  // CAST-OK: elem_stride
-    d[0] = s[0];                       // 0x18000a61b — element +0x00..+0x07
-    d[1] = s[1];                       // 0x18000a621 — element +0x08..+0x0f
+    CopyElement(n, src);               // 0x18000a61b / 0x18000a621 — two qwords on x64
 
     n->parent  = parent;               // 0x18000a629
     n->left    = nullptr;              // 0x18000a62f
@@ -167,10 +174,7 @@ void Application::Application::RegisterMessageCallback(uint32_t id, MessageCallb
         // ---- empty tree: inline allocation, no retrace -----------------
         Node* n = static_cast<Node*>(MemAlloc(0x30, 8));
         if (n) {
-            uint64_t* d = reinterpret_cast<uint64_t*>(n);  // CAST-OK: elem_stride
-            const uint64_t* s = reinterpret_cast<const uint64_t*>(&elem);  // CAST-OK: elem_stride
-            d[0] = s[0];
-            d[1] = s[1];
+            CopyElement(n, &elem);
             n->parent  = nullptr;
             n->left    = nullptr;
             n->right   = nullptr;

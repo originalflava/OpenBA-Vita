@@ -47,6 +47,7 @@
 #include "Game/WorldGeometry.h"
 #include "Game/WorldGeometryElements.h"
 #include "io/Stream.h"
+#include "collection/array_internal.h"   // rtcoll::kSpec_U64Zero (the ILP32 contour-outline row)
 #include "graphics/Material.h"   // GeometryBatch::material -> the External* table
 // Use the free-list LINK validator (not the tail-canary ValidateAll, which is a
 // no-op at PAD=0) so a checkpoint catches the step that clobbers a freed block's
@@ -284,7 +285,14 @@ void WorldGeometry::Serialize(IO::Stream& stream) {
                 int32_t innerCount = outline.size;
                 serializer.Serialize(innerCount, nullptr);
                 if (IsLoading(serializer)) {
-                    Reimpl_Array_Resize_Stride08(&outline, innerCount);   // FUN_1400203a0
+                    // The element is a Vector2, 8 bytes on every ABI. The stride-8 resize is
+                    // the pointer row (kSpec_PtrZero), 4 bytes at ILP32 (the Vita): there the
+                    // 8-byte zero-fill row serves it, the same copy and zero tail.
+                    if constexpr (sizeof(void*) == 8) {
+                        Reimpl_Array_Resize_Stride08(&outline, innerCount);   // FUN_1400203a0
+                    } else {
+                        RawArraySetSize(outline, innerCount, &rtcoll::kSpec_U64Zero);
+                    }
                 }
                 if (innerCount > 0 && outline.data) {
                     for (int j = 0; j < innerCount; ++j)

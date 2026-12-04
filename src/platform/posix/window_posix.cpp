@@ -3,11 +3,13 @@
 // ============================================================================
 // The POSIX half of src/platform/common/platform_window_hooks.h. Linux has no step of
 // its own at these spots, so every body is the identity (or does nothing): the window is
-// created with the Vulkan flag and placed exactly as the shared SDL code places it. A
+// created with the render backend's graphics-API flag (SDL_WINDOW_VULKAN for Vulkan, none
+// for the null backend) and placed exactly as the shared SDL code places it. A
 // Darwin twin (src/platform/darwin/window_darwin.cpp) replaces this file whole on Apple.
 // ============================================================================
 
 #include "platform_window_hooks.h"
+#include "render_backend.h"   // Render::GraphicsWindowFlags
 
 #include <SDL3/SDL_video.h>
 
@@ -17,7 +19,10 @@ namespace Window {
 uint64_t PrepareCreate(int32_t* width, int32_t* height) {
     (void)width;
     (void)height;
-    return SDL_WINDOW_VULKAN;
+    // The backend's flag, as the Windows and Darwin twins ask: SDL_WINDOW_VULKAN makes
+    // SDL_CreateWindow load the Vulkan loader and fail without one, which a null-renderer
+    // build (the ARMv7 qemu test build, CI) never uses.
+    return Render::GraphicsWindowFlags();
 }
 
 void ConfigureBackgroundWindow(SDL_Window* window) {

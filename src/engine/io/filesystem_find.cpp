@@ -344,7 +344,11 @@ void DestroyFilenameArray(void* /*ignoredThis*/, uint8_t* base, int count) {
 // saying this spec is not probe-seedable with garbage — noted rather than
 // papered over.
 static const rtcoll::ArraySpec kSpec_Filename = {
-    "Array<Filename>", 8, 8, &AssignFilename, nullptr, &DestroyFilenameArray,
+    // ILP32: a Filename is one 4-byte pointer, so the stride is sizeof(Filename) there
+    // (ElemStride pins it to retail's 8 on LP64). FindFiles' results are reached
+    // through AsArray<uint8_t>, which the typed-array stride check never sees.
+    "Array<Filename>", rtcoll::ElemStride<System::Filename, 8>(), alignof(System::Filename),
+    &AssignFilename, nullptr, &DestroyFilenameArray,
     /*byteCopy*/ false,          // the assign refcounts; it is NOT a byte copy,
                                  // so SetSizeCore's copied-prefix check stays off
     /*assign unwritten*/ 0, 0,

@@ -60,17 +60,27 @@
 
 namespace rtresset {
 
-using rtsetavl24::Node;
-using rtsetavl24::Set;
+// The node is the resource set's own: `Collection::Set<ResourceEntry>::Node`. It was
+// rtsetavl24::Node (an opaque `uint64_t[3]` element), which is the same bytes on x64, but on ILP32
+// (the PS Vita) ResourceEntry is 0x10 bytes, so the real node's links start at +0x10 while
+// rtsetavl24::Node's start at +0x18: every walk of the tree read the wrong words. The header is
+// spelled {root, count} as the bodies here read it; the asserts below hold on every ABI.
+using Node = RtObject::ResourceSet::Node;
+struct Set {
+    Node*   root;    // +0x00
+    int32_t count;   // +0x08 (x64)
+    int32_t pad0c;   // +0x0c (x64)
+};
+static_assert(offsetof(Set, root) == offsetof(RtObject::ResourceSet, _root), "rtresset::Set::root is ResourceSet::_root");
+static_assert(offsetof(Set, count) == offsetof(RtObject::ResourceSet, _count), "rtresset::Set::count is ResourceSet::_count");
+static_assert(sizeof(Set) <= sizeof(RtObject::ResourceSet), "rtresset::Set views a ResourceSet");
 
-// The node's element, spelled as the type External.h already pins. The cast is
-// safe by construction: `Node::element` is `uint8_t[0x18]` at +0x00 and
-// `sizeof(ResourceEntry) == 0x18` is asserted in External.h.
+// The node's element, as the type External.h pins.
 inline RtObject::ResourceEntry* Elem(Node* n) {
-    return reinterpret_cast<RtObject::ResourceEntry*>(n->element);  // CAST-OK: elem_stride
+    return &n->element;
 }
 inline const RtObject::ResourceEntry* Elem(const Node* n) {
-    return reinterpret_cast<const RtObject::ResourceEntry*>(n->element);  // CAST-OK: elem_stride
+    return &n->element;
 }
 
 // The 16-byte tail `0x18002ca00` copies out of its FOURTH argument: everything

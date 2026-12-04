@@ -141,9 +141,9 @@ const char* const kResourceSuffix = ":resource";
     System::Filename probe(key);                         // [RBP+0x30], reused
 
     // ---- 0x1800be257: descend `this->_resources` (this + 0x10) -------------
-    rtsetavl24::Set* const tree =
-        reinterpret_cast<rtsetavl24::Set*>(&self->_resources);  // CAST-OK: elem_stride
-    rtsetavl24::Node* const node = rtresset::Find(tree, &probe);
+    rtresset::Set* const tree =
+        reinterpret_cast<rtresset::Set*>(&self->_resources);  // CAST-OK: elem_stride
+    rtresset::Node* const node = rtresset::Find(tree, &probe);
 
     // (probe's 0x1800be26f release is its destructor now. It runs at the end of
     // the function instead of here — nothing between the two reads its buffer,

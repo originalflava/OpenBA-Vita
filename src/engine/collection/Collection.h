@@ -1145,6 +1145,14 @@ struct CompareTraits<AVLCompare, const char*> {
 // {root, count} header every Set instantiation and every ported core agrees on
 // (set_avl.h, set_avl_e24.h, and Set's own layout below).
 // ---------------------------------------------------------------------------
+// A header whose root field is spelled `root` (AvlTreeHead, the packfile index, the path-id set)
+// handed to AvlGeneric, which reaches the root only as `set->_root` (in its two rotations).
+// Used on ILP32, where those headers' retail cores cannot take the typed node.
+template <class NodeT>
+struct RootRef {
+    NodeT*& _root;
+};
+
 template <class NodeT>
 struct AvlGeneric {
 
@@ -1366,7 +1374,13 @@ void  PortedRetrace24(rtsetavl24::Set* set, rtsetavl24::Node** slot);    // 0x18
 void  PortedRetrace48(RtObject::TypeNode** root, RtObject::TypeNode** slot);  // 0x180030540 (root = &set._root)
 #endif
 
-template <class NodeT, unsigned ElemWidth>
+// `Ported` is false on ILP32 (the PS Vita): the four ported cores read their node's links at
+// retail's x64 offsets (rtsetavl::Node's parent at +0x10, set_avl_e24's at +0x18, TypeNode's at
+// +0x30 ...), while a Set<T>::Node there puts `parent` right after a 4-byte-aligned element, so
+// the two layouts disagree and the LayoutProbe asserts that prove them equal are LP64-only.
+// AvlGeneric is the same algorithm over the typed node (every unit test runs it at every width),
+// so the trees are the same shape; only the retail bodies are not reused there.
+template <class NodeT, unsigned ElemWidth, bool Ported = (sizeof(void*) == 8)>
 struct AvlOps : AvlGeneric<NodeT> {};
 
 // The typed wrappers over the ONE ported core per width (B.4 policy: retail
@@ -1376,7 +1390,7 @@ struct AvlOps : AvlGeneric<NodeT> {};
 // balance / height at `align8(sizeof(T)) + 0x00 .. 0x1a`).
 #if !defined(BANISHED_UNIT_TEST) || defined(BANISHED_UNIT_PORTED_AVL)
 template <class NodeT>
-struct AvlOps<NodeT, 0x8> : AvlGeneric<NodeT> {
+struct AvlOps<NodeT, 0x8, true> : AvlGeneric<NodeT> {
     template <class SetT>
     static void Retrace(SetT* set, NodeT** slot) {
         RtIO::RtColl_SetInsertFixup_1800274c0(reinterpret_cast<RtIO::ModSetNode**>(set), reinterpret_cast<RtIO::ModSetNode**>(slot));  // CAST-OK: elem_stride
@@ -1387,7 +1401,7 @@ struct AvlOps<NodeT, 0x8> : AvlGeneric<NodeT> {
 };
 
 template <class NodeT>
-struct AvlOps<NodeT, 0x10> : AvlGeneric<NodeT> {
+struct AvlOps<NodeT, 0x10, true> : AvlGeneric<NodeT> {
     template <class SetT>
     static void Retrace(SetT* set, NodeT** slot) {
         PortedRetrace16(reinterpret_cast<rtsetavl::Set*>(set), reinterpret_cast<rtsetavl::Node**>(slot));  // CAST-OK: elem_stride
@@ -1404,7 +1418,7 @@ struct AvlOps<NodeT, 0x10> : AvlGeneric<NodeT> {
 };
 
 template <class NodeT>
-struct AvlOps<NodeT, 0x18> : AvlGeneric<NodeT> {
+struct AvlOps<NodeT, 0x18, true> : AvlGeneric<NodeT> {
     template <class SetT>
     static void Retrace(SetT* set, NodeT** slot) {
         PortedRetrace24(reinterpret_cast<rtsetavl24::Set*>(set), reinterpret_cast<rtsetavl24::Node**>(slot));  // CAST-OK: elem_stride
@@ -1414,7 +1428,7 @@ struct AvlOps<NodeT, 0x18> : AvlGeneric<NodeT> {
 };
 
 template <class NodeT>
-struct AvlOps<NodeT, 0x30> : AvlGeneric<NodeT> {
+struct AvlOps<NodeT, 0x30, true> : AvlGeneric<NodeT> {
     template <class SetT>
     static void Retrace(SetT* set, NodeT** slot) {
         PortedRetrace48(reinterpret_cast<RtObject::TypeNode**>(set), reinterpret_cast<RtObject::TypeNode**>(slot));  // CAST-OK: elem_stride

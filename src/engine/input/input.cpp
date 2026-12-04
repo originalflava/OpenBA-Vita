@@ -169,12 +169,43 @@ namespace Input {
 // new `Compare` policy (Collection.h's `detail` namespace) before
 // `Collection::Set<Binding, ByteIdCompare>::Clear` could stand in for these
 // calls. That is Collection-side policy work, not Input's.
+// ILP32 (the PS Vita): rtsetavl24's bodies read their node at x64 offsets (parent +0x18), but
+// Binding is 0x14 bytes there and BindingNode's links start at +0x14. These typed twins do the
+// same work over BindingNode by name: the same post-order free through MemFree (SetNodeFree's
+// body), the same 0x38-style allocation and element copy, and AvlGeneric's retrace, which is
+// 0x180023170's algorithm (Collection.h's AvlOps banner).
+void DestroyBindingSubtreeTyped(BindingNode* n) {
+    if (!n) return;
+    DestroyBindingSubtreeTyped(n->left);
+    DestroyBindingSubtreeTyped(n->right);
+    System::MemoryAllocator::MemFree(n);
+}
+
+namespace {
+BindingNode* AllocBindingNodeTyped(const Binding* src, BindingNode* parent) {
+    BindingNode* n = static_cast<BindingNode*>(System::MemoryAllocator::MemAlloc(sizeof(BindingNode), 8));
+    if (!n) return nullptr;
+    n->element = *src;
+    n->parent  = parent;
+    n->left    = nullptr;
+    n->right   = nullptr;
+    n->balance = 0;
+    n->height  = 0;
+    return n;
+}
+}  // namespace
+
 void KeyMap::ClearAll() {
     void* setPtr = &_root;
     BindingNode* root = _root;
     if (root) {
-        rtsetavl24::DestroySubtree(AsSet24(setPtr), AsNode24(root->left));    // 0x180023130
-        rtsetavl24::DestroySubtree(AsSet24(setPtr), AsNode24(root->right));
+        if constexpr (sizeof(void*) == 8) {
+            rtsetavl24::DestroySubtree(AsSet24(setPtr), AsNode24(root->left));    // 0x180023130
+            rtsetavl24::DestroySubtree(AsSet24(setPtr), AsNode24(root->right));
+        } else {
+            DestroyBindingSubtreeTyped(root->left);
+            DestroyBindingSubtreeTyped(root->right);
+        }
         rtalloc::FreeLockedIgnoringSelf(setPtr, root);                          // 0x180009c30
     }
     _count = 0;
@@ -231,12 +262,22 @@ void KeyMap::ClearInput(int32_t id, int32_t device, int32_t input) {
 void KeyMap::RegisterInput(int32_t id, int32_t device, int32_t input,
                            const char* name, bool exclusive) {
     // 0x180023060 / 0x180023170 (set_avl_e24.cpp), called by name (B3R).
+    // On ILP32 the typed twins above (ClearAll's banner).
     auto allocNode = [](void* unused, const Binding* src, BindingNode* parent) {
-        return reinterpret_cast<BindingNode*>(  // CAST-OK: elem_stride
-            rtsetavl24::AllocNode(unused, src, AsNode24(parent)));
+        if constexpr (sizeof(void*) == 8) {
+            return reinterpret_cast<BindingNode*>(  // CAST-OK: elem_stride
+                rtsetavl24::AllocNode(unused, src, AsNode24(parent)));
+        } else {
+            return AllocBindingNodeTyped(src, parent);
+        }
     };
     auto rebalance = [](void* setPtr, BindingNode** parentSlot) {
-        rtsetavl24::Retrace(AsSet24(setPtr), reinterpret_cast<rtsetavl24::Node**>(parentSlot));  // CAST-OK: elem_stride
+        if constexpr (sizeof(void*) == 8) {
+            rtsetavl24::Retrace(AsSet24(setPtr), reinterpret_cast<rtsetavl24::Node**>(parentSlot));  // CAST-OK: elem_stride
+        } else {
+            Collection::detail::RootRef<BindingNode> head{*static_cast<BindingNode**>(setPtr)};
+            Collection::detail::AvlGeneric<BindingNode>::Retrace(&head, parentSlot);
+        }
     };
 
     BindingNode* root = _root;

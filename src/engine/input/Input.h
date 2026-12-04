@@ -251,6 +251,10 @@ inline rtsetavl24::Set* AsSet24(void* p) {
 inline rtsetavl24::Node* AsNode24(BindingNode* n) {
     return reinterpret_cast<rtsetavl24::Node*>(n);  // CAST-OK: elem_stride
 }
+// Those views hold on x64 only: on ILP32 (the PS Vita) Binding is 0x14 bytes, so BindingNode's
+// links start at +0x14, not rtsetavl24::Node's +0x18. There the tree is freed by this typed
+// twin of rtsetavl24::DestroySubtree instead (post-order, MemFree; input.cpp).
+void DestroyBindingSubtreeTyped(BindingNode* n);
 
 }  // namespace Input
 

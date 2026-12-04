@@ -219,8 +219,16 @@ struct PathIdPolicy : Collection::detail::NoCounters {
     static Node* Alloc(decltype(nullptr), const Element* p, Node* parent) {
         return AllocNode(nullptr, p, parent);
     }
-    static void Retrace(SetT* set, Node** slot) {   // 0x1800279f0: the erased core every 16-byte element shares
-        rtsetavl::Retrace(reinterpret_cast<Set*>(set), reinterpret_cast<rtsetavl::Node**>(slot));  // CAST-OK: elem_stride
+    // 0x1800279f0: the erased core every 16-byte element shares. On ILP32 (the PS Vita) the node
+    // is not rtsetavl::Node's x64 layout: the same algorithm runs over the typed node
+    // (Collection.h's AvlOps banner).
+    static void Retrace(SetT* set, Node** slot) {
+        if constexpr (sizeof(void*) == 8) {
+            rtsetavl::Retrace(reinterpret_cast<Set*>(set), reinterpret_cast<rtsetavl::Node**>(slot));  // CAST-OK: elem_stride
+        } else {
+            Collection::detail::RootRef<Node> head{set->root};
+            Collection::detail::AvlGeneric<Node>::Retrace(&head, slot);
+        }
     }
 };
 }  // namespace

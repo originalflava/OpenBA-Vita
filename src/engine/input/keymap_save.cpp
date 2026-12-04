@@ -248,8 +248,14 @@ Input::KeyMap* RtInput_KeyMap_DeletingDtor(Input::KeyMap* self) {
     const unsigned visitsBefore = rtsetavl24::g_destroyVisits;
 
     if (root) {
-        rtsetavl24::DestroySubtree(Input::AsSet24(setPtr), Input::AsNode24(root->left));
-        rtsetavl24::DestroySubtree(Input::AsSet24(setPtr), Input::AsNode24(root->right));
+        if constexpr (sizeof(void*) == 8) {
+            rtsetavl24::DestroySubtree(Input::AsSet24(setPtr), Input::AsNode24(root->left));
+            rtsetavl24::DestroySubtree(Input::AsSet24(setPtr), Input::AsNode24(root->right));
+        } else {
+            // ILP32: the typed twin (Input.h); the walk-count check below is then not counted.
+            Input::DestroyBindingSubtreeTyped(root->left);
+            Input::DestroyBindingSubtreeTyped(root->right);
+        }
         rtsetavl24::SetNodeFree(setPtr, root);
     }
     self->_root  = nullptr;

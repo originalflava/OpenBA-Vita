@@ -589,9 +589,15 @@ struct StringPolicy : Collection::detail::NoCounters {
         return StringNodeAlloc(nullptr, p, parent);
     }
     // 0x18002a310 -- the shared rtsetavl body, by name (B3R RT-Core): the
-    // one core every 16-byte element shares takes the erased node.
+    // one core every 16-byte element shares takes the erased node. On ILP32 (the PS Vita) the
+    // node is not rtsetavl::Node's x64 layout, so the same algorithm runs over the typed node
+    // (Collection.h's AvlOps banner).
     static void Retrace(SetT* set, Node** slot) {
-        rtsetavl::Retrace(reinterpret_cast<Set*>(set), reinterpret_cast<rtsetavl::Node**>(slot));  // CAST-OK: elem_stride
+        if constexpr (sizeof(void*) == 8) {
+            rtsetavl::Retrace(reinterpret_cast<Set*>(set), reinterpret_cast<rtsetavl::Node**>(slot));  // CAST-OK: elem_stride
+        } else {
+            Collection::detail::AvlGeneric<Node>::Retrace(set, slot);
+        }
     }
 
     static void OnRootInsert()    { ++g_pc.rootInsert; }
@@ -720,8 +726,15 @@ struct FilenamePolicy : Collection::detail::NoCounters {
     static Node* Alloc(decltype(nullptr), const Element* p, Node* parent) {
         return FilenameNodeAlloc(nullptr, p, parent);
     }
+    // On ILP32 (the PS Vita) the node is not rtsetavl::Node's x64 layout: the same algorithm runs
+    // over the typed node (Collection.h's AvlOps banner).
     static void Retrace(SetT* set, Node** slot) {
-        rtsetavl::Retrace(reinterpret_cast<Set*>(set), reinterpret_cast<rtsetavl::Node**>(slot));  // CAST-OK: elem_stride
+        if constexpr (sizeof(void*) == 8) {
+            rtsetavl::Retrace(reinterpret_cast<Set*>(set), reinterpret_cast<rtsetavl::Node**>(slot));  // CAST-OK: elem_stride
+        } else {
+            Collection::detail::RootRef<Node> head{set->root};
+            Collection::detail::AvlGeneric<Node>::Retrace(&head, slot);
+        }
     }
 
     static void OnRootInsert()    { ++g_pc.rootInsert; }

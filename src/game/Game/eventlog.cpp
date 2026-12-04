@@ -112,7 +112,7 @@ void InitEventEntry(uint8_t* dst) {
 // `destroy`, and two unwritten holes ([0x04,0x08) and [0x24,0x28)) — a
 // combination no C++ element type can express.
 const rtcoll::ArraySpec EventLogRows::kSpec_EventEntry = {   // exe 0x140019b70 (grow),
-    "Array<EventLogEntry>", 0x28, 8,                         //     0x1400199a0 (resize),
+    "Array<EventLogEntry>", rtcoll::ElemStride<EventLogEntry, 0x28>(), alignof(EventLogEntry),   // 0x1400199a0 (resize),
     &AssignEventEntry, &InitEventEntry, &rtcoll::DestroyAs<EventLogEntry, &DestroyEventEntries>, false,   // 0x14000a8a0 (~Array)
     /*assign unwritten*/ 0x24, 0x28,   // plus +0x04..+0x07
     /*init   unwritten*/ 0x24, 0x28,   // plus +0x04..+0x07

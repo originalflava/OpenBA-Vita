@@ -66,7 +66,7 @@ void OutlineFree(Outline* o, int count) {
 }  // namespace
 
 const rtcoll::ArraySpec kSpec_ContourOutline = {          // exe 0x14001f0a0
-    "Array<Array<Vector2>>", 0x10, 8,
+    "Array<Array<Vector2>>", rtcoll::ElemStride<Outline, 0x10>(), alignof(Outline),
     &rtcoll::AssignAs<Outline, &OutlineCopy>, &rtcoll::InitAs<Outline, &OutlineZero>,
     &rtcoll::DestroyAs<Outline, &OutlineFree>, false,
     /*assign unwritten*/ 0, 0,

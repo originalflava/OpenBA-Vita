@@ -121,7 +121,7 @@ void InitCropSlot(CropSlot* dst) {
 
 namespace CropFieldRows {
 const rtcoll::ArraySpec kSpec_CropSlot = {          // exe 0x1400335b0
-    "Array<CropSlot>", 0x20, 8,
+    "Array<CropSlot>", rtcoll::ElemStride<CropSlot, 0x20>(), alignof(CropSlot),
     &rtcoll::AssignAs<CropSlot, &CopyCropSlot>, &rtcoll::InitAs<CropSlot, &InitCropSlot>,
     nullptr, false,
     /*assign unwritten*/ 0, 0,

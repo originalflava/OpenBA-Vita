@@ -128,7 +128,7 @@ void DestroyGoalRefEntry(NamedExternalRef* elems, int count) {
 // extent at [0x0c,0x10).
 }  // namespace
 const rtcoll::ArraySpec GoalRows::kSpec_GoalRefEntry = {   // exe 0x14001b340 / 0x14001b030
-    "Array<{String,int32,External*}>", 0x18, 8,
+    "Array<{String,int32,External*}>", rtcoll::ElemStride<NamedExternalRef, 0x18>(), alignof(NamedExternalRef),
     &rtcoll::AssignAs<NamedExternalRef, &AssignGoalRefEntry>,
     &rtcoll::InitAs<NamedExternalRef, &InitGoalRefEntry>,
     &rtcoll::DestroyAs<NamedExternalRef, &DestroyGoalRefEntry>, false,

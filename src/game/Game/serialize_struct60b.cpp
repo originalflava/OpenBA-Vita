@@ -108,7 +108,7 @@ void InitBatch(uint8_t* d) {
 
 namespace GeometryBatchRows {
 const rtcoll::ArraySpec kSpec_GeometryBatch = {          // exe 0x14001f250 / 0x14001fa80
-    "Array<GeometryBatch>", 0x60, 8,
+    "Array<GeometryBatch>", rtcoll::ElemStride<GeometryBatch, 0x60>(), alignof(GeometryBatch),
     &AssignBatch, &InitBatch, &rtcoll::DestroyAs<GeometryBatch, &DestroyBatches>, false,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,

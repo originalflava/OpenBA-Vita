@@ -148,7 +148,7 @@ void AssignProfRow(uint8_t* d, const uint8_t* s) {
 namespace TownHallRows {
 // init null: the array only ever grows through the fill form (InitProfessions).
 const rtcoll::ArraySpec kSpec_ProfessionRow = {          // exe 0x140015800
-    "Array<TownHallUI::ProfessionRow>", 0x40, 8,
+    "Array<TownHallUI::ProfessionRow>", rtcoll::ElemStride<ProfRow, 0x40>(), alignof(ProfRow),
     &AssignProfRow, nullptr, &rtcoll::DestroyAs<ProfRow, &ProfRows_Destroy>, false,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,

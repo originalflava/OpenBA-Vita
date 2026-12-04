@@ -1263,14 +1263,16 @@ void InitIntPair(uint8_t* d) { rtcoll::InitAs<uint64_t, &ZeroWord8>(d); }
 
 namespace CitizenBehaviorRows {
 const rtcoll::ArraySpec kSpec_IntAssocOuter = {          // exe 0x140017640
-    "Array<Array<int32>>", 0x10, 8,
+    "Array<Array<int32>>", rtcoll::ElemStride<Collection::Array<int32_t>, 0x10>(), alignof(Collection::Array<int32_t>),
     &AssignIntAssocOuter, &InitIntAssocOuter, &rtcoll::DestroyAs<Collection::Array<int32_t>, &DestroyIntAssocOuters>, false,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,
     /*seed zero       */ 0, 0 };
 const rtcoll::ArraySpec kSpec_ProfResEntry = {           // exe 0x1400177c0
-    "Array<ProfessionResourceEntry>", 0x20, 8,
-    &AssignProfResEntry, &InitProfResEntry, nullptr, true,
+    "Array<ProfessionResourceEntry>", rtcoll::ElemStride<ProfessionResourceEntry, 0x20>(),
+    alignof(ProfessionResourceEntry),
+    sizeof(void*) == 8 ? &AssignProfResEntry : &rtcoll::TBytesAssign<ProfessionResourceEntry>,
+    &InitProfResEntry, nullptr, true,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0x14, 0x18,
     /*seed zero       */ 0,    0 };

@@ -139,8 +139,9 @@ void InitEmitterSlot(uint8_t* d) {
 }  // namespace
 
 const rtcoll::ArraySpec ParticleComponentRows::kSpec_EmitterSlot = {   // exe 0x14000a640
-    "Array<ParticleEmitterSlot>", 0x18, 8,
-    &AssignEmitterSlot, &InitEmitterSlot, nullptr, true,
+    "Array<ParticleEmitterSlot>", rtcoll::ElemStride<ParticleEmitterSlot, 0x18>(), alignof(ParticleEmitterSlot),
+    sizeof(void*) == 8 ? &AssignEmitterSlot : &rtcoll::TBytesAssign<ParticleEmitterSlot>,
+    &InitEmitterSlot, nullptr, true,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0x0c, 0x18,   // +0x0C..+0x10 and +0x14..+0x18 (one window: +0x10 is written)
     /*seed zero       */ 0, 0 };

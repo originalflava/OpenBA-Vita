@@ -152,15 +152,16 @@ bool DispatchSentMessages() { return false; }   // NOT RETAIL: platform_thread.h
 }  // namespace Platform
 
 // libstdc++'s gthr-posix.h decides whether threads exist with __gthread_active_p(): the address
-// of a WEAK reference to __pthread_key_create, non-null only if some object defines it. glibc
-// does; VitaSDK's pthread-embedded does not, so in a static Vita link the weak reference resolves
-// to 0 and every std::mutex::lock / unlock (and call_once, the static-local guards) silently does
-// nothing, while std::condition_variable::wait still calls pthread_cond_wait, which then unlocks
-// a mutex that was never locked or initialized. The first device run died exactly there: a
-// System::Thread worker in event_std.cpp's WaitAny, a data abort in pthread_mutex_unlock under
-// pthread_cond_wait, its std::mutex handle still 0 beside a live condition variable.
-// Defining the symbol makes the weak reference non-null for libstdc++.a and every inline copy
-// alike; it forwards to the real call.
-extern "C" int __pthread_key_create(pthread_key_t* key, void (*destructor)(void*)) {
-    return pthread_key_create(key, destructor);
+// of a WEAK reference to a proxy symbol. On glibc the proxy is __pthread_key_create; on any other
+// C library (newlib here) it is pthread_cancel. A weak reference never pulls an archive member,
+// and nothing in the tree calls pthread_cancel, so in the static Vita link it resolved to 0: every
+// std::mutex constructor, lock and unlock (and call_once, the static-local guards) silently did
+// nothing, while std::condition_variable::wait still called pthread_cond_wait, which then unlocked
+// a mutex never initialized. The first device runs died exactly there: a System::Thread worker
+// in event_std.cpp's WaitAny, a data abort in pthread_mutex_unlock under pthread_cond_wait, the
+// std::mutex still holding the heap's 0 instead of _PTHREAD_MUTEX_INITIALIZER (-1).
+// This strong reference links pthread_cancel in, so the weak reference is non-null for
+// libstdc++.a and every inline copy alike. It is never called.
+extern "C" {
+__attribute__((used)) int (*const g_openbaPullPthreadCancel)(pthread_t) = &pthread_cancel;
 }

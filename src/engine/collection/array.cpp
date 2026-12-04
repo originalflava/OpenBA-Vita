@@ -142,6 +142,64 @@ RT_PIN_LAYOUT(offsetof(ArrayHdr, _size)     == 0x08, "Array::_size @ +0x08");
 RT_PIN_LAYOUT(offsetof(ArrayHdr, _capacity) == 0x0c, "Array::_capacity @ +0x0c");
 
 // ============================================================================
+// ILP32 (the PS Vita) RANGE RELEASES. The DestroySpec rows in array_destroy.cpp carry x64's
+// stride and field offsets as literals; on ILP32 an element holding Strings, pointers or inner
+// Arrays is smaller and its fields move. There a row's helper runs the same per-slot work over
+// the element's own fields, named, in retail's slot order, at the element's real stride:
+//   Body B's slot — one String reference released: `String::~String`, which IS that sequence
+//                   (String::Release, the same freeing/sharing asymmetry).
+//   Body A's slot — the inner Array's buffer freed RAW (its elements are not destroyed) and its
+//                   header cleared, unconditionally. Not `~Array`, which runs the element spec.
+// Only the slots retail's row names are touched: a field the row leaves alone (an ExternalPtr
+// beside the String) is left alone here too. LP64 keeps retail's body unchanged.
+// ============================================================================
+inline void ReleaseSlot(System::String& s) {
+    s.~String();
+}
+template <class T, class A, class P>
+inline void ReleaseSlot(Collection::Array<T, A, P>& a) {
+    if (a._data != nullptr) {
+        MemFree(a._data);
+    }
+    a._data     = nullptr;
+    a._size     = 0;
+    a._capacity = 0;
+}
+template <class E, auto... Fields>
+void ReleaseFieldsRange(uint8_t* base, int count) {
+    E* const e = reinterpret_cast<E*>(base);  // CAST-OK: elem_stride
+    for (int i = 0; i < count; ++i) {
+        (ReleaseSlot(e[i].*Fields), ...);
+    }
+}
+// The element IS the slot (an Array<System::String>).
+template <class E>
+void ReleaseElementsRange(uint8_t* base, int count) {
+    E* const e = reinterpret_cast<E*>(base);  // CAST-OK: elem_stride
+    for (int i = 0; i < count; ++i) {
+        ReleaseSlot(e[i]);
+    }
+}
+
+// The init arm a row shares as raw qword zeros (InitZero8 / 10 / 16 / 18) over an element that
+// holds pointers: on ILP32 those widths overrun or miss the element, so there the same slots are
+// zeroed by field (none named: the whole element, which is what the qwords cover on x64). LP64
+// keeps the row's own function pointer, unchanged.
+template <class E, auto... Fields>
+void ZeroFields(uint8_t* d) {
+    E* const e = reinterpret_cast<E*>(d);  // CAST-OK: elem_stride
+    if constexpr (sizeof...(Fields) == 0) {
+        std::memset(static_cast<void*>(e), 0, sizeof(E));
+    } else {
+        (std::memset(static_cast<void*>(&(e->*Fields)), 0, sizeof(e->*Fields)), ...);
+    }
+}
+template <class E, auto... Fields>
+constexpr ElemInit ZeroInitFor(ElemInit lp64) {
+    return sizeof(void*) == 8 ? lp64 : &ZeroFields<E, Fields...>;
+}
+
+// ============================================================================
 // The allocator boundary: System::MemoryAllocator by name (std::malloc / free in the unit test).
 // ============================================================================
 #ifdef BANISHED_UNIT_TEST
@@ -556,7 +614,11 @@ static void SpriteInfoInit(UI::SpriteInfo* d) {
 }
 void InitSprite38Z(uint8_t* d) { InitAs<UI::SpriteInfo, &SpriteInfoInit>(d); }
 void Destroy38(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_1800059e0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_1800059e0(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<UI::SpriteInfo, &UI::SpriteInfo::group, &UI::SpriteInfo::name>(base, count);
+    }
 }
 
 // UI leftovers batch: `Array<CaptureEntry>`'s shrink/realloc destroy, one
@@ -564,7 +626,11 @@ void Destroy38(void* ignoredThis, uint8_t* base, int count) {
 // src/engine/collection/array_destroy.cpp (kD_Str_28at08, B_ENTRY(18003f070,
 // ...)) and called by name.
 void Destroy28Call(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_18003f070(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_18003f070(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<UI::CaptureEntry, &UI::CaptureEntry::name>(base, count);
+    }
 }
 
 // 0x180051390's copy: `CALL 0x180051650` with RCX=dst, RDX=src.
@@ -572,7 +638,12 @@ void Assign40Call(uint8_t* d, const uint8_t* s) {
     rtsort::EffectSlotAssign(d, s);
 }
 void Destroy40(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyInner_180052110(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyInner_180052110(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<Audio::Scene::AttenutedEffect, &Audio::Scene::AttenutedEffect::positions>(
+            base, count);
+    }
 }
 // 0x180051390's `else` arm, inlined in retail (Audio::EffectSlot's default):
 //   [+0x00]=0q [+0x08]=0q [+0x10]=0q [+0x18]=0q [+0x20]=0q
@@ -620,7 +691,11 @@ void AssignStringExt(uint8_t* d, const uint8_t* s) {
     AssignAs<RtGraphics::MaterialTexture, &MaterialTextureAssign>(d, s);
 }
 void DestroyStringExt(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180005930(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180005930(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<RtGraphics::MaterialTexture, &RtGraphics::MaterialTexture::name>(base, count);
+    }
 }
 
 // ============================================================================
@@ -691,7 +766,11 @@ void InitZero10(uint8_t* d) { InitAs<uint64_t, &ZeroWords<uint64_t, 2>>(d); }
 // (it was one of "the eight ported but unregistered", and this is the caller
 // that file's banner says to wait for); it is called here by name.
 void DestroyExtStringAt08(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180039640(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180039640(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<RtUI::DialogNamedTemplate, &RtUI::DialogNamedTemplate::_name>(base, count);
+    }
 }
 
 // --- WAVE 26 LANE INT33: 0x180075b20's three element ops --------------------
@@ -735,7 +814,12 @@ void InitCfgEntry20(uint8_t* d) { InitAs<RtUI::DialogControllerConfigEntry, &Cfg
 // CALL 0x180039580 — Body B with kD_Str_20at18, ported and registered by
 // array_destroy.cpp in this same commit for the same reason as 0x180039640.
 void DestroyCfgEntry20(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180039580(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180039580(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<RtUI::DialogControllerConfigEntry, &RtUI::DialogControllerConfigEntry::_name>(
+            base, count);
+    }
 }
 
 // --- WAVE 27 LANE FRONTIER: 0x18002c6a0's two element ops -------------------
@@ -795,7 +879,12 @@ void AssignStringPair10(uint8_t* d, const uint8_t* s) {
 // TWO slots per element, and reusing the one-slot kD_Str_10 (same stride) would
 // have leaked every entry's `text`.
 void DestroyStringPair10Range(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180005570(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180005570(ignoredThis, base, count);
+    } else {
+        using TextEntry = UI::StringTable::TextEntry;
+        ReleaseFieldsRange<TextEntry, &TextEntry::text, &TextEntry::name>(base, count);  // +8, then +0
+    }
 }
 
 static void ExtArrayElemAssign(RtObject::ExternalArrayElement* d,
@@ -814,7 +903,12 @@ void AssignExtArrayElem(uint8_t* d, const uint8_t* s) {
 // 0x180026b50, because 0x180006ac0 is instruction-for-instruction the same body
 // (the comparison is tabulated at that B_ENTRY line, not asserted here).
 void DestroyExtArrayElemRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180006ac0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180006ac0(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<RtObject::ExternalArrayElement, &RtObject::ExternalArrayElement::owned>(base,
+                                                                                                 count);
+    }
 }
 
 static void StringAssign(char** d, char* const* s) { AdoptString(*d, *s); }
@@ -843,7 +937,11 @@ void AssignStringRef(uint8_t* d, const uint8_t* s) { AssignAs<char*, &StringAssi
 // Called by name, as DestroyStringExt above is: the body is in
 // array_destroy.cpp.
 void DestroyStringRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180011010(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180011010(ignoredThis, base, count);
+    } else {
+        ReleaseElementsRange<System::String>(base, count);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -955,7 +1053,11 @@ void AssignGraphSeries(uint8_t* d, const uint8_t* s) {
 //
 // Calls the 0x1800419b0 entry point by name, as above.
 void DestroyGraphSeriesRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyInner_1800419b0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyInner_1800419b0(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<UI::GraphSeries, &UI::GraphSeries::points>(base, count);
+    }
 }
 
 // ============================================================================
@@ -1216,14 +1318,15 @@ const ArraySpec kSpec_SpriteDraw = {              // 0x180078520, 0x1800783d0
 // (see InitCaptureEntryTail's banner). NON-TRIVIAL (owned String reference,
 // per-element destroy), same tier as kSpec_Sprite38 below.
 const ArraySpec kSpec_CaptureEntry = {            // 0x18004bde0 (3-arg, with fill)
-    "Array<UI::SpriteCapture::CaptureEntry>", 0x28, 8, &AssignCaptureEntry,
+    "Array<UI::SpriteCapture::CaptureEntry>", ElemStride<UI::CaptureEntry, 0x28>(), 8, &AssignCaptureEntry,
     nullptr, &Destroy28Call, false,
     /*assign unwritten*/ 0x04, 0x08,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0x08, 0x10 };
 
 const ArraySpec kSpec_CaptureEntryZ = {           // 0x18004ba90 (2-arg, default tail)
-    "Array<UI::SpriteCapture::CaptureEntry> (2-arg)", 0x28, 8, &AssignCaptureEntry,
+    "Array<UI::SpriteCapture::CaptureEntry> (2-arg)", ElemStride<UI::CaptureEntry, 0x28>(), 8,
+    &AssignCaptureEntry,
     &InitCaptureEntryTail, &Destroy28Call, false,
     /*assign unwritten*/ 0x04, 0x08,
     /*init   unwritten*/ 0x00, 0x08,
@@ -1251,7 +1354,8 @@ const ArraySpec kSpec_SpriteIndexZ = {            // 0x1800370c0
     /*seed zero       */ 0,    0 };
 
 const ArraySpec kSpec_Sprite38 = {                // 0x180004e30
-    "Array<SpriteEntry:0x38>", 0x38, 8, &Assign38Call, nullptr, &Destroy38, false,
+    "Array<SpriteEntry:0x38>", ElemStride<UI::SpriteInfo, 0x38>(), 8, &Assign38Call, nullptr, &Destroy38,
+    false,
     /*assign unwritten*/ 0x34, 0x38,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0x00, 0x10 };
@@ -1299,7 +1403,7 @@ const ArraySpec kSpec_Sprite38 = {                // 0x180004e30
 //   destroy       CALL 0x1800059e0    at 0x180078a54 and 0x180078aab
 //                 (the second is the SHRINK path, over the truncated tail)
 const ArraySpec kSpec_Sprite38Z = {               // 0x180078950
-    "Array<SpriteEntry:0x38> (2-arg, tail ZEROED)", 0x38, 8,
+    "Array<SpriteEntry:0x38> (2-arg, tail ZEROED)", ElemStride<UI::SpriteInfo, 0x38>(), 8,
     &Assign38Call, &InitSprite38Z, &Destroy38, false,
     /*assign unwritten*/ 0x34, 0x38,
     /*init   unwritten*/ 0x34, 0x38,
@@ -1319,7 +1423,7 @@ const ArraySpec kSpec_Sprite38Z = {               // 0x180078950
 // on the free path, and a garbage pointer there would be freed. +0x00..+0x2f is
 // plain scalars and IS seeded non-zero.
 const ArraySpec kSpec_EffectSlot = {              // 0x180051390
-    "Array<EffectSlot:0x40>", 0x40, 8, &Assign40Call, &InitEffectSlot, &Destroy40,
+    "Array<EffectSlot:0x40>", ElemStride<Audio::Scene::AttenutedEffect, 0x40>(), 8, &Assign40Call, &InitEffectSlot, &Destroy40,
     false,
     /*assign unwritten*/ 0x2c, 0x30,
     /*init   unwritten*/ 0x2c, 0x30,
@@ -1382,7 +1486,8 @@ const ArraySpec kSpec_VertexElement = {           // 0x180056240
 // `INC [RAX-4]` and by 0x180005930's release. +0x08, the ExternalPtr, is copied
 // verbatim and never dereferenced by either, so it IS seeded non-zero.
 const ArraySpec kSpec_StringExt = {               // 0x180061480
-    "Array<{String*,ExternalPtr}>", 0x10, 8, &AssignStringExt, nullptr,
+    "Array<{String*,ExternalPtr}>", ElemStride<RtGraphics::MaterialTexture, 0x10>(), 8, &AssignStringExt,
+    nullptr,
     &DestroyStringExt, true,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -1395,7 +1500,7 @@ const ArraySpec kSpec_StringExt = {               // 0x180061480
 // SEED ZEROS the whole stride: the assign dereferences the source pointer
 // (`INC [RAX-4]`) and the destroy dereferences and frees the destination's.
 const ArraySpec kSpec_StringRef = {               // 0x180034860
-    "Array<System::String>", 8, 8, &AssignStringRef, nullptr,
+    "Array<System::String>", ElemStride<System::String, 8>(), 8, &AssignStringRef, nullptr,
     &DestroyStringRange, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -1428,10 +1533,15 @@ void InitZero18(uint8_t* d) {
 // Calls array_destroy.cpp's 0x180005880 body (RtColl_DestroyStrings_180005880)
 // by name, as DestroyStringRange / DestroyVertexElement do.
 void DestroyMaterialParamStrings(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180005880(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180005880(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<RtGraphics::MaterialConstant, &RtGraphics::MaterialConstant::name>(base, count);
+    }
 }
 const ArraySpec kSpec_MaterialParam = {           // 0x1800616c0
-    "Array<Material::Parameter>", 0x18, 8, &AssignStringPlus16, &InitZero18,
+    "Array<Material::Parameter>", ElemStride<RtGraphics::MaterialConstant, 0x18>(), 8, &AssignStringPlus16,
+    ZeroInitFor<RtGraphics::MaterialConstant>(&InitZero18),
     &DestroyMaterialParamStrings, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -1491,8 +1601,8 @@ const ArraySpec kSpec_MaterialParam = {           // 0x1800616c0
 //   init          inline              at 0x180075dee  (InitZero10)
 //   destroy       CALL 0x180039640    at 0x180075e0f and on the shrink path
 const ArraySpec kSpec_ExtStr10at08 = {            // 0x180075d20
-    "Array<{qword, String*@+8}>", 0x10, 8,
-    &AssignExtStringAt08, &InitZero10, &DestroyExtStringAt08, false,
+    "Array<{qword, String*@+8}>", ElemStride<RtUI::DialogNamedTemplate, 0x10>(), 8,
+    &AssignExtStringAt08, ZeroInitFor<RtUI::DialogNamedTemplate>(&InitZero10), &DestroyExtStringAt08, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0x08, 0x10 };
@@ -1548,8 +1658,9 @@ const ArraySpec kSpec_ExtStr10at08 = {            // 0x180075d20
 // ONE qword). Both are true: the ARRAY does not care where the split is, and
 // the SERIALIZER does. src/engine/object/External.h carries the struct.
 const ArraySpec kSpec_ExtArrayElem = {            // 0x18002c6a0
-    "Array<Object::ExternalArrayElement>", 0x10, 8,
-    &AssignExtArrayElem, &InitZero10, &DestroyExtArrayElemRange, false,
+    "Array<Object::ExternalArrayElement>", ElemStride<RtObject::ExternalArrayElement, 0x10>(), 8,
+    &AssignExtArrayElem, ZeroInitFor<RtObject::ExternalArrayElement>(&InitZero10), &DestroyExtArrayElemRange,
+    false,
     /*assign unwritten*/ 0,    0,      // CALL writes +0x00..+0x07, qword +0x08
     /*init   unwritten*/ 0,    0,      // two qword zero stores cover 0x10
     /*seed zero       */ 0x00, 0x08 }; // +0x00 is DEREFERENCED by both helpers
@@ -1570,8 +1681,9 @@ const ArraySpec kSpec_ExtArrayElem = {            // 0x18002c6a0
 // row. They differ in WHICH SLOTS carry a String: +0x08 only, +0x00 only, and
 // BOTH. Each wrong pairing leaks or double-releases exactly one refcount.
 const ArraySpec kSpec_StringPair10 = {            // 0x180078c90
-    "Array<UI::StringTable::TextEntry>", 0x10, 8,
-    &AssignStringPair10, &InitZero10, &DestroyStringPair10Range, false,
+    "Array<UI::StringTable::TextEntry>", ElemStride<UI::StringTable::TextEntry, 0x10>(), 8,
+    &AssignStringPair10, ZeroInitFor<UI::StringTable::TextEntry>(&InitZero10), &DestroyStringPair10Range,
+    false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0x00, 0x10 }; // BOTH slots are dereferenced
@@ -1683,14 +1795,15 @@ const ArraySpec kSpec_LayoutInfo44 = {            // 0x180043b40
 // is scalars copied verbatim and IS seeded non-zero -- which is exactly what
 // makes the +0x04 hole detectable rather than agreeing by accident on zeros.
 const ArraySpec kSpec_CfgEntry20 = {              // 0x180075b20
-    "Array<DialogControllerConfigEntry:0x20>", 0x20, 8,
+    "Array<DialogControllerConfigEntry:0x20>", ElemStride<RtUI::DialogControllerConfigEntry, 0x20>(), 8,
     &AssignCfgEntry20, &InitCfgEntry20, &DestroyCfgEntry20, false,
     /*assign unwritten*/ 0x04, 0x08,
     /*init   unwritten*/ 0x04, 0x08,
     /*seed zero       */ 0x18, 0x20 };
 
 const ArraySpec kSpec_StringRefZ = {              // 0x180029a80
-    "Array<System::String>(zero tail)", 8, 8, &AssignStringRef, &InitZero8,
+    "Array<System::String>(zero tail)", ElemStride<System::String, 8>(), 8, &AssignStringRef,
+    ZeroInitFor<System::String>(&InitZero8),
     &DestroyStringRange, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -1702,7 +1815,7 @@ const ArraySpec kSpec_StringRefZ = {              // 0x180029a80
 // SEED ZEROS +0x08..+0x17: the nested Array header is destroyed (its buffer
 // freed) by the assign's `operator=` before being overwritten.
 const ArraySpec kSpec_GraphSeries = {             // 0x1800417d0
-    "Array<GraphSeries>", 0x18, 8, &AssignGraphSeries, nullptr,
+    "Array<GraphSeries>", ElemStride<UI::GraphSeries, 0x18>(), 8, &AssignGraphSeries, nullptr,
     &DestroyGraphSeriesRange, false,
     /*assign unwritten*/ 0x04, 0x08,
     /*init   unwritten*/ 0,    0,
@@ -1742,10 +1855,16 @@ static void ShaderParamInit(Video::ShaderProgram::Parameter* d) {
 }
 void InitShaderParam(uint8_t* d) { InitAs<Video::ShaderProgram::Parameter, &ShaderParamInit>(d); }
 void DestroyShaderParamRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_18004fed0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_18004fed0(ignoredThis, base, count);
+    } else {
+        using Parameter = Video::ShaderProgram::Parameter;
+        ReleaseFieldsRange<Parameter, &Parameter::name>(base, count);
+    }
 }
 const ArraySpec kSpec_ShaderParam = {             // 0x180055db0
-    "Array<ShaderProgram::Parameter>", 0x10, 8, &AssignShaderParam, &InitShaderParam,
+    "Array<ShaderProgram::Parameter>", ElemStride<Video::ShaderProgram::Parameter, 0x10>(), 8,
+    &AssignShaderParam, &InitShaderParam,
     &DestroyShaderParamRange, false,
     /*assign unwritten*/ 0x0d, 0x10,
     /*init   unwritten*/ 0x0d, 0x10,
@@ -1774,13 +1893,17 @@ void AssignInnerArrayU8(uint8_t* d, const uint8_t* s) {
     AssignAs<ArrayHdr, &InnerArrayU8Assign>(d, s);
 }
 void InitInnerArrayU8(uint8_t* d) {
-    std::memset(d, 0, 0x10);
+    std::memset(d, 0, sizeof(ArrayHdr));  // 0x10 on x64 (pinned); 12 on ILP32
 }
 void DestroyInnerArrayU8Range(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyInner_18004ff80(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyInner_18004ff80(ignoredThis, base, count);
+    } else {
+        ReleaseElementsRange<Collection::Array<uint8_t>>(base, count);
+    }
 }
 const ArraySpec kSpec_InnerArrayU8 = {            // 0x180053f00
-    "Array<Array<uint8>>", 0x10, 8, &AssignInnerArrayU8, &InitInnerArrayU8,
+    "Array<Array<uint8>>", ElemStride<ArrayHdr, 0x10>(), 8, &AssignInnerArrayU8, &InitInnerArrayU8,
     &DestroyInnerArrayU8Range, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -1849,8 +1972,8 @@ const ArraySpec kSpec_Fill38 = {                  // 0x180063680
 // the allocator returned, and the first destroy would then release a garbage
 // String pointer.
 const ArraySpec kSpec_StringExtZ = {              // 0x180061880
-    "Array<{String*,ExternalPtr}>(zero tail)", 0x10, 8,
-    &AssignStringExt, &InitZero10, &DestroyStringExt, false,
+    "Array<{String*,ExternalPtr}>(zero tail)", ElemStride<RtGraphics::MaterialTexture, 0x10>(), 8,
+    &AssignStringExt, ZeroInitFor<RtGraphics::MaterialTexture>(&InitZero10), &DestroyStringExt, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0x00, 0x08 };
@@ -1887,10 +2010,14 @@ static void ModInfoInit(SaveModInfo* d) {
 }
 void InitMetaEntry20(uint8_t* d) { InitAs<SaveModInfo, &ModInfoInit>(d); }
 void DestroyMetaEntry20Range(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_1800341e0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_1800341e0(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<SaveModInfo, &SaveModInfo::path, &SaveModInfo::name>(base, count);  // +8, +0
+    }
 }
 const ArraySpec kSpec_MetaEntry20 = {             // 0x180034010, 0x180033080
-    "Array<Save::MetaDataEntry>", 0x20, 8,
+    "Array<Save::MetaDataEntry>", ElemStride<SaveModInfo, 0x20>(), 8,
     &AssignMetaEntry20, &InitMetaEntry20, &DestroyMetaEntry20Range, false,
     /*assign unwritten*/ 0x1c, 0x20,
     /*init   unwritten*/ 0x10, 0x20,
@@ -2084,10 +2211,15 @@ void InitTagStrStrF18(uint8_t* d) {
     InitAs<Graphics::AnimationGroup::Tag, &AnimTagInit>(d);
 }
 void DestroyTagStrStrF18(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_18001cbf0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_18001cbf0(ignoredThis, base, count);
+    } else {
+        using Tag = Graphics::AnimationGroup::Tag;
+        ReleaseFieldsRange<Tag, &Tag::_to, &Tag::_from>(base, count);  // +8, then +0
+    }
 }
 const ArraySpec kSpec_TagStrStrF18 = {            // 0x18005a220
-    "Array<{String,String,float}>", 0x18, 8,
+    "Array<{String,String,float}>", ElemStride<Graphics::AnimationGroup::Tag, 0x18>(), 8,
     &AssignTagStrStrF18, &InitTagStrStrF18, &DestroyTagStrStrF18, false,
     /*assign unwritten*/ 0x14, 0x18,   // the element is 0x14 wide in a 0x18 slot
     /*init   unwritten*/ 0x14, 0x18,
@@ -3026,10 +3158,18 @@ void AssignModExternal18(uint8_t* d, const uint8_t* s) {
 // (`B_ENTRY(18002afc0, kD_Str_10at08)` and `B_ENTRY(180029190, kD_Str_18)`)
 // and called here by name.
 void DestroySaveGameInfoRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_18002afc0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_18002afc0(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<RtIo::SaveGameInfo, &RtIo::SaveGameInfo::name>(base, count);
+    }
 }
 void DestroyModExternal18Range(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180029190(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180029190(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<RtIO::ReloadEntry, &RtIO::ReloadEntry::file>(base, count);
+    }
 }
 
 // NOT kSpec_ExtStr10at08, and the difference is the two fields that decide
@@ -3038,14 +3178,14 @@ void DestroyModExternal18Range(void* ignoredThis, uint8_t* base, int count) {
 // 0x18002afc0. Reusing it would zero a tail retail never writes and free
 // through the wrong instantiation's helper.
 const ArraySpec kSpec_SaveGameInfo = {           // 0x18002ae20, 0x18002aae0
-    "Array<IO::Persistence::SaveGameInfo>", 0x10, 8,
+    "Array<IO::Persistence::SaveGameInfo>", ElemStride<RtIo::SaveGameInfo, 0x10>(), 8,
     &AssignSaveGameInfo, nullptr, &DestroySaveGameInfoRange, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
     /*seed zero       */ 0x08, 0x10 };   // only the String slot is dereferenced
 
 const ArraySpec kSpec_ModExternal18 = {          // 0x180028cd0
-    "Array<{uint32, External*, Filename}>", 0x18, 8,
+    "Array<{uint32, External*, Filename}>", ElemStride<RtIO::ReloadEntry, 0x18>(), 8,
     &AssignModExternal18, nullptr, &DestroyModExternal18Range, false,
     /*assign unwritten*/ 0x04, 0x08,
     /*init   unwritten*/ 0,    0,
@@ -3177,10 +3317,16 @@ void InitLink18(uint8_t* d) { InitAs<UI::DocumentTextElement::Link, &DocLinkInit
 // 0x18003e3e0 is ported in array_destroy.cpp
 // (`D1_B_ENTRY(18003e3e0, kD_Str_18at00)`) and called here by name.
 void DestroyLinkRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_18003e3e0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_18003e3e0(ignoredThis, base, count);
+    } else {
+        using Link = UI::DocumentTextElement::Link;
+        ReleaseFieldsRange<Link, &Link::text>(base, count);
+    }
 }
 const ArraySpec kSpec_Link18 = {                  // 0x18003e1a0, 0x18003d430
-    "Array<UI::DocumentText::Link>", 0x18, 8, &AssignLink18, &InitLink18,
+    "Array<UI::DocumentText::Link>", ElemStride<UI::DocumentTextElement::Link, 0x18>(), 8, &AssignLink18,
+    &InitLink18,
     &DestroyLinkRange, false,
     /*assign unwritten*/ 0x11, 0x18,
     /*init   unwritten*/ 0x11, 0x18,
@@ -3193,10 +3339,15 @@ const ArraySpec kSpec_Link18 = {                  // 0x18003e1a0, 0x18003d430
 // `kD_Str_08`). Both are the same body, but the spec names the address this body
 // calls, so this gets its own row rather than borrowing a sibling's.
 void DestroyStringRange_180054920(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180054920(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180054920(ignoredThis, base, count);
+    } else {
+        ReleaseElementsRange<System::String>(base, count);
+    }
 }
 const ArraySpec kSpec_StringRefZ_PP = {           // 0x1800547e0
-    "Array<System::String>(PixelProgram)", 8, 8, &AssignStringRef, &InitZero8,
+    "Array<System::String>(PixelProgram)", ElemStride<System::String, 8>(), 8, &AssignStringRef,
+    ZeroInitFor<System::String>(&InitZero8),
     &DestroyStringRange_180054920, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -3219,11 +3370,17 @@ static void PpSamplerAssign(Video::PixelProgram::Sampler* d, const Video::PixelP
 }
 void AssignPpSampler10(uint8_t* d, const uint8_t* s) { AssignAs<Video::PixelProgram::Sampler, &PpSamplerAssign>(d, s); }
 void DestroyStringRange_180054ba0(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180054ba0(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180054ba0(ignoredThis, base, count);
+    } else {
+        using Sampler = Video::PixelProgram::Sampler;
+        ReleaseFieldsRange<Sampler, &Sampler::name>(base, count);
+    }
 }
 const ArraySpec kSpec_PpSampler10 = {             // 0x180054a20
-    "Array<Video::PixelProgram::Sampler>", 0x10, 8, &AssignPpSampler10,
-    &InitZero8, &DestroyStringRange_180054ba0, false,
+    "Array<Video::PixelProgram::Sampler>", ElemStride<Video::PixelProgram::Sampler, 0x10>(), 8,
+    &AssignPpSampler10,
+    ZeroInitFor<Video::PixelProgram::Sampler, &Video::PixelProgram::Sampler::name>(&InitZero8), &DestroyStringRange_180054ba0, false,
     /*assign unwritten*/ 0x0f, 0x10,
     /*init   unwritten*/ 0x08, 0x10,
     /*seed zero       */ 0x00, 0x08 };
@@ -3249,11 +3406,18 @@ void AssignVtxElement18(uint8_t* d, const uint8_t* s) {
 }
 void InitZero16(uint8_t* d) { InitAs<uint64_t, &ZeroWords<uint64_t, 2>>(d); }
 void DestroyVtxElementRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyStrings_180056960(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyStrings_180056960(ignoredThis, base, count);
+    } else {
+        using Element = Video::VertexProgram::Element;
+        ReleaseFieldsRange<Element, &Element::semantic, &Element::name>(base, count);  // +8, then +0
+    }
 }
 const ArraySpec kSpec_VtxElement18 = {            // 0x1800567d0
-    "Array<Video::VertexProgram::Element>", 0x18, 8, &AssignVtxElement18,
-    &InitZero16, &DestroyVtxElementRange, false,
+    "Array<Video::VertexProgram::Element>", ElemStride<Video::VertexProgram::Element, 0x18>(), 8,
+    &AssignVtxElement18,
+    ZeroInitFor<Video::VertexProgram::Element, &Video::VertexProgram::Element::name,
+                &Video::VertexProgram::Element::semantic>(&InitZero16), &DestroyVtxElementRange, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0x10, 0x18,
     /*seed zero       */ 0x00, 0x10 };   // both String slots are dereferenced
@@ -3318,10 +3482,15 @@ static void SfxSampleInit(Audio::SoundEffect::Sample* d) {
 }
 void InitSfxBuffer18(uint8_t* d) { InitAs<Audio::SoundEffect::Sample, &SfxSampleInit>(d); }
 void DestroySfxBufferRange(void* ignoredThis, uint8_t* base, int count) {
-    RtColl_DestroyInner_180052220(ignoredThis, base, count);
+    if constexpr (sizeof(void*) == 8) {
+        RtColl_DestroyInner_180052220(ignoredThis, base, count);
+    } else {
+        ReleaseFieldsRange<Audio::SoundEffect::Sample, &Audio::SoundEffect::Sample::variants>(base, count);
+    }
 }
 const ArraySpec kSpec_SfxBuffer18 = {             // 0x180053190
-    "Array<Audio::SoundEffect::Buffer>", 0x18, 8, &AssignSfxBuffer18,
+    "Array<Audio::SoundEffect::Buffer>", ElemStride<Audio::SoundEffect::Sample, 0x18>(), 8,
+    &AssignSfxBuffer18,
     &InitSfxBuffer18, &DestroySfxBufferRange, false,
     /*assign unwritten*/ 0x04, 0x08,
     /*init   unwritten*/ 0x04, 0x08,

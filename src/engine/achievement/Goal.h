@@ -83,9 +83,11 @@ class GoalList;
 // 0x180005110 (`kSpec_U64Zero`: 8-byte assign, zero-filled tail) and its
 // destructor 0x180004890 (J1: free the buffer, zero the header — the spec has
 // no element destroy, which is right: an ExternalPtr owns nothing).
+// On ILP32 the ExternalPtr is 4 bytes: the pointer row (kSpec_PtrZero) is the width there.
 using GoalArray = Collection::Array<Object::ExternalPtr<Goal>,
                                     Collection::DefaultAllocator,
-                                    Collection::ExplicitSpec<&rtcoll::kSpec_U64Zero>>;
+                                    Collection::ExplicitSpec<sizeof(void*) == 8 ? &rtcoll::kSpec_U64Zero
+                                                                                : &rtcoll::kSpec_PtrZero>>;
 
 // Collection::Array<Object::InternalPtr<Achievement::GoalInstance>> — SetSize
 // 0x180009d70 (`kSpec_PtrZero`: `Assign8Z`'s zero-then-copy double store,

@@ -79,6 +79,7 @@ namespace UI { class ElementDescription; class DialogControllerConfig; class Spr
 // typed members can carry them as their spec.
 namespace rtcoll {
 extern const ArraySpec kSpec_U64Zero;       // 0x1800492d0 / 0x18002f070  Array<ExternalPtr<T>>
+extern const ArraySpec kSpec_PtrZero;       // the ILP32 binding of the two pointer arrays below
 extern const ArraySpec kSpec_ExtStr10at08;  // 0x180075d20  Array<DialogNamedTemplate>
 extern const ArraySpec kSpec_CfgEntry20;    // 0x180075b20  Array<DialogControllerConfigEntry>
 }  // namespace rtcoll
@@ -327,10 +328,13 @@ public:
                                               Collection::ExplicitSpec<&rtcoll::kSpec_CfgEntry20>>;
     using NamedTemplateArray = Collection::Array<RtUI::DialogNamedTemplate, Collection::DefaultAllocator,
                                                  Collection::ExplicitSpec<&rtcoll::kSpec_ExtStr10at08>>;
+    // Retail's 8-byte row over a pointer; on ILP32 the pointer row (kSpec_PtrZero) is the width.
     using TemplateArray = Collection::Array<ElementDescription*, Collection::DefaultAllocator,
-                                            Collection::ExplicitSpec<&rtcoll::kSpec_U64Zero>>;
+                                            Collection::ExplicitSpec<sizeof(void*) == 8 ? &rtcoll::kSpec_U64Zero
+                                                                                        : &rtcoll::kSpec_PtrZero>>;
     using ReferenceArray = Collection::Array<Object::External*, Collection::DefaultAllocator,
-                                             Collection::ExplicitSpec<&rtcoll::kSpec_U64Zero>>;
+                                             Collection::ExplicitSpec<sizeof(void*) == 8 ? &rtcoll::kSpec_U64Zero
+                                                                                         : &rtcoll::kSpec_PtrZero>>;
     ControllerArray    _controllerConfigs;   // +0x48  count +0x50
     NamedTemplateArray _namedTemplates;      // +0x58  count +0x60
     TemplateArray      _templates;           // +0x68  ExternalPtr<ElementDescription>[], count +0x70

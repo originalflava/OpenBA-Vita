@@ -256,7 +256,7 @@ static void AssignPathStackEntry(uint8_t* dst, const uint8_t* src) {
 // element ops dereference at `p[-1]` to bump a refcount, so the probe must
 // never seed garbage into either half.
 const ArraySpec kSpec_PathStack = {                // 0x18002e220
-    "Array<Object::PathStackEntry:0x10>", 0x10, 8,
+    "Array<Object::PathStackEntry:0x10>", ElemStride<RtObject::PathStackEntry, 0x10>(), 8,
     &AssignPathStackEntry, nullptr, &RtObject_PathStackDestroyRange_18002e8d0,
     /*byteCopy        */ false,
     /*assign unwritten*/ 0, 0,

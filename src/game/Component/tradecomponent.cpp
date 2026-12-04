@@ -128,7 +128,7 @@ static void TradeMerchantOrder_ConstructZero(TradeMerchantOrder* dstElem) {
 // ~Array is retail's dtor 0x14005c3de..0x14005c3f9: ef10 over the count, MemFree,
 // +0x30 = +0x38 = 0. (The resize stays the hand-written 0x14000e760 below.)
 const rtcoll::ArraySpec kSpec_TradeMerchantOrder = {   // exe 0x14000e760 / 0x14000ef10
-    "Array<TradeMerchantOrder>", 0x20, 8,
+    "Array<TradeMerchantOrder>", rtcoll::ElemStride<TradeMerchantOrder, 0x20>(), 8,
     &rtcoll::AssignAs<TradeMerchantOrder, &TradeMerchantOrder_CopyConstruct>,
     &rtcoll::InitAs<TradeMerchantOrder, &TradeMerchantOrder_ConstructZero>,
     &rtcoll::DestroyAs<TradeMerchantOrder, &TradeMerchantOrders_Destroy>, false,

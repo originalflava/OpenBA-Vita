@@ -351,6 +351,48 @@ const ArraySpec* SpecFor() {
     return &spec;
 }
 
+// ---------------------------------------------------------------------------
+// ILP32 (the PS Vita) — a typed Array bound to a hand-derived row whose stride is x64's
+// ---------------------------------------------------------------------------
+// Several rows carry x64's literal stride and serve more than one element type (kSpec_Fill16 is
+// a sprite, a drawable and a tracker entry). On ILP32 those elements can be narrower. Rows that
+// are a plain byte copy with no element destroy say nothing beyond "copy the bytes, maybe zero
+// the tail", so such a row is served at the element's own width: the same byte copy, and a zero
+// tail where the row has an init arm. A row that releases elements or copies by field cannot be
+// re-derived this way: it stops at Ilp32SpecStrideMismatch (array.cpp), which names the row, so
+// a device dump points at the row to give its own ILP32 arm. LP64 never comes here.
+[[noreturn]] void Ilp32SpecStrideMismatch(const ArraySpec* spec, uint32_t elemSize);
+template <class T>
+void TBytesAssign(uint8_t* dst, const uint8_t* src) {
+    __builtin_memcpy(dst, src, sizeof(T));
+}
+template <class T>
+void TBytesZero(uint8_t* dst) {
+    __builtin_memset(dst, 0, sizeof(T));
+}
+template <class T, class SpecPolicy>
+const ArraySpec* Ilp32Spec() {
+    const ArraySpec* const s = SpecPolicy::Get();
+    if (s->stride == sizeof(T)) {
+        return s;
+    }
+    if (s->destroy != nullptr || !s->byteCopy) {
+        Ilp32SpecStrideMismatch(s, static_cast<uint32_t>(sizeof(T)));
+    }
+    static const ArraySpec atWidthOfT = {
+        s->name,
+        static_cast<uint32_t>(sizeof(T)),
+        static_cast<int>(alignof(T)),
+        &TBytesAssign<T>,
+        s->init != nullptr ? &TBytesZero<T> : nullptr,
+        nullptr,
+        true,
+        /*assign unwritten*/ 0, 0,
+        /*init   unwritten*/ 0, 0,
+        /*seed zero       */ 0, 0 };
+    return &atWidthOfT;
+}
+
 }  // namespace rtcoll
 
 namespace Collection {
@@ -431,7 +473,13 @@ public:
     T*       GetData()       { return _data; }
     const T* GetData() const { return _data; }
 
-    static const rtcoll::ArraySpec* Spec() { return SpecPolicy::Get(); }
+    static const rtcoll::ArraySpec* Spec() {
+        if constexpr (sizeof(void*) == 8 || std::is_same_v<T, uint8_t>) {
+            return SpecPolicy::Get();
+        } else {
+            return rtcoll::Ilp32Spec<T, SpecPolicy>();  // a raw uint8_t view has no element width
+        }
+    }
 
     // The CLEAR half of retail's `operator=`, and the whole of `~Array`: run
     // the element destroy over the live range, then the J1 buffer free. It is

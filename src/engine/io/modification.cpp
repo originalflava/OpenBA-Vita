@@ -430,7 +430,7 @@ namespace rtcoll {
 // `for (i = size; i > 0; --i, ++p)`). seedZero is the whole element: every
 // member is a pointer the element ops dereference.
 const ArraySpec kSpec_Mod = {                 // 0x180010b80 / 0x180010110 / 0x180028610
-    "Array<IO::Modification::Mod:0x80>", 0x80, 8,
+    "Array<IO::Modification::Mod:0x80>", ElemStride<RtIO::Mod, 0x80>(), 8,
     &TAssign<RtIO::Mod>, nullptr, &TDestroy<RtIO::Mod>,
     /*byteCopy        */ false,
     /*assign unwritten*/ 0, 0,

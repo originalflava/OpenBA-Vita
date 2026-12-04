@@ -32,6 +32,7 @@ class SpawnDescription;   // Component/SpawnDescription.h
 // align 8, the new tail ZEROED, no element destroy) and is freed by the inlined ~Array
 // (dtor 0x14000c377: MemFree(+0x28), then +0x28 = +0x30 = 0): kSpec_PtrZero (Entity/EntityList.h).
 namespace rtcoll { extern const ArraySpec kSpec_PtrZero; }   // 0x180008d60
+namespace rtcoll { extern const ArraySpec kSpec_U64Zero; }   // 0x180008ff0 (the ILP32 TimerList row)
 
 class SpawnComponent final : public Component {
     DECLARE_EXE_TYPE(SpawnComponent)
@@ -52,8 +53,11 @@ public:
     void DoSpawn(SpawnDescription* desc, int entryIndex, char randomGrowth);
 
     // PUBLIC while the ported bodies read them (B38 decision 1). Persist 0x140055ee0.
+    // Retail serves this 8-byte Time with its pointer row; on ILP32 that row is 4 bytes wide, so
+    // the 8-byte zero-fill row (kSpec_U64Zero) serves it there.
     using TimerList = Collection::Array<System::Time, Collection::DefaultAllocator,
-                                        Collection::ExplicitSpec<&rtcoll::kSpec_PtrZero>>;
+                                        Collection::ExplicitSpec<sizeof(void*) == 8 ? &rtcoll::kSpec_PtrZero
+                                                                                    : &rtcoll::kSpec_U64Zero>>;
     TimerList timers;      // +0x28 one Time per spawn entry (count +0x30, capacity +0x34)
 };
 

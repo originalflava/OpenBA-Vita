@@ -199,6 +199,18 @@ constexpr ElemInit ZeroInitFor(ElemInit lp64) {
     return sizeof(void*) == 8 ? lp64 : &ZeroFields<E, Fields...>;
 }
 
+// Collection.h's Ilp32Spec stops here for a typed Array whose row is x64-wide and cannot be
+// re-derived (it releases elements or copies by field). Reached only on ILP32. Out of line and
+// never inlined, so a crash dump's PC names it and its first argument register holds the row
+// (whose first field is the row's name). Fatal: running on would walk every element at the
+// wrong stride.
+[[noreturn]] __attribute__((noinline)) void Ilp32SpecStrideMismatch(const ArraySpec* spec,
+                                                                   uint32_t elemSize) {
+    std::fprintf(stderr, "[ILP32] array row '%s' has stride %u but its element is %u bytes\n",
+                 spec->name, static_cast<unsigned>(spec->stride), static_cast<unsigned>(elemSize));
+    __builtin_trap();
+}
+
 // ============================================================================
 // The allocator boundary: System::MemoryAllocator by name (std::malloc / free in the unit test).
 // ============================================================================
@@ -377,6 +389,12 @@ void Assign8 (uint8_t* d, const uint8_t* s) { AssignAs<uint64_t, &CopyWords<uint
 // hardware write watchpoint or a concurrent reader would see the difference,
 // and BANISHED_REDZONE=watch is one of this lane's instruments.
 void Assign8Z(uint8_t* d, const uint8_t* s) { AssignAs<uint64_t, &ZeroThenCopy8>(d, s); }
+// ILP32: the same zero-then-copy over one pointer-sized slot (kSpec_PtrZero's element is a pointer).
+static void ZeroThenCopyPtr(void** d, void* const* s) {
+    *d = nullptr;
+    *d = *s;
+}
+void AssignPtrZ(uint8_t* d, const uint8_t* s) { AssignAs<void*, &ZeroThenCopyPtr>(d, s); }
 void Assign16(uint8_t* d, const uint8_t* s) { AssignAs<uint64_t, &CopyWords<uint64_t, 2>>(d, s); }
 // 0x180059140, Math::Transform: seven dwords at +0,+4,...,+0x18.
 void Assign1c(uint8_t* d, const uint8_t* s) { AssignAs<uint32_t, &CopyWords<uint32_t, 7>>(d, s); }
@@ -1213,7 +1231,12 @@ const ArraySpec kSpec_Node18 = {                  // 0x18005fb00  Array<Scene::N
     nullptr, true, 0, 0, 0, 0, 0, 0 };
 
 const ArraySpec kSpec_PtrZero = {                 // 0x180008d60, 0x1800764c0
-    "Array<InternalPtr>", 8, 8, &Assign8Z, &InitZero8, nullptr, true, 0, 0, 0, 0, 0, 0 };
+    "Array<InternalPtr>", ElemStride<void*, 8>(), alignof(void*),
+    sizeof(void*) == 8 ? &Assign8Z : &AssignPtrZ, ZeroInitFor<void*>(&InitZero8), nullptr, true,
+    0, 0, 0, 0, 0, 0 };
+// ILP32: the element is one pointer (4 bytes). An Array<System::Time> that retail serves with this
+// row binds kSpec_U64Zero there instead (SpawnComponent.h), and the pointer arrays retail serves with
+// kSpec_U64Zero bind this one (Dialog.h, Goal.h): on LP64 every binding is retail's.
 
 // WAVE 25 LANE INTERNAL42 — 0x18002a810, the Persistence worker's block
 // directory ({id, offset, size}, three dwords). A NEW ROW, and the reason is
@@ -1760,10 +1783,17 @@ void InitLayoutEntry(uint8_t* d) { InitAs<UI::LayoutDescription::Entry, &LayoutE
 // around it. The loop IS the range form.
 // src/engine/collection/array_destroy.cpp ports and registers 0x180044050.
 void DestroyLayoutEntryRange(void* /*ignoredThis*/, uint8_t* base, int count) {
-    for (int i = 0; i < count; ++i) RtColl_DestroyElem_180044050(base + i * 0x38);
+    if constexpr (sizeof(void*) == 8) {
+        for (int i = 0; i < count; ++i) RtColl_DestroyElem_180044050(base + i * 0x38);
+    } else {
+        // kD_Str3_38at08's slots, +0x18 / +0x10 / +0x08 in that order, by field.
+        using Entry = UI::LayoutDescription::Entry;
+        ReleaseFieldsRange<Entry, &Entry::relativeToY, &Entry::relativeToX, &Entry::name>(base, count);
+    }
 }
 const ArraySpec kSpec_LayoutEntry38 = {           // 0x180043d80
-    "Array<UI::LayoutDescription::Entry>", 0x38, 8, &AssignLayoutEntry,
+    "Array<UI::LayoutDescription::Entry>", ElemStride<UI::LayoutDescription::Entry, 0x38>(), 8,
+    &AssignLayoutEntry,
     &InitLayoutEntry, &DestroyLayoutEntryRange, false,
     /*assign unwritten*/ 0x31, 0x38,
     /*init   unwritten*/ 0x31, 0x38,
@@ -2042,7 +2072,7 @@ static void MetaData58Assign(Save::SaveLoad::SaveInfo* d, const Save::SaveLoad::
 }
 void AssignMetaData58(uint8_t* d, const uint8_t* s) { AssignAs<Save::SaveLoad::SaveInfo, &MetaData58Assign>(d, s); }
 const ArraySpec kSpec_MetaData58 = {              // 0x1800332d0
-    "Array<Save::MetaData>", 0x58, 8,
+    "Array<Save::MetaData>", ElemStride<Save::SaveLoad::SaveInfo, 0x58>(), 8,
     &AssignMetaData58, nullptr, &DestroyMetaData58Range, false,
     /*assign unwritten*/ 0,    0,
     /*init   unwritten*/ 0,    0,
@@ -2170,7 +2200,10 @@ static void AnimClipInit(Graphics::Animation* d) {
 }
 void InitAnimClip70(uint8_t* d) { InitAs<Graphics::Animation, &AnimClipInit>(d); }
 void DestroyAnimClip70(void* /*ignoredThis*/, uint8_t* base, int count) {
-    for (int i = 0; i < count; ++i) RtGraphics_Animation_Dtor(base + static_cast<int64_t>(i) * 0x70);
+    // sizeof(Graphics::Animation) is 0x70 on x64 (pinned); 0x60 on ILP32.
+    for (int i = 0; i < count; ++i) {
+        RtGraphics_Animation_Dtor(base + static_cast<int64_t>(i) * sizeof(Graphics::Animation));
+    }
 }
 // THREE init holes, not one, and ArraySpec can name only one window. The one
 // named is the widest (+0x54..+0x57, the padding before the int64 at +0x58);
@@ -2179,7 +2212,7 @@ void DestroyAnimClip70(void* /*ignoredThis*/, uint8_t* base, int count) {
 // than zeroed. Nothing
 // in the tree reads ArraySpec's unwritten windows, so the window is documentation.
 const ArraySpec kSpec_AnimClip70 = {              // 0x180059e70
-    "Array<Graphics::AnimationGroup::Clip>", 0x70, 8,
+    "Array<Graphics::AnimationGroup::Clip>", ElemStride<Graphics::Animation, 0x70>(), 8,
     &AssignAnimClip70, &InitAnimClip70, &DestroyAnimClip70, false,
     /*assign unwritten*/ 0,    0,      // an opaque called operator=; no claim
     /*init   unwritten*/ 0x54, 0x58,   // plus 0x2d..0x2f and 0x3d..0x3f

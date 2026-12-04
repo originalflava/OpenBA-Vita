@@ -237,8 +237,8 @@ void InitSpawnEntry(uint8_t* e) {
 // External linkage: SpawnDescription::EntryArray (Component/SpawnDescription.h)
 // names it as its spec policy.
 extern const rtcoll::ArraySpec kSpec_SpawnEntry = {      // exe 0x14000c520
-    "Array<SpawnEntry>", 0x10, 8,
-    &ByteAssign<0x10>, &InitSpawnEntry, nullptr, true,
+    "Array<SpawnEntry>", rtcoll::ElemStride<SpawnEntry, 0x10>(), 8,
+    &ByteAssign<sizeof(SpawnEntry)>, &InitSpawnEntry, nullptr, true,
     /*assign unwritten*/ 0, 0,
     /*init   unwritten*/ 0, 0,
     /*seed zero       */ 0, 0 };

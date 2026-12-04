@@ -258,7 +258,7 @@ static void DestroyWgPathVec(RawArray<TerrainPathPoint>* slots, int count) {
 // a combination C++ traits cannot produce.
 extern const rtcoll::ArraySpec kSpec_WgPathVec;
 const rtcoll::ArraySpec kSpec_WgPathVec = {         // exe 0x140024460 (grow), 0x1400175d0 (dtor)
-    "Array<Array<PathPoint>>", 0x10, 8,
+    "Array<Array<PathPoint>>", rtcoll::ElemStride<RawArray<TerrainPathPoint>, 0x10>(), 8,
     &rtcoll::AssignAs<RawArray<TerrainPathPoint>, &AssignWgPathVec>, &rtcoll::TInit<RawArray<TerrainPathPoint>>,
     &rtcoll::DestroyAs<RawArray<TerrainPathPoint>, &DestroyWgPathVec>, /*byteCopy*/false,
     /*assign unwritten*/ 0, 0,

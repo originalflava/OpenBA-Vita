@@ -152,7 +152,7 @@ void InitMapCell(uint8_t* dst) {
 // extents — a probe contract, not a trait. Map::cells (Game/Map.h) is the
 // Collection::Array over this row.
 extern const rtcoll::ArraySpec kSpec_MapCell = {           // exe 0x14001aa90
-    "Array<MapCell>", 0x30, 8,
+    "Array<MapCell>", rtcoll::ElemStride<MapCell, 0x30>(), 8,
     &AssignMapCell, &InitMapCell, nullptr, false,
     /*assign unwritten*/ 0x2e, 0x30,   // plus the single byte +0x25
     /*init   unwritten*/ 0x2e, 0x30,   // plus the single byte +0x25

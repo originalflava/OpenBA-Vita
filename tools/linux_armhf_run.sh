@@ -80,6 +80,8 @@ if [ "$asan" -gt 0 ]; then
   grep -h -m1 -A40 'ERROR: AddressSanitizer' run.out standalone_error.log 2>/dev/null | head -40
 fi
 if [ "$ubsan" -gt 0 ]; then
-  echo "[armhf_run] ---- UBSan reports (first 20) ----"
-  grep -h -A3 'runtime error:' run.out standalone_error.log 2>/dev/null | head -80
+  # The game's own stderr lines interleave with the stack, so keep only the report lines.
+  echo "[armhf_run] ---- UBSan reports (first 5, with stacks) ----"
+  grep -h -A40 'runtime error:' run.out standalone_error.log 2>/dev/null \
+    | grep -E 'runtime error:|^ +#[0-9]+ ' | head -100
 fi

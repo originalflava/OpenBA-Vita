@@ -87,17 +87,28 @@
 
 namespace rtrefset {
 
-using rtsetavl::Node;
-using rtsetavl::Set;
+// The node is the reference set's own: `Collection::Set<ReferenceEntry>::Node`, as rtresset's
+// is the resource set's (external_set.h). It was rtsetavl::Node (an opaque `uint8_t[0x10]`
+// element), the same bytes on x64; on ILP32 (the PS Vita) ReferenceEntry is 0x0c bytes, so the
+// real node's links start at +0x0c while rtsetavl::Node's start at +0x10, and the tree these
+// bodies build would be walked at the wrong words by its typed readers (ReferenceSubtreeFree,
+// GetPathForReferenceId). The header is spelled {root, count} as the bodies here read it.
+using Node = RtObject::ReferenceSet::Node;
+struct Set {
+    Node*   root;    // +0x00
+    int32_t count;   // +0x08 (x64)
+    int32_t pad0c;   // +0x0c (x64)
+};
+static_assert(offsetof(Set, root) == offsetof(RtObject::ReferenceSet, _root), "rtrefset::Set::root is ReferenceSet::_root");
+static_assert(offsetof(Set, count) == offsetof(RtObject::ReferenceSet, _count), "rtrefset::Set::count is ReferenceSet::_count");
+static_assert(sizeof(Set) <= sizeof(RtObject::ReferenceSet), "rtrefset::Set views a ReferenceSet");
 
-// The node's element, spelled as the type External.h already pins. The cast is
-// safe by construction: `Node::element` is `uint8_t[0x10]` at +0x00 and
-// `sizeof(ReferenceEntry) == 0x10` is asserted in External.h.
+// The node's element, as the type External.h pins.
 inline RtObject::ReferenceEntry* Elem(Node* n) {
-    return reinterpret_cast<RtObject::ReferenceEntry*>(n->element);  // CAST-OK: elem_stride
+    return &n->element;
 }
 inline const RtObject::ReferenceEntry* Elem(const Node* n) {
-    return reinterpret_cast<const RtObject::ReferenceEntry*>(n->element);  // CAST-OK: elem_stride
+    return &n->element;
 }
 
 // ---------------------------------------------------------------------------

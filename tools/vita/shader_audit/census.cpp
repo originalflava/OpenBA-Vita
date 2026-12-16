@@ -98,6 +98,9 @@ void RunPermutation(const uint8_t* blob, size_t size, Row* row, Summary* sum, co
     } else if (!LowerBaseInstance(&spirv, &row->baseInstanceLoads, &why)) {
         row->result = "rewrite_fail";
         row->reason = why;
+    } else if (!MergePackedVaryings(&spirv, &row->packedMerged, &why)) {
+        row->result = "rewrite_fail";
+        row->reason = why;
     } else {
         row->varyings = Varyings(refl, s);
         row->spirvWords = spirv.size();
@@ -176,7 +179,7 @@ bool CensusPackage(const std::string& packageName, const PkgScan::RangeReader& r
 std::string CsvHeader() {
     return "package,entry,permutation,stage,result,reason,warnings,varyings,tex_units,uniforms,uniform_bytes_est,"
            "base_instance_loads,spirv_words,cg_bytes,compile,compile_error,gxp_bytes,default_uniform_bytes,"
-           "compile_ms\n";
+           "compile_ms,packed_merged\n";
 }
 
 std::string CsvRow(const Row& r) {
@@ -188,7 +191,7 @@ std::string CsvRow(const Row& r) {
            std::to_string(r.uniformBytes) + ',' + std::to_string(r.baseInstanceLoads) + ',' +
            std::to_string(r.spirvWords) + ',' + std::to_string(r.cgBytes) + ',' + r.compile + ',' +
            Csv(r.compileError) + ',' + std::to_string(r.gxpBytes) + ',' + std::to_string(r.defaultUniformBytes) +
-           ',' + (r.compile.empty() ? std::string() : std::string(ms)) + '\n';
+           ',' + (r.compile.empty() ? std::string() : std::string(ms)) + ',' + std::to_string(r.packedMerged) + '\n';
 }
 
 std::string SummaryText(const Summary& s, size_t rows) {

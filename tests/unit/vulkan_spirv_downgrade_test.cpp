@@ -336,6 +336,135 @@ UNIT_TEST(vulkan_lower_base_instance_refuses_other_uses) {
     CHECK(m == before);
 }
 
+// MergePackedVaryings (the Vulkan 1.0 path, VkVita): D3D's packed interpolants as dxbc-spirv writes them,
+// a float2 at component 0 and a float at component 2 of Location 1, on both interfaces of one synthetic
+// module: the inputs read through a constant access chain and a whole load, the outputs written whole.
+namespace {
+
+enum : uint32_t {
+    pVoid = 1, pFn, pFloat, pUint, pV2, pPtrInV2, pPtrInF, pPtrOutV2, pPtrOutF, pInA, pInB, pOutA, pOutB, pMain,
+    pLabel, pOne, pChain, pX, pLoadB, pSum, pVec, pBound
+};
+
+std::vector<uint32_t> PackedModule(uint32_t secondComponent) {
+    std::vector<uint32_t> m = { 0x07230203u, 0x00010300u, 0, pBound, 0 };
+    const auto add = [&m](std::initializer_list<uint32_t> words) {
+        m.insert(m.end(), words);
+    };
+    add({ Head(17, 2), 1 });                                                      // OpCapability Shader
+    add({ Head(14, 3), 0, 1 });                                                   // OpMemoryModel Logical GLSL450
+    add({ Head(15, 9), 0, pMain, 0x6E69616Du, 0, pInA, pInB, pOutA, pOutB });     // OpEntryPoint Vertex "main"
+    for (uint32_t var : { (uint32_t)pInA, (uint32_t)pOutA }) {
+        add({ Head(71, 4), var, 30, 1 });                                         // Location 1
+        add({ Head(71, 4), var, 31, 0 });                                         // Component 0
+    }
+    for (uint32_t var : { (uint32_t)pInB, (uint32_t)pOutB }) {
+        add({ Head(71, 4), var, 30, 1 });
+        add({ Head(71, 4), var, 31, secondComponent });
+    }
+    add({ Head(19, 2), pVoid });                                                  // OpTypeVoid
+    add({ Head(33, 3), pFn, pVoid });                                             // OpTypeFunction
+    add({ Head(22, 3), pFloat, 32 });                                             // OpTypeFloat 32
+    add({ Head(21, 4), pUint, 32, 0 });                                           // OpTypeInt 32 unsigned
+    add({ Head(23, 4), pV2, pFloat, 2 });                                         // OpTypeVector float 2
+    add({ Head(32, 4), pPtrInV2, 1, pV2 });
+    add({ Head(32, 4), pPtrInF, 1, pFloat });
+    add({ Head(32, 4), pPtrOutV2, 3, pV2 });
+    add({ Head(32, 4), pPtrOutF, 3, pFloat });
+    add({ Head(43, 4), pUint, pOne, 1 });                                         // OpConstant 1
+    add({ Head(59, 4), pPtrInV2, pInA, 1 });
+    add({ Head(59, 4), pPtrInF, pInB, 1 });
+    add({ Head(59, 4), pPtrOutV2, pOutA, 3 });
+    add({ Head(59, 4), pPtrOutF, pOutB, 3 });
+    add({ Head(54, 5), pVoid, pMain, 0, pFn });                                   // OpFunction
+    add({ Head(248, 2), pLabel });                                                // OpLabel
+    add({ Head(65, 5), pPtrInF, pChain, pInA, pOne });                            // OpAccessChain inA[1]
+    add({ Head(61, 4), pFloat, pX, pChain });                                     // OpLoad
+    add({ Head(61, 4), pFloat, pLoadB, pInB });                                   // OpLoad inB
+    add({ Head(129, 5), pFloat, pSum, pX, pLoadB });                              // OpFAdd
+    add({ Head(80, 5), pV2, pVec, pSum, pX });                                    // OpCompositeConstruct
+    add({ Head(62, 3), pOutA, pVec });                                            // OpStore outA
+    add({ Head(62, 3), pOutB, pSum });                                            // OpStore outB
+    add({ Head(253, 1) });                                                        // OpReturn
+    add({ Head(56, 1) });                                                         // OpFunctionEnd
+    return m;
+}
+
+}  // namespace
+
+UNIT_TEST(vulkan_merge_packed_varyings) {
+    std::vector<uint32_t> m = PackedModule(2);
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(MergePackedVaryings(&m, &changed, &why));
+    CHECK_EQ(changed, 4u);
+    CHECK(CheckSpirvStructure(m, &why));
+    const auto ops = Instructions(m);
+    // One vec4 variable per interface, each at Location 1 with no Component, listed once each.
+    CHECK_EQ(ops.count(59), (size_t)2);
+    std::map<uint32_t, uint32_t> varPointer;
+    for (auto it = ops.lower_bound(59); it != ops.upper_bound(59); ++it)
+        varPointer[it->second[2]] = it->second[1];
+    for (auto it = ops.lower_bound(71); it != ops.upper_bound(71); ++it) {
+        CHECK(it->second[2] != 31u);
+        CHECK(varPointer.count(it->second[1]) == 1);
+        CHECK_EQ(it->second[3], 1u);
+    }
+    CHECK_EQ(ops.find(15)->second.size(), (size_t)7);
+    uint32_t vec4 = 0;
+    for (auto it = ops.lower_bound(23); it != ops.upper_bound(23); ++it) {
+        if (it->second[3] == 4) vec4 = it->second[1];
+    }
+    CHECK(vec4 != 0);
+    // inA[1] is component 1 of the merged input: a uint constant 1.
+    const std::vector<uint32_t>& chain = ops.find(65)->second;
+    CHECK_EQ(chain[2], (uint32_t)pChain);
+    CHECK(varPointer.count(chain[3]) == 1);
+    uint32_t chainIndex = 0xFFFFFFFFu;
+    for (auto it = ops.lower_bound(43); it != ops.upper_bound(43); ++it) {
+        if (it->second[2] == chain[4]) chainIndex = it->second[3];
+    }
+    CHECK_EQ(chainIndex, 1u);
+    // inB: a vec4 load, then component 2 into the old result id.
+    const std::vector<uint32_t>& extract = ops.find(81)->second;
+    CHECK_EQ(extract[2], (uint32_t)pLoadB);
+    CHECK_EQ(extract[4], 2u);
+    // outA: components 0-1 from the stored vector (4, 5), 2-3 kept; outB: inserted at component 2.
+    const std::vector<uint32_t>& shuffle = ops.find(79)->second;
+    CHECK_EQ(shuffle.size(), (size_t)9);
+    CHECK_EQ(shuffle[4], (uint32_t)pVec);
+    CHECK_EQ(shuffle[5], 4u);
+    CHECK_EQ(shuffle[6], 5u);
+    CHECK_EQ(shuffle[7], 2u);
+    CHECK_EQ(shuffle[8], 3u);
+    const std::vector<uint32_t>& insert = ops.find(82)->second;
+    CHECK_EQ(insert[3], (uint32_t)pSum);
+    CHECK_EQ(insert[5], 2u);
+    CHECK_EQ(ops.count(62), (size_t)2);
+    for (auto it = ops.lower_bound(62); it != ops.upper_bound(62); ++it)
+        CHECK(varPointer.count(it->second[1]) == 1);
+}
+
+UNIT_TEST(vulkan_merge_packed_varyings_refuses_overlap) {
+    const std::vector<uint32_t> before = PackedModule(1);   // the float at component 1 overlaps the float2
+    std::vector<uint32_t> m = before;
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(!MergePackedVaryings(&m, &changed, &why));
+    CHECK(!why.empty());
+    CHECK(m == before);
+}
+
+UNIT_TEST(vulkan_merge_packed_varyings_leaves_others_alone) {
+    std::vector<uint32_t> m = InstanceIdModule(false);
+    const std::vector<uint32_t> before = m;
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(MergePackedVaryings(&m, &changed, &why));
+    CHECK_EQ(changed, 0u);
+    CHECK(m == before);
+}
+
 UNIT_TEST(vulkan_lower_base_instance_leaves_others_alone) {
     std::vector<uint32_t> m = DemoteModule({ Head(249, 2), kL2 });
     const std::vector<uint32_t> before = m;

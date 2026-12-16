@@ -39,6 +39,7 @@ struct Row {
     unsigned uniforms = 0;
     uint32_t uniformBytes = 0;        // per constant buffer the highest offset read + 16, summed (estimate)
     uint32_t baseInstanceLoads = 0;   // LowerBaseInstance's rewrites
+    uint32_t packedMerged = 0;        // MergePackedVaryings's merged variables (the last CSV column)
     size_t spirvWords = 0;
     size_t cgBytes = 0;
     // Filled by the console test's hook (empty on the PC): ok | fail.

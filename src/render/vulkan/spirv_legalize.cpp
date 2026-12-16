@@ -11,6 +11,7 @@
 // WidenInputs (the 1.1 path's linked pixel module): widens each plain pixel input to the width of the
 // vertex output at its Location (spirv_legalize.h).
 // LowerBaseInstance (the Vulkan 1.0 path, VkVita): BaseInstance read as the constant 0 (spirv_legalize.h).
+// MergePackedVaryings (the Vulkan 1.0 path, VkVita): one vec4 per packed Location (spirv_legalize.h).
 // ============================================================================
 #include "spirv_legalize.h"
 
@@ -581,6 +582,323 @@ bool LowerBaseInstance(std::vector<uint32_t>* spirv, uint32_t* changed, std::str
     }
     out.insert(out.begin() + static_cast<std::ptrdiff_t>(constantsAt), newConstants.begin(), newConstants.end());
     out[3] = bound;
+    *spirv = std::move(out);
+    return true;
+}
+
+// ---- MergePackedVaryings (spirv_legalize.h, THE VULKAN 1.0 PATH) -----------------------------------
+
+namespace {
+
+constexpr uint32_t kOpCompositeInsert = 82;
+constexpr uint32_t kDecorationNoPerspective = 13;
+constexpr uint32_t kDecorationFlat = 14;
+constexpr uint32_t kDecorationCentroid = 16;
+constexpr uint32_t kDecorationSample = 17;
+
+bool IsInterpolation(uint32_t decoration) {
+    return decoration == kDecorationNoPerspective || decoration == kDecorationFlat ||
+           decoration == kDecorationCentroid || decoration == kDecorationSample;
+}
+
+struct PackedMember {
+    uint32_t type = 0;        // the pointee: a scalar or a vector of `scalar`
+    uint32_t component = 0;   // its first component in the merged vector, and how many it has
+    uint32_t width = 0;
+};
+
+struct PackedGroup {
+    uint32_t storage = 0;
+    uint32_t location = 0;
+    uint32_t scalar = 0;
+    uint32_t interpolation = 0;   // bit per interpolation decoration (1 << (d - 13))
+    uint32_t vec4 = 0;            // the merged variable's type, its pointer, the scalar pointer
+    uint32_t vec4Pointer = 0;
+    uint32_t scalarPointer = 0;
+    uint32_t variable = 0;        // the merged variable
+    std::map<uint32_t, PackedMember> members;   // old variable id -> member
+};
+
+}  // namespace
+
+bool MergePackedVaryings(std::vector<uint32_t>* spirv, uint32_t* changed, std::string* why) {
+    *changed = 0;
+    const std::vector<uint32_t>& m = *spirv;
+    if (m.size() < 5) {
+        SetWhy(why, "packed varyings: module too short");
+        return false;
+    }
+    uint32_t bound = m[3];
+
+    // ---- 1. index ----
+    std::map<uint32_t, uint32_t> location;
+    std::map<uint32_t, uint32_t> component;
+    std::map<uint32_t, uint32_t> interpolation;
+    std::map<uint32_t, bool> builtIn;
+    std::map<uint32_t, std::pair<uint32_t, uint32_t>> vectors;    // id -> (scalar type, width)
+    std::map<uint32_t, bool> scalars;                             // 32-bit OpTypeInt / OpTypeFloat ids
+    std::map<uint32_t, std::pair<uint32_t, uint32_t>> pointers;   // id -> (storage class, pointee)
+    std::map<uint32_t, uint32_t> globals;                         // Input / Output OpVariable -> pointer type
+    std::map<uint32_t, uint32_t> constantValue;                   // 32-bit integer OpConstant -> value
+    std::map<uint32_t, uint32_t> intWidth;
+    std::map<uint32_t, bool> intSigned;
+    size_t firstFunction = m.size();
+    for (size_t at = 5; at < m.size();) {
+        const uint32_t words = m[at] >> 16;
+        const uint32_t op = m[at] & 0xFFFFu;
+        const uint32_t* w = &m[at];
+        if (words == 0 || at + words > m.size()) {
+            SetWhy(why, "packed varyings: malformed instruction stream");
+            return false;
+        }
+        if (op == kOpFunction && firstFunction == m.size()) firstFunction = at;
+        if (op == kOpDecorate && words >= 3) {
+            if (w[2] == kDecorationLocation && words == 4) location[w[1]] = w[3];
+            if (w[2] == kDecorationComponent && words == 4) component[w[1]] = w[3];
+            if (w[2] == kDecorationBuiltIn) builtIn[w[1]] = true;
+            if (IsInterpolation(w[2])) interpolation[w[1]] |= 1u << (w[2] - kDecorationNoPerspective);
+        }
+        if (op == kOpTypeInt && words == 4) {
+            intWidth[w[1]] = w[2];
+            intSigned[w[1]] = w[3] != 0;
+        }
+        if ((op == kOpTypeInt || op == kOpTypeFloat) && words >= 3 && w[2] == 32) scalars[w[1]] = true;
+        if (op == kOpTypeVector && words == 4) vectors[w[1]] = { w[2], w[3] };
+        if (op == kOpTypePointer && words == 4) pointers[w[1]] = { w[2], w[3] };
+        if (op == kOpConstant && words == 4 && intWidth.count(w[1]) && intWidth[w[1]] == 32) constantValue[w[2]] = w[3];
+        const bool global = at < firstFunction;
+        if (op == kOpVariable && words >= 4 && global && (w[3] == kStorageInput || w[3] == kStorageOutput)) {
+            globals[w[2]] = w[1];
+        }
+        at += words;
+    }
+
+    // ---- 2. the Locations to merge: more than one variable, or one at a non-zero component ----
+    std::map<std::pair<uint32_t, uint32_t>, std::vector<uint32_t>> byLocation;   // (storage, location) -> vars
+    for (const auto& g : globals) {
+        if (builtIn.count(g.first) || !location.count(g.first)) continue;
+        byLocation[{ pointers[g.second].first, location[g.first] }].push_back(g.first);
+    }
+    std::vector<PackedGroup> groups;
+    std::map<uint32_t, size_t> groupOf;   // old variable -> index in groups
+    for (const auto& entry : byLocation) {
+        const std::vector<uint32_t>& vars = entry.second;
+        const bool packed = vars.size() > 1 || (component.count(vars[0]) && component[vars[0]] != 0);
+        if (!packed) continue;
+        PackedGroup group;
+        group.storage = entry.first.first;
+        group.location = entry.first.second;
+        uint32_t used = 0;   // component bits
+        for (size_t i = 0; i < vars.size(); ++i) {
+            const uint32_t var = vars[i];
+            PackedMember member;
+            member.type = pointers[globals[var]].second;
+            member.component = component.count(var) ? component[var] : 0;
+            uint32_t scalar = 0;
+            if (vectors.count(member.type)) {
+                scalar = vectors[member.type].first;
+                member.width = vectors[member.type].second;
+            } else if (scalars.count(member.type)) {
+                scalar = member.type;
+                member.width = 1;
+            }
+            if (!scalars.count(scalar) || member.component + member.width > 4) {
+                SetWhy(why, "packed varyings: a member that is not a 32-bit scalar or vector inside 4 components");
+                return false;
+            }
+            const uint32_t bits = ((1u << member.width) - 1) << member.component;
+            const uint32_t interp = interpolation.count(var) ? interpolation[var] : 0;
+            if (i == 0) {
+                group.scalar = scalar;
+                group.interpolation = interp;
+            } else if (scalar != group.scalar || interp != group.interpolation) {
+                SetWhy(why, "packed varyings: members of one Location differ in type or interpolation");
+                return false;
+            }
+            if ((used & bits) != 0) {
+                SetWhy(why, "packed varyings: members of one Location overlap");
+                return false;
+            }
+            used |= bits;
+            group.members[var] = member;
+            groupOf[var] = groups.size();
+        }
+        groups.push_back(group);
+    }
+    if (groups.empty()) return true;
+
+    // Every use in a function must be a whole OpLoad, a whole OpStore, or an access chain with one index,
+    // a 32-bit integer constant, into a vector member. The entry point and decorations are global.
+    std::vector<uint32_t> chainIndices;   // the merged components the access chains address
+    for (size_t at = firstFunction; at < m.size();) {
+        const uint32_t words = m[at] >> 16;
+        const uint32_t op = m[at] & 0xFFFFu;
+        const uint32_t* w = &m[at];
+        at += words;
+        for (size_t i = 1; i < words; ++i) {
+            if (!groupOf.count(w[i])) continue;
+            const bool load = op == kOpLoad && words >= 4 && i == 3;
+            const bool store = op == kOpStore && words >= 3 && i == 1;
+            bool chain = (op == kOpAccessChain || op == kOpInBoundsAccessChain) && words == 5 && i == 3;
+            if (chain) {
+                const PackedMember& member = groups[groupOf[w[i]]].members[w[i]];
+                chain = member.width > 1 && constantValue.count(w[4]) && constantValue[w[4]] < member.width;
+                if (chain) chainIndices.push_back(member.component + constantValue[w[4]]);
+            }
+            if (!load && !store && !chain) {
+                SetWhy(why, "packed varyings: a packed variable is used other than by a whole load or store or a "
+                            "constant component access chain");
+                return false;
+            }
+        }
+    }
+
+    // ---- 3. the merged variables, their types and the component constants ----
+    std::vector<uint32_t> declarations;   // before the first function
+    uint32_t uintType = 0;
+    for (const auto& t : intWidth) {
+        if (t.second == 32 && !intSigned[t.first]) uintType = t.first;
+    }
+    if (!uintType) {
+        uintType = bound++;
+        declarations.insert(declarations.end(), { Head(kOpTypeInt, 4), uintType, 32, 0 });
+    }
+    std::map<uint32_t, uint32_t> uintConstant;   // value -> an OpConstant of the 32-bit unsigned type
+    const auto constantFor = [&](uint32_t value) {
+        if (!uintConstant.count(value)) {
+            const uint32_t id = bound++;
+            declarations.insert(declarations.end(), { Head(kOpConstant, 4), uintType, id, value });
+            uintConstant[value] = id;
+        }
+        return uintConstant[value];
+    };
+    const auto pointerTo = [&](uint32_t storage, uint32_t pointee) {
+        for (const auto& p : pointers) {
+            if (p.second.first == storage && p.second.second == pointee) return p.first;
+        }
+        const uint32_t id = bound++;
+        declarations.insert(declarations.end(), { Head(kOpTypePointer, 4), id, storage, pointee });
+        pointers[id] = { storage, pointee };
+        return id;
+    };
+    for (PackedGroup& group : groups) {
+        for (const auto& v : vectors) {
+            if (v.second.first == group.scalar && v.second.second == 4) group.vec4 = v.first;
+        }
+        if (!group.vec4) {
+            group.vec4 = bound++;
+            declarations.insert(declarations.end(), { Head(kOpTypeVector, 4), group.vec4, group.scalar, 4 });
+            vectors[group.vec4] = { group.scalar, 4 };
+        }
+        group.vec4Pointer = pointerTo(group.storage, group.vec4);
+        group.scalarPointer = pointerTo(group.storage, group.scalar);
+        group.variable = bound++;
+    }
+    for (const uint32_t index : chainIndices)
+        constantFor(index);   // made here, so the rewrite below only finds them
+    for (const PackedGroup& group : groups) {
+        declarations.insert(declarations.end(), { Head(kOpVariable, 4), group.vec4Pointer, group.variable, group.storage });
+    }
+
+    // ---- 4. rewrite ----
+    std::vector<uint32_t> out(m.begin(), m.begin() + 5);
+    out.reserve(m.size() + declarations.size() + 32 * groupOf.size());
+    bool decorated = false;
+    for (size_t at = 5; at < m.size();) {
+        const uint32_t words = m[at] >> 16;
+        const uint32_t op = m[at] & 0xFFFFu;
+        const uint32_t* w = &m[at];
+        if (at == firstFunction) out.insert(out.end(), declarations.begin(), declarations.end());
+        at += words;
+        if (op == kOpEntryPoint && words >= 4) {
+            size_t name = 3;
+            while (name < words && (w[name] >> 24) != 0)
+                ++name;
+            const size_t first = name + 1;
+            if (first > words) {
+                SetWhy(why, "packed varyings: malformed OpEntryPoint");
+                return false;
+            }
+            std::vector<uint32_t> entry(w, w + first);
+            std::map<size_t, bool> listed;
+            for (size_t i = first; i < words; ++i) {
+                if (!groupOf.count(w[i])) {
+                    entry.push_back(w[i]);
+                } else if (!listed.count(groupOf[w[i]])) {
+                    listed[groupOf[w[i]]] = true;
+                    entry.push_back(groups[groupOf[w[i]]].variable);
+                }
+            }
+            entry[0] = Head(kOpEntryPoint, static_cast<uint32_t>(entry.size()));
+            out.insert(out.end(), entry.begin(), entry.end());
+            continue;
+        }
+        if (op == kOpDecorate && !decorated) {
+            // The merged variables' decorations, with the first decoration of the module.
+            decorated = true;
+            for (const PackedGroup& group : groups) {
+                out.insert(out.end(), { Head(kOpDecorate, 4), group.variable, kDecorationLocation, group.location });
+                for (uint32_t d = kDecorationNoPerspective; d <= kDecorationSample; ++d) {
+                    if (group.interpolation & (1u << (d - kDecorationNoPerspective))) {
+                        out.insert(out.end(), { Head(kOpDecorate, 3), group.variable, d });
+                    }
+                }
+            }
+        }
+        if ((op == kOpName || op == kOpDecorate) && words >= 2 && groupOf.count(w[1])) continue;
+        if (op == kOpVariable && words >= 4 && groupOf.count(w[2])) continue;
+        if (op == kOpLoad && words >= 4 && groupOf.count(w[3])) {
+            const PackedGroup& group = groups[groupOf[w[3]]];
+            const PackedMember& member = group.members.at(w[3]);
+            const uint32_t whole = bound++;
+            out.insert(out.end(), { Head(kOpLoad, 4), group.vec4, whole, group.variable });
+            if (member.width == 1) {
+                out.insert(out.end(), { Head(kOpCompositeExtract, 5), w[1], w[2], whole, member.component });
+            } else {
+                out.insert(out.end(), { Head(kOpVectorShuffle, 5 + member.width), w[1], w[2], whole, whole });
+                for (uint32_t c = 0; c < member.width; ++c)
+                    out.push_back(member.component + c);
+            }
+            continue;
+        }
+        if (op == kOpStore && words >= 3 && groupOf.count(w[1])) {
+            const PackedGroup& group = groups[groupOf[w[1]]];
+            const PackedMember& member = group.members.at(w[1]);
+            const uint32_t whole = bound++;
+            const uint32_t merged = bound++;
+            out.insert(out.end(), { Head(kOpLoad, 4), group.vec4, whole, group.variable });
+            if (member.width == 1) {
+                out.insert(out.end(), { Head(kOpCompositeInsert, 6), group.vec4, merged, w[2], whole, member.component });
+            } else {
+                // Components of `whole` are 0..3, the stored vector's 4..; the member's slots take the latter.
+                out.insert(out.end(), { Head(kOpVectorShuffle, 9), group.vec4, merged, whole, w[2] });
+                for (uint32_t c = 0; c < 4; ++c) {
+                    const bool mine = c >= member.component && c < member.component + member.width;
+                    out.push_back(mine ? 4 + (c - member.component) : c);
+                }
+            }
+            out.insert(out.end(), { Head(kOpStore, 3), group.variable, merged });
+            continue;
+        }
+        if ((op == kOpAccessChain || op == kOpInBoundsAccessChain) && words == 5 && groupOf.count(w[3])) {
+            const PackedGroup& group = groups[groupOf[w[3]]];
+            const PackedMember& member = group.members.at(w[3]);
+            const uint32_t index = uintConstant.at(member.component + constantValue[w[4]]);
+            std::vector<uint32_t> chain(w, w + words);
+            chain[1] = group.scalarPointer;
+            chain[3] = group.variable;
+            chain[4] = index;
+            out.insert(out.end(), chain.begin(), chain.end());
+            continue;
+        }
+        out.insert(out.end(), w, w + words);
+    }
+    if (!decorated) {
+        SetWhy(why, "packed varyings: the module has no decorations");
+        return false;
+    }
+    out[3] = bound;
+    *changed = static_cast<uint32_t>(groupOf.size());
     *spirv = std::move(out);
     return true;
 }

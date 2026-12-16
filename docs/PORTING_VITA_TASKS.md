@@ -12,7 +12,8 @@ builds a medium map and runs the 150-citizen stress town to the end [M]. G3 has 
 V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 were open when this list was last audited.
 V1-1 and V1-2's translation census are done: 465 / 465 retail permutations translate to Cg with one rewrite
 (G1's translation half, below V1's table). V1-2b found one more class, packed varyings (18 permutations,
-below); the on-device compile (VPK built, not yet run) and V1-4 are open. The Vita build's steps are in
+below), now fixed by a second rewrite (465 / 465 pixel-identical). The device compiled 456 / 465 before that
+fix; its rerun with the fix and V1-4 are open. The Vita build's steps are in
 `src/platform/vita/README.md`.
 
 ## Rules every task follows
@@ -100,12 +101,18 @@ every permutation on lavapipe twice, from the desktop SPIR-V and from the Cg par
 SPIR-V `Component` decoration (BillboardMaterial `_Depth` / `Depth` and TerrainMaterial `_TiledDecalTunnel`,
 both stages, 9 vertex + 9 pixel). The translator ignores `Component`: two parameters get the same semantic
 (`TEXCOORD1`) and both read from component 0, so the second value is wrong [M]. Whether Sony's compiler
-rejects the duplicate semantic or compiles it wrong is the device run's answer. Fix, either: (a) a rewrite
-applied at load before translation that gives each packed variable a whole location of its own, by one rule
-both stages follow, or (b) a translator change that declares one `float4` per location and swizzles. Proposed:
-(b), upstream to VkVita [H]. Two known limits of the comparison: shadow compares are compared with nearest
+rejects the duplicate semantic or compiles it wrong was the device run's answer (it refuses the 9 vertex
+ones, above). The fix (below) is a SPIR-V rewrite at load; the same change in the translator itself would be
+worth offering upstream to VkVita. Two known limits of the comparison: shadow compares are compared with nearest
 filtering (VkVita's `vkv_compare` tests one texel, so hardware PCF is not compared), and the inputs are fixed
 patterns, not the game's constants.
+- **Fixed (2026-12-16) [M]:** `MergePackedVaryings` (`src/render/vulkan/spirv_legalize.h`, unit-tested in
+  `tests/unit/vulkan_spirv_downgrade_test.cpp`) runs after `LowerBaseInstance` and merges each packed Location
+  into one 4-component variable at component 0, in both stages alike, so the translator writes one `float4` per
+  `TEXCOORD`. It changes exactly the 18 permutations (2 variables each); all 109 modules either rewrite changed
+  pass `spirv-val --target-env vulkan1.1`. With it the pixel comparison is **465 / 465**. The device compile of
+  the fixed set is pending the next run of the test VPK (expected 465 / 465). Chosen over a translator change so
+  the vendored files stay unmodified.
 
 ## V2. ILP32 and the toolchain — Phase 2
 

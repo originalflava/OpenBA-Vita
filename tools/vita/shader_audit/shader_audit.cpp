@@ -7,7 +7,7 @@
 //   vita-shader-audit <game dir> [--csv <file>] [--cg-dir <dir>] [--spv-dir <dir>] [--diff-dir <dir>]
 //   (tools/vita/shader_audit/build.sh builds it on a Linux host or in Docker)
 //   --cg-dir:   each translated program's Cg, for reading;
-//   --spv-dir:  each module LowerBaseInstance changed, as rewritten, for spirv-val;
+//   --spv-dir:  each module LowerBaseInstance or MergePackedVaryings changed, as rewritten, for spirv-val;
 //   --diff-dir: V1-2b's inputs, each program's desktop SPIR-V and its Cg plus index.tsv (diff/README.md).
 //
 // Every vertex and pixel permutation of the user's install (<game dir>/WinData/*.pkg, the top level
@@ -150,7 +150,7 @@ int main(int argc, char** argv) {
             std::ofstream out(fs::path(cgDir) / (base + "." + stage + ".cg"), std::ios::binary | std::ios::trunc);
             out << t.result->cg;
         }
-        if (!spvDir.empty() && row.baseInstanceLoads != 0) {
+        if (!spvDir.empty() && (row.baseInstanceLoads != 0 || row.packedMerged != 0)) {
             const std::vector<uint32_t>& spirv = *t.lowered;
             std::ofstream out(fs::path(spvDir) / (base + ".spv"), std::ios::binary | std::ios::trunc);
             out.write(reinterpret_cast<const char*>(spirv.data()), static_cast<std::streamsize>(spirv.size() * 4));

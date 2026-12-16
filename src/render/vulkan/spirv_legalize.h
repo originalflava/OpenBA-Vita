@@ -65,5 +65,19 @@ bool WidenInputs(std::vector<uint32_t>* spirv, const uint32_t widths[32], uint32
 // loads rewritten.
 bool LowerBaseInstance(std::vector<uint32_t>* spirv, uint32_t* changed, std::string* why);
 
+// THE VULKAN 1.0 PATH (VkVita on the PS Vita, docs/PORTING_VITA_TASKS.md V1-2b). dxbc-spirv keeps D3D's
+// packed interpolants: two variables in one Location, told apart by the Component decoration (a float2
+// at component 0 and a float at component 2). VkVita's translator ignores Component and gives both the
+// same Cg semantic, which Sony's compiler refuses for an output ("resource has already been claimed") and
+// reads wrongly for an input (18 retail permutations). This pass merges every such Location of the Input
+// and Output interfaces into one 4-component variable at component 0 of the members' scalar type: a whole
+// OpLoad loads it and takes the member's components back (OpVectorShuffle / OpCompositeExtract), a whole
+// OpStore loads it, puts the member's components in and stores it back, and an access chain with a
+// constant index addresses the merged component. Both stages do the same per Location, so a vertex
+// output and the pixel input it feeds still match (a lone variable at a non-zero component is moved the
+// same way). A Location whose members differ in scalar type or interpolation, overlap, or are used any
+// other way fails the module, unchanged. *changed counts the variables merged.
+bool MergePackedVaryings(std::vector<uint32_t>* spirv, uint32_t* changed, std::string* why);
+
 }  // namespace Shaders
 }  // namespace VideoVulkan

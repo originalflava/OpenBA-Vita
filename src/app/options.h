@@ -37,6 +37,11 @@
 // variable before the native library loads, so OptionsInit reads the same flags the
 // same way (`tools/android.sh run BANISHED_AUTOSTART=1 ...`; docs/android/README.md).
 // No flag is Android-only.
+//
+// PS VITA. The same gap, the same answer: src/platform/vita/launch_vita.cpp turns each
+// BANISHED_* line of ux0:data/OpenBA/launch.txt (else app0:launch.txt, a VPK built with
+// OPENBA_VITA_LAUNCH_FILE) into that environment variable before OptionsInit. No flag is
+// Vita-only.
 // ============================================================================
 #pragma once
 #include <cstdint>

@@ -784,6 +784,13 @@ if(RENDER_BACKEND_READY)
     endif()
     list(APPEND OPENBA_VITA_VPK_FILES FILE ${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
                                       FILE ${CMAKE_SOURCE_DIR}/LICENSE LICENSE)
+    # A test VPK's launch flags (src/platform/vita/launch_vita.h): the file rides in the VPK as
+    # app0:launch.txt. Empty (the default): no launch file, the game boots to the main menu.
+    # packaging/vita/autostart.txt starts a new game unattended.
+    set(OPENBA_VITA_LAUNCH_FILE "" CACHE FILEPATH "launch.txt carried in the VPK (BANISHED_* flags); empty for none")
+    if(OPENBA_VITA_LAUNCH_FILE)
+      list(APPEND OPENBA_VITA_VPK_FILES FILE ${OPENBA_VITA_LAUNCH_FILE} launch.txt)
+    endif()
     vita_create_vpk(OpenBA.vpk ${OPENBA_VITA_TITLEID} eboot.bin VERSION 01.00 NAME "OpenBA"
                     ${OPENBA_VITA_VPK_FILES})
   endif()

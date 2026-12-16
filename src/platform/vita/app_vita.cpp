@@ -19,11 +19,14 @@
 // THE HOOKS:
 //   EnterRunDirectory  makes ux0:data/OpenBA (and WinData/, Documents/) and changes into it, so
 //                      the logs land there and every drive-less path resolves on ux0:
-//                      (vita_paths.h). Then the clocks: 444 / 222 / 222 / 166 MHz (CPU / bus / GPU /
-//                      GPU crossbar), the highest the system grants a game without a plugin
+//                      (vita_paths.h). Then the launch file and the settings defaults
+//                      (launch_vita.h), before OptionsInit and the settings read. Then the
+//                      clocks: 444 / 222 / 222 / 166 MHz (CPU / bus / GPU / GPU crossbar), the
+//                      highest the system grants a game without a plugin
 //                      (docs/VITA_ECOSYSTEM_RESEARCH.md §CPU); read back and logged once the log
 //                      files are open (PreSdlInitHints).
-//   PreSdlInitHints    logs the clocks and whether the system shader compiler is installed.
+//   PreSdlInitHints    logs the clocks, whether the system shader compiler is installed, and what
+//                      the launch file and the settings defaults did.
 //   PostSdlInit        starts the power-tick thread: the screen stays on while the game runs, as
 //                      a console game's does (sceKernelPowerTick every few seconds; vitaET does
 //                      the same per frame).
@@ -34,6 +37,7 @@
 #include "platform_app.h"
 #include "boot_state_watchdog.h"
 #include "vita_paths.h"
+#include "launch_vita.h"
 
 #include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/threadmgr.h>
@@ -103,6 +107,9 @@ void EnterRunDirectory() {
     mkdir((dir + "/WinData").c_str(), 0777);
     mkdir((dir + "/Documents").c_str(), 0777);
     g_runDirectory = chdir(dir.c_str()) == 0;
+    // Before OptionsInit reads the environment and the engine reads settings.cfg (launch_vita.h).
+    Vita::ApplyLaunchFile();
+    Vita::SeedSettings();
 
     scePowerSetArmClockFrequency(kArmMHz);
     scePowerSetBusClockFrequency(kBusMHz);
@@ -123,6 +130,7 @@ void PreSdlInitHints() {
                  g_armMHz, g_busMHz, g_gpuMHz, g_gpuXbarMHz, kArmMHz, kBusMHz, kGpuMHz, kGpuXbarMHz);
     std::fprintf(stderr, "[Vita] libshacccg.suprx (runtime shader compiler): %s\n",
                  ShaderCompilerPresent() ? "installed" : "NOT installed");
+    Vita::LogLaunchNotes();
     std::fflush(stderr);
 }
 

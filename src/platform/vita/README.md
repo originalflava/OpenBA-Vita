@@ -34,6 +34,7 @@ Vita needs is a `Platform::` hook, as for every platform (AGENTS.md §4).
 | `display_size_vita.cpp` | `display_size_posix.cpp` | Every Vita screen is 5 in |
 | `app_vita.cpp` | `app_posix.cpp` | Run directory, clocks, power tick, newlib heap and main-thread stack sizes |
 | `vita_paths.h`, `vita_file.h` | — | Where things live; the handle and the device path |
+| `launch_vita.cpp` / `.h` | — | The launch file (`BANISHED_*` flags from `ux0:data/OpenBA/launch.txt`, else `app0:launch.txt`) and the Vita's settings.cfg defaults (the phone's rule: a key the file has is never touched) |
 | `src/diag/vita/crash_handler_vita.cpp` | `crash_handler_posix.cpp` | No signals: terminate and pure-virtual only |
 | `src/diag/vita/boot_state_watchdog_vita.cpp` | `boot_state_watchdog_posix.cpp` | Same state file and budgets; no per-thread stacks |
 

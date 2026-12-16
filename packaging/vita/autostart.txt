@@ -1,0 +1,9 @@
+# OpenBA on the PS Vita: a test VPK's launch flags (src/platform/vita/launch_vita.h).
+# Built in with -DOPENBA_VITA_LAUNCH_FILE=packaging/vita/autostart.txt; it rides in the VPK as
+# app0:launch.txt. A ux0:data/OpenBA/launch.txt, when present, is read instead of this file.
+# Each BANISHED_* line becomes that environment variable before OptionsInit (src/app/options.h).
+#
+# Start a new game from the main menu with the New Game dialog's choices, unattended
+# (src/diag/autostart.cpp): the simulation runs with nothing on the screen, and the log's
+# [FrameLimiter] lines give its frame rate.
+BANISHED_AUTOSTART=1

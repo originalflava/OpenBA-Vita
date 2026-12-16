@@ -14,6 +14,8 @@
 // held whole, and gets a hook per translated program (the console test compiles it there).
 // ============================================================================
 #include "pkg_scan.h"
+#include "shader_convert.h"
+#include "vkv_spirv.h"
 
 #include <cstdint>
 #include <functional>
@@ -47,10 +49,18 @@ struct Row {
     double compileMs = 0.0;
 };
 
+// What a hook sees of a permutation that translated.
+struct Translation {
+    bool vertex = false;
+    const std::vector<uint32_t>* original = nullptr;   // the converter's SPIR-V 1.6 (the desktop module)
+    const std::vector<uint32_t>* lowered = nullptr;    // after the downgrade and rewrites: the translator's input
+    const VideoVulkan::Shaders::ShaderReflection* refl = nullptr;
+    const VkvSpirvResult* result = nullptr;            // the Cg and its uniform / texture-unit table
+};
+
 struct Hooks {
-    // A permutation that translated: its row (the hook may fill the compile fields), the rewritten
-    // SPIR-V the translator read, and the Cg text.
-    std::function<void(Row& row, bool vertex, const std::vector<uint32_t>& spirv, const char* cg)> translated;
+    // A permutation that translated: its row (the hook may fill the compile fields) and the translation.
+    std::function<void(Row& row, const Translation& t)> translated;
     // Every row, once final (the console test logs progress from here).
     std::function<void(const Row& row)> done;
 };

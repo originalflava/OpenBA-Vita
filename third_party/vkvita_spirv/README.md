@@ -1,6 +1,6 @@
 # vkvita_spirv: VkVita's SPIR-V to Cg translator (vendored)
 
-The four source files of [DrDecki/VkVita](https://github.com/DrDecki/vkvita)'s shader translator, copied
+The four source files (and one test script) of [DrDecki/VkVita](https://github.com/DrDecki/vkvita)'s shader translator, copied
 unmodified from commit `a20c565761ae8a90f96b5264f2b10865fcd83a60` (2026-11-17):
 
 | File here | Upstream |
@@ -10,6 +10,7 @@ unmodified from commit `a20c565761ae8a90f96b5264f2b10865fcd83a60` (2026-11-17):
 | `vkv_spirv_lower.c` | `src/vkv_spirv_lower.c` |
 | `vkv_spirv_cg.c` | `src/vkv_spirv_cg.c` |
 | `LICENSE` | `LICENSE` |
+| `tests/difftest.py` | `tests/spirv/difftest.py` (its Cg-to-HLSL and uniform helpers, imported by `tools/vita/shader_audit/diff/v1_diff.py`) |
 
 **Licence: GPL-3.0-or-later** (every file's SPDX line; `LICENSE` is the GPL-3.0 text). OpenBA is GPL-3.0.
 

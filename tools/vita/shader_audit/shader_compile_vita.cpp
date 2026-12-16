@@ -126,7 +126,9 @@ int Run() {
     double compileMsTotal = 0.0;
     std::string lastEntry;
     VitaCensus::Hooks hooks;
-    hooks.translated = [&](VitaCensus::Row& row, bool vertex, const std::vector<uint32_t>&, const char* cg) {
+    hooks.translated = [&](VitaCensus::Row& row, const VitaCensus::Translation& t) {
+        const bool vertex = t.vertex;
+        const char* cg = t.result->cg;
         g_sharkError.clear();
         uint32_t size = static_cast<uint32_t>(std::strlen(cg));
         const uint64_t t0 = NowUs();

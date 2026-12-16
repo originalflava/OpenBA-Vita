@@ -11,7 +11,8 @@ builds a medium map and runs the 150-citizen stress town to the end [M]. G3 has 
 (V3-5 below); V3-2 to V3-4 (reference saves, desktop hash comparison) are still open, so G3 is provisional.
 V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 were open when this list was last audited.
 V1-1 and V1-2's translation census are done: 465 / 465 retail permutations translate to Cg with one rewrite
-(G1's translation half, below V1's table); the on-device compile, V1-2b and V1-4 are open. The Vita build's steps are in
+(G1's translation half, below V1's table). V1-2b found one more class, packed varyings (18 permutations,
+below); the on-device compile (VPK built, not yet run) and V1-4 are open. The Vita build's steps are in
 `src/platform/vita/README.md`.
 
 ## Rules every task follows
@@ -74,6 +75,23 @@ Vulkan 1.0 path's rewrites and VkVita's translator.
   shaders, so this is checked on device from the user's own data, with V4-3's cache]; (2) V1-2b, the pixel
   comparison of SPIR-V against the Cg; (3) the ext.* DXBC rewrites (`shader_rewrites.h`), which are optional
   extensions and not census rows; (4) V1-4.
+- The on-device compile test for (1) is built: `tools/vita/shader_audit/shader_compile_vita.cpp`, its own VPK
+  (OPBA00002, `vita/CMakeLists.txt`). It runs the same chain on the console from `ux0:data/OpenBA/WinData` and
+  compiles every Cg program with `libshacccg.suprx` through vitaShaRK. Result: pending the first device run.
+
+**V1-2b, pixel comparison (2026-12-16) [M].** `tools/vita/shader_audit/diff/` (`README.md` there) renders
+every permutation on lavapipe twice, from the desktop SPIR-V and from the Cg parsed back as HLSL (VkVita's
+`difftest.py` method; vertex programs are compared through transform feedback). Result: **447 / 465 match**
+(410 bit-exact, 37 within 1e-6). The **18 failures are one class**: varyings packed into one location with the
+SPIR-V `Component` decoration (BillboardMaterial `_Depth` / `Depth` and TerrainMaterial `_TiledDecalTunnel`,
+both stages, 9 vertex + 9 pixel). The translator ignores `Component`: two parameters get the same semantic
+(`TEXCOORD1`) and both read from component 0, so the second value is wrong [M]. Whether Sony's compiler
+rejects the duplicate semantic or compiles it wrong is the device run's answer. Fix, either: (a) a rewrite
+applied at load before translation that gives each packed variable a whole location of its own, by one rule
+both stages follow, or (b) a translator change that declares one `float4` per location and swizzles. Proposed:
+(b), upstream to VkVita [H]. Two known limits of the comparison: shadow compares are compared with nearest
+filtering (VkVita's `vkv_compare` tests one texel, so hardware PCF is not compared), and the inputs are fixed
+patterns, not the game's constants.
 
 ## V2. ILP32 and the toolchain — Phase 2
 

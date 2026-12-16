@@ -88,10 +88,11 @@ void RunPermutation(const uint8_t* blob, size_t size, Row* row, Summary* sum, co
     ShaderReflection refl;
     ConvertOptions options;
     options.combineSamplers = true;   // as the backend converts every game program
+    std::vector<uint32_t> original;   // the desktop module, before the Vita rewrites (V1-2b's reference)
     if (!ConvertDxbc(blob, size, s, &spirv, &refl, &why, options)) {
         row->result = "convert_fail";
         row->reason = why;
-    } else if (!DowngradeSpirv(&spirv, &why)) {
+    } else if ((original = spirv, !DowngradeSpirv(&spirv, &why))) {
         row->result = "downgrade_fail";
         row->reason = why;
     } else if (!LowerBaseInstance(&spirv, &row->baseInstanceLoads, &why)) {
@@ -112,7 +113,15 @@ void RunPermutation(const uint8_t* blob, size_t size, Row* row, Summary* sum, co
             row->uniforms = r.uniCount;
             row->uniformBytes = UniformBytesEstimate(r);
             row->cgBytes = r.cg != nullptr ? std::strlen(r.cg) : 0;
-            if (hooks.translated && r.cg != nullptr) hooks.translated(*row, s == Stage::Vertex, spirv, r.cg);
+            if (hooks.translated && r.cg != nullptr) {
+                Translation t;
+                t.vertex = s == Stage::Vertex;
+                t.original = &original;
+                t.lowered = &spirv;
+                t.refl = &refl;
+                t.result = &r;
+                hooks.translated(*row, t);
+            }
             vkv_spirv_free(&r);
         }
         row->warnings = static_cast<unsigned>(log.warnings.size());

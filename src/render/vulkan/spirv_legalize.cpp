@@ -10,6 +10,7 @@
 // (version, extensions, entry-point interface, demote / terminate to OpKill), then fix the OpPhis.
 // WidenInputs (the 1.1 path's linked pixel module): widens each plain pixel input to the width of the
 // vertex output at its Location (spirv_legalize.h).
+// LowerBaseInstance (the Vulkan 1.0 path, VkVita): BaseInstance read as the constant 0 (spirv_legalize.h).
 // ============================================================================
 #include "spirv_legalize.h"
 
@@ -465,6 +466,121 @@ bool WidenInputs(std::vector<uint32_t>* spirv, const uint32_t widths[32], uint32
     }
     out[3] = bound;
     *changed = static_cast<uint32_t>(widen.size());
+    *spirv = std::move(out);
+    return true;
+}
+
+// ---- LowerBaseInstance (spirv_legalize.h, THE VULKAN 1.0 PATH) -------------------------------------
+
+namespace {
+
+constexpr uint32_t kOpStore = 62;
+constexpr uint32_t kOpCopyMemory = 63;
+constexpr uint32_t kOpCopyObject = 83;
+constexpr uint32_t kBuiltInBaseVertex = 4424;
+constexpr uint32_t kBuiltInBaseInstance = 4425;
+constexpr uint32_t kBuiltInDrawIndex = 4426;
+constexpr uint32_t kCapabilityDrawParameters = 4427;
+
+}  // namespace
+
+bool LowerBaseInstance(std::vector<uint32_t>* spirv, uint32_t* changed, std::string* why) {
+    *changed = 0;
+    const std::vector<uint32_t>& m = *spirv;
+    if (m.size() < 5) {
+        SetWhy(why, "base instance: module too short");
+        return false;
+    }
+    uint32_t bound = m[3];
+
+    // ---- 1. index: the BaseInstance inputs, the other draw parameters, the zero constants ----
+    std::map<uint32_t, bool> baseInstance;   // variable id -> true
+    bool otherDrawParameters = false;
+    std::map<uint32_t, uint32_t> zeroOfType;   // 32-bit OpTypeInt id -> an OpConstant 0 of it
+    std::map<uint32_t, uint32_t> intWidth;
+    size_t firstFunction = m.size();
+    for (size_t at = 5; at < m.size();) {
+        const uint32_t words = m[at] >> 16;
+        const uint32_t op = m[at] & 0xFFFFu;
+        if (words == 0 || at + words > m.size()) {
+            SetWhy(why, "base instance: malformed instruction stream");
+            return false;
+        }
+        if (op == kOpDecorate && words == 4 && m[at + 2] == kDecorationBuiltIn) {
+            if (m[at + 3] == kBuiltInBaseInstance) baseInstance[m[at + 1]] = true;
+            if (m[at + 3] == kBuiltInBaseVertex || m[at + 3] == kBuiltInDrawIndex) otherDrawParameters = true;
+        }
+        if (op == kOpTypeInt && words == 4) intWidth[m[at + 1]] = m[at + 2];
+        if (op == kOpConstant && words == 4 && m[at + 3] == 0 && zeroOfType.count(m[at + 1]) == 0) {
+            zeroOfType[m[at + 1]] = m[at + 2];
+        }
+        if (op == kOpFunction && firstFunction == m.size()) firstFunction = at;
+        at += words;
+    }
+    if (baseInstance.empty()) return true;
+    if (firstFunction == m.size()) {
+        SetWhy(why, "base instance: no function");
+        return false;
+    }
+
+    // ---- 2. rewrite ----
+    std::vector<uint32_t> out(m.begin(), m.begin() + 5);
+    out.reserve(m.size() + 8);
+    std::vector<uint32_t> newConstants;
+    size_t constantsAt = 0;
+    for (size_t at = 5; at < m.size();) {
+        const uint32_t words = m[at] >> 16;
+        const uint32_t op = m[at] & 0xFFFFu;
+        const uint32_t* w = &m[at];
+        at += words;
+        if (static_cast<size_t>(w - m.data()) == firstFunction) constantsAt = out.size();
+        if (op == kOpCapability && words == 2 && w[1] == kCapabilityDrawParameters && !otherDrawParameters) continue;
+        if (op == kOpDecorate && words >= 2 && baseInstance.count(w[1]) != 0) continue;
+        if (op == kOpVariable && words >= 4 && baseInstance.count(w[2]) != 0) continue;
+        if (op == kOpEntryPoint && words >= 4) {
+            size_t name = 3;
+            while (name < words && (w[name] >> 24) != 0)
+                ++name;
+            const size_t first = name + 1;
+            if (first > words) {
+                SetWhy(why, "base instance: malformed OpEntryPoint");
+                return false;
+            }
+            std::vector<uint32_t> entry(w, w + first);
+            for (size_t i = first; i < words; ++i) {
+                if (baseInstance.count(w[i]) == 0) entry.push_back(w[i]);
+            }
+            entry[0] = Head(kOpEntryPoint, static_cast<uint32_t>(entry.size()));
+            out.insert(out.end(), entry.begin(), entry.end());
+            continue;
+        }
+        if (op == kOpLoad && words >= 4 && baseInstance.count(w[3]) != 0) {
+            const uint32_t type = w[1];
+            if (intWidth.count(type) == 0 || intWidth[type] != 32) {
+                SetWhy(why, "base instance: a load of a type that is not a 32-bit integer");
+                return false;
+            }
+            if (zeroOfType.count(type) == 0) {
+                const uint32_t zero = bound++;
+                zeroOfType[type] = zero;
+                newConstants.insert(newConstants.end(), { Head(kOpConstant, 4), type, zero, 0u });
+            }
+            out.insert(out.end(), { Head(kOpCopyObject, 4), type, w[2], zeroOfType[type] });
+            ++*changed;
+            continue;
+        }
+        const bool pointerUse = ((op == kOpAccessChain || op == kOpInBoundsAccessChain) && words >= 4 &&
+                                 baseInstance.count(w[3]) != 0) ||
+                                ((op == kOpStore || op == kOpCopyMemory) && words >= 3 &&
+                                 (baseInstance.count(w[1]) != 0 || baseInstance.count(w[2]) != 0));
+        if (pointerUse) {
+            SetWhy(why, "base instance: the input is used other than by a whole OpLoad");
+            return false;
+        }
+        out.insert(out.end(), w, w + words);
+    }
+    out.insert(out.begin() + static_cast<std::ptrdiff_t>(constantsAt), newConstants.begin(), newConstants.end());
+    out[3] = bound;
     *spirv = std::move(out);
     return true;
 }

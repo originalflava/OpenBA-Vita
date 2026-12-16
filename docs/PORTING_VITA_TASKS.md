@@ -9,7 +9,9 @@ maintainers should review it as that design), V2-12, V2-14 (in `CMakeLists.txt`,
 file rather than a copy in `cmake/`), V2-15 and V2-16. The branch builds with VitaSDK and runs on a PS Vita (three cores, null backend): it boots,
 builds a medium map and runs the 150-citizen stress town to the end [M]. G3 has a first answer from that run
 (V3-5 below); V3-2 to V3-4 (reference saves, desktop hash comparison) are still open, so G3 is provisional.
-V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 were open when this list was last audited. The Vita build's steps are in
+V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 were open when this list was last audited.
+V1-1 and V1-2's translation census are done: 465 / 465 retail permutations translate to Cg with one rewrite
+(G1's translation half, below V1's table); the on-device compile, V1-2b and V1-4 are open. The Vita build's steps are in
 `src/platform/vita/README.md`.
 
 ## Rules every task follows
@@ -49,6 +51,29 @@ Size: S = up to 3 days, M = 1-3 weeks, L = 1-2 months.
 | V1-2b | Correctness half of the census: adapt VkVita's `tests/spirv/difftest.py` method. Render each translated shader on lavapipe from SPIR-V and from the Cg (parsed back as HLSL), then compare the pixels. It runs locally only, on the player's data | `tools/vita/shader_audit/` | S | Per-shader pixel diff in the CSV |
 | V1-3 | Classify the failures: bit casts, `uint`, integer textures, >12 varyings, interface structs, comparison samplers. For each class, propose a SPIR-V rewrite pass, applied at load | design doc §6, §7 row 17 | S | **GATE G1:** every shader translates, or every failure belongs to a class with a known rewrite |
 | V1-4 | Desktop measurements of the §10.1 unknowns: mesh and terrain vertex memory, heap by resource type after load, and draws, instances per draw and uniform bytes per frame for the S1, S4 and S7 views | Vulkan backend counters, `perf/` | S | Numbers written into §10.1 and §19 (U5-U7) |
+
+**V1, first census (2026-12-16) [M].** V1-1 done: the translator is vendored at `third_party/vkvita_spirv`
+(VkVita `a20c565`, GPL-3.0-or-later, unmodified, built against the pinned SPIRV-Headers). V1-2 done for the
+translation half: `tools/vita/shader_audit` (`build.sh` builds it on Linux or in a `gcc` container) runs every
+permutation of the install (v1.0.7, the four `WinData` packages: 153 programs, 465 permutations, the same set
+`vulkan-shader-check` counts) through the backend's converter, its 1.1-path downgrade to SPIR-V 1.3, the
+Vulkan 1.0 path's rewrites and VkVita's translator.
+- Without rewrites: **369 / 465** translate. All 250 pixel permutations pass. The 96 failures are vertex
+  permutations of one class: SV_InstanceID, which dxbc-spirv writes as `InstanceIndex - BaseInstance`, and
+  BaseInstance has no GXM equivalent ("built-in 4425 is not available on GXM").
+- The rewrite: `LowerBaseInstance` (`src/render/vulkan/spirv_legalize.h`) reads BaseInstance as the constant 0,
+  which is exact for this backend: every `vkCmdDraw` / `vkCmdDrawIndexed` in `draw.cpp` passes
+  firstInstance 0. Unit-tested (`tests/unit/vulkan_spirv_downgrade_test.cpp`); all 96 rewritten modules pass
+  `spirv-val --target-env vulkan1.1`.
+- With it: **465 / 465** translate to Cg, with no translator warning. Largest per program: 5 interpolants,
+  6 texture units (pixel), about 492 uniform bytes (vertex; an estimate from the highest offset read).
+- **GATE G1, translation half: passed** (every permutation translates once the one failing class is
+  rewritten).
+- Still open, and not proven by the census: (1) whether Sony's compiler (`libshacccg.suprx`) accepts each Cg
+  program [H: untested; it runs only on the console, and a VPK may not carry Cg or GXP derived from retail
+  shaders, so this is checked on device from the user's own data, with V4-3's cache]; (2) V1-2b, the pixel
+  comparison of SPIR-V against the Cg; (3) the ext.* DXBC rewrites (`shader_rewrites.h`), which are optional
+  extensions and not census rows; (4) V1-4.
 
 ## V2. ILP32 and the toolchain — Phase 2
 

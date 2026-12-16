@@ -53,5 +53,17 @@ bool DowngradeSpirv(std::vector<uint32_t>* spirv, std::string* why);
 // stay as they are. An input used any other way is left as it is. *changed counts the inputs widened.
 bool WidenInputs(std::vector<uint32_t>* spirv, const uint32_t widths[32], uint32_t* changed, std::string* why);
 
+// THE VULKAN 1.0 PATH (VkVita on the PS Vita, docs/PORTING_VITA_TASKS.md V1-3). D3D's SV_InstanceID
+// counts from 0 in every draw; dxbc-spirv writes it as InstanceIndex - BaseInstance, and BaseInstance
+// (SPV_KHR_shader_draw_parameters) has no GXM equivalent, so VkVita's translator refuses the module
+// (the Vita census: 96 of 215 retail vertex permutations). Every draw of this backend passes
+// firstInstance 0 (draw.cpp's vkCmdDraw / vkCmdDrawIndexed), so BaseInstance is always 0 here: each
+// OpLoad of the BaseInstance input becomes an OpCopyObject of a 0 constant of its type, and the input
+// variable, its BuiltIn decoration and its entry-point listing are removed (with the DrawParameters
+// capability when no BaseVertex / DrawIndex input remains). Any other use of the variable fails the
+// module. A draw with a non-zero firstInstance would make this rewrite wrong. *changed counts the
+// loads rewritten.
+bool LowerBaseInstance(std::vector<uint32_t>* spirv, uint32_t* changed, std::string* why);
+
 }  // namespace Shaders
 }  // namespace VideoVulkan

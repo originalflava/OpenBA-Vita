@@ -255,3 +255,93 @@ UNIT_TEST(vulkan_downgrade_converted_programs) {
         CHECK(memoryModel);
     }
 }
+
+// LowerBaseInstance (the Vulkan 1.0 path, VkVita): SV_InstanceID as dxbc-spirv writes it,
+// InstanceIndex - BaseInstance, in a synthetic vertex module. The vita-shader-audit census runs the
+// pass over every retail program and spirv-val over each module it changes.
+namespace {
+
+enum : uint32_t {
+    bVoid = 1, bFn, bInt, bPtrIn, bInstance, bBase, bMain, bLabel, bLoadInstance, bLoadBase, bSub, bBound
+};
+
+std::vector<uint32_t> InstanceIdModule(bool accessChainUse) {
+    std::vector<uint32_t> m = { 0x07230203u, 0x00010300u, 0, bBound, 0 };
+    const auto add = [&m](std::initializer_list<uint32_t> words) {
+        m.insert(m.end(), words);
+    };
+    add({ Head(17, 2), 1 });                                           // OpCapability Shader
+    add({ Head(17, 2), 4427 });                                        // OpCapability DrawParameters
+    add({ Head(14, 3), 0, 1 });                                        // OpMemoryModel Logical GLSL450
+    add({ Head(15, 7), 0, bMain, 0x6E69616Du, 0, bInstance, bBase });  // OpEntryPoint Vertex "main"
+    add({ Head(71, 4), bInstance, 11, 43 });                           // OpDecorate BuiltIn InstanceIndex
+    add({ Head(71, 4), bBase, 11, 4425 });                             // OpDecorate BuiltIn BaseInstance
+    add({ Head(19, 2), bVoid });                                       // OpTypeVoid
+    add({ Head(33, 3), bFn, bVoid });                                  // OpTypeFunction
+    add({ Head(21, 4), bInt, 32, 1 });                                 // OpTypeInt 32 signed
+    add({ Head(32, 4), bPtrIn, 1, bInt });                             // OpTypePointer Input
+    add({ Head(59, 4), bPtrIn, bInstance, 1 });                        // OpVariable Input
+    add({ Head(59, 4), bPtrIn, bBase, 1 });                            // OpVariable Input
+    add({ Head(54, 5), bVoid, bMain, 0, bFn });                        // OpFunction
+    add({ Head(248, 2), bLabel });                                     // OpLabel
+    add({ Head(61, 4), bInt, bLoadInstance, bInstance });              // OpLoad
+    if (accessChainUse) {
+        add({ Head(65, 4), bPtrIn, bLoadBase, bBase });                // OpAccessChain (no indices)
+    } else {
+        add({ Head(61, 4), bInt, bLoadBase, bBase });                  // OpLoad
+    }
+    add({ Head(130, 5), bInt, bSub, bLoadInstance, bLoadBase });       // OpISub
+    add({ Head(253, 1) });                                             // OpReturn
+    add({ Head(56, 1) });                                              // OpFunctionEnd
+    return m;
+}
+
+}  // namespace
+
+UNIT_TEST(vulkan_lower_base_instance) {
+    std::vector<uint32_t> m = InstanceIdModule(false);
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(LowerBaseInstance(&m, &changed, &why));
+    CHECK_EQ(changed, 1u);
+    CHECK(CheckSpirvStructure(m, &why));
+    const auto ops = Instructions(m);
+    // The BaseInstance input is gone: its variable, its decoration, its listing, the capability.
+    CHECK_EQ(ops.count(59), (size_t)1);
+    CHECK_EQ(ops.count(71), (size_t)1);
+    for (auto it = ops.lower_bound(17); it != ops.upper_bound(17); ++it)
+        CHECK(it->second[1] != 4427u);
+    const std::vector<uint32_t>& entry = ops.find(15)->second;
+    CHECK_EQ(entry.size(), (size_t)6);
+    CHECK_EQ(entry.back(), (uint32_t)bInstance);
+    // Its load is a copy of a new 0 constant of the load's type, under the old result id.
+    CHECK_EQ(ops.count(61), (size_t)1);
+    const std::vector<uint32_t>& copy = ops.find(83)->second;
+    CHECK_EQ(copy[1], (uint32_t)bInt);
+    CHECK_EQ(copy[2], (uint32_t)bLoadBase);
+    const std::vector<uint32_t>& zero = ops.find(43)->second;
+    CHECK_EQ(zero[1], (uint32_t)bInt);
+    CHECK_EQ(zero[2], copy[3]);
+    CHECK_EQ(zero[3], 0u);
+    CHECK_EQ(m[3], (uint32_t)bBound + 1);
+}
+
+UNIT_TEST(vulkan_lower_base_instance_refuses_other_uses) {
+    const std::vector<uint32_t> before = InstanceIdModule(true);
+    std::vector<uint32_t> m = before;
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(!LowerBaseInstance(&m, &changed, &why));
+    CHECK(!why.empty());
+    CHECK(m == before);
+}
+
+UNIT_TEST(vulkan_lower_base_instance_leaves_others_alone) {
+    std::vector<uint32_t> m = DemoteModule({ Head(249, 2), kL2 });
+    const std::vector<uint32_t> before = m;
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(LowerBaseInstance(&m, &changed, &why));
+    CHECK_EQ(changed, 0u);
+    CHECK(m == before);
+}

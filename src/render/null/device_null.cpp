@@ -12,6 +12,8 @@
 //    write (save) its payload, or the stream behind it would be out of step; both need real memory.
 //    Images keep nothing: Read answers false ("not readable", the answer Metal gives for the formats
 //    it cannot read back), so a screenshot or the cursor image is not available.
+//  * BeginCommands takes the device lock and Finish releases it, as on every backend: the engine
+//    and ext.render_pipe pair their own Unlock / Lock calls with that hold.
 //  * Draws, clears and binds do nothing. Finish ends the frame: with no display to wait for, it
 //    holds the frame to 1/30 s (the Vita's target rate, docs/PORTING_VITA_DESIGN.md §2), as a
 //    vsynced present would, so the main loop does not spin a core.
@@ -289,9 +291,19 @@ public:
     // Vulkan device.cpp): the context's render buffer is the default one and the viewport
     // the whole back buffer. Context::Reset clears the render buffer, and UI::SpriteContext::
     // Begin reads it unguarded, as retail does; nothing else sets it before a frame's UI.
-    bool BeginCommands() override {
+    //
+    // The device lock: a begun frame holds it until Finish, as on every backend (DX11
+    // contextdata.cpp's BeginCommands / Finish, render_pipe_finish.cpp's FinishPresent; Vulkan
+    // device.cpp). Its holders count on that pairing: ext.render_pipe's gate drops the lock for its
+    // wait and takes it again (render_pipe.cpp Gate), so a begin that took none left the render
+    // thread holding the device lock after every gated frame, and the main thread's next buffer
+    // construction (Video::*Buffer::PlatformConstruct) waited for it forever (PS Vita stress run,
+    // 2026-12-16: ext.leaf_lod's first upload, ~world frame 870 of the 150-citizen town).
+    // (Not analysed by clang -Wthread-safety: the lock spans BeginCommands .. Finish.)
+    bool BeginCommands() NO_THREAD_SAFETY_ANALYSIS override {
         ::Video::Context* const ctx = _owner;
         ::Video::Device* const device = ctx->_device;
+        device->Lock();
         ctx->SetRenderBuffer(ctx->_defaultRenderBuffer);
         ::Video::Viewport vp{};
         vp.x = 0;
@@ -303,8 +315,11 @@ public:
     }
     void EndCommands() override {}
 
-    // The end of the frame: held to kFrameNs since the previous one.
-    void Finish() override {
+    // The end of the frame: the device lock BeginCommands took is released (DX11's Present +
+    // Unlock; ext.render_pipe's FinishPresent runs this), then the frame is held to kFrameNs since
+    // the previous one -- with the lock already free, so the pace does not hold up another thread.
+    void Finish() NO_THREAD_SAFETY_ANALYSIS override {
+        _owner->_device->Unlock();
         const uint64_t now = SDL_GetTicksNS();
         if (_lastFinishNs != 0 && now - _lastFinishNs < kFrameNs) {
             SDL_DelayNS(kFrameNs - (now - _lastFinishNs));

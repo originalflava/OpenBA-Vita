@@ -64,13 +64,16 @@ void LogFreeMemory(const char* when) {
     std::fflush(stdout);
 }
 
-// Every 30 s, which test is running and for how long the run has gone (unit_boot.txt): a hung test
-// shows as the same name line after line. A kernel thread, not a pthread: it starts in a constructor,
-// before the pthread layer's own constructors may have run. unit::Current() is read without a lock;
-// a stale or null name only makes one line less exact.
+// Every 5 s a power tick, as the game's (src/platform/vita/app_vita.cpp): without it the screen dims and
+// the Vita suspends the app mid-run (the first device run). Every 30 s, which test is running and for how
+// long the run has gone (unit_boot.txt): a hung test shows as the same name line after line. A kernel
+// thread, not a pthread: it starts in a constructor, before the pthread layer's own constructors may have
+// run. unit::Current() is read without a lock; a stale or null name only makes one line less exact.
 int Heartbeat(SceSize, void*) {
-    for (;;) {
-        sceKernelDelayThread(30u * 1000u * 1000u);
+    for (unsigned tick = 1;; ++tick) {
+        sceKernelDelayThread(5u * 1000u * 1000u);
+        sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
+        if (tick % 6 != 0) continue;
         const char* name = unit::Current();
         char line[256];
         std::snprintf(line, sizeof(line), "heartbeat: %llu s, in %s",

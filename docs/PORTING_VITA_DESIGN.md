@@ -794,9 +794,34 @@ cost). Measure before promising: the system's own share of core 3 is unknown.
 | Desktop (Windows), faithful 800-citizen town | private 645 MB / working set 266 MB (includes the D3D11 driver) | | `perf/baselines/2026-10-12_faithful_true.csv` |
 | Retail `WinData` | ~300-450 MB on disk | | `docs/history/review_20261103/findings_phase2.json` |
 
-Unknowns to measure (Phase 1 on desktop with the player's data, Phase 5 on the Vita): mesh and terrain vertex
-memory, the resource heap after load split by type, the entity / component heap per citizen and per entity,
-code size (`.text`) of an ARMv7 Thumb-2 release build.
+**V1-4, desktop Vulkan, 2026-12-16 [M]** (`tools/vita/v1_measure`: Linux build, lavapipe under Xvfb, 1280x720,
+seed 31337 medium/easy/fair; backend counters added to `draw.cpp`'s frame line and VMA allocations tagged by
+class in `resources.cpp`). GPU memory after load is the same in all three views:
+
+| Class (VMA allocations) | KB / count | Note |
+|---|---|---|
+| Static vertex buffers (meshes + terrain) | 24,991 / 580 | U6 |
+| Static index buffers | 3,366 / 580 | U6 |
+| Textures | 94,111 / 399 | desktop quality, BC kept |
+| Render targets | 13,096 / 5 | 1280x720; scales with the Vita's 960x544 |
+| Host-visible vertex/index rings | 25,600 / 5 | sized for desktop, not measured use |
+| Host-visible uniform rings | 2,048-6,144 / 2-6 | grows with the view (below) |
+
+| View (steady frames 600-1200) | Draws | Instances | Instances / draw | Dynamic uniform bytes / frame | Triangles |
+|---|---|---|---|---|---|
+| S1 new town, default camera | 183 | 559 | 3.1 | 141 KB | (not logged at 600) |
+| S4 150-citizen stress, 10x | 518-574 | 3,711-3,817 | 6.7-7.2 | 462-606 KB | 1.15-1.16 M |
+| S7 town, zoomed out (`town,220,0.6`) | 873-892 | 21,024-21,480 | 24 | 1.45-1.51 MB | 4.66-4.75 M |
+
+What it means for the Vita [A]: the vertex and index data (28 MB) and the BC textures (92 MB at desktop
+quality; ~23 MB with the top mip dropped) fit the §10.3 CDRAM rows only with the mip drop. The draw counts
+are within GXM's reach, but S7's 4.7 M triangles and 1.5 MB of uniforms per frame are not: the zoomed-out view
+needs a lower far-LOD / draw distance and a capped zoom on the Vita (V4). The uniform rings are mostly the
+instanced uniform arrays (the 131 KB default uniform buffers of 96 vertex permutations, V1), so V4's GXM
+uniform-buffer path matters more than the draw count.
+
+Still unknown (Phase 5 on the Vita): the entity / component heap per citizen and per entity, code size
+(`.text`) of an ARMv7 Thumb-2 release build.
 
 ### 10.2 Where the Vita gains back memory [A, S]
 
@@ -1224,9 +1249,9 @@ sessions). "Desktop builds kept green" applies to every phase: all four CI check
 | U2 | ms per simulation step on the A9, by town size | Experiment 2 (null backend, reference saves) | 2/6 |
 | U3 | Are ARMv7 world hashes identical to x64? | Experiment 2 | 2/6 |
 | U4 | Application main-RAM and CDRAM available in each memory mode | `sceKernelGetFreeMemorySize` at boot, both param.sfo settings | 2 |
-| U5 | OpenBA heap after load, by type; entity bytes per citizen | Boot / load memory lines (desktop first, then Vita) | 1/5 |
-| U6 | Mesh + terrain vertex memory | Vulkan backend allocation statistics on desktop | 1 |
-| U7 | Draws, instances per draw, uniform bytes per frame in S1/S4/S7 views | Backend counters (desktop Vulkan now; VkVita in Phase 3) | 1/3 |
+| U5 | OpenBA heap after load, by type; entity bytes per citizen | Boot / load memory lines (desktop first, then Vita). **GPU side measured on desktop (V1-4, §10.1); the CPU heap by type and per citizen stay open** | 1/5 |
+| U6 | Mesh + terrain vertex memory | Vulkan backend allocation statistics on desktop. **Desktop measured (V1-4, §10.1): 24.4 MB vertex + 3.3 MB index** | 1 |
+| U7 | Draws, instances per draw, uniform bytes per frame in S1/S4/S7 views | Backend counters (desktop Vulkan now; VkVita in Phase 3). **Desktop measured (V1-4, §10.1): 183 / 3.1 / 141 KB (S1), ~550 / 7 / ~0.5 MB (S4), ~880 / 24 / ~1.5 MB (S7)** | 1/3 |
 | U8 | GXP compile time for the retail shader set on device; compiler reentrancy | Phase 3 log | 3 |
 | U9 | Hardware shadow compare / filtering in GXP | A small GXM sample | 3 |
 | U10 | Fourth-core share left by the system | Calibrated spin loop on core 3 vs core 0, CapUnlocker on | 9 |

@@ -153,6 +153,25 @@ constexpr VkPipelineStageFlags2 kReadStages = VK_PIPELINE_STAGE_2_VERTEX_INPUT_B
 constexpr VkAccessFlags2 kReadAccess = VK_ACCESS_2_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_2_INDEX_READ_BIT |
                                        VK_ACCESS_2_UNIFORM_READ_BIT | VK_ACCESS_2_SHADER_SAMPLED_READ_BIT;
 
+// An allocation's class, kept as its VMA user data (class + 1; 0 = untagged) for TakeMemoryStats.
+void TagAllocation(VmaAllocation allocation, MemoryClass c) {
+    vmaSetAllocationUserData(g_allocator, allocation, reinterpret_cast<void*>(static_cast<uintptr_t>(c) + 1));
+}
+
+MemoryClass BufferClass(VkBufferUsageFlags usage, VmaAllocationCreateFlags flags) {
+    const bool host = (flags & (VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |
+                                VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT)) != 0;
+    const VkBufferUsageFlags vi = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+    if (host) {
+        if ((usage & vi) != 0) return kMemHostVertexIndex;
+        if ((usage & VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT) != 0) return kMemHostUniform;
+        return kMemHostOther;
+    }
+    if ((usage & vi) == VK_BUFFER_USAGE_VERTEX_BUFFER_BIT) return kMemStaticVertex;
+    if ((usage & vi) == VK_BUFFER_USAGE_INDEX_BUFFER_BIT) return kMemStaticIndex;
+    return kMemStaticOther;
+}
+
 bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VmaAllocationCreateFlags flags,
                 VkMemoryPropertyFlags required, GpuBuffer* out, std::string* why) {
     *out = GpuBuffer{};
@@ -177,6 +196,7 @@ bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VmaAllocationCreate
     }
     out->mapped = static_cast<uint8_t*>(info.pMappedData);
     out->size = bi.size;
+    TagAllocation(out->allocation, BufferClass(usage, flags));
     std::lock_guard<std::mutex> guard(g_liveLock);
     g_liveBuffers[out->buffer] = out->allocation;
     return true;
@@ -882,6 +902,8 @@ bool CreateImage(const ImageDesc& desc, GpuImage* out, std::string* why) {
         *out = GpuImage{};
         return false;
     }
+    const VkImageUsageFlags attachment = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT;
+    TagAllocation(out->allocation, (ii.usage & attachment) != 0 ? kMemTarget : kMemTexture);
     std::lock_guard<std::mutex> guard(g_liveLock);
     LiveImage live;
     live.allocation = out->allocation;
@@ -1132,6 +1154,31 @@ void TakeUploadStats(uint64_t* bytes, uint32_t* batches) {
     *batches = g_statBatches;
     g_statBytes = 0;
     g_statBatches = 0;
+}
+
+const char* MemoryClassName(MemoryClass c) {
+    static const char* const kNames[kMemClasses] = {"vb",      "ib",        "static-other", "host-vb/ib",
+                                                    "host-ub", "host-other", "textures",     "targets"};
+    return c < kMemClasses ? kNames[c] : "?";
+}
+
+void TakeMemoryStats(MemoryClassStats out[kMemClasses]) {
+    for (int c = 0; c < kMemClasses; ++c)
+        out[c] = MemoryClassStats{};
+    auto add = [out](VmaAllocation allocation) {
+        VmaAllocationInfo info{};
+        vmaGetAllocationInfo(g_allocator, allocation, &info);
+        const uintptr_t tag = reinterpret_cast<uintptr_t>(info.pUserData);
+        const int c = tag != 0 && tag <= kMemClasses ? static_cast<int>(tag - 1) : kMemStaticOther;
+        out[c].bytes += info.size;
+        out[c].count++;
+    };
+    std::lock_guard<std::mutex> guard(g_liveLock);
+    if (!g_allocator) return;
+    for (const auto& kv : g_liveBuffers)
+        add(kv.second);
+    for (const auto& kv : g_liveImages)
+        add(kv.second.allocation);
 }
 
 }  // namespace VideoVulkan

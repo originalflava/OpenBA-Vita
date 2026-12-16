@@ -254,6 +254,9 @@ struct Frame {
     uint32_t bloomDraws = 0;
     uint32_t noBloomDraws = 0;
     VkDeviceSize ringBytes = 0;
+    // Recorded draws and the instances they draw (PORTING_VITA_TASKS.md V1-4: instances per draw, U7).
+    uint32_t recordedDraws = 0;
+    uint64_t instances = 0;
 };
 Frame g_frame;
 
@@ -1497,6 +1500,8 @@ void IssueDraw(bool indexed, uint32_t count, uint32_t instances, uint32_t first,
     } else {
         vkCmdDraw(cb, count, instances, first, 0);
     }
+    ++g_frame.recordedDraws;
+    g_frame.instances += instances;
 }
 
 }  // namespace
@@ -1691,6 +1696,22 @@ void DrawLogFrame(uint64_t frame, const Video::Context* context) {
                  g_frame.depthDiscards, g_frame.depthPasses, g_discard.Mispredicts(), g_frame.aoPasses,
                  static_cast<unsigned long long>(g_frame.ringBytes), g_frame.failedDraws, built, warmed, failed, static_cast<unsigned long long>(uploadBytes >> 10),
                  batches, g_frame.noBloomDraws, g_frame.bloomDraws);
+    // docs/PORTING_VITA_TASKS.md V1-4 (U5-U7): recorded draws and instances, the constant bytes the frame
+    // wrote (ring=), and live GPU memory by resource class.
+    MemoryClassStats mem[kMemClasses];
+    TakeMemoryStats(mem);
+    char memText[512];
+    size_t at = 0;
+    for (int c = 0; c < kMemClasses && at < sizeof(memText); ++c) {
+        const int n = std::snprintf(memText + at, sizeof(memText) - at, " %s %llu KB/%u", MemoryClassName(static_cast<MemoryClass>(c)),
+                                    static_cast<unsigned long long>(mem[c].bytes >> 10), mem[c].count);
+        if (n < 0) break;
+        at += static_cast<size_t>(n);
+    }
+    std::fprintf(stderr, "[Vulkan] frame=%llu recorded draws=%u instances=%llu ring=%lluB | memory:%s\n",
+                 static_cast<unsigned long long>(frame), g_frame.recordedDraws,
+                 static_cast<unsigned long long>(g_frame.instances), static_cast<unsigned long long>(g_frame.ringBytes),
+                 memText);
 }
 
 void DrawTargetsChanged() {

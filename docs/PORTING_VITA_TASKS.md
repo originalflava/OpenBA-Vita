@@ -13,7 +13,7 @@ V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 were open when this l
 V1-1 and V1-2's translation census are done: 465 / 465 retail permutations translate to Cg with one rewrite
 (G1's translation half, below V1's table). V1-2b found one more class, packed varyings (18 permutations,
 below), now fixed by a second rewrite (465 / 465 pixel-identical). The device compiled 456 / 465 before that
-fix; its rerun with the fix and V1-4 are open. The Vita build's steps are in
+fix; its rerun with the fix is open. V1-4's desktop numbers are in design §10.1 (2026-12-16). The Vita build's steps are in
 `src/platform/vita/README.md`.
 
 ## Rules every task follows

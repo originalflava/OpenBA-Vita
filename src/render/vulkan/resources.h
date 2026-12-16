@@ -215,4 +215,26 @@ void FlushUploads();
 // Counters for the log line: bytes uploaded and batches submitted since the last call.
 void TakeUploadStats(uint64_t* bytes, uint32_t* batches);
 
+// ---- live memory by resource class (the memory log line; docs/PORTING_VITA_TASKS.md V1-4, U5 / U6) ----
+// Static = device-local, filled through the upload batch; host = host-visible (dynamic buffers, the
+// constant ring, staging and readback). A target is an image with an attachment usage.
+enum MemoryClass {
+    kMemStaticVertex,
+    kMemStaticIndex,
+    kMemStaticOther,
+    kMemHostVertexIndex,
+    kMemHostUniform,
+    kMemHostOther,
+    kMemTexture,
+    kMemTarget,
+    kMemClasses
+};
+struct MemoryClassStats {
+    uint64_t bytes = 0;
+    uint32_t count = 0;
+};
+const char* MemoryClassName(MemoryClass c);
+// Sums the live buffers and images by class (VMA allocation sizes) under the live-object lock.
+void TakeMemoryStats(MemoryClassStats out[kMemClasses]);
+
 }  // namespace VideoVulkan

@@ -16,6 +16,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -133,25 +134,31 @@ struct Reader {
 // mod header precedes the file list (format version, versions, priority, platform, overridable, crc,
 // icon, an optional blob, three strings), then per file {name, offset, size}; names are UTF-16 up to
 // format 2 and UTF-8 from 3.
-inline bool ReadPackage(const std::vector<uint8_t>& data, std::vector<Entry>* entries, std::string* why) {
-    if (data.size() < 8) {
+// `read(offset, size, out)` fills *out with `size` bytes of the package at `offset`, false when they
+// are not all there. The Vita census reads the 132 MB data0.pkg this way, never whole.
+using RangeReader = std::function<bool(uint64_t offset, uint32_t size, std::vector<uint8_t>* out)>;
+
+inline bool ReadPackage(const RangeReader& read, std::vector<Entry>* entries, std::string* why) {
+    std::vector<uint8_t> word;
+    if (!read(0, 4, &word)) {
         *why = "too short";
         return false;
     }
-    const uint32_t header = ReadU32(data.data());
+    const uint32_t header = ReadU32(word.data());
     const bool modHeader = (header & 0x80000000u) != 0;
     const uint32_t dirOffset = header & 0x7fffffffu;
-    if (dirOffset + 4ull > data.size()) {
+    if (!read(dirOffset, 4, &word)) {
         *why = "directory offset past the end";
         return false;
     }
-    const uint32_t dirSize = ReadU32(data.data() + dirOffset);
-    if (dirOffset + 4ull + dirSize > data.size()) {
+    const uint32_t dirSize = ReadU32(word.data());
+    std::vector<uint8_t> packed;
+    if (!read(dirOffset + 4ull, dirSize, &packed)) {
         *why = "directory past the end";
         return false;
     }
     std::vector<uint8_t> dir;
-    if (!Decompress(data.data() + dirOffset + 4, dirSize, &dir)) {
+    if (!Decompress(packed.data(), packed.size(), &dir)) {
         *why = "directory does not decompress";
         return false;
     }
@@ -205,6 +212,17 @@ inline bool ReadPackage(const std::vector<uint8_t>& data, std::vector<Entry>* en
         return false;
     }
     return true;
+}
+
+// A package already in memory.
+inline bool ReadPackage(const std::vector<uint8_t>& data, std::vector<Entry>* entries, std::string* why) {
+    const RangeReader read = [&data](uint64_t offset, uint32_t size, std::vector<uint8_t>* out) {
+        if (offset + size > data.size()) return false;
+        out->assign(data.begin() + static_cast<std::ptrdiff_t>(offset),
+                    data.begin() + static_cast<std::ptrdiff_t>(offset + size));
+        return true;
+    };
+    return ReadPackage(read, entries, why);
 }
 
 // Every well-formed DXBC container in `bytes`, in order: the magic, version 1 at +20, a total size

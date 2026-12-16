@@ -55,7 +55,7 @@ CXXFLAGS=(-std=c++17 -O1 -g -Wall -Wextra --include="$ROOT/src/engine/abi.h" -I 
 g++ "${CXXFLAGS[@]}" -DBANISHED_DXBC_SPIRV_COMMIT="\"$COMMIT\"" -DDXBC_SPV_ENABLE_SM5 -DDXBC_SPV_ENABLE_SPIRV \
     -isystem "$DXBC" -isystem "$OUT/shim/include" -c "$ROOT/src/render/vulkan/shader_convert.cpp" -o "$OUT/obj/shader_convert.o"
 for src in src/render/vulkan/spirv_combine.cpp src/render/vulkan/spirv_legalize.cpp src/ext/derived_cache/hash64.cpp \
-           tools/vita/shader_audit/shader_audit.cpp; do
+           tools/vita/shader_audit/census.cpp tools/vita/shader_audit/shader_audit.cpp; do
     obj="$OUT/obj/$(basename "$src" .cpp).o"
     g++ "${CXXFLAGS[@]}" -c "$ROOT/$src" -o "$obj"
     objs+=("$obj")

@@ -26,11 +26,34 @@ enum Slot : int {
     kP2Shadow,     // pass 2, every entry's DrawShadowMap loop
     kP2Refl,       // pass 2, the reflection entry's light loops
     kP2Main,       // pass 2, the main entry's light loops (with the AO seam)
+    // INVESTIGATION (Vita draw cost, 2026-12-16; delete with the investigation): the render-pipe
+    // emit's stages after pass 2 (render_pipe.cpp's Ops, per emit) and GameUpdateLoop::Update's
+    // PostSim steps (gameupdateloop.cpp, per Update call), printed on [Stress::split].
+    kEmGate,       // the emit's Gate: the replayed frames and the wait for the steps
+    kEmSaveLoad,   // step 8, the save-load screen
+    kEmTool,       // step 11, the tool's draw
+    kEmUI,         // step 12, the interface's draw
+    kEmTail,       // post-draw callbacks, Released, EndCommands, Finish (Present)
+    kPsMusic,      // PostSim step 7, MusicPlayer::Update
+    kPsWorldGeo,   // step 8, WorldGeometry::Update
+    kPsUI,         // step 9, UI::UserInterface::Update
+    kPsTool,       // step 10, the tool manager
+    kPsAudio,      // step 12, Audio::Scene::Update
+    kPsClean,      // step 15, Graphics::Scene::Clean
     kSlots
+};
+
+// Plain counts beside the ticks (INVESTIGATION, as above).
+enum Count : int {
+    kCDraws = 0,   // Context::_drawsSubmitted at the end of each emit
+    kCTriangles,   // Context::_trianglesSubmitted, likewise
+    kCPostSims,    // PostSim phases run (the kPs* slots' divisor)
+    kCounts
 };
 
 inline int g_on = 0;                          // set by the stress harness
 inline std::atomic<int64_t> g_ticks[kSlots];  // performance-counter ticks, taken per window
+inline std::atomic<int64_t> g_counts[kCounts];
 inline int g_p1Group = -1;                    // main thread: the open pass-1 slot, -1 outside pass 1
 
 // The scene entry's slot, or -1 for an entry that is neither main nor reflection.
@@ -58,6 +81,21 @@ inline void End(int slot, int64_t t0) {
     int64_t t = 0;
     Platform::PerfCounter(&t);
     g_ticks[slot].fetch_add(t - t0, std::memory_order_relaxed);
+}
+
+// A span timed from construction to destruction (a function with several returns).
+struct Scope {
+    int     slot;
+    int64_t t0;
+    explicit Scope(int s) : slot(s), t0(Begin()) {}
+    ~Scope() { End(slot, t0); }
+    Scope(const Scope&) = delete;
+    Scope& operator=(const Scope&) = delete;
+};
+
+inline void Add(int count, int64_t n) {
+    if (g_on == 0) return;
+    g_counts[count].fetch_add(n, std::memory_order_relaxed);
 }
 
 // SunLight::AddDrawItems' span: counted only inside a timed pass-1 group, and moved out

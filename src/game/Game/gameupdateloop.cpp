@@ -446,6 +446,7 @@ extern "C" void ToolHarness_Tick(PlayerToolManager* entityUI, int frameNum);
 #include "pausemenu_harness.h"   // PauseMenuHarness_Tick (src/diag)
 #include "render_switch_drive.h"   // RenderSwitchDrive::Tick (src/diag)
 #include "object/class_vptr.h"   // Object::ClassVptr (the ctor records the vptr hint)
+#include "graphics/pass_split.h"   // INVESTIGATION: the PostSim steps' split ([Stress::split])
 extern "C" void FoodPanel_Tick(PlayerToolManager* entityUI, int frameNum);  // src/diag/food_panel_harness.cpp
 extern "C" void FoodPlace_Tick(int frameNum);                  // src/diag/food_placement_harness.cpp
 extern "C" void StartTown_DeferredSpawn_Tick(int frameNum);    // src/game/Game/starttown.cpp
@@ -1157,7 +1158,11 @@ post_simulation:
     // NOT an ambient-sound update: it picks the next music track by month + town
     // mood. See Game/GameUpdateLoop.h +0x80.
     TRACE("[GameUpdateLoop::Update] calling MusicPlayer::Update...\n");
-    m_musicPlayer->Update();   // 0x1400a40e0
+    PassSplit::Add(PassSplit::kCPostSims, 1);   // INVESTIGATION ([Stress::split]; this and the Scopes below)
+    {
+        PassSplit::Scope split(PassSplit::kPsMusic);
+        m_musicPlayer->Update();   // 0x1400a40e0
+    }
     TRACE("[GameUpdateLoop::Update] MusicPlayer::Update done\n");
 
     // Step 8: World geometry vtable call (terrain update)
@@ -1166,6 +1171,7 @@ post_simulation:
         // Caller batch CB6: slot 1 (vtable +0x08) of the real class. The receiver is
         // PROVED: Load's step 23 builds it with WorldGeometry's ctor (and Load is
         // m_worldGeometry's only writer). A virtual call, as retail's is.
+        PassSplit::Scope split(PassSplit::kPsWorldGeo);
         m_worldGeometry->Update(*time);
     }
     TRACE("[GameUpdateLoop::Update] WorldGeometry::Update done\n");
@@ -1177,7 +1183,11 @@ post_simulation:
     // placed -- after this frame's input poll, before the UI decodes it. Both
     // calls are a no-op unless BANISHED_MOUSE_INJECT is set.
     MouseInject::PreUpdate(m_userInterface);
-    int uiCursor = m_userInterface->Update(*time);
+    int uiCursor = 0;
+    {
+        PassSplit::Scope split(PassSplit::kPsUI);
+        uiCursor = m_userInterface->Update(*time);
+    }
     MouseInject::PostUpdate(m_userInterface);
     TRACE("[GameUpdateLoop::Update] UI::UserInterface::Update done (cursor=%d)\n", uiCursor);
 
@@ -1186,8 +1196,10 @@ post_simulation:
     // Update gives it (its input flag: no dialog holds the mouse); a UI that
     // holds the mouse or pauses the game gives the UI's cursor instead.
     int cursorIndex = 1;
-    if (!m_userInterface->PausesGame())
+    if (!m_userInterface->PausesGame()) {
+        PassSplit::Scope split(PassSplit::kPsTool);
         cursorIndex = m_toolManager->Update(*time, m_userInterface->_mouseCaptured == 0);   // 0x1401026a0
+    }
     if (m_userInterface->_mouseCaptured != 0 || m_userInterface->PausesGame())
         cursorIndex = uiCursor;
 
@@ -1212,6 +1224,7 @@ post_simulation:
     // Step 12: Audio::Scene::Update
     TRACE("[GameUpdateLoop::Update] calling Audio::Scene::Update...\n");
     {
+        PassSplit::Scope split(PassSplit::kPsAudio);
         PlayerController* playerCtrl = m_playerController;
         // The listener (retail 0x1400965c0..0x1400965e4): x, y = the controller's
         // orbit target (+0x1c / +0x20), z = the camera-to-world TRANSLATION's z
@@ -1364,7 +1377,10 @@ post_simulation:
 
     // Step 15: Graphics::Scene::Clean
     TRACE("[GameUpdateLoop::Update] calling Graphics::Scene::Clean...\n");
-    m_graphicsScene->Clean();
+    {
+        PassSplit::Scope split(PassSplit::kPsClean);
+        m_graphicsScene->Clean();
+    }
     TRACE("[GameUpdateLoop::Update] Graphics::Scene::Clean done\n");
 
     // Step 16: Image capture check

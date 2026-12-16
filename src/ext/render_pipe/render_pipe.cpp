@@ -134,6 +134,7 @@
 #include "renderdoc_integration.h"
 #include "scene_watch.h"
 #include "stress_harness.h"   // g_verifyOn / StressHarness_Verify, the pipe draw brackets
+#include "graphics/pass_split.h"   // INVESTIGATION: the emit's stage split ([Stress::split])
 
 namespace Ext {
 namespace RenderPipe {
@@ -520,6 +521,7 @@ struct EngineOps {
     // Not analysed (clang -Wthread-safety): it drops and re-takes the device lock BeginCommands took
     // for this job, a hold that spans calls (and threads) the analysis cannot follow.
     bool Gate(const Packet& p) NO_THREAD_SAFETY_ANALYSIS {
+        PassSplit::Scope split(PassSplit::kEmGate);   // INVESTIGATION ([Stress::split]; and the stages below)
         if (handoff == nullptr || !p.overlap || handoff->PassGate()) {
             PinReadsOver();   // P13_OVERLAP 2.8: pass 2 drew the pinned EdgeMeshes; a step may free them now
             return true;
@@ -606,6 +608,7 @@ struct EngineOps {
     // SMOOTHREPLAY: the save-load and interface draws are recorded on the render thread (ui_layer.h);
     // so are the tool's overlay streams (ToolDraw). A frame whose save-load screen drew leaves no usable record.
     void SaveLoadDraw(const Packet& p) {
+        PassSplit::Scope split(PassSplit::kEmSaveLoad);
         if (handoff != nullptr && p.replay) UiLayerBegin();
         if (p.saveLoad != nullptr)
             p.saveLoad->Draw(*ctx, Object::ExternalPtr<Graphics::Material>(p.uiMaterial));
@@ -625,6 +628,7 @@ struct EngineOps {
     // in the packet was then a dangling tool (a jump through a freed vtable on Android when the menu button
     // switched tools). Sequential, or with the fence, the steps have not run yet and live = record time.
     void ToolDraw(const Packet& p) {
+        PassSplit::Scope split(PassSplit::kEmTool);
         GameUpdateLoop& g     = *p.game;
         bool hasInput         = (g.m_userInterface->_mouseCaptured != 0);
         const bool pauseCheck = g.m_userInterface->PausesGame();
@@ -645,6 +649,7 @@ struct EngineOps {
         if (recorded > 0 && !toolDrew) g_replay.tool.fetch_add(1, std::memory_order_relaxed);
     }
     void UIDraw(const Packet& p) {
+        PassSplit::Scope split(PassSplit::kEmUI);
         if (p.sharpUi)
             Ext::SharpUI::Draw(*p.game->m_userInterface, *ctx);
         else
@@ -656,6 +661,7 @@ struct EngineOps {
     }
     void PacketEnd() { StressHarness_PipePacketEnd(); }
     void PostDraw() {
+        PassSplit::Scope split(PassSplit::kEmTail);
         for (int32_t i = 0; i < loop._postDraw._size; ++i) {
             ::Engine::MainLoop::PostDrawCallback e = loop._postDraw._data[i];
             e._func(*loop._context, e._context);
@@ -678,6 +684,9 @@ struct EngineOps {
     }
     void IncFrameIndex() { ++ctx->_frameIndex; }
     void Finish() {
+        PassSplit::Add(PassSplit::kCDraws, ctx->_drawsSubmitted);   // the frame's totals (BeginCommands zeroes them)
+        PassSplit::Add(PassSplit::kCTriangles, ctx->_trianglesSubmitted);
+        PassSplit::Scope split(PassSplit::kEmTail);
         if (handoff != nullptr) {
             hr = FinishPresent(*ctx);          // Present + Unlock; a loss is only reported
             NotePresented();                   // SMOOTHREPLAY: the replayed frames' GPU plan

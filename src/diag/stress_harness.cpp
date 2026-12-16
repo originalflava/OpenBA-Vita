@@ -270,6 +270,7 @@ void PipeWindowReset() {
     s_pipePacketTicks.store(0, std::memory_order_relaxed); s_pipePacketN.store(0, std::memory_order_relaxed);
     s_pipeEmitTicks.store(0, std::memory_order_relaxed);   s_pipeEmitN.store(0, std::memory_order_relaxed);
     for (int k = 0; k < PassSplit::kSlots; ++k) PassSplit::g_ticks[k].store(0, std::memory_order_relaxed);   // issue #253
+    for (int k = 0; k < PassSplit::kCounts; ++k) PassSplit::g_counts[k].store(0, std::memory_order_relaxed);
 }
 long long s_simIters = 0;
 std::vector<float> s_updSamples;   // per-Update ms, for p95
@@ -1922,10 +1923,16 @@ void EmitRow(GameUpdateLoop* gul, int frame) {
     // latency (hand-off -> Present done, mean us); 0 in the sequential split.
     const Ext::RenderPipe::Counters rp = Ext::RenderPipe::TakeWindow();
     // Issue #253: the per-scene-group split, ms per pipelined frame (pass 1) and per emit.
+    // INVESTIGATION (Vita draw cost): the emit's later stages per emit, the PostSim steps per PostSim,
+    // the draws and triangles per emit.
+    int64_t splitCount[PassSplit::kCounts];
+    for (int k = 0; k < PassSplit::kCounts; ++k)
+        splitCount[k] = PassSplit::g_counts[k].exchange(0, std::memory_order_relaxed);
     double split[PassSplit::kSlots];
     for (int k = 0; k < PassSplit::kSlots; ++k) {
         const double ms = QpcMs(PassSplit::g_ticks[k].exchange(0, std::memory_order_relaxed));
-        const int    per = k < PassSplit::kP2Shadow ? s_pipeMainN : pipeEmitN;
+        int per = k < PassSplit::kP2Shadow ? s_pipeMainN : pipeEmitN;
+        if (k >= PassSplit::kPsMusic) per = static_cast<int>(splitCount[PassSplit::kCPostSims]);
         split[k] = per > 0 ? ms / per : 0.0;
     }
     const double pipeWaitUs    = s_drawN ? static_cast<double>(rp.waitUs) / s_drawN : 0.0;
@@ -2098,6 +2105,18 @@ void EmitRow(GameUpdateLoop* gul, int frame) {
                          static_cast<long long>(rp.governorIdleUs), static_cast<long long>(rp.governorIdleWithoutUs),
                          split[PassSplit::kP1Main], split[PassSplit::kP1Shadow], split[PassSplit::kP1Refl],
                          split[PassSplit::kP2Shadow], split[PassSplit::kP2Refl], split[PassSplit::kP2Main]);
+            // INVESTIGATION (Vita draw cost, 2026-12-16; delete with the investigation).
+            const double en = pipeEmitN > 0 ? static_cast<double>(pipeEmitN) : 1.0;
+            std::fprintf(stderr, "[Stress::split] emit/frame gate=%.3f saveload=%.3f tool=%.3f ui=%.3f "
+                                 "tail=%.3fms draws=%.1f tris=%.0f | postsim/frame music=%.3f worldgeo=%.3f "
+                                 "ui=%.3f tool=%.3f audio=%.3f clean=%.3fms (n=%lld)\n",
+                         split[PassSplit::kEmGate], split[PassSplit::kEmSaveLoad], split[PassSplit::kEmTool],
+                         split[PassSplit::kEmUI], split[PassSplit::kEmTail],
+                         static_cast<double>(splitCount[PassSplit::kCDraws]) / en,
+                         static_cast<double>(splitCount[PassSplit::kCTriangles]) / en,
+                         split[PassSplit::kPsMusic], split[PassSplit::kPsWorldGeo], split[PassSplit::kPsUI],
+                         split[PassSplit::kPsTool], split[PassSplit::kPsAudio], split[PassSplit::kPsClean],
+                         static_cast<long long>(splitCount[PassSplit::kCPostSims]));
         }
         // OVERLAP (ext.render_pipe, render thread only): the frame timeline on both threads, per
         // Frame kind (step: the Frame ran fixed steps behind THE FENCE; plain: it did not) and per

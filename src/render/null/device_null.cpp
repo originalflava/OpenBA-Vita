@@ -304,6 +304,12 @@ public:
         ::Video::Context* const ctx = _owner;
         ::Video::Device* const device = ctx->_device;
         device->Lock();
+        // The frame's submission counts, zeroed and counted as DX11 counts them (contextdata.cpp): the
+        // debug interface's batch figure and the stress harness's draws per frame read them.
+        ctx->_trianglesSubmitted = 0;
+        ctx->_verticesSubmitted = 0;
+        ctx->_drawsSubmitted = 0;
+        ctx->_objectsSubmitted = 0;
         ctx->SetRenderBuffer(ctx->_defaultRenderBuffer);
         ::Video::Viewport vp{};
         vp.x = 0;
@@ -344,10 +350,11 @@ public:
                      int instanceCount) override {
         (void)primitiveType;
         (void)baseVertex;
-        (void)vertexCount;
         (void)startIndex;
-        (void)indexCount;
-        (void)instanceCount;
+        _owner->_trianglesSubmitted += (indexCount / 3) * instanceCount;
+        _owner->_verticesSubmitted += vertexCount * instanceCount;
+        _owner->_drawsSubmitted += 1;
+        _owner->_objectsSubmitted += instanceCount;
     }
     // Retail's transform bank (Context::_transforms[52]); the DX11 and Metal answer.
     int GetMaxDynamicInstances(int a, int b, int c) override {
@@ -372,6 +379,10 @@ public:
     void EndVertices(int primitiveType) override {
         (void)primitiveType;
         auto c = _owner;
+        c->_trianglesSubmitted += c->_dynamicVertexCount / 3;
+        c->_verticesSubmitted += c->_dynamicVertexCount;
+        c->_drawsSubmitted += 1;
+        c->_objectsSubmitted += 1;
         c->_dynamicVertexCursor = nullptr;
         c->_dynamicVertexBuffer->Unlock();
     }
@@ -395,6 +406,10 @@ public:
     void EndInstancedIndexedVertices(int primitiveType) override {
         (void)primitiveType;
         auto c = _owner;
+        c->_trianglesSubmitted += (c->_dynamicIndexCount / 3) * c->_instanceCount;
+        c->_verticesSubmitted += c->_instanceCount * c->_dynamicVertexCount;
+        c->_drawsSubmitted += 1;
+        c->_objectsSubmitted += c->_instanceCount;
         c->_dynamicIndexCursor = nullptr;
         c->_dynamicIndexBuffer->Unlock();
         c->_dynamicVertexCursor = nullptr;

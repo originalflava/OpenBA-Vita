@@ -738,7 +738,11 @@ if(RENDER_BACKEND_READY)
     # gap up to the next 64 KiB boundary unless this symbol asks for more -- a text segment that
     # happens to end within ~2.5 KiB of a boundary fails with "segment 1 overlaps". 64 KiB of
     # headroom (`. += __sce_headroom` before the data segment's ALIGN) makes that impossible.
-    target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -Wl,--defsym=__sce_headroom=0x10000)
+    # --wrap: newlib's printf cores, for the z / t / j length modifiers its build lacks
+    # (src/platform/vita/printf_vita.cpp).
+    target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -Wl,--defsym=__sce_headroom=0x10000
+                        -Wl,--wrap=_vfprintf_r -Wl,--wrap=_svfprintf_r -Wl,--wrap=_vfiprintf_r
+                        -Wl,--wrap=_svfiprintf_r -Wl,--wrap=vfprintf -Wl,--wrap=vfiprintf)
   else()
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -rdynamic)
   endif()

@@ -98,6 +98,8 @@
 // here rather than including a src/diag/ header so src/engine/ keeps no
 // dependency on the harness's include path.
 extern "C" void BootState_MarkFrame();
+// The same file's teardown-budget switch, called once the last frame has run.
+extern "C" void BootState_MarkQuitting();
 // src/app/boot_window.cpp -- the deferred window reveal (NOT RETAIL, boot_window.h).
 extern "C" void BootWindow_MarkFrame();
 
@@ -248,11 +250,21 @@ void Engine::MainLoop::Run(UpdateLoop* loop) {
         BootWindow_MarkFrame();
     }
 
+    // NOT RETAIL. The last frame has run: the watchdog switches to its teardown
+    // budget HERE, not after Run returns (game_main.cpp's call). The Shutdown and
+    // delete below destroy the whole world (every entity of a 150-citizen town)
+    // without a frame, and on the PS Vita that outlasted the 20 s running budget,
+    // so a clean quit read as HUNG and the unattended run trapped itself.
+    BootState_MarkQuitting();
+
     // Teardown, 0x1800dd4c0..0x1800dd4dd. Both reads of _currentLoop are fresh,
     // as retail's are.
+    LoadTime::StampType("loop.teardown", typeid(*_currentLoop));   // NOT RETAIL: print-only
     _currentLoop->Shutdown();                                            // slot 2
+    LoadTime::Stamp("loop.shutdown.done");                         // NOT RETAIL: print-only
 
     if (UpdateLoop* toDelete = _currentLoop)
         delete toDelete;                                       // slot 0
+    LoadTime::Stamp("loop.deleted");                               // NOT RETAIL: print-only
 
 }

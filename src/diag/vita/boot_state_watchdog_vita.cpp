@@ -53,7 +53,9 @@ uint64_t              g_startMs = 0;
 // The same two budgets as src/diag/win/boot_state_watchdog.cpp (tools/boot_state.sh
 // reads them from that file).
 const unsigned kHungRunningSec  = 20;   // BOOTING/RUNNING: 20s with no new frame
-const unsigned kHungQuittingSec = 45;   // QUITTING: teardown renders no frames at all
+// QUITTING: teardown renders no frames at all. Longer than Windows' 45 s: the Vita's
+// world teardown of a 150-citizen town (MainLoop::Run's Shutdown + delete) ran past 20 s.
+const unsigned kHungQuittingSec = 120;
 
 uint64_t NowMs() {
     return static_cast<uint64_t>(sceKernelGetProcessTimeWide() / 1000u);

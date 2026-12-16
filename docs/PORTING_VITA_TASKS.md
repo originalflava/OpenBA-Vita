@@ -77,7 +77,21 @@ Vulkan 1.0 path's rewrites and VkVita's translator.
   extensions and not census rows; (4) V1-4.
 - The on-device compile test for (1) is built: `tools/vita/shader_audit/shader_compile_vita.cpp`, its own VPK
   (OPBA00002, `vita/CMakeLists.txt`). It runs the same chain on the console from `ux0:data/OpenBA/WinData` and
-  compiles every Cg program with `libshacccg.suprx` through vitaShaRK. Result: pending the first device run.
+  compiles every Cg program with `libshacccg.suprx` through vitaShaRK.
+- **First device run (2026-12-16) [M]: 456 / 465 compile.** The 9 failures are the 9 vertex permutations of
+  V1-2b's packed-varying class ("varying ... cannot be bound as the resource has already been claimed": two
+  outputs on one `TEXCOORD`). The 9 pixel permutations of that class compile, but read the wrong components
+  (V1-2b). So G1 has one open class, packed varyings, with a known fix (below). Every translation column of the
+  Vita's CSV matches the PC census row for row (SPIR-V words, Cg bytes, uniforms): dxbc-spirv and the
+  translator behave the same on 32-bit ARM.
+- Compile time on the console: **501 s for the set**, median 0.66 s, p95 4.2 s, worst 10.2 s per program; GXP
+  562 KB in all. A shader cache (V4-3) is therefore required, not an optimisation: first boot compiles for
+  minutes, later boots must load GXP from `ux0:`.
+- **Default uniform buffer: 96 vertex permutations need 131,232 bytes** (the rest 1 KB or less). These are
+  the instanced programs: the translator declares each instance-data constant buffer as `float4[4096]`
+  (64 KB, two per program), because the shader indexes it by instance. Copying 128 KB of default uniforms per
+  draw is not workable on GXM [H]; V4 must bind those buffers as GXM uniform buffers
+  (`sceGxmSetVertexUniformBuffer`) or bound the array by the real instance count. Open design question for V4.
 
 **V1-2b, pixel comparison (2026-12-16) [M].** `tools/vita/shader_audit/diff/` (`README.md` there) renders
 every permutation on lavapipe twice, from the desktop SPIR-V and from the Cg parsed back as HLSL (VkVita's

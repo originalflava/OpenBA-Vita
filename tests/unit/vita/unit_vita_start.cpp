@@ -14,9 +14,13 @@
 // tests/unit/main.cpp then runs every test and prints its summary; the process exits to LiveArea.
 // ============================================================================
 
+#include "unit.h"
+
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
+#include <psp2/kernel/processmgr.h>
 #include <psp2/kernel/sysmem.h>
+#include <psp2/kernel/threadmgr.h>
 
 #include <unistd.h>
 
@@ -60,6 +64,23 @@ void LogFreeMemory(const char* when) {
     std::fflush(stdout);
 }
 
+// Every 30 s, which test is running and for how long the run has gone (unit_boot.txt): a hung test
+// shows as the same name line after line. A kernel thread, not a pthread: it starts in a constructor,
+// before the pthread layer's own constructors may have run. unit::Current() is read without a lock;
+// a stale or null name only makes one line less exact.
+int Heartbeat(SceSize, void*) {
+    for (;;) {
+        sceKernelDelayThread(30u * 1000u * 1000u);
+        const char* name = unit::Current();
+        char line[256];
+        std::snprintf(line, sizeof(line), "heartbeat: %llu s, in %s",
+                      static_cast<unsigned long long>(sceKernelGetProcessTimeWide() / 1000000u),
+                      name ? name : "(between tests)");
+        Mark(line);
+    }
+    return 0;
+}
+
 void AtExit() {
     LogFreeMemory("at exit");
     Mark("exit: unit returned from main");
@@ -84,6 +105,9 @@ __attribute__((constructor(101))) void StartUnitOnVita() {
     LogFreeMemory("at start");
     Mark("start: free memory logged");
     std::atexit(AtExit);
+    const SceUID beat = sceKernelCreateThread("unit heartbeat", Heartbeat, 0x10000100, 0x4000, 0, 0, nullptr);
+    if (beat >= 0) sceKernelStartThread(beat, 0, nullptr);
+    Mark(beat >= 0 ? "start: heartbeat every 30 s" : "start: no heartbeat (thread create failed)");
     Mark("start: done, the other static constructors and main follow (one line per test in unit.log)");
 }
 

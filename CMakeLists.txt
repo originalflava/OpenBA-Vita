@@ -906,6 +906,8 @@ else()
     target_sources(unit PRIVATE ${CMAKE_SOURCE_DIR}/src/platform/vita/printf_vita.cpp)
     if(OPENBA_VITA_UNIT_VPK)
       target_sources(unit PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit/vita/unit_vita_start.cpp)
+      # Its __wrap_main redirects the output in main, as the game does, then calls tests/unit/main.cpp.
+      target_link_options(unit PRIVATE -Wl,--wrap=main)
       include("${VITASDK}/share/vita.cmake")
       # vita_create_vpk is a macro that appends its files, title ID and version to these two variables
       # in this scope; the game's OpenBA.vpk call above already filled them, so start them afresh.

@@ -119,14 +119,23 @@ __attribute__((constructor(101))) void StartUnitOnVita() {
 
 int __wrap_main(int argc, char** argv) {
     Mark("main: entered");
-    FILE* out = std::freopen("ux0:data/OpenBA/unit.log", "w", stdout);
+    // stderr: freopen works (the third device run wrote unit_stderr.log). stdout: freopen returned the
+    // stream and printf returned its count, yet unit.log stayed empty, so stdout is a new stream of its own
+    // (newlib's stdout is the thread's _REENT->_stdout, an lvalue; the tests print on this thread).
     FILE* err = std::freopen("ux0:data/OpenBA/unit_stderr.log", "w", stderr);
+    FILE* out = std::fopen("ux0:data/OpenBA/unit.log", "w");
+    if (out) stdout = out;
     setvbuf(stdout, nullptr, _IONBF, 0);
     setvbuf(stderr, nullptr, _IONBF, 0);
     const int n = std::printf("OpenBA unit tests on the PS Vita (V2-17)\n");
-    char line[128];
-    std::snprintf(line, sizeof(line), "main: stdout %s, stderr %s, first printf returned %d, ferror %d",
-                  out ? "reopened" : "FAILED", err ? "reopened" : "FAILED", n, out ? std::ferror(stdout) : -1);
+    SceIoStat st;
+    std::memset(&st, 0, sizeof(st));
+    const int statRc = sceIoGetstat("ux0:data/OpenBA/unit.log", &st);
+    char line[160];
+    std::snprintf(line, sizeof(line),
+                  "main: stdout %s, stderr %s, first printf returned %d, ferror %d, unit.log now %lld bytes (stat 0x%08X)",
+                  out ? "opened" : "FAILED", err ? "reopened" : "FAILED", n, std::ferror(stdout),
+                  static_cast<long long>(st.st_size), static_cast<unsigned>(statRc));
     Mark(line);
     LogFreeMemory("at start");
     std::atexit(AtExit);

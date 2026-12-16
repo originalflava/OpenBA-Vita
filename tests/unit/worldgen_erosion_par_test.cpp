@@ -102,6 +102,16 @@ struct Totals {
 
 const int kWorkers[] = {1, 2, 4, 7};
 
+// The PS Vita (docs/PORTING_VITA_TASKS.md V2-18): sched_yield is a 1 ms sleep there (pthread-embedded's
+// pte_osThreadSleep(1)), so every spin hand-off between the commit and the speculators costs a millisecond
+// instead of microseconds. The AllMatch sweeps make hundreds of thousands of hand-offs: under a second on a
+// PC, still unfinished after 56 minutes on the device. Skipped there until the Vita has a real yield.
+#if defined(__vita__)
+#define SKIP_ON_VITA_SLOW_YIELD() UNIT_SKIP("PS Vita: sched_yield sleeps 1 ms, the spin hand-offs take hours (V2-18)")
+#else
+#define SKIP_ON_VITA_SLOW_YIELD() do { } while (0)
+#endif
+
 // The tuned path with every worker count and every tuning in `tunings` == the sequential body.
 bool AllMatch(int dim, const std::vector<float>& heights, uint32_t seed, int iters,
               const std::vector<WgErosionTuning>& tunings, Totals* totals) {
@@ -178,6 +188,7 @@ std::vector<float> Ramp(int dim, int variant, float sx, float sy) {
 }  // namespace
 
 UNIT_TEST(erosion_par_noise_matches_sequential) {
+    SKIP_ON_VITA_SLOW_YIELD();
     Totals tot;
     // Each AllMatch is 33 erosion runs (the reference, then 4 worker counts x 8 tunings); the droplet
     // counts were halved from 40000 / 20000 for CI time. The slow paths are forced by the stress test
@@ -193,6 +204,7 @@ UNIT_TEST(erosion_par_noise_matches_sequential) {
 }
 
 UNIT_TEST(erosion_par_ramps_match_sequential) {
+    SKIP_ON_VITA_SLOW_YIELD();
     Totals tot;
     CHECK(AllMatch(96, Ramp(96, 0, 3.0f, 1.0f), 99u, 3000, StandardTunings(), &tot));
     for (int variant = 0; variant < 4; ++variant)   // every direction, steep: the 0.8 clamp
@@ -203,6 +215,7 @@ UNIT_TEST(erosion_par_ramps_match_sequential) {
 }
 
 UNIT_TEST(erosion_par_ties_match_sequential) {
+    SKIP_ON_VITA_SLOW_YIELD();
     const int dim = 40, edge = dim + 1;
     Rng r{12345};
     for (int round = 0; round < 3; ++round) {
@@ -214,6 +227,7 @@ UNIT_TEST(erosion_par_ties_match_sequential) {
 }
 
 UNIT_TEST(erosion_par_special_values_match_sequential) {
+    SKIP_ON_VITA_SLOW_YIELD();
     const int dim = 33, edge = dim + 1;
     const float specials[] = {
         0.0f, -0.0f, FromBits(0x00000001u), FromBits(0x80000001u), FromBits(0x007fffffu),
@@ -233,6 +247,7 @@ UNIT_TEST(erosion_par_special_values_match_sequential) {
 }
 
 UNIT_TEST(erosion_par_stress_forced_conflicts_and_overflows) {
+    SKIP_ON_VITA_SLOW_YIELD();
     // `tot` adds up the runs the scheduler times: on a loaded 3-core runner the commit can run nearly
     // every droplet itself before the woken workers claim one, so their slow-path counts prove
     // nothing either way; those runs check the equality only. The coverage is counted on `forced`,

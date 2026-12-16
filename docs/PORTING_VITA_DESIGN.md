@@ -1248,7 +1248,7 @@ sessions). "Desktop builds kept green" applies to every phase: all four CI check
 | U1 | Do all retail shaders translate DXBC → SPIR-V → Cg? | Experiment 1 on PC with the player's data | 1 |
 | U2 | ms per simulation step on the A9, by town size | Experiment 2 (null backend, reference saves) | 2/6 |
 | U3 | Are ARMv7 world hashes identical to x64? | Experiment 2 | 2/6 |
-| U4 | Application main-RAM and CDRAM available in each memory mode | `sceKernelGetFreeMemorySize` at boot, both param.sfo settings | 2 |
+| U4 | Application main-RAM and CDRAM available in each memory mode | `sceKernelGetFreeMemorySize` at boot, both param.sfo settings. **Extended mode (ATTRIBUTE2=12), measured 2026-12-16 in `OpenBAUnit.vpk` after the 96 MB newlib heap and a 9 MB ELF: 249.0 MB user, 112.0 MB CDRAM, 26.0 MB PHYCONT free [M]**; the default mode is not measured | 2 |
 | U5 | OpenBA heap after load, by type; entity bytes per citizen | Boot / load memory lines (desktop first, then Vita). **GPU side measured on desktop (V1-4, §10.1); the CPU heap by type and per citizen stay open** | 1/5 |
 | U6 | Mesh + terrain vertex memory | Vulkan backend allocation statistics on desktop. **Desktop measured (V1-4, §10.1): 24.4 MB vertex + 3.3 MB index** | 1 |
 | U7 | Draws, instances per draw, uniform bytes per frame in S1/S4/S7 views | Backend counters (desktop Vulkan now; VkVita in Phase 3). **Desktop measured (V1-4, §10.1): 183 / 3.1 / 141 KB (S1), ~550 / 7 / ~0.5 MB (S4), ~880 / 24 / ~1.5 MB (S7)** | 1/3 |

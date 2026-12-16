@@ -9,6 +9,10 @@
 # Everything else is ApplyStressDefaults (src/app/options.cpp): the medium map, seed 31337, easy,
 # fair climate, no frame cap.
 BANISHED_STRESS=1
+# Stress turns autostart on after Options has decided the run is attended (options.cpp:
+# unattendedBoot is computed before ApplyStressDefaults); naming it here makes the run unattended,
+# so a hang faults for a core dump (src/diag/vita/boot_state_watchdog_vita.cpp).
+BANISHED_AUTOSTART=1
 BANISHED_STRESS_CITIZENS=150
 BANISHED_STRESS_SETS=1
 BANISHED_STRESS_SPEED=10

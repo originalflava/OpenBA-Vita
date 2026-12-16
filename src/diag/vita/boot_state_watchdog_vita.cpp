@@ -16,7 +16,11 @@
 //    backtrace(). The hang log carries the header (phase, uptime, frame, staleness) and says so; a
 //    hung process's stacks come from the system's core dump when it is killed (ux0:data/*.psp2dmp,
 //    read with vita-parse-core against the build's ELF).
-//  * An unattended HUNG ends the process with sceKernelExitProcess(4) (Linux: _exit(4)).
+//  * An unattended HUNG ends the process with a deliberate fault on this thread (Linux: _exit(4)):
+//    an exit leaves nothing to read, while a fault makes the system write its core dump, with
+//    every thread's registers and stack -- the hung main thread's included. Killing a hung game
+//    from the LiveArea writes no dump (seen on the device, 2026-12-16), so without this a hang
+//    on the Vita could not be located at all.
 //  * The thread is a std::thread (pthread-embedded underneath); sleeps are sceKernelDelayThread.
 
 #include "boot_state_watchdog.h"
@@ -76,8 +80,9 @@ void WriteHangLog(const char* phase, unsigned uptimeSec, unsigned frame,
     std::fprintf(f, "Frame:       %u  (main-loop iterations completed)\n", frame);
     std::fprintf(f, "Stale:       %us  (budget for this phase: %us)\n", staleSec, budgetSec);
     std::fprintf(f, "The frame counter stopped advancing. No thread stacks on the PS Vita: a user\n"
-                    "process has no signals to collect them with. Kill the game from the LiveArea\n"
-                    "and read the system's core dump (ux0:data/*.psp2dmp) with vita-parse-core.\n");
+                    "process has no signals to collect them with. An unattended run faults right\n"
+                    "after this file for the system's core dump (ux0:data/*.psp2dmp, read with\n"
+                    "vita-parse-core); closing the game from the LiveArea writes no dump.\n");
     std::fprintf(f, "\n=== END HANG ===\n");
     std::fclose(f);
 }
@@ -123,14 +128,14 @@ void WatchdogMain() {
                 "[BootState] HUNG in %s after %us -- the main loop has not completed a "
                 "frame for %us (budget %us, frame=%d). Writing standalone_hang.log.%s\n",
                 phase, uptimeSec, staleSec, budget, static_cast<int32_t>(frame),
-                Opt().unattendedBoot ? " Unattended run: terminating with exit code 4."
+                Opt().unattendedBoot ? " Unattended run: faulting for a core dump (ux0:data/*.psp2dmp)."
                                      : " Attended run: NOT terminating.");
             std::fflush(stderr);
             WriteHangLog(phase, uptimeSec, frame, staleSec, budget);
             if (Opt().unattendedBoot) {
                 std::fflush(stdout);
                 std::fflush(stderr);
-                sceKernelExitProcess(4);
+                __builtin_trap();   // the core dump (banner); never returns
             }
         }
 

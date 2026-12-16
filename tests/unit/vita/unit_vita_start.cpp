@@ -14,6 +14,7 @@
 // tests/unit/main.cpp then runs every test and prints its summary; the process exits to LiveArea.
 // ============================================================================
 
+#include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
 #include <psp2/kernel/sysmem.h>
 
@@ -31,6 +32,18 @@ unsigned int sceUserMainThreadStackSize = 4u * 1024u * 1024u;
 namespace {
 
 constexpr const char* kRunDirectory = "ux0:data/OpenBA";
+constexpr const char* kBootTrail = "ux0:data/OpenBA/unit_boot.txt";
+
+// One line per start-up step, written with sceIo directly (no stdio, no buffer), so a start-up that
+// stops before unit.log has a line still says where. The first device run left both logs empty.
+void Mark(const char* step, bool first = false) {
+    const int flags = SCE_O_WRONLY | SCE_O_CREAT | (first ? SCE_O_TRUNC : SCE_O_APPEND);
+    const SceUID fd = sceIoOpen(kBootTrail, flags, 0666);
+    if (fd < 0) return;
+    sceIoWrite(fd, step, std::strlen(step));
+    sceIoWrite(fd, "\n", 1);
+    sceIoClose(fd);
+}
 
 void LogFreeMemory(const char* when) {
     SceKernelFreeMemorySizeInfo info;
@@ -49,17 +62,29 @@ void LogFreeMemory(const char* when) {
 
 void AtExit() {
     LogFreeMemory("at exit");
+    Mark("exit: unit returned from main");
 }
 
 __attribute__((constructor(101))) void StartUnitOnVita() {
     sceIoMkdir("ux0:data", 0777);
     sceIoMkdir(kRunDirectory, 0777);
+    Mark("start: constructor entered", true);
     chdir(kRunDirectory);
+    Mark("start: chdir done");
     std::freopen("ux0:data/OpenBA/unit.log", "w", stdout);
     std::freopen("ux0:data/OpenBA/unit_stderr.log", "w", stderr);
+    Mark("start: stdout and stderr reopened");
+    // Unbuffered, as the game's own logs (src/app/main.cpp): every line is in the file when printed,
+    // and stdio never sizes a buffer for an sceIo file.
+    setvbuf(stdout, nullptr, _IONBF, 0);
+    setvbuf(stderr, nullptr, _IONBF, 0);
+    Mark("start: unbuffered");
     std::printf("OpenBA unit tests on the PS Vita (V2-17)\n");
+    Mark("start: first printf done");
     LogFreeMemory("at start");
+    Mark("start: free memory logged");
     std::atexit(AtExit);
+    Mark("start: done, the other static constructors and main follow (one line per test in unit.log)");
 }
 
 }  // namespace

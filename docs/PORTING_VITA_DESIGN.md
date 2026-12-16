@@ -115,6 +115,13 @@ GXM submission time for a forest view). If the measured A9 factor is nearer 10x 
 safe; if it is above 20x, only small towns are. Nothing in this document guarantees a citizen count before
 those two numbers exist.
 
+**First Vita measurement (2026-12-16) [M]:** the 150-citizen stress town ran on a PS Vita (three cores, null
+backend) at **5.5 ms per simulation iteration** (about 4.0 ms without the once-a-frame interface phase): under
+G3's 8 ms line, so the 30 FPS track stands for the simulation (provisional: `PORTING_VITA_TASKS.md` V3-5). The
+same run confirms the other half of the prediction above: **draw preparation costs 81–97 ms of main-thread CPU
+per frame** before anything reaches a GPU. Draw preparation, not the simulation, decides the Vita's frame rate
+(§9.2).
+
 ### 1.1 The hardest obstacles, ranked
 
 | # | Obstacle | Why it is hard | Mitigation | Residual risk |
@@ -673,6 +680,25 @@ camera sees (scene nodes walked, instances gathered, shadow casters), which the 
 without touching the simulation: a 960x544 screen at the zoom levels a handheld wants shows far less than a
 4K desktop at maximum zoom-out. This is the main optimisation lever (§11, §16, Appendix B.6).
 
+**Measured on the Vita (2026-12-16) [M].** The 150-citizen stress town (`packaging/vita/stress150.txt`: medium
+map, seed 31337, speed 10, 3,600 frames, camera pinned at distance 90, 960x544), perf build (-O2), three cores
+at 444 MHz, null backend (nothing submitted to the GPU), render pipe on. Twelve 300-frame rows:
+
+| Measure | Range over the run | Note |
+|---|---|---|
+| Sim iteration, all phases (`update_ms_per_iter`) | 5.10–5.76 ms, mean 5.49 | Creeps up ~12% as the town works |
+| …entity walk (`ph_entitylist_ms` / 10) | 2.9–3.2 ms | The bulk of a step, as on desktop |
+| …animation (/ 10) | 0.20–0.37 ms | |
+| UI / camera / audio (`ph_postsim_ms`), once a frame | 13.6–17.2 ms | Counted in the row above at 1/10 each |
+| Draw preparation, main thread (`draw_ms_mean`) | 81.5–96.6 ms | Null backend: CPU only |
+| Frame rate at speed 10 | 9.0–10.3 FPS | |
+
+Against the projection: the sim step at 150 citizens lands at the low end of the x12-x20 band; draw
+preparation lands inside the 66-110 ms projected for the stress-town view. At 1x (2 steps a frame) this frame is
+about 8 + 15 + 90 ≈ 115 ms (8-9 FPS): the 30 FPS budget has to come out of draw preparation and the per-frame
+interface phase. Path searches (§9.4's worker) took 0.4-0.7 s of wall time at p95 between request and result
+while the worker was busy under 0.5% of the time: the worker waits for a core, not on work (to investigate).
+
 ### 9.3 Cores, scheduler and affinity [F]
 
 - Ordinary homebrew in the game-application context runs on three cores: `SCE_KERNEL_CPU_MASK_USER_0`,
@@ -1089,6 +1115,8 @@ then at the highest speed that keeps 60 steps/s, Conservative and Balanced profi
 | S10 | Load the largest save; save it; reload | — | Load time, save memory, integrity |
 
 Realistic citizen-count targets come out of S2-S6 measurements in Phase 6 / 9. **None is promised here.**
+The first data point is S4-sized (150 citizens, stress town, §9.2): the simulation fits a 30 FPS frame with room
+to spare; the frame as a whole does not until draw preparation is cut by roughly a factor of four.
 
 ### 16.3 Graceful degradation, in order of preference
 

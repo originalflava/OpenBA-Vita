@@ -6,8 +6,10 @@ The working list for Claude Code sessions on the Vita port. Design and evidence:
 **Status (branch `vita/phase2-bringup`, not yet reviewed or merged).** Written: V2-1, V2-2, V2-4, V2-7 (as
 one codemod, `tools/abi_pin_codemod.py`, ahead of the V2-5 design discussion it was meant to follow: the
 maintainers should review it as that design), V2-12, V2-14 (in `CMakeLists.txt`, using VitaSDK's own toolchain
-file rather than a copy in `cmake/`), V2-15 and V2-16. None of it has been built with VitaSDK or run on a Vita.
-V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 are open. The Vita build's steps are in
+file rather than a copy in `cmake/`), V2-15 and V2-16. The branch builds with VitaSDK and runs on a PS Vita (three cores, null backend): it boots,
+builds a medium map and runs the 150-citizen stress town to the end [M]. G3 has a first answer from that run
+(V3-5 below); V3-2 to V3-4 (reference saves, desktop hash comparison) are still open, so G3 is provisional.
+V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 were open when this list was last audited. The Vita build's steps are in
 `src/platform/vita/README.md`.
 
 ## Rules every task follows
@@ -81,6 +83,14 @@ Size: S = up to 3 days, M = 1-3 weeks, L = 1-2 months.
 | V3-3 | Headless run: load each save, run 3,600 steps at 1x and at 10x, print ms per step (min, median, p95), peak heap and the world hash every 600 steps | M | Log produced |
 | V3-4 | Compare the hashes with desktop. Any mismatch is a bug: bisect with the stress hash's phase breakdown | S–M | Hashes equal (U2, U3) |
 | V3-5 | Write the results into the design doc §1, §9.2, §16. Set the citizen targets from the data | S | **GATE G3 (go/no-go):** 150-citizen step under 8 ms → 30 FPS track; 8–12 ms → re-plan; over 12 ms → "playable at 20–30 FPS" scope |
+
+**G3, first answer (provisional) [M]:** **under 8 ms: the 30 FPS track.** The 150-citizen stress town
+(`packaging/vita/stress150.txt`: medium map, seed 31337, speed 10, 3,600 frames) ran to the end on a Vita with
+three cores: 5.10–5.76 ms per sim iteration over all twelve 300-frame rows, mean 5.49, with the once-a-frame
+UI / camera / audio phase counted in; about 4.0 ms without it. Provisional because it is the stress town early in
+its life (84 of 151 citizens employed, the founding houses only, a few game months), not V3-2's reference
+saves, and its hashes were not compared with desktop (V3-4). The frame is not the simulation's: draw
+preparation alone costs 81–97 ms of main-thread CPU per frame on the null backend (design doc §9.2).
 
 ## V4. Rendering bring-up through VkVita — Phase 3
 

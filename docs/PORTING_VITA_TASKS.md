@@ -13,7 +13,7 @@ V2-3, V2-6, V2-8 to V2-11, V2-13, V2-15b, V2-15c and V2-17 were open when this l
 V1-1 and V1-2's translation census are done: 465 / 465 retail permutations translate to Cg with one rewrite
 (G1's translation half, below V1's table). V1-2b found one more class, packed varyings (18 permutations,
 below), now fixed by a second rewrite (465 / 465 pixel-identical). The device compiled 456 / 465 before that
-fix; its rerun with the fix is open. V1-4's desktop numbers are in design §10.1 (2026-12-16). The Vita build's steps are in
+fix and **465 / 465 with it: GATE G1 passed** (2026-12-16). V1-4's desktop numbers are in design §10.1 (2026-12-16). The Vita build's steps are in
 `src/platform/vita/README.md`.
 
 ## Rules every task follows
@@ -82,7 +82,7 @@ Vulkan 1.0 path's rewrites and VkVita's translator.
 - **First device run (2026-12-16) [M]: 456 / 465 compile.** The 9 failures are the 9 vertex permutations of
   V1-2b's packed-varying class ("varying ... cannot be bound as the resource has already been claimed": two
   outputs on one `TEXCOORD`). The 9 pixel permutations of that class compile, but read the wrong components
-  (V1-2b). So G1 has one open class, packed varyings, with a known fix (below). Every translation column of the
+  (V1-2b). That class is now fixed (V1-2b, below) and the rerun compiles 465 / 465: **G1 passed**. Every translation column of the
   Vita's CSV matches the PC census row for row (SPIR-V words, Cg bytes, uniforms): dxbc-spirv and the
   translator behave the same on 32-bit ARM.
 - Compile time on the console: **501 s for the set**, median 0.66 s, p95 4.2 s, worst 10.2 s per program; GXP
@@ -111,7 +111,9 @@ patterns, not the game's constants.
   into one 4-component variable at component 0, in both stages alike, so the translator writes one `float4` per
   `TEXCOORD`. It changes exactly the 18 permutations (2 variables each); all 109 modules either rewrite changed
   pass `spirv-val --target-env vulkan1.1`. With it the pixel comparison is **465 / 465**. The device compile of
-  the fixed set is pending the next run of the test VPK (expected 465 / 465). Chosen over a translator change so
+  the fixed set on the Vita (2026-12-16, `OpenBA-shadertest-packedfix` VPK): **465 / 465 compile with
+  libshacccg**, the 18 merged permutations included, and every translation column is identical to the PC's.
+  Compile 523 s total, 1.12 s mean. **GATE G1 passed.** Chosen over a translator change so
   the vendored files stay unmodified.
 
 ## V2. ILP32 and the toolchain — Phase 2

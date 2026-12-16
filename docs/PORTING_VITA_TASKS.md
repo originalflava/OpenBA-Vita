@@ -140,6 +140,14 @@ patterns, not the game's constants.
 | V2-16 | `src/render/null/` backend | `src/render/null/` | S | `BANISHED_RENDER_BACKEND=null` builds and runs `unit` on Linux |
 | V2-17 | A VPK that runs `unit` on the device and logs free main memory and CDRAM at boot for each memory mode (U4) | `tools/vita/` | S | **GATE G2:** `unit` behaviour tests pass on a real Vita; U4 and U14 recorded |
 
+**V2 status (2026-12-16) [M]:** the game itself already builds with VitaSDK and runs on the device, so
+V2-1/2/4/14/15/16 are done in practice. `unit` now builds and links for `arm-vita-eabi` too: the build
+had only 12 errors, all fixed outside engine and game code (the unit target now takes the `_vita` twins,
+`platform_posix_test.cpp` is left out on the Vita, two tests have a Vita arm: no `mmap` guard page, no
+`fork`). `std::filesystem`, `std::thread` and TLS compile and link with VitaSDK's libstdc++ (U14's
+build half; V2-13 is not needed unless the device run says otherwise). V2-17's VPK is
+`OpenBAUnit.vpk` (`src/platform/vita/README.md`); its first device run is pending and decides G2.
+
 ## V3. Experiment 2: headless simulation on the device — Phases 4 and 6
 
 | ID | Task | Size | Done when |

@@ -280,6 +280,8 @@ UNIT_TEST(sysmisc_allocator_huge_request_is_fatal) {
     CloseHandle(pi.hProcess);
     std::printf("  [sysmisc] allocator child exit code 0x%lx\n", static_cast<unsigned long>(code));
     CHECK_EQ(static_cast<uint32_t>(code), 0xffffffffu);
+#elif defined(__vita__)
+    UNIT_SKIP("the PS Vita has no fork / waitpid: the fatal path cannot be run in a child process");
 #else
     std::fflush(nullptr);
     const pid_t pid = fork();

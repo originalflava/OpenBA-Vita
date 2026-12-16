@@ -817,25 +817,36 @@ if(NOT WIN32)
   list(APPEND UNIT_TREE_SRCS ${CMAKE_SOURCE_DIR}/src/platform/posix/os_posix.cpp)
   # os_posix.cpp's ExecutableImageBase (dl_iterate_phdr).
   set(UNIT_POSIX_LIBS ${CMAKE_DL_LIBS})
+  # On Apple a src/platform/darwin twin, on the PS Vita a src/platform/vita one, when it exists,
+  # replaces its posix twin (the same whole-file rule as PLATFORM_SRCS above;
+  # src/platform/darwin/README.md, src/platform/vita/README.md).
+  set(UNIT_TWIN_DIR)
   if(APPLE)
-    # On Apple a src/platform/darwin twin, when one exists, replaces its posix twin (the
-    # same whole-file rule as PLATFORM_SRCS above; src/platform/darwin/README.md).
-    set(UNIT_TREE_SRCS_DARWIN)
+    set(UNIT_TWIN_DIR darwin)
+  elseif(VITA)
+    set(UNIT_TWIN_DIR vita)
+  endif()
+  if(UNIT_TWIN_DIR)
+    set(UNIT_TREE_SRCS_TWINNED)
     foreach(unit_src ${UNIT_TREE_SRCS})
       if(unit_src MATCHES "/src/(platform|diag)/posix/([a-z_]+)_posix\\.cpp$")
-        set(darwin_twin ${CMAKE_SOURCE_DIR}/src/${CMAKE_MATCH_1}/darwin/${CMAKE_MATCH_2}_darwin.cpp)
-        if(EXISTS ${darwin_twin})
-          set(unit_src ${darwin_twin})
+        set(unit_twin ${CMAKE_SOURCE_DIR}/src/${CMAKE_MATCH_1}/${UNIT_TWIN_DIR}/${CMAKE_MATCH_2}_${UNIT_TWIN_DIR}.cpp)
+        if(EXISTS ${unit_twin})
+          set(unit_src ${unit_twin})
         endif()
       endif()
-      list(APPEND UNIT_TREE_SRCS_DARWIN ${unit_src})
+      list(APPEND UNIT_TREE_SRCS_TWINNED ${unit_src})
     endforeach()
-    set(UNIT_TREE_SRCS ${UNIT_TREE_SRCS_DARWIN})
+    set(UNIT_TREE_SRCS ${UNIT_TREE_SRCS_TWINNED})
   endif()
 endif()
 file(GLOB UNIT_SRCS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tests/unit/*.cpp)
 if(NOT APPLE)
   list(FILTER UNIT_SRCS EXCLUDE REGEX "/platform_mac_data_test\\.cpp$")
+endif()
+if(VITA)
+  # The POSIX twins it tests are replaced by src/platform/vita's on the Vita.
+  list(FILTER UNIT_SRCS EXCLUDE REGEX "/platform_posix_test\\.cpp$")
 endif()
 # tests/unit/vulkan_*_test.cpp test the Vulkan backend's pure parts and build only when that backend
 # is configured (vulkan in the BANISHED_RENDER_BACKEND list): they need its RENDER_BACKEND_UNIT_SRCS / _LIBS.
@@ -880,6 +891,32 @@ else()
   # glibc stays dynamic (getpwuid_r needs NSS at run time); pthreads for the POSIX twins.
   find_package(Threads REQUIRED)
   target_link_libraries(unit PRIVATE Threads::Threads ${UNIT_POSIX_LIBS})
+  if(VITA)
+    # The modules the src/platform/vita twins call (the OpenBA target's list) and the printf wrap
+    # (src/platform/vita/printf_vita.cpp).
+    target_link_libraries(unit PRIVATE SceSysmem_stub SceLibKernel_stub SceKernelThreadMgr_stub ScePower_stub
+                          SceIofilemgr_stub SceProcessmgr_stub)
+    target_link_options(unit PRIVATE -Wl,--defsym=__sce_headroom=0x10000
+                        -Wl,--wrap=_vfprintf_r -Wl,--wrap=_svfprintf_r -Wl,--wrap=_vfiprintf_r
+                        -Wl,--wrap=_svfiprintf_r -Wl,--wrap=vfprintf -Wl,--wrap=vfiprintf)
+    # OpenBAUnit.vpk (docs/PORTING_VITA_TASKS.md V2-17): `unit` as a Vita app, its output in
+    # ux0:data/OpenBA/unit.log (tests/unit/vita/unit_vita_start.cpp). Off by default: VitaSDK's VPK
+    # targets join the default build, and the game's build dirs should not build the suite.
+    option(OPENBA_VITA_UNIT_VPK "Build OpenBAUnit.vpk (the unit tests on the PS Vita)" OFF)
+    target_sources(unit PRIVATE ${CMAKE_SOURCE_DIR}/src/platform/vita/printf_vita.cpp)
+    if(OPENBA_VITA_UNIT_VPK)
+      target_sources(unit PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit/vita/unit_vita_start.cpp)
+      include("${VITASDK}/share/vita.cmake")
+      # vita_create_vpk is a macro that appends its files, title ID and version to these two variables
+      # in this scope; the game's OpenBA.vpk call above already filled them, so start them afresh.
+      set(VITA_PACK_VPK_FLAGS "")
+      set(VITA_MKSFOEX_FLAGS "-d ATTRIBUTE2=12")
+      vita_create_self(unit_eboot.bin unit UNSAFE)
+      vita_create_vpk(OpenBAUnit.vpk OPBA00003 unit_eboot.bin VERSION 01.00 NAME "OpenBA Unit Tests"
+                      FILE ${CMAKE_SOURCE_DIR}/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
+                      FILE ${CMAKE_SOURCE_DIR}/LICENSE LICENSE)
+    endif()
+  endif()
 endif()
 # tests/unit/xwma_decode_test.cpp decodes through the extracted WMA v2 decoder
 target_link_libraries(unit PRIVATE wmadec)

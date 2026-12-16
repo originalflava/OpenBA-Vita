@@ -76,7 +76,24 @@ The engine never sees a device name. `Platform::App::EnterRunDirectory` changes 
   `chdir` / drive-less path resolution (`sys/vita/fs.c`), `rename` replacing its destination
   (`sys/vita/syscalls.c`), the 32-bit `lseek`, the `_newlib_heap_size_user` heap
   (`sys/vita/sbrk.c`), `getpid`.
-- These files are compiled for syntax against vita-headers on a Linux ARM cross compiler; they have
-  **not** been built with VitaSDK or run on a device (`docs/PORTING_VITA_TASKS.md` V2, V3).
+- These files are built with VitaSDK and run on a real Vita: the game boots, generates a world and
+  runs the stress town (`docs/PORTING_VITA_TASKS.md` V2, V3).
+
+## The unit tests on the device
+
+`unit` builds for the Vita with the same `_vita` twins, and `OPENBA_VITA_UNIT_VPK=ON` makes
+`OpenBAUnit.vpk` (title ID `OPBA00003`, "OpenBA Unit Tests"; `tests/unit/vita/unit_vita_start.cpp`):
+
+```bash
+cmake -S . -B build/vita-unit -G Ninja -DCMAKE_TOOLCHAIN_FILE=$VITASDK/share/vita.toolchain.cmake -DOPENBA_VITA_UNIT_VPK=ON
+```
+
+```bash
+cmake --build build/vita-unit -t OpenBAUnit.vpk-vpk
+```
+
+It runs every test with no screen output and exits to LiveArea. The results are in
+`ux0:data/OpenBA/unit.log` (one line per test, then the summary and the skips), with free main
+memory, CDRAM and PHYCONT at start and at exit; stderr is in `unit_stderr.log`.
 - Assumptions marked `[H: ...]` in the files are to be measured on the device: the newlib heap
   size, the stack sizes, file times being UTC.

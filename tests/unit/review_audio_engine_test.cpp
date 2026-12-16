@@ -25,6 +25,8 @@
 
 #if defined(_WIN32)
 #include <windows.h>
+#elif defined(__vita__)
+#include <cstdlib>
 #else
 #include <sys/mman.h>
 #include <unistd.h>
@@ -32,7 +34,9 @@
 
 namespace {
 
-// `bytes` writable bytes that end exactly where a no-access page begins.
+// `bytes` writable bytes that end exactly where a no-access page begins. The PS Vita has no mmap /
+// mprotect: there the buffer is plain heap memory, so an over-read is not trapped (the tests still
+// check every value).
 class GuardedBuffer {
 public:
     explicit GuardedBuffer(size_t bytes) : _bytes(bytes) {
@@ -40,6 +44,8 @@ public:
         SYSTEM_INFO si;
         GetSystemInfo(&si);
         _page = si.dwPageSize;
+#elif defined(__vita__)
+        _page = 4096;
 #else
         _page = static_cast<size_t>(sysconf(_SC_PAGESIZE));
 #endif
@@ -52,6 +58,8 @@ public:
             DWORD old = 0;
             VirtualProtect(_base + dataPages * _page, _page, PAGE_NOACCESS, &old);
         }
+#elif defined(__vita__)
+        _base = static_cast<uint8_t*>(std::calloc(_total, 1));
 #else
         void* p = mmap(nullptr, _total, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
         _base = (p == MAP_FAILED) ? nullptr : static_cast<uint8_t*>(p);
@@ -66,6 +74,8 @@ public:
             return;
 #if defined(_WIN32)
         VirtualFree(_base, 0, MEM_RELEASE);
+#elif defined(__vita__)
+        std::free(_base);
 #else
         munmap(_base, _total);
 #endif

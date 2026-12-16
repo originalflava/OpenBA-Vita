@@ -1,0 +1,16 @@
+# OpenBA on the PS Vita: the G3 timing run's launch flags (docs/PORTING_VITA_TASKS.md V3).
+# Built in with -DOPENBA_VITA_LAUNCH_FILE=packaging/vita/stress150.txt; it rides in the VPK as
+# app0:launch.txt. A ux0:data/OpenBA/launch.txt, when present, is read instead of this file.
+#
+# The stress town (src/diag/stress_harness.cpp, perf/README.md) at the gate's size: 150 citizens
+# in their own houses, one set of every placeable building, every workplace staffed, 10x speed.
+# It writes ux0:data/OpenBA/standalone_stress.csv, one row per 300 frames (the sim ms per
+# iteration and the SIMPROF phase split), and quits by itself after 3600 frames.
+# Everything else is ApplyStressDefaults (src/app/options.cpp): the medium map, seed 31337, easy,
+# fair climate, no frame cap.
+BANISHED_STRESS=1
+BANISHED_STRESS_CITIZENS=150
+BANISHED_STRESS_SETS=1
+BANISHED_STRESS_SPEED=10
+BANISHED_STRESS_FRAMES=3600
+BANISHED_STRESS_INTERVAL=300

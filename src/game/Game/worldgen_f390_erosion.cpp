@@ -231,45 +231,148 @@ static void wg_eee0_radial_brush(const TerrainHeightfield* hf, const float* cent
 //                         its step cap). Every cell a droplet reads or stores lies in the 3x3
 //                         around one of its centres.
 // Returns false only when Center gave up.
+//
+// ERODEKEY (the PS Vita port, docs/PORTING_VITA_TASKS.md V3): the nine height compares of a step
+// are made on integer keys of the heights' bits, not as float compares. On a Cortex-A9 every float
+// compare that decides a branch or a select is vcmp + vmrs (the VFP flags moved to the core), and
+// vmrs waits for the VFP pipeline: nine of them a step, in one dependency chain, were most of the
+// 20 s the small map's erosion took on the device. The key of a float's bits
+//     mag = bits & 0x7fffffff ;  key = sign ? -mag : mag
+// orders every non-NaN float exactly as `<` / `<=` do (both zeros map to 0; magnitudes order like
+// their bit patterns), so `key(a) < key(b)` == `a < b` and `key(h) <= 0` == `h <= 0.0f`. Worldgen
+// heights are never NaN (the stages before are finite arithmetic on finite inputs, and this one
+// only forms convex combinations of two finite heights), so every branch goes the same way.
+// The float the transfer uses is the very value loaded for the compare (its bits carried along),
+// so the arithmetic below is untouched.
+// Only 32-bit ARM compares keys (guarded by ABI): an x86 or AArch64 float compare sets the core
+// flags directly, and the key arithmetic measured ~6% slower there (tools/erosion_bench, x86-64);
+// elsewhere ErodeKey is the float itself and the compares are the float compares they were.
+static inline uint32_t wg_erosion_bits(float v) {
+    uint32_t bits;
+    std::memcpy(&bits, &v, 4);
+    return bits;
+}
+
+static inline float wg_erosion_float(uint32_t bits) {
+    float v;
+    std::memcpy(&v, &bits, 4);
+    return v;
+}
+
+#if defined(__arm__) && !defined(__aarch64__)
+using ErodeKey = int32_t;
+
+static inline ErodeKey wg_erosion_key(uint32_t bits) {
+    const int32_t mag = int32_t(bits & 0x7fffffffu);
+    const int32_t neg = -int32_t(bits >> 31);   // 0 or -1
+    return (mag ^ neg) - neg;                   // mag, or -mag for a negative sign
+}
+#else
+using ErodeKey = float;
+
+static inline ErodeKey wg_erosion_key(uint32_t bits) {
+    return wg_erosion_float(bits);
+}
+#endif
+
 template <class Mem>
 static inline bool wg_erosion_droplet(Mem& mem, int dim, int edge, int col, int row) {
     int curIdx = row * edge + col;
     float hCur = mem.Load(curIdx);
     while (true) {
         if (!mem.Center(curIdx, col, row)) return false;
-        if (hCur <= 0.0f) break;            // dead/sea cell — stop droplet
+        const ErodeKey curKey = wg_erosion_key(wg_erosion_bits(hCur));
+        if (curKey <= ErodeKey(0)) break;   // hCur <= 0.0f: dead/sea cell — stop droplet
 
         // Scan 3x3 Moore neighbourhood for the strictly-lowest cell.
         // Tie-break: first-encountered wins (scan order fixed).
         int bestCol = -1, bestRow = -1;     // iVar9 / iVar14 (start -1,-1)
         int bestIdx = curIdx;               // iVar15 (start self)
-        float bestH = hCur;                 // fVar20
+        ErodeKey bestKey = curKey;          // fVar20, as its key (ERODEKEY)
+        uint32_t bestBits = wg_erosion_bits(hCur);
 
         int rowTop = curIdx - edge;
         {
-            float h = mem.Load(rowTop - 1);
-            if (h < bestH) { bestCol = col - 1; bestIdx = rowTop - 1; bestRow = row - 1; bestH = h; }
-            h = mem.Load(rowTop);
-            if (h < bestH) { bestIdx = rowTop; bestRow = row - 1; bestH = h; bestCol = col; }
-            h = mem.Load(rowTop + 1);
-            if (h < bestH) { bestCol = col + 1; bestIdx = rowTop + 1; bestRow = row - 1; bestH = h; }
+            uint32_t b = mem.LoadBits(rowTop - 1);
+            ErodeKey k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestCol = col - 1;
+                bestIdx = rowTop - 1;
+                bestRow = row - 1;
+                bestKey = k;
+                bestBits = b;
+            }
+            b = mem.LoadBits(rowTop);
+            k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestIdx = rowTop;
+                bestRow = row - 1;
+                bestKey = k;
+                bestBits = b;
+                bestCol = col;
+            }
+            b = mem.LoadBits(rowTop + 1);
+            k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestCol = col + 1;
+                bestIdx = rowTop + 1;
+                bestRow = row - 1;
+                bestKey = k;
+                bestBits = b;
+            }
         }
         {
-            float h = mem.Load(curIdx - 1);
-            if (h < bestH) { bestCol = col - 1; bestIdx = curIdx - 1; bestH = h; bestRow = row; }
+            uint32_t b = mem.LoadBits(curIdx - 1);
+            ErodeKey k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestCol = col - 1;
+                bestIdx = curIdx - 1;
+                bestKey = k;
+                bestBits = b;
+                bestRow = row;
+            }
             // self (hm[curIdx] == hCur): never < bestH, see above
-            h = mem.Load(curIdx + 1);
-            if (h < bestH) { bestCol = col + 1; bestIdx = curIdx + 1; bestH = h; bestRow = row; }
+            b = mem.LoadBits(curIdx + 1);
+            k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestCol = col + 1;
+                bestIdx = curIdx + 1;
+                bestKey = k;
+                bestBits = b;
+                bestRow = row;
+            }
         }
         int rowBot = curIdx + edge;
         {
-            float h = mem.Load(rowBot - 1);
-            if (h < bestH) { bestCol = col - 1; bestIdx = rowBot - 1; bestH = h; bestRow = row + 1; }
-            h = mem.Load(rowBot);
-            if (h < bestH) { bestIdx = rowBot; bestH = h; bestCol = col; bestRow = row + 1; }
-            h = mem.Load(rowBot + 1);
-            if (h < bestH) { bestIdx = rowBot + 1; bestH = h; bestCol = col + 1; bestRow = row + 1; }
+            uint32_t b = mem.LoadBits(rowBot - 1);
+            ErodeKey k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestCol = col - 1;
+                bestIdx = rowBot - 1;
+                bestKey = k;
+                bestBits = b;
+                bestRow = row + 1;
+            }
+            b = mem.LoadBits(rowBot);
+            k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestIdx = rowBot;
+                bestKey = k;
+                bestBits = b;
+                bestCol = col;
+                bestRow = row + 1;
+            }
+            b = mem.LoadBits(rowBot + 1);
+            k = wg_erosion_key(b);
+            if (k < bestKey) {
+                bestIdx = rowBot + 1;
+                bestKey = k;
+                bestBits = b;
+                bestCol = col + 1;
+                bestRow = row + 1;
+            }
         }
+        const float bestH = wg_erosion_float(bestBits);
 
         // Conservative symmetric transfer toward the pair mean.
         float t = (hCur - bestH) * kErodeFactor;     // slope * 1/16
@@ -296,6 +399,7 @@ namespace {
 struct ErodeDirect {
     float* hm;
     float Load(int i) const { return hm[i]; }
+    uint32_t LoadBits(int i) const { return wg_erosion_bits(hm[i]); }   // ERODEKEY: an integer load
     void Store(int i, float v) { hm[i] = v; }
     bool Center(int, int, int) const { return true; }
 };
@@ -409,6 +513,7 @@ struct ErodeLive {
     bool        started;
     ErodeBox    box;
     float Load(int i) const { return hm[i]; }   // the only writer: its own plain reads do not race
+    uint32_t LoadBits(int i) const { return wg_erosion_bits(hm[i]); }
     void Store(int i, float v) {
         __atomic_store(hm + i, &v, __ATOMIC_RELAXED);   // speculators read concurrently
         if (nw < wcap) { writes[nw].idx = i; writes[nw].val = v; }
@@ -425,6 +530,7 @@ struct ErodeLive {
 struct ErodeSolo {
     float* hm;
     float Load(int i) const { return hm[i]; }
+    uint32_t LoadBits(int i) const { return wg_erosion_bits(hm[i]); }
     void Store(int i, float v) { __atomic_store(hm + i, &v, __ATOMIC_RELAXED); }
     bool Center(int, int, int) const { return true; }
 };
@@ -459,6 +565,7 @@ struct ErodeSpec {
         }
         return (i == prevIdx) ? prevVal : v;               // prev's last store is the newest
     }
+    uint32_t LoadBits(int i) const { return wg_erosion_bits(Load(i)); }   // one read: bits of that value
     void Store(int i, float v) {
         writes[nw].idx = i;
         writes[nw].val = v;
@@ -831,7 +938,12 @@ void wg_f390_erosion_tuned(TerrainHeightfield* hfv, const WgErosionTuning& tunin
 }
 
 void wg_f390_erosion(TerrainHeightfield* hfv) {
-    wg_f390_erosion_tuned(hfv, WgErosionDefaultTuning(), nullptr);
+    WgErosionStats st;
+    wg_f390_erosion_tuned(hfv, WgErosionDefaultTuning(), &st);
+    // NOT RETAIL: one line per world build (the Vita's erosion timing, V3); delete when that closes.
+    std::fprintf(stderr,
+                 "[Erosion] droplets=%lld workers=%d spec=%lld conflicts=%lld overflows=%lld commit=%lld solo=%lld\n",
+                 st.droplets, st.workers, st.committedSpec, st.conflicts, st.overflows, st.unspeculated, st.solo);
 }
 
 // ============================================================================

@@ -22,3 +22,6 @@
 	path = third_party/VulkanMemoryAllocator
 	url = https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator
 	shallow = true
+[submodule "third_party/vkvita"]
+	path = third_party/vkvita
+	url = https://github.com/DrDecki/vkvita

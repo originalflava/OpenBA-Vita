@@ -39,6 +39,7 @@
 #include "spirv_legalize.h"
 #include "vulkan11.h"
 #include "vulkan_entry.h"
+#include "vk_window.h"   // the Vulkan implementation and the surface: SDL, or VkVita on the PS Vita
 #include "ao/assao_pass.h"                         // P4: ext.ambient_occlusion's pass objects
 #include "better_water/scene_depth_pass.h"         // ext.better_water's scene depth copy
 #include "depth_copy/depth_copy.h"                 // the shared depth copy (AO, clouds, water, terrain, DOF)
@@ -251,27 +252,17 @@ VKAPI_ATTR VkBool32 VKAPI_CALL DebugMessage(VkDebugUtilsMessageSeverityFlagBitsE
 // device rebuild (Options Apply through Device::PlatformStartup's fallback) reuses it.
 bool EnsureInstance(std::string* why) {
     if (instance) return true;
-    if (!SDL_Vulkan_LoadLibrary(nullptr)) {
-        *why = std::string("SDL could not load the Vulkan loader: ") + SDL_GetError();
-        return false;
-    }
-    auto gipa = reinterpret_cast<PFN_vkGetInstanceProcAddr>(SDL_Vulkan_GetVkGetInstanceProcAddr());
+    PFN_vkGetInstanceProcAddr gipa = nullptr;
+    if (!WindowLoadVulkan(&gipa, why)) return false;   // vk_window.h: SDL's loader, or VkVita linked in
     if (!LoadGlobalFunctions(gipa, why)) return false;
 
+    // A 1.0 implementation is taken on the 1.0 path (Caps::vulkan10; VkVita on the PS Vita), decided per
+    // device below.
     uint32_t loaderVersion = VK_API_VERSION_1_0;
     vkEnumerateInstanceVersion(&loaderVersion);
-    if (loaderVersion < VK_API_VERSION_1_1) {
-        *why = "the Vulkan loader is older than 1.1";
-        return false;
-    }
 
-    Uint32 sdlCount = 0;
-    const char* const* sdlExtensions = SDL_Vulkan_GetInstanceExtensions(&sdlCount);
-    if (!sdlExtensions) {
-        *why = std::string("SDL_Vulkan_GetInstanceExtensions: ") + SDL_GetError();
-        return false;
-    }
-    std::vector<const char*> extensions(sdlExtensions, sdlExtensions + sdlCount);
+    std::vector<const char*> extensions;
+    if (!WindowInstanceExtensions(&extensions, why)) return false;
     std::vector<const char*> layers;
 
     uint32_t extCount = 0;
@@ -1019,12 +1010,8 @@ bool DeviceData::CreateDevice() {
     caps.apiVersion = deviceProperties.apiVersion;
     // The version the device is used at: its own, capped by the instance's.
     const uint32_t usable = std::min(deviceProperties.apiVersion, instanceVersion);
-    if (usable < VK_API_VERSION_1_1) {
-        return Fail(std::string("Vulkan: ") + deviceProperties.deviceName + " reports Vulkan " +
-                    std::to_string(VK_API_VERSION_MAJOR(deviceProperties.apiVersion)) + "." +
-                    std::to_string(VK_API_VERSION_MINOR(deviceProperties.apiVersion)) +
-                    "; OpenBA's Vulkan renderer needs 1.1");
-    }
+    // The 1.0 path (Caps::vulkan10): a device used at 1.0 takes the 1.1 path with no 1.1 feature probe.
+    caps.vulkan10 = usable < VK_API_VERSION_1_1;
 
     // 2 -- the path. The 1.3 path needs dynamic rendering, synchronization2 and timeline semaphores (1.3
     // core features, still optional bits); a device without them takes the 1.1 path (vulkan11.h). The
@@ -1041,7 +1028,7 @@ bool DeviceData::CreateDevice() {
         VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2);
     if (usable >= VK_API_VERSION_1_3) have2.pNext = &have13;
     vkGetPhysicalDeviceFeatures2(physical, &have2);
-    caps.vulkan11 = !have13.dynamicRendering || !have13.synchronization2 || !have12.timelineSemaphore;
+    caps.vulkan11 = caps.vulkan10 || !have13.dynamicRendering || !have13.synchronization2 || !have12.timelineSemaphore;
     // The 1.1 path's own needs, from the 1.1-valid structures: the Vulkan memory model (every converted
     // module declares it: core in 1.2, VK_KHR_vulkan_memory_model before), shaderDrawParameters, and,
     // when present, bufferDeviceAddress (modules declare PhysicalStorageBufferAddresses; core in 1.2,
@@ -1056,7 +1043,7 @@ bool DeviceData::CreateDevice() {
                                       HasDeviceExtension(physical, VK_KHR_VULKAN_MEMORY_MODEL_EXTENSION_NAME);
     const bool addressExtension = caps.vulkan11 && usable < VK_API_VERSION_1_2 &&
                                   HasDeviceExtension(physical, VK_KHR_BUFFER_DEVICE_ADDRESS_EXTENSION_NAME);
-    if (caps.vulkan11) {
+    if (caps.vulkan11 && !caps.vulkan10) {
         auto probe = Make<VkPhysicalDeviceFeatures2>(VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2);
         probe.pNext = &haveDraw;
         void** next = &haveDraw.pNext;
@@ -1191,10 +1178,8 @@ bool DeviceData::CreateDevice() {
     StallDebug::Mark("  Vulkan AdjustDisplay (window sized)");
 
     // 9 -- the surface, and the queue's right to present to it.
-    if (!SDL_Vulkan_CreateSurface(w, instance, nullptr, &surface)) {
-        surface = VK_NULL_HANDLE;
-        return Fail(std::string("Vulkan: SDL_Vulkan_CreateSurface: ") + SDL_GetError());
-    }
+    std::string surfaceWhy;
+    if (!WindowCreateSurface(w, instance, &surface, &surfaceWhy)) return Fail("Vulkan: " + surfaceWhy);
     VkBool32 presentable = VK_FALSE;
     vkGetPhysicalDeviceSurfaceSupportKHR(physical, graphicsFamily, surface, &presentable);
     if (!presentable) return Fail("Vulkan: the graphics queue cannot present to the window");
@@ -1285,6 +1270,13 @@ bool DeviceData::CreateDevice() {
     want2.features.shaderStorageImageWriteWithoutFormat = have2.features.shaderStorageImageWriteWithoutFormat;
     VkDeviceCreateInfo di = Make<VkDeviceCreateInfo>(VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO);
     di.pNext = &want2;
+    if (caps.vulkan10) {
+        // The 1.0 path: the 1.0 features alone, no VkPhysicalDeviceFeatures2 chain (a 1.0 device need not
+        // know it), and no device extension but the swap chain.
+        di.pNext = nullptr;
+        di.pEnabledFeatures = &want2.features;
+        extensions.assign(1, VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+    }
     di.queueCreateInfoCount = 1;
     di.pQueueCreateInfos = &qi;
     di.enabledExtensionCount = static_cast<uint32_t>(extensions.size());
@@ -1294,7 +1286,7 @@ bool DeviceData::CreateDevice() {
         device = VK_NULL_HANDLE;
         return Fail(std::string("Vulkan: vkCreateDevice: ") + ResultName(r));
     }
-    if (!LoadDeviceFunctions(device, !caps.vulkan11, &why)) return Fail("Vulkan: " + why);
+    if (!LoadDeviceFunctions(device, !caps.vulkan11, !caps.vulkan10, &why)) return Fail("Vulkan: " + why);
     vkGetDeviceQueue(device, graphicsFamily, 0, &queue);
     StallDebug::Mark("  Vulkan vkCreateDevice");
 
@@ -1336,7 +1328,9 @@ bool DeviceData::CreateDevice() {
                  deviceProperties.deviceName, DeviceTypeName(deviceProperties.deviceType),
                  VK_API_VERSION_MAJOR(caps.apiVersion), VK_API_VERSION_MINOR(caps.apiVersion),
                  VK_API_VERSION_PATCH(caps.apiVersion), deviceProperties.driverVersion,
-                 caps.vulkan11 ? "1.1 (render passes, pipeline barriers, fence serials, SPIR-V 1.3)" : "1.3",
+                 caps.vulkan10   ? "1.0 (the 1.1 path at 1.0: swap chain only, VMA at 1.0)"
+                 : caps.vulkan11 ? "1.1 (render passes, pipeline barriers, fence serials, SPIR-V 1.3)"
+                                 : "1.3",
                  caps.pushDescriptor,
                  caps.maxPushDescriptors, caps.vertexInputDynamicState, caps.extendedDynamicState2, caps.loadStoreOpNone, caps.d24s8,
                  caps.msrtss, caps.validation, caps.fragmentStores, caps.storageWriteWithoutFormat, caps.aoFormats,
@@ -1557,8 +1551,8 @@ bool ContextData::BeginCommands() NO_THREAD_SAFETY_ANALYSIS {
     }
     if (!surface) {
         // Back from the background: a new surface on the window's new native window, then a swap chain.
-        if (!SDL_Vulkan_CreateSurface(w, instance, nullptr, &surface)) {
-            surface = VK_NULL_HANDLE;
+        std::string surfaceWhy;
+        if (!WindowCreateSurface(w, instance, &surface, &surfaceWhy)) {
             return false;   // the native window is not there yet: try again next frame
         }
         VkBool32 presentable = VK_FALSE;

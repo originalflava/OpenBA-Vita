@@ -169,6 +169,15 @@ preparation alone costs 81–97 ms of main-thread CPU per frame on the null back
 
 ## V4. Rendering bring-up through VkVita — Phase 3
 
+Status, 2026-12-16 [M: build only, not yet on the device]: VkVita is the pinned submodule
+`third_party/vkvita` and links into `OpenBA` in a VitaSDK build with `-DBANISHED_RENDER_BACKEND=vulkan`
+(build dir `build/vita-vulkan`; the default on VITA stays `null` until a frame is seen). Written, untested on hardware:
+V2-3 (`share_create.cpp`: one `Handle` template), V4-1 (`Caps::vulkan10`: the 1.1 path at 1.0, swap chain as the
+only device extension, the four "...2" memory calls optional, VMA at 1.0; the debug messenger was already skipped
+when null), V4-2 (`vk_window_vita.cpp`: VkVita's `vkGetInstanceProcAddr` and `vkvCreateDisplaySurface`; the SDL
+window loses `SDL_WINDOW_VULKAN` on the Vita) and the GXP cache half of V4-3 (VkVita's own `shader_cache` in
+`ux0:data/OpenBA/gxp`; its log is `ux0:data/OpenBA/vkvita.log`).
+
 | ID | Task | Size |
 |---|---|---|
 | V4-1 | Vulkan backend "1.0 path": accept a 1.0 loader when 1.1-path needs are met; VMA at 1.0; skip debug utils when null (§7 rows 1, 11, 12) | S |

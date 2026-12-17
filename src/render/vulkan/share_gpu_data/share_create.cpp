@@ -47,12 +47,17 @@ void AppendDesc(GpuShare::Key* key, const T& value) {
     key->descSize += static_cast<uint32_t>(sizeof(T));
 }
 
-void* Handle(VkBuffer b) {
-    return reinterpret_cast<void*>(b);   // CAST-OK: a non-dispatchable handle is the table's opaque key
-}
-
-void* Handle(VkImage i) {
-    return reinterpret_cast<void*>(i);   // CAST-OK: as above
+// A non-dispatchable handle as the table's opaque key. On a 64-bit target VkBuffer and VkImage are
+// distinct pointer types; on a 32-bit one (the PS Vita) both are uint64_t (VK_DEFINE_NON_DISPATCHABLE_HANDLE),
+// so two overloads would be one function: one template takes either form. Narrowing the 32-bit form to
+// void* keeps every bit VkVita uses: its handles are its own pointers widened (VKV_H in vkv_internal.h).
+template <class H>
+void* Handle(H h) {   // <type_traits> and <cstdint> come with the file's includes (share_create.h)
+    if constexpr (std::is_pointer_v<H>) {
+        return reinterpret_cast<void*>(h);   // CAST-OK: a non-dispatchable handle is the table's opaque key
+    } else {
+        return reinterpret_cast<void*>(static_cast<uintptr_t>(h));   // CAST-OK: as above, 32-bit form
+    }
 }
 
 // An entry's handles[1]: the copy of the object a new user takes (one of the two members, by kind).

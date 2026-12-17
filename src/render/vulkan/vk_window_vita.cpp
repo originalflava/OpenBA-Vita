@@ -1,0 +1,57 @@
+// ============================================================================
+// src/render/vulkan/vk_window_vita.cpp -- vk_window.h on the PS Vita, through VkVita
+// ============================================================================
+// NOT RETAIL. Replaces vk_window_sdl.cpp in a VitaSDK build (backend.cmake). VkVita
+// (third_party/vkvita) is a static library that implements the vk* functions on sceGxm: there is
+// no loader to open, its own vkGetInstanceProcAddr resolves every entry point, and the surface is
+// the whole screen, 960x544, from vkvCreateDisplaySurface (VkVita's README, "Using VkVita"). Only
+// VK_KHR_surface is asked for: vkvCreateDisplaySurface needs no other instance extension.
+// ============================================================================
+
+#include "vk_window.h"
+
+#include <vkvita/vkvita.h>
+
+// VkVita's entry point: the C symbol, declared here because vk_api.h compiles the Vulkan headers
+// with VK_NO_PROTOTYPES (the backend's own function pointers are VideoVulkan:: variables).
+extern "C" VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instance, const char* name);
+
+namespace VideoVulkan {
+
+bool WindowLoadVulkan(PFN_vkGetInstanceProcAddr* gipa, std::string* why) {
+    (void)why;
+    // VkVita's settings, before vkCreateInstance reads them: its log beside OpenBA's (the player sends one
+    // folder), its setup and unsupported-feature lines on, and the compiled shaders kept in
+    // ux0:data/OpenBA/gxp so the second boot does not compile them again (VkVita README, "Debug Flags",
+    // "Compatibility Flags"). ux0:data/OpenBA/vkvita.txt, in VkVita's config-file form, overrides these
+    // without a rebuild.
+    VkvConfig config;
+    vkvGetDefaultConfig(&config);
+    config.debugFlags = VKV_DEBUG_LOG_INFO | VKV_DEBUG_LOG_UNSUPPORTED;
+    config.compatFlags |= VKV_COMPAT_SHADER_CACHE;
+    config.logPath = "ux0:data/OpenBA/vkvita.log";
+    config.shaderDir = "ux0:data/OpenBA/gxp";
+    vkvSetConfig(&config);
+    vkvLoadConfigFile("ux0:data/OpenBA/vkvita.txt");
+    *gipa = &::vkGetInstanceProcAddr;
+    return true;
+}
+
+bool WindowInstanceExtensions(std::vector<const char*>* extensions, std::string* why) {
+    (void)why;
+    extensions->push_back(VK_KHR_SURFACE_EXTENSION_NAME);
+    return true;
+}
+
+bool WindowCreateSurface(SDL_Window* window, VkInstance instance, VkSurfaceKHR* surface, std::string* why) {
+    (void)window;
+    const VkResult rc = vkvCreateDisplaySurface(instance, surface);
+    if (rc != VK_SUCCESS) {
+        *surface = VK_NULL_HANDLE;
+        *why = "vkvCreateDisplaySurface failed (VkResult " + std::to_string(static_cast<int>(rc)) + ")";
+        return false;
+    }
+    return true;
+}
+
+}  // namespace VideoVulkan

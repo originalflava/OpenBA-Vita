@@ -32,7 +32,10 @@ constexpr int32_t kScreenH = 544;
 uint64_t PrepareCreate(int32_t* width, int32_t* height) {
     *width = kScreenW;
     *height = kScreenH;
-    return Render::GraphicsWindowFlags() | SDL_WINDOW_FULLSCREEN;
+    // SDL_WINDOW_VULKAN is dropped: SDL 3.4's Vita video driver has no Vulkan, so the flag would fail the
+    // window. The Vulkan backend draws through VkVita, linked in, which owns the display itself
+    // (src/render/vulkan/vk_window_vita.cpp, vkvCreateDisplaySurface); the SDL window only carries input.
+    return (Render::GraphicsWindowFlags() & ~static_cast<uint64_t>(SDL_WINDOW_VULKAN)) | SDL_WINDOW_FULLSCREEN;
 }
 
 void ConfigureBackgroundWindow(SDL_Window* window) {

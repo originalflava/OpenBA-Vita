@@ -1,0 +1,32 @@
+#pragma once
+// ============================================================================
+// src/render/vulkan/vk_window.h -- where the Vulkan implementation and the window's surface come from
+// ============================================================================
+// NOT RETAIL. Two whole-file twins, picked by backend.cmake:
+//   vk_window_sdl.cpp   every host but the PS Vita: SDL opens the Vulkan loader, lists the instance
+//                       extensions its window needs and makes the surface (SDL_Vulkan_*).
+//   vk_window_vita.cpp  the PS Vita: VkVita is linked in (no loader), its vkGetInstanceProcAddr is
+//                       the entry point, and the surface is vkvCreateDisplaySurface (960x544).
+//                       SDL 3.4 has no Vulkan on the Vita (docs/PORTING_VITA_TASKS.md V4-2).
+// ============================================================================
+
+#include "vk_api.h"
+
+#include <string>
+#include <vector>
+
+struct SDL_Window;
+
+namespace VideoVulkan {
+
+// Opens the Vulkan implementation; *gipa is its vkGetInstanceProcAddr.
+bool WindowLoadVulkan(PFN_vkGetInstanceProcAddr* gipa, std::string* why);
+
+// Appends the instance extensions a surface on the window needs.
+bool WindowInstanceExtensions(std::vector<const char*>* extensions, std::string* why);
+
+// A surface on the window. False with *why when there is none yet (a window coming back from the
+// background has no native window for a moment).
+bool WindowCreateSurface(SDL_Window* window, VkInstance instance, VkSurfaceKHR* surface, std::string* why);
+
+}  // namespace VideoVulkan

@@ -15,6 +15,7 @@ VIDEO_VULKAN_GLOBAL_FUNCS(VIDEO_VULKAN_DEFINE)
 VIDEO_VULKAN_INSTANCE_FUNCS(VIDEO_VULKAN_DEFINE)
 VIDEO_VULKAN_INSTANCE_EXT_FUNCS(VIDEO_VULKAN_DEFINE)
 VIDEO_VULKAN_DEVICE_FUNCS(VIDEO_VULKAN_DEFINE)
+VIDEO_VULKAN_DEVICE_11_FUNCS(VIDEO_VULKAN_DEFINE)
 VIDEO_VULKAN_DEVICE_13_FUNCS(VIDEO_VULKAN_DEFINE)
 VIDEO_VULKAN_DEVICE_EXT_FUNCS(VIDEO_VULKAN_DEFINE)
 #undef VIDEO_VULKAN_DEFINE
@@ -58,13 +59,20 @@ bool LoadInstanceFunctions(VkInstance instance, std::string* why) {
     return true;
 }
 
-bool LoadDeviceFunctions(VkDevice device, bool core13, std::string* why) {
+bool LoadDeviceFunctions(VkDevice device, bool core13, bool core11, std::string* why) {
     const char* missing = nullptr;
 #define VIDEO_VULKAN_LOAD(fn)                                                             \
     fn = reinterpret_cast<PFN_##fn>(vkGetDeviceProcAddr(device, #fn));                    \
     if (!fn && !missing) missing = #fn;
     VIDEO_VULKAN_DEVICE_FUNCS(VIDEO_VULKAN_LOAD)
 #undef VIDEO_VULKAN_LOAD
+    const char* missing11 = nullptr;
+#define VIDEO_VULKAN_LOAD_11(fn)                                                          \
+    fn = reinterpret_cast<PFN_##fn>(vkGetDeviceProcAddr(device, #fn));                    \
+    if (!fn && !missing11) missing11 = #fn;
+    VIDEO_VULKAN_DEVICE_11_FUNCS(VIDEO_VULKAN_LOAD_11)
+#undef VIDEO_VULKAN_LOAD_11
+    if (core11 && missing11 && !missing) missing = missing11;
     const char* missing13 = nullptr;
 #define VIDEO_VULKAN_LOAD_13(fn)                                                          \
     fn = reinterpret_cast<PFN_##fn>(vkGetDeviceProcAddr(device, #fn));                    \

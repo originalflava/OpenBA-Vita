@@ -369,8 +369,10 @@ bool ResourcesStartup(std::string* why) {
     ci.physicalDevice = LivePhysical();
     ci.device = Dev();
     ci.instance = LiveInstance();
-    // The 1.1 path (vulkan11.h): VMA keeps to the 1.1 calls (the two 1.3 ones above are null there).
+    // The 1.1 path (vulkan11.h): VMA keeps to the 1.1 calls (the two 1.3 ones above are null there). The
+    // 1.0 path (Caps::vulkan10, VkVita): the 1.1 "...2" calls are null too, so VMA keeps to 1.0.
     ci.vulkanApiVersion = Vulkan11Path() ? VK_API_VERSION_1_1 : VK_API_VERSION_1_3;
+    if (!vkBindBufferMemory2) ci.vulkanApiVersion = VK_API_VERSION_1_0;
     ci.pVulkanFunctions = &f;
     VkResult r = vmaCreateAllocator(&ci, &g_allocator);
     if (r != VK_SUCCESS) {

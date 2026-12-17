@@ -100,13 +100,9 @@ namespace VideoVulkan {
     X(vkInvalidateMappedMemoryRanges)                    \
     X(vkBindBufferMemory)                                \
     X(vkBindImageMemory)                                 \
-    X(vkBindBufferMemory2)                               \
-    X(vkBindImageMemory2)                                \
     X(vkGetBufferMemoryRequirements)                     \
     X(vkGetImageMemoryRequirements)                      \
-    X(vkGetBufferMemoryRequirements2)                    \
-    X(vkGetImageMemoryRequirements2)                     \
-    X(vkCreateBuffer)                                    \
+    X(vkCreateBuffer)                                  \
     X(vkDestroyBuffer)                                   \
     X(vkCreateImage)                                     \
     X(vkDestroyImage)                                    \
@@ -151,6 +147,15 @@ namespace VideoVulkan {
     X(vkCmdBeginRenderPass)                              \
     X(vkCmdEndRenderPass)
 
+// Vulkan 1.1 core, resolved with vkGetDeviceProcAddr(device, ...): VMA's "...2" memory calls
+// (resources.cpp). Required on the 1.3 and 1.1 paths; the 1.0 path (Caps::vulkan10) has none of them and
+// runs VMA at 1.0.
+#define VIDEO_VULKAN_DEVICE_11_FUNCS(X)                  \
+    X(vkBindBufferMemory2)                               \
+    X(vkBindImageMemory2)                                \
+    X(vkGetBufferMemoryRequirements2)                    \
+    X(vkGetImageMemoryRequirements2)
+
 // Vulkan 1.2 / 1.3 core, resolved with vkGetDeviceProcAddr(device, ...) when the device has them: the
 // 1.3 path (device.cpp) requires every one, the 1.1 path (vulkan11.h) calls none of them.
 #define VIDEO_VULKAN_DEVICE_13_FUNCS(X)                  \
@@ -174,6 +179,7 @@ VIDEO_VULKAN_GLOBAL_FUNCS(VIDEO_VULKAN_DECLARE)
 VIDEO_VULKAN_INSTANCE_FUNCS(VIDEO_VULKAN_DECLARE)
 VIDEO_VULKAN_INSTANCE_EXT_FUNCS(VIDEO_VULKAN_DECLARE)
 VIDEO_VULKAN_DEVICE_FUNCS(VIDEO_VULKAN_DECLARE)
+VIDEO_VULKAN_DEVICE_11_FUNCS(VIDEO_VULKAN_DECLARE)
 VIDEO_VULKAN_DEVICE_13_FUNCS(VIDEO_VULKAN_DECLARE)
 VIDEO_VULKAN_DEVICE_EXT_FUNCS(VIDEO_VULKAN_DECLARE)
 #undef VIDEO_VULKAN_DECLARE
@@ -184,8 +190,9 @@ extern PFN_vkGetInstanceProcAddr vkGetInstanceProcAddr;
 bool LoadGlobalFunctions(PFN_vkGetInstanceProcAddr getInstanceProcAddr, std::string* why);
 // Resolves the instance functions (and the optional extension ones) for `instance`.
 bool LoadInstanceFunctions(VkInstance instance, std::string* why);
-// Resolves the device functions for `device`; with `core13`, the 1.2 / 1.3 list must resolve too.
-bool LoadDeviceFunctions(VkDevice device, bool core13, std::string* why);
+// Resolves the device functions for `device`; with `core13`, the 1.2 / 1.3 list must resolve too; with
+// `core11`, the 1.1 list (false on the 1.0 path, where those stay null when absent).
+bool LoadDeviceFunctions(VkDevice device, bool core13, bool core11, std::string* why);
 
 // A zeroed Vulkan structure with its sType set: `auto ci = Make<VkInstanceCreateInfo>(VK_STRUCTURE_TYPE_...)`.
 template <class T>

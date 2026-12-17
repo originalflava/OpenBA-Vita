@@ -32,7 +32,12 @@ struct Caps {
     // THE 1.1 PATH (vulkan11.h): the device lacks dynamic rendering, synchronization2 or timeline
     // semaphores (1.3 core features), so render passes, vkCmdPipelineBarrier, fence serials and SPIR-V 1.3.
     bool vulkan11 = false;
-    bool debugUtils = false;             // VK_EXT_debug_utils on the instance
+    // THE 1.0 PATH (docs/PORTING_VITA_TASKS.md V4-1), on top of the 1.1 path: the device is used at 1.0
+    // (VkVita on the PS Vita). Its device extensions are VK_KHR_swapchain alone, its features the 1.0
+    // VkPhysicalDeviceFeatures with no chain, VMA runs at 1.0 and the four "...2" memory calls are not
+    // asked for. The converted shaders' SPIR-V capabilities are VkVita's to accept (it translates them to Cg).
+    bool vulkan10 = false;
+    bool debugUtils = false;            // VK_EXT_debug_utils on the instance
     bool validation = false;             // VK_LAYER_KHRONOS_validation enabled
     bool pushDescriptor = false;         // VK_KHR_push_descriptor
     uint32_t maxPushDescriptors = 0;     // P7: its maxPushDescriptors (per set)

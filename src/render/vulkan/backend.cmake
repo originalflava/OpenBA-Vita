@@ -104,6 +104,27 @@ message(STATUS "OpenBA vulkan: dxbc-spirv ${BANISHED_DXBC_SPIRV_COMMIT}")
 # shader_convert.cpp includes its headers, so only that file gets its switches and include
 # directories, and every other compile line stays the same as the dx11 configure's (ccache).
 set(RENDER_BACKEND_LINK_LIBRARIES $<LINK_ONLY:dxbc_spv>)
+
+# ---- The PS Vita: VkVita is the Vulkan implementation (docs/PORTING_VITA_TASKS.md V4) -----------
+# The pinned submodule third_party/vkvita (DrDecki/VkVita, GPL-3.0-or-later; THIRD_PARTY_NOTICES.md), a
+# static library that implements the vk* functions on sceGxm: no loader, no ICD. Built here from its
+# own CMakeLists without its samples or its install, with the runtime Cg compiler (vitaShaRK and the
+# player's ur0:data/libshacccg.suprx). Its Vulkan headers are its nested submodule, the same version as
+# third_party/Vulkan-Headers (VK_HEADER_VERSION 366). The window seam is vk_window_vita.cpp, which
+# replaces vk_window_sdl.cpp there (SDL 3.4 has no Vulkan on the Vita).
+if(VITA)
+  set(VKV_BUILD_SAMPLES OFF CACHE BOOL "VkVita samples (OpenBA: off)" FORCE)
+  set(VKV_INSTALL_VULKAN_HEADERS OFF CACHE BOOL "VkVita header install (OpenBA: off)" FORCE)
+  set(VKV_WITH_SHARK ON CACHE STRING "VkVita runtime Cg compiler (OpenBA: on)" FORCE)
+  add_subdirectory(${CMAKE_SOURCE_DIR}/third_party/vkvita ${CMAKE_BINARY_DIR}/third_party/vkvita EXCLUDE_FROM_ALL)
+  list(APPEND RENDER_BACKEND_LINK_LIBRARIES VkVita::vkvita)
+  list(REMOVE_ITEM RENDER_SRCS ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_sdl.cpp)
+  set_property(SOURCE ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_vita.cpp APPEND PROPERTY
+               COMPILE_OPTIONS -isystem ${CMAKE_SOURCE_DIR}/third_party/vkvita/include)
+else()
+  list(REMOVE_ITEM RENDER_SRCS ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_vita.cpp)
+endif()
+
 set_property(SOURCE ${CMAKE_SOURCE_DIR}/src/render/vulkan/shader_convert.cpp APPEND PROPERTY
              COMPILE_DEFINITIONS ${BANISHED_VULKAN_SHADER_DEFS} DXBC_SPV_ENABLE_SM5 DXBC_SPV_ENABLE_SPIRV)
 set_property(SOURCE ${CMAKE_SOURCE_DIR}/src/render/vulkan/shader_convert.cpp APPEND PROPERTY

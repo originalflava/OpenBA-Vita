@@ -52,6 +52,18 @@ bool MakeTexture(const TextureShape& s, const SourceLevel* levels, int count, bo
     desc.usage = s.usage;
     bool compressed = s.format < 3;
     uint32_t unit = FormatBytes(s.format);
+    // NOT RETAIL, the 1.0 path (VkVita): GXM takes no compressed texture whose size is not a power of
+    // two (sceGxmTextureInit 0x805B0005; the 1600x900 BC1 loading-screen picture failed 500 times and
+    // its unit showed the previous texture, the sprite sheet). Such a texture is decoded to RGBA8 below,
+    // as on a device without BC.
+    const auto pot = [](uint32_t v) { return v != 0 && (v & (v - 1)) == 0; };
+    if (compressed && LiveCaps().vulkan10 && !(pot(s.width) && pot(s.height))) {
+        static std::atomic<bool> logged{ false };
+        if (!logged.exchange(true))
+            std::fprintf(stderr, "[Vulkan] 1.0 path: compressed textures that are not power-of-two sized are "
+                                 "decoded to RGBA8 (first: %ux%u format %d)\n", s.width, s.height, s.format);
+        desc.format = VK_FORMAT_R8G8B8A8_UNORM;
+    }
 
     // EXT SEAM (NOT RETAIL, docs/extensions/handins/COMPRESSAO.md): ext.compress_ao -- a 2D R8 texture
     // seeded from a resource file (the baked AO maps), every level of its chain present and the top level

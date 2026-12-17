@@ -37,6 +37,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <thread>
 
 namespace BootState {
@@ -49,6 +50,11 @@ std::atomic<uint32_t> g_frames{0};
 // Work that is slow but moving inside one frame (VkVita's runtime Cg compiler, ~1 s a shader: the
 // menu's first 3D frame compiled ~20 in a row and tripped the 20 s budget). Not a frame.
 std::atomic<uint32_t> g_progress{0};
+// One step that is long on its own (one Cg compile ran past 20 s in the first town frame): while a
+// thread is inside one, the budget is kHungSlowWorkSec, and the hang log names the step.
+std::atomic<int>      g_slowWork{0};
+char                  g_slowWhat[96] = "";
+std::mutex            g_slowLock;
 std::atomic<int>      g_stop{0};
 std::thread           g_thread;
 uint64_t              g_startMs = 0;
@@ -56,6 +62,7 @@ uint64_t              g_startMs = 0;
 // The same two budgets as src/diag/win/boot_state_watchdog.cpp (tools/boot_state.sh
 // reads them from that file).
 const unsigned kHungRunningSec  = 20;   // BOOTING/RUNNING: 20s with no new frame
+const unsigned kHungSlowWorkSec = 180;  // ... while a slow step (BootState_SlowWorkBegin) is running
 // QUITTING: teardown renders no frames at all. Longer than Windows' 45 s: the Vita's
 // world teardown of a 150-citizen town (MainLoop::Run's Shutdown + delete) ran past 20 s.
 const unsigned kHungQuittingSec = 120;
@@ -84,6 +91,10 @@ void WriteHangLog(const char* phase, unsigned uptimeSec, unsigned frame,
     std::fprintf(f, "Uptime:      %us\n", uptimeSec);
     std::fprintf(f, "Frame:       %u  (main-loop iterations completed)\n", frame);
     std::fprintf(f, "Stale:       %us  (budget for this phase: %us)\n", staleSec, budgetSec);
+    {
+        std::lock_guard<std::mutex> guard(g_slowLock);
+        if (g_slowWork.load() > 0) std::fprintf(f, "Inside:      %s\n", g_slowWhat);
+    }
     std::fprintf(f, "The frame counter stopped advancing. No thread stacks on the PS Vita: a user\n"
                     "process has no signals to collect them with. An unattended run faults right\n"
                     "after this file for the system's core dump (ux0:data/*.psp2dmp, read with\n"
@@ -124,7 +135,8 @@ void WatchdogMain() {
             ? BootStateName(BootStateId::Quitting)
             : (g_startupComplete.load() ? BootStateName(BootStateId::Running)
                                         : BootStateName(BootStateId::Booting));
-        const unsigned budget = quitting ? kHungQuittingSec : kHungRunningSec;
+        const unsigned budget = quitting ? kHungQuittingSec
+                                : (g_slowWork.load() > 0 ? kHungSlowWorkSec : kHungRunningSec);
         const bool hung = staleSec >= budget;
         const char* state = hung ? BootStateName(BootStateId::Hung) : phase;
 
@@ -210,6 +222,17 @@ extern "C" void BootState_MarkFrame() {
 }
 
 extern "C" void BootState_MarkProgress() {
+    BootState::g_progress.fetch_add(1, std::memory_order_relaxed);
+}
+
+extern "C" void BootState_SlowWorkBegin(const char* what) {
+    std::lock_guard<std::mutex> guard(BootState::g_slowLock);
+    std::snprintf(BootState::g_slowWhat, sizeof(BootState::g_slowWhat), "%s", what);
+    BootState::g_slowWork.fetch_add(1);
+}
+
+extern "C" void BootState_SlowWorkEnd() {
+    BootState::g_slowWork.fetch_sub(1);
     BootState::g_progress.fetch_add(1, std::memory_order_relaxed);
 }
 

@@ -41,6 +41,10 @@ Fixed rows are in `d38e656d7` unless marked otherwise.
 | 16 | Sampler bindings 16..39 in the set layout | Warned at layout creation only; the translator assigns units ≤ 16 per stage | Harmless log lines | None |
 | 17 | GXM rings: vertex ring 2 MB, fragment ring 512 KB, VDM 128 KB, parameter buffer 16 MB (`gxm.h:1223-1227`; VkVita allocates the defaults, in main RAM) | Default-uniform reservations (#6) come from the 2 MB vertex ring | [H] large uniform blocks per draw stall on ring wrap | Measure with `profile` |
 
+| 18 | Compressed textures whose size is not a power of two (the 1600x900 BC1 loading-screen picture) | `sceGxmTextureInit` 0x805B0005; the descriptor stays unbound and the unit shows the previous texture [M: the icon sprite sheet on the loading screen] | Wrong picture, 500 errors a run | **Fixed** (compilewait+1): decoded to RGBA8 at load on the 1.0 path |
+| 19 | Readable main depth and depth copies (map-edge fade, water / ice scene depth) | No depth sampling (#4); copies on the CPU (#7) | The first town frame switched the main depth to readable | **Fixed**: no reader is granted one on the 1.0 path; those effects are off |
+| 20 | Runtime shader compiles (VkVita SPIR-V → Cg → `libshacccg`) | ~1 s a typical shader on the device; one in the first town frame took more than 20 s [M] | Long first frames; the hang watchdog faulted two runs | Watchdog: 180 s while a pipeline builds, slow builds logged; GXPs cached in `ux0:data/OpenBA/gxp/` |
+
 Everything else in design §7 stands as written.
 
 ## 3. Memory budget

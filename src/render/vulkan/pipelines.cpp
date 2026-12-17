@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <cstdio>
 #include <cstring>
@@ -28,10 +29,12 @@
 #include <utility>
 
 #if defined(__vita__)
-// src/diag/vita/boot_state_watchdog_vita.cpp: a pipeline build is progress for the hang watchdog. On
-// the Vita each one runs the runtime Cg compiler (~1 s a shader), and a frame that meets many new
-// pipelines takes longer than the watchdog's 20 s without being stuck.
-extern "C" void BootState_MarkProgress();
+// src/diag/vita/boot_state_watchdog_vita.cpp: a pipeline build is slow work for the hang watchdog. On
+// the Vita each one runs the runtime Cg compiler (~1 s a shader; one in the first town frame ran past
+// 20 s): a longer budget while inside, the pipeline's shaders in the hang log, and each finished build
+// counts as progress (a frame that meets many new pipelines is not stuck).
+extern "C" void BootState_SlowWorkBegin(const char* what);
+extern "C" void BootState_SlowWorkEnd();
 #endif
 
 namespace VideoVulkan {
@@ -703,9 +706,22 @@ VkPipeline BuildPipeline(const PipelineKey& key, const ShaderEntry* vs, const Sh
         if (pair) pi.layout = pair->layout;
     }
     VkPipeline pipeline = VK_NULL_HANDLE;
+#if defined(__vita__)
+    char what[96];
+    std::snprintf(what, sizeof(what), "pipeline build vs %016llx ps %016llx",
+                  static_cast<unsigned long long>(key.vs), static_cast<unsigned long long>(key.ps));
+    BootState_SlowWorkBegin(what);
+    const auto started = std::chrono::steady_clock::now();
+#endif
     const VkResult r = vkCreateGraphicsPipelines(LiveDevice(), g_cache, 1, &pi, nullptr, &pipeline);
 #if defined(__vita__)
-    BootState_MarkProgress();
+    BootState_SlowWorkEnd();
+    const long long tookMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - started).count();
+    static std::atomic<int> slowLines{ 0 };
+    if (tookMs >= 2000 && slowLines.fetch_add(1, std::memory_order_relaxed) < 40) {
+        std::fprintf(stderr, "[Vulkan] %s took %lld ms (VkVita's Cg compiler)\n", what, tookMs);
+    }
 #endif
     if (r != VK_SUCCESS) {
         *why = std::string("vkCreateGraphicsPipelines: ") + ResultName(r);

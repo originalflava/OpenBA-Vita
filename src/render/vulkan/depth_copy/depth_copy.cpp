@@ -419,6 +419,7 @@ void Request(uint32_t reader, bool on) {
 
 bool Supported() {
     if (!DeviceLive()) return false;
+    if (LiveCaps().vulkan10) return false;   // VkVita samples no depth (DrawRequestReadableDepth)
     std::lock_guard<std::mutex> guard(g_mutex);
     return InitLocked();
 }

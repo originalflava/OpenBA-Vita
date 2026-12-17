@@ -17,6 +17,7 @@
 #include <psp2/io/fcntl.h>
 #include <psp2/io/stat.h>
 
+#include <cstdio>
 #include <cstring>
 
 namespace Platform {
@@ -26,7 +27,17 @@ using Vita::NativePath;
 using Vita::Uid;
 
 FileHandle FileOpenExclusive(const PathChar* path) {
-    return FromUid(sceIoOpen(NativePath(path).c_str(), SCE_O_RDWR | SCE_O_CREAT, 0644));
+    const std::string native = NativePath(path);
+    const SceUID fd = sceIoOpen(native.c_str(), SCE_O_RDWR | SCE_O_CREAT, 0644);
+    // The derived cache's lock has failed on every device run so far ("in use by another instance"
+    // with no other instance): its error code, once, until the cause is known.
+    static bool logged = false;
+    if (fd < 0 && !logged) {
+        logged = true;
+        std::fprintf(stderr, "[Vita] FileOpenExclusive %s: sceIoOpen 0x%08x\n", native.c_str(),
+                     static_cast<unsigned>(fd));
+    }
+    return FromUid(fd);
 }
 
 // No posix_fadvise: the sequential-scan hint is dropped.

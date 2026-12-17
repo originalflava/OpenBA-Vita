@@ -2153,6 +2153,10 @@ void ContextData::EndInstancedIndexedVertices(int primitiveType) {
 // ---- P4: ext.ambient_occlusion's pass (draw.h) --------------------------------------------------------
 
 bool DrawRequestReadableDepth(uint32_t reader, bool on) {
+    // The 1.0 path (VkVita) samples no depth format (TextureView gives such a view the white
+    // placeholder): a readable main depth would only add a sampled depth image and the CPU depth
+    // copies behind it (docs/VITA_LIMITS.md §2 row 4). No reader is granted one there.
+    if (on && LiveCaps().vulkan10) return false;
     const uint32_t was = on ? g_readableRequested.fetch_or(reader) : g_readableRequested.fetch_and(~reader);
     return ((was & reader) != 0) != on;
 }

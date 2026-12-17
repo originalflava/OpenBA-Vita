@@ -3,8 +3,8 @@
 // NOT RETAIL. The combo "Texture quality" Full / Half: Full = the bool row `ext.texture_quality` off
 // (the stored `ext.texture_quality_drop` is kept), or the key at its default 0 (the row or profile=all
 // alone drops nothing); Half = the row on and the valued key `ext.texture_quality_drop` 1. Quarter (2)
-// was removed by the user's ruling (too blurry); the key's range is 0..1, so an older settings.cfg's 2
-// reads as 1 (Half). SetTextureQualityAndRecord records the keys; the drop was fixed at boot from the
+// was removed from the combo by the user's ruling (too blurry); the key keeps 2 for the PS Vita's seed,
+// shown here as Half and kept when Half is applied. SetTextureQualityAndRecord records the keys; the drop was fixed at boot from the
 // value the game started with (Ext::TextureQuality::Boot), so the change is seen after the next start.
 // The combo shows the REQUESTED value: what the next start uses.
 
@@ -36,7 +36,11 @@ void Open(UI::Element* page) {
 void Apply() {
     if (g_combo == nullptr) return;
     const int item = g_combo->_currentItem;
-    const int32_t choice = SetTextureQualityAndRecord(item >= 0 && item <= kLastItem ? item : 0);
+    // A stored Quarter (2, the PS Vita's seed; not in the combo) shows as Half: Half applied keeps it.
+    const int32_t current = TextureQualityChoice();
+    const int32_t wanted = item == kLastItem && current > kLastItem ? current
+                                                                    : (item >= 0 && item <= kLastItem ? item : 0);
+    const int32_t choice = SetTextureQualityAndRecord(wanted);
     std::fprintf(stderr, "[TextureQuality] Apply: item=%d requested drop=%d (takes effect at the next start)\n",
                  item, choice);
 }

@@ -67,6 +67,18 @@ Targets, against design §10.3's Balanced column (~92 MB): textures at `ext.text
 not fit, in order: shadow map 1024² → 512² (or off while #4 stands), reflection target 480x272 → 240x136
 or off, `ext.texture_quality_drop` 2 (Quarter), host rings into main RAM (VkVita type 1, uncached: GPU-readable).
 
+### The first town ran out of both [M]
+
+The ingame run (2026-12-16) went to −2 MB of free user memory and 0 MB of CDRAM in the 30 s around the
+first town frame; the render thread then blocked on a mutex and the watchdog faulted it. VkVita's own
+profile at frame 1500: CDRAM 92 MB + main RAM 78 MB, against ~103 MB of live objects by our count
+(textures 45 MB at drop 1, vertex/index 22 MB, rings 28 MB, targets 9 MB). Power-of-two BC textures were
+NOT decoded (the "decoded to RGBA8" line is printed once, by the first non-power-of-two one).
+
+Changed for the next run: drop 2 (Quarter) on the Vita, staging in main RAM and capped at 8 MB a batch /
+16 MB in flight on the 1.0 path (was 64 / 256 MB, all of it able to land in CDRAM), and VMA's block
+bytes against used bytes on the `frame=… memory:` line, to measure the remaining ~67 MB gap.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

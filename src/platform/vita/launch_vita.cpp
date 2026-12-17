@@ -34,8 +34,9 @@ const char kSettingsPath[] = "ux0:data/OpenBA/Documents/Banished/settings.cfg";
 // occlusion, depth of field, the better trees, water, clouds and terrain, the larger shadow map);
 // the wider zoom, the camera angle and the fog distance off, as on a phone; the shadow map and the
 // water's reflection on alternate frames while the view is still; the frame rate held to 30; the
-// textures loaded at Half, as on a low-memory phone (512 MB of main memory). No release check: the
-// Vita build has no network (net_vita.cpp). Each one is a row of Options and stays the player's.
+// textures loaded at Quarter (drop 2: the first town ran the 112 MB of video memory and the 244 MB of
+// user memory out at Half under VkVita, docs/VITA_LIMITS.md §3). No release check: the Vita build has
+// no network (net_vita.cpp). Each one is a row of Options and stays the player's.
 const char kVitaSettings[] =
     "GameEdgeScroll=false\n"
     "VideoMultisample=0\n"
@@ -54,12 +55,21 @@ const char kVitaSettings[] =
     "ext.fps_cap=1\n"
     "ext.fps_cap_rate=30\n"
     "ext.texture_quality=1\n"
-    "ext.texture_quality_drop=1\n"
+    "ext.texture_quality_drop=2\n"
     "ext.update_check=0\n";
+
+// A default changed after players had the older one: rewritten once (the marker file records the
+// revision done), then the player's again. Revision 2: texture_quality_drop 1 -> 2.
+const int  kSeedRevision = 2;
+const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
+const char* const kRevisedKeys[][2] = {
+    { "ext.texture_quality_drop", "2" },
+};
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.
 std::string g_launchNote;
 std::string g_settingsNote;
+std::string g_revisedNote;
 
 bool ReadWholeFile(const char* path, std::string* out) {
     FILE* f = std::fopen(path, "rb");
@@ -125,9 +135,51 @@ void ApplyLaunchFile() {
     if (!skipped.empty()) g_launchNote += "; not a BANISHED_ flag, skipped: " + skipped;
 }
 
+// The kRevisedKeys lines of an existing settings.cfg set to their new values, once per revision.
+static std::string ReviseSettings() {
+    std::string mark;
+    if (ReadWholeFile(kSeedRevisionPath, &mark) && std::atoi(mark.c_str()) >= kSeedRevision) return "";
+    std::string text;
+    if (!ReadWholeFile(kSettingsPath, &text)) text.clear();
+    std::string done;
+    for (const auto& kv : kRevisedKeys) {
+        const std::string prefix = std::string(kv[0]) + "=";
+        const std::string line = prefix + kv[1];
+        size_t at = 0;
+        bool found = false;
+        while ((at = text.find(prefix, at)) != std::string::npos) {
+            if (at != 0 && text[at - 1] != '\n') {
+                at += prefix.size();
+                continue;
+            }
+            size_t end = text.find('\n', at);
+            if (end == std::string::npos) end = text.size();
+            text.replace(at, end - at, line);
+            found = true;
+            at += line.size();
+        }
+        if (!found) {
+            if (!text.empty() && text.back() != '\n') text += '\n';
+            text += line + "\n";
+        }
+        done += (done.empty() ? "" : " ") + line;
+    }
+    FILE* out = std::fopen(kSettingsPath, "wb");
+    if (out == nullptr) return std::string("cannot rewrite ") + kSettingsPath;
+    std::fwrite(text.data(), 1, text.size(), out);
+    std::fclose(out);
+    FILE* m = std::fopen(kSeedRevisionPath, "wb");
+    if (m != nullptr) {
+        std::fprintf(m, "%d\n", kSeedRevision);
+        std::fclose(m);
+    }
+    return "revision " + std::to_string(kSeedRevision) + " set " + done;
+}
+
 void SeedSettings() {
     mkdir("ux0:data/OpenBA/Documents", 0777);
     mkdir(kSettingsDir, 0777);
+    g_revisedNote = ReviseSettings();
     std::string existing;
     const bool exists = ReadWholeFile(kSettingsPath, &existing);
     const std::string missing = Android::MissingSeedLines(existing, kVitaSettings);
@@ -154,6 +206,7 @@ void SeedSettings() {
 void LogLaunchNotes() {
     std::fprintf(stderr, "[Vita] launch: %s\n", g_launchNote.c_str());
     std::fprintf(stderr, "[Vita] settings: %s\n", g_settingsNote.c_str());
+    if (!g_revisedNote.empty()) std::fprintf(stderr, "[Vita] settings: %s\n", g_revisedNote.c_str());
 }
 
 }  // namespace Vita

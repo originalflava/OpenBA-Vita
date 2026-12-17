@@ -481,7 +481,7 @@ int32_t SetTextureQualityAndRecord(int32_t drop) {
     const Entry& row = *FindEntry("texture_quality");
     const ValueKey& key = *FindValueKey("texture_quality_drop");
     if (drop > 0) {
-        const int32_t stored = ClampValue(key, drop);   // 0..1: Quarter was removed by ruling
+        const int32_t stored = ClampValue(key, drop);   // 0..2: Quarter only from the Vita's seed
         if (Value(key) != stored) SetValueAndRecord(key, stored);
         if (!Requested(row)) SetAndRecord(row, true);
     } else if (Requested(row)) {

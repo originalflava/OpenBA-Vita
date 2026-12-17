@@ -26,23 +26,38 @@ using Vita::FromUid;
 using Vita::NativePath;
 using Vita::Uid;
 
-FileHandle FileOpenExclusive(const PathChar* path) {
-    const std::string native = NativePath(path);
-    const SceUID fd = sceIoOpen(native.c_str(), SCE_O_RDWR | SCE_O_CREAT, 0644);
-    // The derived cache's lock has failed on every device run so far ("in use by another instance"
-    // with no other instance): its error code, once, until the cause is known.
+namespace {
+
+// Read-write, created when missing. On the device sceIoOpen(SCE_O_RDWR | SCE_O_CREAT) on ux0: answered
+// 0x80010016 (EINVAL) for the derived cache's lock, every run: the cache never opened. When that open is
+// refused, the file is created write-only and opened again read-write without SCE_O_CREAT. Both codes
+// are logged once until the device shows which form ux0: takes.
+SceUID OpenReadWriteCreate(const std::string& native) {
+    SceUID fd = sceIoOpen(native.c_str(), SCE_O_RDWR | SCE_O_CREAT, 0666);
+    if (fd >= 0) return fd;
+    const SceUID first = fd;
+    const SceUID made = sceIoOpen(native.c_str(), SCE_O_WRONLY | SCE_O_CREAT, 0666);
+    if (made >= 0) sceIoClose(made);
+    fd = sceIoOpen(native.c_str(), SCE_O_RDWR, 0);
     static bool logged = false;
-    if (fd < 0 && !logged) {
+    if (!logged) {
         logged = true;
-        std::fprintf(stderr, "[Vita] FileOpenExclusive %s: sceIoOpen 0x%08x\n", native.c_str(),
+        std::fprintf(stderr, "[Vita] %s: sceIoOpen RDWR|CREAT 0x%08x, WRONLY|CREAT 0x%08x, then RDWR 0x%08x\n",
+                     native.c_str(), static_cast<unsigned>(first), static_cast<unsigned>(made),
                      static_cast<unsigned>(fd));
     }
-    return FromUid(fd);
+    return fd;
+}
+
+}  // namespace
+
+FileHandle FileOpenExclusive(const PathChar* path) {
+    return FromUid(OpenReadWriteCreate(NativePath(path)));
 }
 
 // No posix_fadvise: the sequential-scan hint is dropped.
 FileHandle FileOpenWriteShared(const PathChar* path, bool /*sequentialScan*/) {
-    return FromUid(sceIoOpen(NativePath(path).c_str(), SCE_O_RDWR | SCE_O_CREAT, 0644));
+    return FromUid(OpenReadWriteCreate(NativePath(path)));
 }
 
 // ftruncate's twin: the file's size through sceIoChstatByFd(SCE_CST_SIZE).

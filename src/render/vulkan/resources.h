@@ -236,5 +236,8 @@ struct MemoryClassStats {
 const char* MemoryClassName(MemoryClass c);
 // Sums the live buffers and images by class (VMA allocation sizes) under the live-object lock.
 void TakeMemoryStats(MemoryClassStats out[kMemClasses]);
+// VMA's own totals: the device memory its blocks and dedicated allocations hold, and the bytes of
+// that in live allocations. The gap is block slack (VITA_LIMITS.md §3).
+void TakeVmaTotals(uint64_t* blockBytes, uint64_t* allocationBytes, uint32_t* blocks);
 
 }  // namespace VideoVulkan

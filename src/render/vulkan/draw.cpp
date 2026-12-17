@@ -1712,10 +1712,16 @@ void DrawLogFrame(uint64_t frame, const Video::Context* context) {
         if (n < 0) break;
         at += static_cast<size_t>(n);
     }
-    std::fprintf(stderr, "[Vulkan] frame=%llu recorded draws=%u instances=%llu ring=%lluB | memory:%s\n",
+    uint64_t vmaBlockBytes = 0;
+    uint64_t vmaUsedBytes = 0;
+    uint32_t vmaBlocks = 0;
+    TakeVmaTotals(&vmaBlockBytes, &vmaUsedBytes, &vmaBlocks);
+    std::fprintf(stderr, "[Vulkan] frame=%llu recorded draws=%u instances=%llu ring=%lluB | memory:%s | vma %llu KB "
+                         "in %u block(s), %llu KB used\n",
                  static_cast<unsigned long long>(frame), g_frame.recordedDraws,
                  static_cast<unsigned long long>(g_frame.instances), static_cast<unsigned long long>(g_frame.ringBytes),
-                 memText);
+                 memText, static_cast<unsigned long long>(vmaBlockBytes >> 10), vmaBlocks,
+                 static_cast<unsigned long long>(vmaUsedBytes >> 10));
 }
 
 void DrawTargetsChanged() {

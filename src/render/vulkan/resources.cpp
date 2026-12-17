@@ -23,6 +23,19 @@ namespace {
 constexpr VkDeviceSize kStagingChunk = 8ull << 20;     // a batch's staging grows in 8 MB chunks
 constexpr VkDeviceSize kBatchLimit = 64ull << 20;      // a batch past this is submitted at once
 constexpr VkDeviceSize kInFlightLimit = 256ull << 20;  // staging of submitted batches before a wait
+// The 1.0 path (VkVita): staging is host-visible memory, which VkVita takes from the 112 MB of CDRAM
+// first and then from the user memory the game runs in; the first town ran both out (VITA_LIMITS.md
+// §3). Smaller batches, and a wait once 16 MB of them are in flight.
+constexpr VkDeviceSize kBatchLimit10 = 8ull << 20;
+constexpr VkDeviceSize kInFlightLimit10 = 16ull << 20;
+
+VkDeviceSize BatchLimit() {
+    return LiveCaps().vulkan10 ? kBatchLimit10 : kBatchLimit;
+}
+
+VkDeviceSize InFlightLimit() {
+    return LiveCaps().vulkan10 ? kInFlightLimit10 : kInFlightLimit;
+}
 constexpr VkDeviceSize kZeroBufferBytes = 64ull << 10;
 
 VmaAllocator g_allocator = nullptr;
@@ -185,6 +198,9 @@ bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VmaAllocationCreate
     bi.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
     VmaAllocationCreateInfo ai{};
     ai.usage = VMA_MEMORY_USAGE_AUTO;
+    // The 1.0 path (VkVita): staging (a transfer source only) in main memory, not the CDRAM the
+    // textures and meshes need (VkVita copies on the CPU, so the source's memory costs nothing there).
+    if (LiveCaps().vulkan10 && usage == VK_BUFFER_USAGE_TRANSFER_SRC_BIT) ai.usage = VMA_MEMORY_USAGE_AUTO_PREFER_HOST;
     ai.flags = flags;
     ai.requiredFlags = required;
     VmaAllocationInfo info{};
@@ -276,7 +292,7 @@ void SubmitBatchLocked() {
     g_inFlight.push_back(b);
     g_inFlightBytes += b->bytes;
     ++g_statBatches;
-    while (g_inFlightBytes > kInFlightLimit && !g_inFlight.empty()) {
+    while (g_inFlightBytes > InFlightLimit() && !g_inFlight.empty()) {
         WaitSerial(g_inFlight.front()->serial);
         RecycleBatchesLocked();
     }
@@ -309,7 +325,7 @@ uint8_t* StageLocked(UploadBatch* b, VkDeviceSize size, VkDeviceSize align, VkBu
 }
 
 void SubmitIfLargeLocked() {
-    if (g_open && g_open->bytes > kBatchLimit) SubmitBatchLocked();
+    if (g_open && g_open->bytes > BatchLimit()) SubmitBatchLocked();
 }
 
 void MarkInitialized(VkImage image) {
@@ -1185,6 +1201,18 @@ void TakeMemoryStats(MemoryClassStats out[kMemClasses]) {
         add(kv.second);
     for (const auto& kv : g_liveImages)
         add(kv.second.allocation);
+}
+
+void TakeVmaTotals(uint64_t* blockBytes, uint64_t* allocationBytes, uint32_t* blocks) {
+    *blockBytes = 0;
+    *allocationBytes = 0;
+    *blocks = 0;
+    if (!g_allocator) return;
+    VmaTotalStatistics stats{};
+    vmaCalculateStatistics(g_allocator, &stats);
+    *blockBytes = stats.total.statistics.blockBytes;
+    *allocationBytes = stats.total.statistics.allocationBytes;
+    *blocks = stats.total.statistics.blockCount;
 }
 
 }  // namespace VideoVulkan

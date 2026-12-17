@@ -70,7 +70,18 @@ int main(int argc, char** argv) {
             continue;
         }
         const auto t0 = std::chrono::steady_clock::now();
-        t->fn();
+        // An exception that leaves a test is that test's failure, not the end of the run (the Vita:
+        // std::filesystem::temp_directory_path throws where no /tmp exists, and std::terminate took
+        // every later test with it).
+        try {
+            t->fn();
+        } catch (const std::exception& e) {
+            std::printf("  FAIL %s: exception: %s\n", t->name, e.what());
+            ++unit::Failures();
+        } catch (...) {
+            std::printf("  FAIL %s: an exception that is not a std::exception\n", t->name);
+            ++unit::Failures();
+        }
         const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         unit::Current() = nullptr;
         ++tests;

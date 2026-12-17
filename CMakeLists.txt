@@ -910,6 +910,8 @@ else()
       # OPENBA_VITA_UNIT_VPK turns on its skip / time-limit hooks in tests/unit/unit.h; SceAppMgr is the
       # relaunch after a test goes over its limit.
       target_link_options(unit PRIVATE -Wl,--wrap=main)
+      # printf / puts / putchar into unit.log (unit_vita_start.cpp: stdout redirection writes nothing on the device).
+      target_link_options(unit PRIVATE -Wl,--wrap=printf -Wl,--wrap=puts -Wl,--wrap=putchar)
       target_compile_definitions(unit PRIVATE OPENBA_VITA_UNIT_VPK)
       target_link_libraries(unit PRIVATE SceAppMgr_stub)
       include("${VITASDK}/share/vita.cmake")

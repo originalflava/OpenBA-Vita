@@ -34,6 +34,7 @@
 #include <unistd.h>
 
 #include <atomic>
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -230,6 +231,33 @@ const char* VitaSkipReason(const Test* t) {
 
 }  // namespace unit
 
+// printf, puts and putchar, the runner's and the CHECK macros' output, go to unit.log (-Wl,--wrap in
+// CMakeLists.txt, this VPK only). Neither freopen of stdout nor `stdout = fopen(...)` put a single line in
+// the file on the device (runs 3 and 5, 2026-12-16), while fprintf to an fopen'd FILE works; before
+// unit.log is open they go where they always went.
+extern "C" {
+int __real_printf(const char* fmt, ...);
+int __real_puts(const char* s);
+int __real_putchar(int c);
+
+int __wrap_printf(const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    const int n = g_log ? std::vfprintf(g_log, fmt, ap) : std::vprintf(fmt, ap);
+    va_end(ap);
+    return n;
+}
+
+int __wrap_puts(const char* s) {
+    if (!g_log) return __real_puts(s);
+    return std::fputs(s, g_log) < 0 || std::fputc('\n', g_log) == EOF ? EOF : 1;
+}
+
+int __wrap_putchar(int c) {
+    return g_log ? std::fputc(c, g_log) : __real_putchar(c);
+}
+}
+
 int __wrap_main(int argc, char** argv) {
     const bool continuing = argc >= 2 && argv[1] && std::strcmp(argv[1], kContinue) == 0;
     Mark(continuing ? "main: relaunched, continuing the run" : "main: entered, a fresh run", !continuing);
@@ -241,9 +269,13 @@ int __wrap_main(int argc, char** argv) {
     const char* mode = continuing ? "a" : "w";
     FILE* err = std::freopen("ux0:data/OpenBA/unit_stderr.log", mode, stderr);
     g_log = std::fopen("ux0:data/OpenBA/unit.log", mode);
-    if (g_log) stdout = g_log;
-    setvbuf(stdout, nullptr, _IONBF, 0);
+    if (g_log) setvbuf(g_log, nullptr, _IONBF, 0);
     setvbuf(stderr, nullptr, _IONBF, 0);
+    // std::filesystem::temp_directory_path reads TMPDIR and falls back to /tmp, which the Vita does not
+    // have: it threw, and settings_store_utf8_path's uncaught exception aborted the whole run (psp2core
+    // 2026-12-16, abort under persistence_settings_test.cpp TempDir). The tests' scratch folder is here.
+    sceIoMkdir("ux0:data/OpenBA/tmp", 0777);
+    setenv("TMPDIR", "ux0:data/OpenBA/tmp", 1);
     if (continuing) {
         std::printf("--- relaunched: %zu tests done before, %zu timed out ---\n", g_ran.size(), g_timedOut.size());
     } else {

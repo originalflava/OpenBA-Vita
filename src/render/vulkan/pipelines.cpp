@@ -27,6 +27,13 @@
 #include <unordered_set>
 #include <utility>
 
+#if defined(__vita__)
+// src/diag/vita/boot_state_watchdog_vita.cpp: a pipeline build is progress for the hang watchdog. On
+// the Vita each one runs the runtime Cg compiler (~1 s a shader), and a frame that meets many new
+// pipelines takes longer than the watchdog's 20 s without being stuck.
+extern "C" void BootState_MarkProgress();
+#endif
+
 namespace VideoVulkan {
 
 namespace {
@@ -697,6 +704,9 @@ VkPipeline BuildPipeline(const PipelineKey& key, const ShaderEntry* vs, const Sh
     }
     VkPipeline pipeline = VK_NULL_HANDLE;
     const VkResult r = vkCreateGraphicsPipelines(LiveDevice(), g_cache, 1, &pi, nullptr, &pipeline);
+#if defined(__vita__)
+    BootState_MarkProgress();
+#endif
     if (r != VK_SUCCESS) {
         *why = std::string("vkCreateGraphicsPipelines: ") + ResultName(r);
         return VK_NULL_HANDLE;

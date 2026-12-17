@@ -46,6 +46,9 @@ namespace {
 std::atomic<int>      g_startupComplete{0};
 std::atomic<int>      g_quitting{0};
 std::atomic<uint32_t> g_frames{0};
+// Work that is slow but moving inside one frame (VkVita's runtime Cg compiler, ~1 s a shader: the
+// menu's first 3D frame compiled ~20 in a row and tripped the 20 s budget). Not a frame.
+std::atomic<uint32_t> g_progress{0};
 std::atomic<int>      g_stop{0};
 std::thread           g_thread;
 uint64_t              g_startMs = 0;
@@ -93,6 +96,7 @@ void WatchdogMain() {
     const char* lastState = BootStateName(BootStateId::None);
     uint32_t    lastFrame    = 0xFFFFFFFFu;
     uint64_t    lastMoveMs   = NowMs();
+    uint32_t    lastProgress = 0;
     bool        hungReported = false;
 
     while (g_stop.load() == 0) {
@@ -102,8 +106,10 @@ void WatchdogMain() {
         const uint32_t frame    = g_frames.load();
         const bool     quitting = g_quitting.load() != 0;
 
-        if (frame != lastFrame) {
+        const uint32_t progress = g_progress.load();
+        if (frame != lastFrame || progress != lastProgress) {
             lastFrame    = frame;
+            lastProgress = progress;
             lastMoveMs   = now;
             hungReported = false;
         }
@@ -201,6 +207,10 @@ void Stop() {
 
 extern "C" void BootState_MarkFrame() {
     BootState::g_frames.fetch_add(1, std::memory_order_relaxed);
+}
+
+extern "C" void BootState_MarkProgress() {
+    BootState::g_progress.fetch_add(1, std::memory_order_relaxed);
 }
 
 extern "C" void BootState_MarkQuitting() {

@@ -40,14 +40,17 @@
 #include "launch_vita.h"
 
 #include <psp2/kernel/processmgr.h>
+#include <psp2/kernel/sysmem.h>
 #include <psp2/kernel/threadmgr.h>
 #include <psp2/power.h>
 
+#include <malloc.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <thread>
 
@@ -75,17 +78,41 @@ bool g_runDirectory = false;
 std::thread g_powerTick;
 std::atomic<bool> g_powerTickStop{false};
 
+// Free memory now (docs/PORTING_VITA_TASKS.md V3: does a map fit): the system's free main memory, CDRAM
+// and PHYCONT, which count the engine's memblocks (allocator_vita.cpp) and everything else, and how much of
+// newlib's fixed heap is in use (mallinfo: uordblks in use, arena the most it has grown to).
+void LogMemory() {
+    SceKernelFreeMemorySizeInfo info;
+    std::memset(&info, 0, sizeof(info));
+    info.size = sizeof(info);
+    if (sceKernelGetFreeMemorySize(&info) < 0) return;
+    const struct mallinfo heap = mallinfo();
+    std::fprintf(stderr,
+                 "[Memory] t=%llu s free: user %.1f MB, cdram %.1f MB, phycont %.1f MB | newlib heap in use %.1f of "
+                 "%u MB (grown to %.1f)\n",
+                 static_cast<unsigned long long>(sceKernelGetProcessTimeWide() / 1000000u), info.size_user / 1048576.0,
+                 info.size_cdram / 1048576.0, info.size_phycont / 1048576.0, heap.uordblks / 1048576.0,
+                 _newlib_heap_size_user >> 20, heap.arena / 1048576.0);
+}
+
 void PowerTickMain() {
     // Every 5 s, in 100 ms steps so Shutdown does not wait long. The default tick resets the
-    // system's idle timers (screen dimming, auto-suspend) as input would.
+    // system's idle timers (screen dimming, auto-suspend) as input would. Every 10 s a [Memory]
+    // line: a wall-clock heartbeat (AGENTS.md §3), the device's free memory through boot and play.
     int elapsedMs = 5000;
+    int memoryMs = 10000;
     while (!g_powerTickStop.load()) {
         if (elapsedMs >= 5000) {
             sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DEFAULT);
             elapsedMs = 0;
         }
+        if (memoryMs >= 10000) {
+            LogMemory();
+            memoryMs = 0;
+        }
         sceKernelDelayThread(100 * 1000);
         elapsedMs += 100;
+        memoryMs += 100;
     }
 }
 

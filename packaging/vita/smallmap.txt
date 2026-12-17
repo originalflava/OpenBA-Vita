@@ -1,0 +1,16 @@
+# OpenBA on the PS Vita: the small-map fit test's launch flags (docs/PORTING_VITA_TASKS.md V3).
+# Built in with -DOPENBA_VITA_LAUNCH_FILE=packaging/vita/smallmap.txt; it rides in the VPK as
+# app0:launch.txt. A ux0:data/OpenBA/launch.txt, when present, is read instead of this file.
+#
+# Boot, generate a small map (seed 31337, easy, fair) and play it unattended, then quit by itself
+# through the pause menu: does the game boot, load a small map's assets and run inside the Vita's
+# memory? standalone_error.log gets a [Memory] line every 10 s (src/platform/vita/app_vita.cpp) and
+# the [LoadTime] stamps.
+BANISHED_AUTOSTART=1
+BANISHED_SEED=31337
+BANISHED_MAP_SIZE=small
+BANISHED_DIFFICULTY=easy
+BANISHED_CLIMATE=fair
+# Open the pause menu at frame 1800 and choose Quit 120 frames later (src/diag/autostart.cpp).
+BANISHED_PAUSEMENU=1800
+BANISHED_PAUSEMENU_QUIT=120

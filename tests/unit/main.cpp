@@ -59,12 +59,13 @@ int main(int argc, char** argv) {
             std::printf("%s\n", t->name);
             continue;
         }
+        if (unit::RanBefore(t)) continue;
         const int before = unit::Failures();
         const int skippedBefore = unit::Skipped();
         unit::Current() = t->name;
-        if (const char* lp64Only = unit::Lp64OnlyReason(t)) {
+        if (const char* skip = unit::SkipReason(t)) {
             ++tests;
-            unit::RecordSkip(lp64Only);
+            unit::RecordSkip(skip);
             unit::Current() = nullptr;
             continue;
         }

@@ -44,6 +44,32 @@ inline const char* Lp64OnlyReason(const Test* t) {
     }
     return nullptr;
 }
+
+#if defined(OPENBA_VITA_UNIT_VPK)
+// The PS Vita test VPK's runner (tests/unit/vita/unit_vita_start.cpp): its skip list (thread-starting
+// files, tests that went over the per-test limit) and the tests an earlier launch of the same run did.
+const char* VitaSkipReason(const Test* t);
+bool VitaRanBefore(const Test* t);
+#endif
+
+// Called once per selected test, before it runs: true when an earlier launch of this run already ran it
+// (the Vita VPK relaunches itself after a test goes over its time limit); it is then not counted at all.
+inline bool RanBefore(const Test* t) {
+#if defined(OPENBA_VITA_UNIT_VPK)
+    return VitaRanBefore(t);
+#else
+    (void)t;
+    return false;
+#endif
+}
+
+// The reason t is a skip on this build, or null when it runs. Called once per test, just before it runs.
+inline const char* SkipReason(const Test* t) {
+#if defined(OPENBA_VITA_UNIT_VPK)
+    if (const char* vita = VitaSkipReason(t)) return vita;
+#endif
+    return Lp64OnlyReason(t);
+}
 }  // namespace unit
 
 // Once at file scope, in a test file whose checks are x64 facts: retail's x64 layout (sizes,

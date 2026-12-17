@@ -21,6 +21,7 @@ Vita needs is a `Platform::` hook, as for every platform (AGENTS.md §4).
 | `file_vita.cpp` | `file_posix.cpp` | sceIo for 64-bit seeks (newlib's `off_t` is 32-bit); device paths from drive-less ones |
 | `file_rw_vita.cpp` | `file_rw_posix.cpp` | No `flock`; the same sceIo handles as `file_vita.cpp` |
 | `file_map_vita.cpp` | `file_map_posix.cpp` | No `mmap`: every caller takes its handle path |
+| `sync_vita.cpp` | `sync_posix.cpp` | Event waits re-read their events every 100 ms: pthread-embedded lost a wakeup (a quit hang) |
 | `thread_vita.cpp` | `thread_posix.cpp` | No signals, so no alternate stack; a 1 MB stack floor instead of 2 MB |
 | `time_vita.cpp` | `time_posix.cpp` | The process clock; no `clock_nanosleep` |
 | `os_vita.cpp` | `os_posix.cpp` | No `/proc`, no dynamic loader |

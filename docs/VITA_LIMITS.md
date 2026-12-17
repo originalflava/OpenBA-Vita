@@ -79,6 +79,19 @@ Changed for the next run: drop 2 (Quarter) on the Vita, staging in main RAM and 
 16 MB in flight on the 1.0 path (was 64 / 256 MB, all of it able to land in CDRAM), and VMA's block
 bytes against used bytes on the `frame=… memory:` line, to measure the remaining ~67 MB gap.
 
+The memfix run (2026-12-17) held: 107 MB of user memory and 14 MB of CDRAM free for 14 minutes in
+the town, at 2.2 fps (VkVita ~600 draws a frame, uniforms 290 µs a draw; one Cg compile took 47 s).
+VMA went from 23 to 408 blocks once CDRAM ran short (it shrinks new blocks on failure): 89.7 MB in
+blocks, 88.7 MB used, so block slack is ~1 MB, not the 67 MB suspected.
+
+### Lost wakeups in pthread-embedded [M]
+
+The same run hung in QUITTING: Map::~Map waited on the pathfinder's finished event while the
+pathfinder, its pool workers and the render thread were all parked idle (core dump, all stacks). The
+event code is correct; the wakeup was lost in the condition variable. `sync_vita.cpp` makes every
+event wait re-read its events each 100 ms and logs the first 8 rescues (`[Vita] event wait:`).
+Other `std::condition_variable` waits (path_workers Pool, render_pipe Handoff) are not covered yet.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

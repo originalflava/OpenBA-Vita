@@ -96,6 +96,30 @@ uint32_t WaitAny(uint32_t count, const EventHandle* events, uint32_t timeoutMs) 
     }
 }
 
+uint32_t WaitAnyRechecked(uint32_t count, const EventHandle* events, uint32_t timeoutMs,
+                          uint32_t recheckMs, uint32_t* missed) {
+    if (count == 0) return kWaitFailed;
+    if (recheckMs == 0) recheckMs = 1;
+    std::unique_lock<std::mutex> lk(Mutex());
+    const auto now = std::chrono::steady_clock::now();
+    const auto deadline = now + std::chrono::milliseconds(timeoutMs);
+    for (;;) {
+        const uint32_t i = TakeLowest(count, events);
+        if (i < count) return i;
+        if (timeoutMs == 0) return kWaitTimeout;
+        auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(recheckMs);
+        if (timeoutMs != kInfinite && deadline < until) until = deadline;
+        if (Cond().wait_until(lk, until) == std::cv_status::timeout) {
+            const uint32_t late = TakeLowest(count, events);
+            if (late < count) {
+                if (missed) ++*missed;
+                return late;
+            }
+            if (timeoutMs != kInfinite && std::chrono::steady_clock::now() >= deadline) return kWaitTimeout;
+        }
+    }
+}
+
 bool Close(EventHandle e) {
     delete e;
     return true;

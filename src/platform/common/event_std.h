@@ -22,6 +22,13 @@ bool Set(EventHandle e);
 bool Reset(EventHandle e);
 uint32_t Wait(EventHandle e, uint32_t timeoutMs);
 uint32_t WaitAny(uint32_t count, const EventHandle* events, uint32_t timeoutMs);
+// WaitAny that also re-reads the events every `recheckMs` while it sleeps, for a
+// condition variable that can lose a wakeup (the PS Vita's pthread-embedded: a quit
+// hung with the pathfinder idle and Map::~Map still waiting on its finished event,
+// docs/VITA_LIMITS.md). `*missed` counts the events found signalled by a re-read and
+// not by a wakeup. Same results as WaitAny.
+uint32_t WaitAnyRechecked(uint32_t count, const EventHandle* events, uint32_t timeoutMs,
+                          uint32_t recheckMs, uint32_t* missed);
 bool Close(EventHandle e);
 
 }  // namespace StdEvent

@@ -568,6 +568,9 @@ instance counts per draw are low), stop at VkVita and save the GXM effort. That 
 
 ## 7. VkVita feature compatibility matrix
 
+**Corrected by the first device run: `docs/VITA_LIMITS.md` §2** (row 18: a BGRA vertex colour exists and
+broke the UI; row 20: VkVita samples no depth format at all; plus per-draw uniform copies and VMA's block size).
+
 Against OpenBA's Vulkan backend as built today. "Path" = which OpenBA path uses it. Status per the request:
 Supported / Supported with limitations / Requires modification / Unsupported / Not yet verified.
 

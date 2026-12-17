@@ -121,6 +121,11 @@ if(VITA)
   list(REMOVE_ITEM RENDER_SRCS ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_sdl.cpp)
   set_property(SOURCE ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_vita.cpp APPEND PROPERTY
                COMPILE_OPTIONS -isystem ${CMAKE_SOURCE_DIR}/third_party/vkvita/include)
+  # VMA gives a heap under 1 GB blocks of heap/8: 14 MB for VkVita's 112 MB CDRAM heap, so CDRAM went
+  # in 14 MB steps (98 MB taken at the menu with ~41 MB in use, docs/VITA_LIMITS.md §3). No heap counts
+  # as small here: resources.cpp then sets the block size (4 MB on the 1.0 path).
+  set_property(SOURCE ${CMAKE_SOURCE_DIR}/src/render/vulkan/vma_impl.cpp APPEND PROPERTY
+               COMPILE_DEFINITIONS VMA_SMALL_HEAP_MAX_SIZE=0)
 else()
   list(REMOVE_ITEM RENDER_SRCS ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_vita.cpp)
 endif()

@@ -1,0 +1,117 @@
+# PS Vita limits: what VkVita and GXM cannot do, against what OpenBA does
+
+NOT RETAIL. The audit after the first VkVita device run (2026-12-16). Every limit here is read from
+source, not recalled: VkVita `a20c565` (`third_party/vkvita`, `docs/COVERAGE.md`, `docs/SHADERS.md`,
+`src/`), the VitaSDK headers in `vitasdk/vitasdk:latest` (`psp2/gxm.h`), and vitaGL `bc2d814`
+(`source/framebuffers.c`, `source/gxm.c`), read-only. It corrects and extends
+`docs/PORTING_VITA_DESIGN.md` §7 (the VkVita matrix) and §10 (the memory budget); it does not repeat them.
+
+Tags: [F] fact read from a source named in the row, [M] measured on the device, [H] hypothesis.
+
+## 1. The first VkVita run, and what it proved [M]
+
+- Device, swap chain (960x544, 3 images), 127 shader modules: all fine. The menu loaded at ~30 s.
+- Then **the GPU hung** at main-loop frame 593. The watchdog dump puts the main thread in
+  `vkQueueSubmit → vkv_replay → vkv_device_wait_gpu → sceGxmFinish`, which never returned.
+- Black screen throughout: the UI pipeline was one of those VkVita refused (BGRA vertex colour, §2 row 2),
+  so nothing that would have shown was drawn.
+- CDRAM free: 112 MB at boot → 52 at 10 s → 28 at 20 s → **14 at 30 s**, then main-memory fallback.
+
+## 2. The gap list: everything OpenBA uses that VkVita/GXM does not do
+
+Fixed rows are in `d38e656d7` unless marked otherwise.
+
+| # | OpenBA use | The limit [F] | Effect seen / expected | Status |
+|---|---|---|---|---|
+| 1 | `SV_InstanceID` as `InstanceIndex - BaseInstance` (96 of 215 vertex programs) | VkVita translator: no BaseInstance built-in on GXM | Those programs fail: every instanced draw skipped | **Fixed**: `LowerBaseInstance` at module creation |
+| 2 | Vertex colour `B8G8R8A8_UNORM` (engine format 6) | GXM attribute formats are component types only (`gxm.h` `SceGxmAttributeFormat`): no swizzle | UI and every coloured mesh pipeline failed (`vkCreateGraphicsPipelines: -11`) | **Fixed**: declared RGBA, red/blue swapped in the vertex shader (`SwizzleBgraInputs`) |
+| 3 | Packed varyings (two variables in one Location) | Translator ignores `Component` | 18 permutations would not compile | **Fixed**: `MergePackedVaryings` at module creation |
+| 4 | Sampling a depth image (sun shadow map; main depth for reads) | VkVita samples **no** depth format: every depth row in `vkv_formats.c` has no GXM texture format; a failed descriptor leaves the GXM texture unit stale | Lead suspect for the GPU hang. Design §7 row 20 said "supported with limitations": **wrong** | **Worked around**: white placeholder (shadows all lit). Real fix: §5 |
+| 5 | Instanced draws (`draw_batch`, the instance bank) | **One GXM draw per instance** (COVERAGE.md "vkCmdDraw") | S1 new town: 559 GXM draws for 183 recorded; S7 zoomed out: ~21,000 (V1-4, design §10.1) | Open: native GXM (`sceGxmDrawInstanced`) or caps on zoom / LOD |
+| 6 | Uniform buffers read by SPIR-V shaders | VkVita **copies every UBO member the shader reads into the GXM default uniform buffer on the CPU, per GXM draw** (`vkv_draw.c` `vkv_feed_uniforms`); with #5 that is per instance | The 96 instanced programs read `float4[4096]` x2 (131 KB): up to 131 KB of memcpy and vertex-ring space per instance [H: the dominant CPU cost once #1 lets them draw] | Open: GXM uniform buffers (`sceGxmSetVertexUniformBuffer`) in the translator, or native GXM |
+| 7 | Per-frame image copies / blits (`draw.cpp` `CopyColor`: frame-copy images) | Copies and blits run on the **CPU at submit, after a GPU wait** (linear colour copies use the transfer unit) | A GPU sync per frame-copy use | Open: avoid on the Vita (render the copy as a pass) |
+| 8 | Staging uploads (`vkCmdCopyBuffer(ToImage)`) | CPU at submit, GPU wait when the target is in use | Fine at load; costly per frame | Keep per-frame data in mapped memory (the rings already are) |
+| 9 | VMA defaults | A heap under 1 GB gets blocks of heap/8: **14 MB** for the 112 MB CDRAM heap | CDRAM taken in 14 MB steps: 98 MB gone at the menu with ~41 MB in use | **Fixed** (next VPK): 4 MB blocks on the Vita (§3) |
+| 10 | Shadow compare sampler, linear filter | Compare is done in the shader, nearest only | Blocky shadows once #4 is fixed | Accept, or 4-tap PCF in the shader |
+| 11 | Anisotropic filtering, border colour, `minLod`, blend constants, depth clamp | Logged once, ignored (`vkCreateSampler`, pipelines) | Border reads as clamp; no visible risk found | Accept |
+| 12 | Non-power-of-two mipmapped textures | Mipmaps on power-of-two sizes only; others keep level 0; REPEAT may not wrap on NPOT | Retail game textures are power of two [H: the 1600x900 / 256x128 ones seen are not mipmapped] | Watch |
+| 13 | Linear (non-swizzled) colour textures | Only cube and compressed textures are swizzled | Uncompressed textures sample slower | Prefer BC (retail mostly is) |
+| 14 | More than one colour attachment, compute, storage images, array textures | No MRT, compute stubbed, arrays use layer 0 | ext.ambient_occlusion, the GPU-heavy exts | Off on the Vita (they already are) |
+| 15 | Timestamp queries (GPU frame time) | CPU time at submit | `[Vulkan] GPU frame time` is not GPU time on the Vita | Read VkVita's `profile` line instead |
+| 16 | Sampler bindings 16..39 in the set layout | Warned at layout creation only; the translator assigns units ≤ 16 per stage | Harmless log lines | None |
+| 17 | GXM rings: vertex ring 2 MB, fragment ring 512 KB, VDM 128 KB, parameter buffer 16 MB (`gxm.h:1223-1227`; VkVita allocates the defaults, in main RAM) | Default-uniform reservations (#6) come from the 2 MB vertex ring | [H] large uniform blocks per draw stall on ring wrap | Measure with `profile` |
+
+Everything else in design §7 stands as written.
+
+## 3. Memory budget
+
+### CDRAM (112 MB to the application) [F, M]
+
+| Taker | Size | Source |
+|---|---|---|
+| VkVita swap chain, 3 x 960x544x4, rounded to 256 KB | ~6.75 MB | `vkv_swapchain.c:63`, `VKV_CDRAM_ALIGN` |
+| GXM rings, patcher buffer, index helpers | 0 (main RAM) | `vkv_device.c:111-185` |
+| Everything of ours, through VMA | the rest | VMA blocks |
+| Ours **in use** at frame 300 | ~41 MB: textures 22.6, vertex 2.8, index 0.5, host rings 13.3, targets 2.0 | `[Vulkan] frame=300 … memory:` line |
+| Ours **taken** at 30 s | ~91 MB (98 minus the swap chain) | `[Memory]` line |
+
+So the menu's CDRAM was not eaten by data: it was VMA's 14 MB block size (gap #9). The next VPK uses 4 MB
+blocks; its VkVita `profile` line reports `cdram=` and `ram=` in use, which settles the real figure.
+
+Targets, against design §10.3's Balanced column (~92 MB): textures at `ext.texture_quality` drop 1
+(already the Vita default), static buffers ~30 MB, rings ≤ 10 MB, targets ≤ 8 MB. Next cuts if a town does
+not fit, in order: shadow map 1024² → 512² (or off while #4 stands), reflection target 480x272 → 240x136
+or off, `ext.texture_quality_drop` 2 (Quarter), host rings into main RAM (VkVita type 1, uncached: GPU-readable).
+
+### Main RAM [M]
+
+- The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory
+  still free in game. The heap is not the limit for the game; raise it only when a measured town needs it.
+- The engine's arena is separate memblocks (`allocator_vita.cpp`), not in the newlib heap.
+- The six unit `bad_alloc`s are test sizes, not product limits (§4).
+
+## 4. Unit tests (v6 run): real bugs and Vita quirks
+
+1,866 ok, 11 FAIL, 12 TIMEOUT, 667 skipped (most LP64-only layout pins).
+
+| Test | Class | Why |
+|---|---|---|
+| `ext_compress_ao_cached_chain_equals_a_fresh_encode` | **Real** | DerivedCache `Store::Open` fails on the Vita: the known lock-file bug. Also leaves the game without its derived cache |
+| `file_map_read_matches_seek_and_read` | **Real, low** | 3 of 9 cases: the end-of-file / past-end seeks of the handle-read fallback (no `mmap` on the Vita) [H]. In-range reads, which the game does, match |
+| `erosion_special_values_match_reference` | Vita quirk | The test plants denormals and NaN payloads; the Vita's VFP runs flush-to-zero / default-NaN. Every ordinary erosion test (noise, ties) matches the reference on the device |
+| `string_to_float_exponent_clamp_values` | Vita quirk | `1e-38` is a denormal: flushed to 0 |
+| `ext_custom_maps_list_scan_newest_first` | Vita quirk (test) | The test sets file times; `SceIo` cannot |
+| `allocator_hot_path_matches_transcription_*` (4) | Test size | 2 x 64 MB arenas against a 96 MB heap |
+| `sharp_encode_4096_timing` | Test size | A 4096² RGBA image and its chain |
+| `ext_map_overlays_wire_round_trip` | Test size [H] | Builds a history at the 4096-tile maximum |
+| 12 TIMEOUTs | Speed | Over the 10 s per-test limit at 444 MHz; none hung |
+
+Real, not in the unit run: V2-18 (`sched_yield` is a 1 ms sleep on the Vita, slowing every spin hand-off and
+probably the path-worker waits), the intermittent path-worker shutdown hang.
+
+## 5. Strategy
+
+**Not vitaGL.** vitaGL is the more mature GXM layer (it samples depth and draws instances natively), but it
+meets the same GXM limits (one colour output, no compute), and OpenBA has no GL backend or GLSL: it would add
+a SPIR-V → GLSL step in front of vitaGL's GLSL → Cg translator (design §6.3), on a CPU-bound target. It is
+the reference for *how* to do things on GXM, not a backend to adopt.
+
+**VkVita for first pixels, then fix it or go native where it costs.** VkVita's real costs for OpenBA are
+gaps #5 and #6 (per-instance draws and per-draw uniform copies), not a missing feature. Design §6.4 already
+plans a native GXM backend for the shipped game; the device numbers from the next runs decide when (task R-7).
+Until then, three VkVita patches would each remove a gap (they mean carrying a fork of the submodule):
+
+1. Depth sampling (#4): a sampled depth image as a **DF32M, linear, force-stored** depth surface, read back as
+   `SCE_GXM_TEXTURE_FORMAT_DF32M`; vitaGL does exactly this (`gxm.c:555`, `framebuffers.c:1089`).
+2. Uniform buffers (#6): large UBO arrays as GXM uniform buffers the GPU reads in place.
+3. Native instancing (#5): `sceGxmDraw` with an instance index source instead of one draw per instance.
+
+**The "mobile" visual profile for the Vita** (most already in the Vita seed): no AO, no better water/clouds/
+trees, no depth of field, MSAA 1x, 30 FPS cap, texture drop 1, leaf LOD on; to add: shadows off or 512²
+until #4 is fixed, reflection off or quarter size, a capped zoom-out and a shorter far LOD (S7's 4.7 M
+triangles and 21,000 instances are out of reach either way).
+
+**Seeing what happens on a black screen.** VkVita's `profile` line (every 300 frames) and the `[Memory]`
+heartbeat are in the logs. An on-screen line needs drawing: VkVita's splash hook (`vkvSetSplashDraw` +
+`vkvSplashText`) draws text only until the first present, which comes early in the load; after that, a
+telemetry line needs the game's UI to draw (ext.fps_counter) or a small overlay drawn by the backend.

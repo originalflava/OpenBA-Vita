@@ -79,5 +79,14 @@ bool LowerBaseInstance(std::vector<uint32_t>* spirv, uint32_t* changed, std::str
 // other way fails the module, unchanged. *changed counts the variables merged.
 bool MergePackedVaryings(std::vector<uint32_t>* spirv, uint32_t* changed, std::string* why);
 
+// THE VULKAN 1.0 PATH (VkVita on the PS Vita). GXM's vertex attribute formats have no BGRA byte order, so
+// VkVita refuses a VK_FORMAT_B8G8R8A8_UNORM attribute (the engine's format 6, D3D's vertex colour). The
+// pipeline declares it R8G8B8A8_UNORM instead (pipelines.cpp) and this pass swaps red and blue back in the
+// vertex shader: for each Input variable whose Location has its bit in `locations`, a whole OpLoad of a
+// 3- or 4-component vector is followed by an OpVectorShuffle (2, 1, 0[, 3]) that takes the old result id,
+// and an access chain with a 32-bit integer constant index 0 or 2 addresses the other one. Any other use,
+// or a narrower vector, fails the module (unchanged). *changed counts the uses rewritten.
+bool SwizzleBgraInputs(std::vector<uint32_t>* spirv, uint32_t locations, uint32_t* changed, std::string* why);
+
 }  // namespace Shaders
 }  // namespace VideoVulkan

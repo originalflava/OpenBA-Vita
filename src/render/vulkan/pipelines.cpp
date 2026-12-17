@@ -97,6 +97,8 @@ std::mutex g_layoutLock;
 std::unordered_map<uint64_t, std::vector<LayoutElement>> g_layouts;
 std::mutex g_linkLock;
 std::unordered_map<std::pair<uint64_t, uint64_t>, VkShaderModule, PairHash> g_linked;
+// The 1.0 path (BgraVertexModule): (vertex shader hash, BGRA Location mask) -> module. Under g_linkLock.
+std::unordered_map<std::pair<uint64_t, uint64_t>, VkShaderModule, PairHash> g_bgra;
 
 // ---- pipelines ----
 VkPipelineCache g_cache = VK_NULL_HANDLE;
@@ -435,6 +437,43 @@ VkShaderModule LinkedPixelModule(const ShaderEntry* vs, const ShaderEntry* ps, s
     return module;
 }
 
+// The 1.0 path (spirv_legalize.h SwizzleBgraInputs): the vertex module of `vs` reading the Locations of
+// `mask` as RGBA attributes with red and blue swapped back, converted once per (shader, mask).
+VkShaderModule BgraVertexModule(const ShaderEntry* vs, uint32_t mask, std::string* why) {
+    const auto key = std::make_pair(vs->hash, static_cast<uint64_t>(mask));
+    {
+        std::lock_guard<std::mutex> guard(g_linkLock);
+        auto it = g_bgra.find(key);
+        if (it != g_bgra.end()) return it->second;
+    }
+    if (vs->dxbc.empty()) {
+        *why = "no vertex bytecode kept for the BGRA rewrite";
+        return VK_NULL_HANDLE;
+    }
+    Shaders::ConvertOptions options;
+    options.combineSamplers = true;   // as companions.cpp converts every game program
+    std::vector<uint32_t> spirv;
+    Shaders::ShaderReflection refl;
+    bool hit = false;
+    if (!Shaders::LoadOrConvert(Ext::DerivedCache::OpenShared(), vs->dxbc.data(), vs->dxbc.size(),
+                                Shaders::Stage::Vertex, &spirv, &refl, &hit, why, options)) {
+        return VK_NULL_HANDLE;
+    }
+    uint32_t swizzled = 0;
+    if (!Shaders::SwizzleBgraInputs(&spirv, mask, &swizzled, why)) return VK_NULL_HANDLE;
+    VkShaderModule module = CreateShaderModule(spirv, why);
+    if (!module) return VK_NULL_HANDLE;
+    std::lock_guard<std::mutex> guard(g_linkLock);
+    auto inserted = g_bgra.emplace(key, module);
+    if (!inserted.second) {
+        DestroyShaderModule(module);
+        return inserted.first->second;
+    }
+    std::fprintf(stderr, "[Vulkan] 1.0 path: vertex shader %016llx reads BGRA Locations 0x%x as RGBA (%u use(s))\n",
+                 static_cast<unsigned long long>(vs->hash), mask, swizzled);
+    return module;
+}
+
 StageMasks MasksOf(uint32_t set, const Shaders::ShaderReflection* refl) {
     StageMasks m;
     m.set = set;
@@ -522,6 +561,21 @@ VkPipeline BuildPipeline(const PipelineKey& key, const ShaderEntry* vs, const Sh
     if (!BuildVertexInput(elements, vs->reflection, key.strides, &bindings, &attributes, why)) {
         return VK_NULL_HANDLE;
     }
+    // The 1.0 path (VkVita): GXM has no BGRA vertex format; the attribute is read as RGBA and the vertex
+    // shader swaps red and blue back (BgraVertexModule).
+    VkShaderModule vsModule = vs->module;
+    if (LiveCaps().vulkan10) {
+        uint32_t bgra = 0;
+        for (VkVertexInputAttributeDescription& a : attributes) {
+            if (a.format != VK_FORMAT_B8G8R8A8_UNORM || a.location >= 32) continue;
+            a.format = VK_FORMAT_R8G8B8A8_UNORM;
+            bgra |= 1u << a.location;
+        }
+        if (bgra) {
+            vsModule = BgraVertexModule(vs, bgra, why);
+            if (!vsModule) return VK_NULL_HANDLE;
+        }
+    }
 
     VkShaderModule psModule = VK_NULL_HANDLE;
     if (ps) {
@@ -531,7 +585,7 @@ VkPipeline BuildPipeline(const PipelineKey& key, const ShaderEntry* vs, const Sh
     VkPipelineShaderStageCreateInfo stages[2];
     stages[0] = Make<VkPipelineShaderStageCreateInfo>(VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO);
     stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
-    stages[0].module = vs->module;
+    stages[0].module = vsModule;
     stages[0].pName = "main";
     stages[1] = Make<VkPipelineShaderStageCreateInfo>(VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO);
     stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
@@ -961,6 +1015,9 @@ void PipelinesShutdown() {
         for (auto& kv : g_linked)
             DestroyShaderModule(kv.second);
         g_linked.clear();
+        for (auto& kv : g_bgra)
+            DestroyShaderModule(kv.second);
+        g_bgra.clear();
     }
     if (g_cache) vkDestroyPipelineCache(LiveDevice(), g_cache, nullptr);
     g_cache = VK_NULL_HANDLE;
@@ -1079,7 +1136,8 @@ ShaderEntry* AddShader(uint64_t hash, Shaders::Stage stage, VkShaderModule modul
             entry->stage = stage;
             entry->module = module;
             entry->reflection = reflection;
-            if (stage == Shaders::Stage::Pixel) entry->dxbc.assign(dxbc, dxbc + size);
+            // The 1.0 path keeps the vertex stage's too: BgraVertexModule converts it again.
+            if (stage == Shaders::Stage::Pixel || LiveCaps().vulkan10) entry->dxbc.assign(dxbc, dxbc + size);
             entry->refs = 1;
             g_shaders.emplace(hash, entry);
             module = VK_NULL_HANDLE;

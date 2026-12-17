@@ -336,6 +336,91 @@ UNIT_TEST(vulkan_lower_base_instance_refuses_other_uses) {
     CHECK(m == before);
 }
 
+// SwizzleBgraInputs (the Vulkan 1.0 path, VkVita): a vertex colour input at Location 1 read whole and
+// through a constant access chain at component 0; `width` is the input vector's width.
+namespace {
+
+enum : uint32_t {
+    sVoid = 1, sFn, sFloat, sVec, sPtrIn, sPtrInF, sUint, sZero, sColor, sMain, sLabel, sLoad, sChain, sLoadX, sBound
+};
+
+std::vector<uint32_t> ColorModule(uint32_t width) {
+    std::vector<uint32_t> m = { 0x07230203u, 0x00010300u, 0, sBound, 0 };
+    const auto add = [&m](std::initializer_list<uint32_t> words) {
+        m.insert(m.end(), words);
+    };
+    add({ Head(17, 2), 1 });                                     // OpCapability Shader
+    add({ Head(14, 3), 0, 1 });                                  // OpMemoryModel Logical GLSL450
+    add({ Head(15, 6), 0, sMain, 0x6E69616Du, 0, sColor });      // OpEntryPoint Vertex "main"
+    add({ Head(71, 4), sColor, 30, 1 });                         // OpDecorate Location 1
+    add({ Head(19, 2), sVoid });                                 // OpTypeVoid
+    add({ Head(33, 3), sFn, sVoid });                            // OpTypeFunction
+    add({ Head(22, 3), sFloat, 32 });                            // OpTypeFloat 32
+    add({ Head(23, 4), sVec, sFloat, width });                   // OpTypeVector
+    add({ Head(32, 4), sPtrIn, 1, sVec });                       // OpTypePointer Input vec
+    add({ Head(32, 4), sPtrInF, 1, sFloat });                    // OpTypePointer Input float
+    add({ Head(21, 4), sUint, 32, 0 });                          // OpTypeInt 32 unsigned
+    add({ Head(43, 4), sUint, sZero, 0 });                       // OpConstant 0
+    add({ Head(59, 4), sPtrIn, sColor, 1 });                     // OpVariable Input
+    add({ Head(54, 5), sVoid, sMain, 0, sFn });                  // OpFunction
+    add({ Head(248, 2), sLabel });                               // OpLabel
+    add({ Head(61, 4), sVec, sLoad, sColor });                   // OpLoad
+    add({ Head(65, 5), sPtrInF, sChain, sColor, sZero });        // OpAccessChain [0]
+    add({ Head(61, 4), sFloat, sLoadX, sChain });                // OpLoad
+    add({ Head(253, 1) });                                       // OpReturn
+    add({ Head(56, 1) });                                        // OpFunctionEnd
+    return m;
+}
+
+}  // namespace
+
+UNIT_TEST(vulkan_swizzle_bgra_inputs) {
+    std::vector<uint32_t> m = ColorModule(4);
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(SwizzleBgraInputs(&m, 1u << 1, &changed, &why));
+    CHECK_EQ(changed, 2u);
+    CHECK(CheckSpirvStructure(m, &why));
+    const auto ops = Instructions(m);
+    // The whole load now loads a new id; a shuffle (2, 1, 0, 3) of it takes the old result id.
+    const std::vector<uint32_t>& shuffle = ops.find(79)->second;
+    CHECK_EQ(shuffle.size(), (size_t)9);
+    CHECK_EQ(shuffle[1], (uint32_t)sVec);
+    CHECK_EQ(shuffle[2], (uint32_t)sLoad);
+    CHECK_EQ(shuffle[5], 2u);
+    CHECK_EQ(shuffle[6], 1u);
+    CHECK_EQ(shuffle[7], 0u);
+    CHECK_EQ(shuffle[8], 3u);
+    // The access chain addresses component 2: a new constant 2 of the index type.
+    const std::vector<uint32_t>& chain = ops.find(65)->second;
+    CHECK(chain[4] != (uint32_t)sZero);
+    bool found = false;
+    for (auto it = ops.lower_bound(43); it != ops.upper_bound(43); ++it) {
+        if (it->second[2] == chain[4]) {
+            found = true;
+            CHECK_EQ(it->second[1], (uint32_t)sUint);
+            CHECK_EQ(it->second[3], 2u);
+        }
+    }
+    CHECK(found);
+    CHECK_EQ(m[3], (uint32_t)sBound + 2);
+}
+
+UNIT_TEST(vulkan_swizzle_bgra_inputs_leaves_other_locations_and_refuses_narrow) {
+    const std::vector<uint32_t> before = ColorModule(4);
+    std::vector<uint32_t> m = before;
+    uint32_t changed = 0;
+    std::string why;
+    CHECK(SwizzleBgraInputs(&m, 1u << 2, &changed, &why));
+    CHECK_EQ(changed, 0u);
+    CHECK(m == before);
+    const std::vector<uint32_t> narrow = ColorModule(2);
+    m = narrow;
+    CHECK(!SwizzleBgraInputs(&m, 1u << 1, &changed, &why));
+    CHECK(!why.empty());
+    CHECK(m == narrow);
+}
+
 // MergePackedVaryings (the Vulkan 1.0 path, VkVita): D3D's packed interpolants as dxbc-spirv writes them,
 // a float2 at component 0 and a float at component 2 of Location 1, on both interfaces of one synthetic
 // module: the inputs read through a constant access chain and a whole load, the outputs written whole.

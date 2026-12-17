@@ -855,9 +855,13 @@ VkDescriptorSet AllocateSet(VkDescriptorSetLayout layout) {
 
 // The texture a stage's slot t samples, as a view of the type the shader declares (a placeholder when
 // nothing usable is bound: never a null descriptor).
+// The 1.0 path (Caps::vulkan10, VkVita on the PS Vita): VkVita samples no depth format (vkv_formats.c has
+// no GXM texture format for one), so its descriptor write fails and the GXM texture unit keeps whatever
+// it held before, which can fault the GPU. A depth image reads the white placeholder there instead:
+// VkVita's emulated depth compare then reads depth 1.0, so the sun shadow map lights everything.
 VkImageView TextureView(const ImageBufferData* image, bool cube, bool hazard) {
     if (!hazard && image && image->image.view && image->mainTarget == ImageBufferData::MainTarget::None &&
-        image->cube == cube) {
+        image->cube == cube && !(LiveCaps().vulkan10 && (image->image.aspect & VK_IMAGE_ASPECT_DEPTH_BIT))) {
         return image->image.view;
     }
     return cube ? WhiteCubeView() : WhiteImageView();

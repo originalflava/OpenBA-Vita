@@ -877,6 +877,14 @@ VkShaderModule CreateShaderModule(const std::vector<uint32_t>& spirv, std::strin
         if (!Shaders::DowngradeSpirv(&downgraded, why)) return VK_NULL_HANDLE;
         code = &downgraded;
     }
+    // The 1.0 path (Caps::vulkan10, VkVita): the two rewrites the Vita shader census proved on every retail
+    // permutation (tools/vita/shader_audit/census.cpp, in the same order): BaseInstance read as 0 (every
+    // draw of this backend passes firstInstance 0) and packed varyings merged into one vec4 per Location.
+    if (caps.vulkan10) {
+        uint32_t loads = 0, merged = 0;
+        if (!Shaders::LowerBaseInstance(&downgraded, &loads, why)) return VK_NULL_HANDLE;
+        if (!Shaders::MergePackedVaryings(&downgraded, &merged, why)) return VK_NULL_HANDLE;
+    }
     auto ci = Make<VkShaderModuleCreateInfo>(VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO);
     ci.codeSize = code->size() * sizeof(uint32_t);
     ci.pCode = code->data();

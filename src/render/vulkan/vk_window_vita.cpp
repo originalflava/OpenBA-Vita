@@ -27,7 +27,10 @@ bool WindowLoadVulkan(PFN_vkGetInstanceProcAddr* gipa, std::string* why) {
     // without a rebuild.
     VkvConfig config;
     vkvGetDefaultConfig(&config);
-    config.debugFlags = VKV_DEBUG_LOG_INFO | VKV_DEBUG_LOG_UNSUPPORTED;
+    // `profile`: one line every 300 frames (fps, GPU wait, CDRAM / RAM in use). Not `validation`: its
+    // errors are not rate-limited, one file write per bad draw per frame.
+    config.debugFlags = VKV_DEBUG_LOG_INFO | VKV_DEBUG_LOG_UNSUPPORTED | VKV_DEBUG_PROFILE;
+    config.profileInterval = 300;
     config.compatFlags |= VKV_COMPAT_SHADER_CACHE;
     config.logPath = "ux0:data/OpenBA/vkvita.log";
     config.shaderDir = "ux0:data/OpenBA/gxp";

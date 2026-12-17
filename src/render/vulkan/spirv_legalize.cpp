@@ -903,5 +903,123 @@ bool MergePackedVaryings(std::vector<uint32_t>* spirv, uint32_t* changed, std::s
     return true;
 }
 
+// ---- SwizzleBgraInputs (spirv_legalize.h, THE VULKAN 1.0 PATH) -------------------------------------
+
+bool SwizzleBgraInputs(std::vector<uint32_t>* spirv, uint32_t locations, uint32_t* changed, std::string* why) {
+    *changed = 0;
+    const std::vector<uint32_t>& m = *spirv;
+    if (m.size() < 5) {
+        SetWhy(why, "bgra inputs: module too short");
+        return false;
+    }
+    if (locations == 0) return true;
+    uint32_t bound = m[3];
+
+    // ---- 1. index: the Input variables at the Locations, vector widths, integer constants ----
+    std::map<uint32_t, uint32_t> location;
+    std::map<uint32_t, uint32_t> vectorWidth;                     // OpTypeVector id -> component count
+    std::map<uint32_t, uint32_t> pointerStorage;                  // OpTypePointer id -> storage class
+    std::map<uint32_t, uint32_t> intWidth;
+    std::map<uint32_t, std::pair<uint32_t, uint32_t>> constant;   // 32-bit int OpConstant -> (type, value)
+    std::map<std::pair<uint32_t, uint32_t>, uint32_t> constantOf;  // (type, value) -> OpConstant id
+    std::map<uint32_t, bool> target;                              // the Input variables to swizzle
+    std::map<uint32_t, uint32_t> variablePointer;                 // Input OpVariable -> its pointer type
+    size_t firstFunction = m.size();
+    for (size_t at = 5; at < m.size();) {
+        const uint32_t words = m[at] >> 16;
+        const uint32_t op = m[at] & 0xFFFFu;
+        const uint32_t* w = &m[at];
+        if (words == 0 || at + words > m.size()) {
+            SetWhy(why, "bgra inputs: malformed instruction stream");
+            return false;
+        }
+        if (op == kOpFunction && firstFunction == m.size()) firstFunction = at;
+        if (op == kOpDecorate && words == 4 && w[2] == kDecorationLocation) location[w[1]] = w[3];
+        if (op == kOpTypeVector && words == 4) vectorWidth[w[1]] = w[3];
+        if (op == kOpTypePointer && words == 4) pointerStorage[w[1]] = w[2];
+        if (op == kOpTypeInt && words == 4) intWidth[w[1]] = w[2];
+        if (op == kOpConstant && words == 4 && intWidth.count(w[1]) && intWidth[w[1]] == 32) {
+            constant[w[2]] = { w[1], w[3] };
+            if (!constantOf.count({ w[1], w[3] })) constantOf[{ w[1], w[3] }] = w[2];
+        }
+        if (op == kOpVariable && words >= 4 && at < firstFunction && w[3] == kStorageInput) variablePointer[w[2]] = w[1];
+        at += words;
+    }
+    for (const auto& v : variablePointer) {
+        if (location.count(v.first) && location[v.first] < 32 && ((locations >> location[v.first]) & 1)) {
+            target[v.first] = true;
+        }
+    }
+    if (target.empty()) return true;
+    if (firstFunction == m.size()) {
+        SetWhy(why, "bgra inputs: no function");
+        return false;
+    }
+
+    // ---- 2. rewrite the uses ----
+    std::vector<uint32_t> out(m.begin(), m.begin() + 5);
+    out.reserve(m.size() + 16);
+    std::vector<uint32_t> newConstants;
+    size_t constantsAt = 0;
+    for (size_t at = 5; at < m.size();) {
+        const uint32_t words = m[at] >> 16;
+        const uint32_t op = m[at] & 0xFFFFu;
+        const uint32_t* w = &m[at];
+        const bool inFunction = at >= firstFunction;
+        if (at == firstFunction) constantsAt = out.size();
+        at += words;
+        if (op == kOpLoad && words >= 4 && target.count(w[3])) {
+            const uint32_t type = w[1];
+            const uint32_t width = vectorWidth.count(type) ? vectorWidth[type] : 0;
+            if (width < 3) {
+                SetWhy(why, "bgra inputs: a load of fewer than 3 components");
+                return false;
+            }
+            const uint32_t loaded = bound++;
+            std::vector<uint32_t> load(w, w + words);
+            load[2] = loaded;
+            out.insert(out.end(), load.begin(), load.end());
+            out.insert(out.end(), { Head(kOpVectorShuffle, 5 + width), type, w[2], loaded, loaded, 2u, 1u, 0u });
+            if (width == 4) out.push_back(3u);
+            ++*changed;
+            continue;
+        }
+        if ((op == kOpAccessChain || op == kOpInBoundsAccessChain) && words >= 4 && target.count(w[3])) {
+            if (words != 5 || !constant.count(w[4]) || constant[w[4]].second > 3) {
+                SetWhy(why, "bgra inputs: an access chain that is not one constant component index");
+                return false;
+            }
+            const uint32_t indexType = constant[w[4]].first;
+            uint32_t value = constant[w[4]].second;
+            if (value == 0 || value == 2) {
+                value = 2 - value;
+                if (!constantOf.count({ indexType, value })) {
+                    const uint32_t id = bound++;
+                    constantOf[{ indexType, value }] = id;
+                    newConstants.insert(newConstants.end(), { Head(kOpConstant, 4), indexType, id, value });
+                }
+                out.insert(out.end(), { w[0], w[1], w[2], w[3], constantOf[{ indexType, value }] });
+                ++*changed;
+                continue;
+            }
+            out.insert(out.end(), w, w + words);
+            continue;
+        }
+        if (inFunction) {
+            for (size_t i = 1; i < words; ++i) {
+                if (target.count(w[i])) {
+                    SetWhy(why, "bgra inputs: the input is used other than by a load or a component access chain");
+                    return false;
+                }
+            }
+        }
+        out.insert(out.end(), w, w + words);
+    }
+    out.insert(out.begin() + static_cast<std::ptrdiff_t>(constantsAt), newConstants.begin(), newConstants.end());
+    out[3] = bound;
+    *spirv = std::move(out);
+    return true;
+}
+
 }  // namespace Shaders
 }  // namespace VideoVulkan

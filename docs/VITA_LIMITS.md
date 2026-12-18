@@ -132,7 +132,9 @@ They also showed a correctness bug: the instanced programs read GXM's `INSTANCE`
 `sceGxmDrawInstanced` counts; under VkVita's one-`sceGxmDraw`-per-instance loop it is 0, so every
 instance of a batch drew with transform 0. Changed for the next run (`vkvita_patches/0002`): one
 `sceGxmDrawInstanced` per instanced draw, instance-rate streams fetched by the instance index.
-Not yet seen on the device.
+Seen on the device (instanced run): GXM draws 74-88 a frame (one per recorded draw, was ~575),
+every tree and house in its place; fps unchanged at 11.8-13.5, so the cost is per draw: each
+instanced draw reserves 64-128 KB of GXM's 2 MB vertex uniform ring, which wraps 2-3 times a frame.
 
 ### Main RAM [M]
 

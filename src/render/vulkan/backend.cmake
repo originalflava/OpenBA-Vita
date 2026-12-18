@@ -138,6 +138,8 @@ if(VITA)
   endforeach()
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${VKVITA_PATCHES})
   add_subdirectory(${CMAKE_SOURCE_DIR}/third_party/vkvita ${CMAKE_BINARY_DIR}/third_party/vkvita EXCLUDE_FROM_ALL)
+  # -O3 after VkVita's own -O2 (the later flag wins): its command replay is the town frame's CPU cost.
+  target_compile_options(vkvita PRIVATE -O3)
   list(APPEND RENDER_BACKEND_LINK_LIBRARIES VkVita::vkvita)
   list(REMOVE_ITEM RENDER_SRCS ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_sdl.cpp)
   set_property(SOURCE ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_vita.cpp APPEND PROPERTY

@@ -38,7 +38,63 @@ bool Convert(const uint8_t* blob, size_t size, Stage stage, ShaderReflection* re
     return ok && !spirv.empty() && spirv[0] == 0x07230203u;   // the SPIR-V magic
 }
 
+// The lengths of the module's OpTypeArray types (each OpTypeArray's length is an OpConstant id).
+std::vector<uint32_t> ArrayLengths(const std::vector<uint32_t>& spirv) {
+    constexpr uint32_t kOpConstant = 43;
+    constexpr uint32_t kOpTypeArray = 28;
+    std::map<uint32_t, uint32_t> constants;
+    std::vector<uint32_t> lengthIds;
+    for (size_t at = 5; at < spirv.size();) {
+        const uint32_t words = spirv[at] >> 16;
+        const uint32_t op = spirv[at] & 0xFFFFu;
+        if (words == 0) break;
+        if (op == kOpConstant && words == 4) constants[spirv[at + 2]] = spirv[at + 3];
+        if (op == kOpTypeArray && words == 4) lengthIds.push_back(spirv[at + 3]);
+        at += words;
+    }
+    std::vector<uint32_t> lengths;
+    for (uint32_t id : lengthIds) {
+        lengths.push_back(constants.count(id) ? constants[id] : 0u);
+    }
+    return lengths;
+}
+
+bool HasLength(const std::vector<uint32_t>& lengths, uint32_t n) {
+    for (uint32_t l : lengths) {
+        if (l == n) return true;
+    }
+    return false;
+}
+
+std::vector<uint32_t> ConvertedArrayLengths(uint32_t floor) {
+    std::vector<uint32_t> spirv;
+    ShaderReflection refl;
+    std::string why;
+    ConvertOptions options;
+    options.dynamicCbvFloor = floor;
+    if (!ConvertDxbc(g_ao_PSGenerateQ2, sizeof(g_ao_PSGenerateQ2), Stage::Pixel, &spirv, &refl, &why, options)) {
+        std::fprintf(stderr, "    convert failed: %s\n", why.c_str());
+        return {};
+    }
+    return ArrayLengths(spirv);
+}
+
 }  // namespace
+
+// ConvertOptions::dynamicCbvFloor (the Vulkan 1.0 path): PSGenerateQ2 declares
+// `dcl_constantbuffer CB0[15], dynamicIndexed`, which dxbc-spirv widens to 4096 vec4; with a floor the
+// buffer keeps its 15, or the floor when that is larger.
+UNIT_TEST(vulkan_dynamic_cbv_floor) {
+    const std::vector<uint32_t> plain = ConvertedArrayLengths(0);
+    CHECK(HasLength(plain, 4096));
+    const std::vector<uint32_t> declared = ConvertedArrayLengths(1);
+    CHECK(!declared.empty());
+    CHECK(!HasLength(declared, 4096));
+    CHECK(HasLength(declared, 15));
+    const std::vector<uint32_t> floored = ConvertedArrayLengths(208);
+    CHECK(!HasLength(floored, 4096));
+    CHECK(HasLength(floored, 208));
+}
 
 UNIT_TEST(vulkan_ao_uav_binding_formula) {
     CHECK_EQ(BindingOfUav(0), kBindingsPerSet);

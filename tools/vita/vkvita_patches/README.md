@@ -14,3 +14,4 @@ the diff of the whole tree only while it holds that one change).
 |---|---|
 | `0001-instance-uniforms.patch` | An instanced draw feeds its default uniforms for the first instance only (VkVita loops one GXM draw per instance and re-fed them every time, ~300 µs each in the town: docs/VITA_LIMITS.md); a capped `uniform shape` log per pipeline in profile builds |
 | `0002-native-instancing.patch` | An instanced draw is one `sceGxmDrawInstanced` (index wrap = the draw's index count), its instance-rate streams fetched by `SCE_GXM_INDEX_SOURCE_INSTANCE_*`. VkVita drew one `sceGxmDraw` per instance, where the shaders' `INSTANCE` input is 0: every instance of a batch read transform 0. Line strips keep the loop |
+| `0003-vertex-ring.patch` | GXM's vertex ring at 4 MB, not the 2 MB default: every draw reserves its default uniform buffers there, and a frame that outruns the ring makes the CPU wait for the GPU |

@@ -778,6 +778,7 @@ bool CreateProgram(Data* self, Shaders::Stage stage) {
         std::string why;
         Shaders::ConvertOptions options;
         options.combineSamplers = true;   // P8: the game programs are combined (shader_convert.h)
+        options.dynamicCbvFloor = DynamicCbvFloor();   // the 1.0 path's declared sizes (instance_bank.h)
         if (!Shaders::LoadOrConvert(cache, bytes, size, stage, &spirv, &reflection, &hit, &why, options)) {
             g_programFailures.fetch_add(1, std::memory_order_relaxed);
             std::fprintf(stderr, "[Vulkan] %s program %p permutation %d (%zu bytes): %s\n", Shaders::StageName(stage),

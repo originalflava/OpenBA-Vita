@@ -245,6 +245,8 @@ struct Frame {
     uint32_t depthPasses = 0;     // P7: passes with the main depth attached (THE DEPTH DISCARD)
     uint32_t depthDiscards = 0;
     uint32_t targetPasses = 0;    // passes on render buffers other than the main one
+    uint64_t mainIndices = 0;     // indices (or vertices) times instances drawn on the main target
+    uint64_t targetIndices = 0;   // and on the others (the water's reflection): the frame line's split
     uint32_t resolves = 0;
     uint32_t reads = 0;
     uint32_t failedDraws = 0;
@@ -1506,6 +1508,12 @@ void IssueDraw(bool indexed, uint32_t count, uint32_t instances, uint32_t first,
     }
     ++g_frame.recordedDraws;
     g_frame.instances += instances;
+    const uint64_t drawn = static_cast<uint64_t>(count) * instances;
+    if (g_frame.pass.main) {
+        g_frame.mainIndices += drawn;
+    } else {
+        g_frame.targetIndices += drawn;
+    }
 }
 
 }  // namespace
@@ -1716,11 +1724,14 @@ void DrawLogFrame(uint64_t frame, const Video::Context* context) {
     uint64_t vmaUsedBytes = 0;
     uint32_t vmaBlocks = 0;
     TakeVmaTotals(&vmaBlockBytes, &vmaUsedBytes, &vmaBlocks);
-    std::fprintf(stderr, "[Vulkan] frame=%llu recorded draws=%u instances=%llu ring=%lluB | memory:%s | vma %llu KB "
-                         "in %u block(s), %llu KB used\n",
+    // Triangles by target (triangle lists: a third of the indices): the main view, and the other targets
+    // (the water's reflection), to size a cut of either.
+    std::fprintf(stderr, "[Vulkan] frame=%llu recorded draws=%u instances=%llu ring=%lluB | triangles main %llu "
+                         "other targets %llu | memory:%s | vma %llu KB in %u block(s), %llu KB used\n",
                  static_cast<unsigned long long>(frame), g_frame.recordedDraws,
                  static_cast<unsigned long long>(g_frame.instances), static_cast<unsigned long long>(g_frame.ringBytes),
-                 memText, static_cast<unsigned long long>(vmaBlockBytes >> 10), vmaBlocks,
+                 static_cast<unsigned long long>(g_frame.mainIndices / 3),
+                 static_cast<unsigned long long>(g_frame.targetIndices / 3), memText, static_cast<unsigned long long>(vmaBlockBytes >> 10), vmaBlocks,
                  static_cast<unsigned long long>(vmaUsedBytes >> 10));
 }
 

@@ -177,6 +177,12 @@ struct ConvertOptions {
     // (spirv_combine.h). The game's programs (the companions, the ext rewrites, the shader check) set
     // it; the AO pass keeps its own separate layout and leaves it off. Part of the cache key.
     bool combineSamplers = false;
+    // The Vulkan 1.0 path (VkVita): non-zero = a dynamically indexed constant buffer keeps the size its
+    // dcl_constantbuffer declares, raised to this many vec4 at least, instead of dxbc-spirv's 4096.
+    // VkVita reserves a program's whole default uniform buffer from GXM's vertex ring at every draw;
+    // 4096 vec4 is 64 KiB a draw and wrapped the 2 MB ring several times a frame (docs/VITA_LIMITS.md).
+    // Part of the cache key.
+    uint32_t dynamicCbvFloor = 0;
 };
 
 // The program type a DXBC container's SHDR / SHEX chunk declares. False (with *why) when the blob is

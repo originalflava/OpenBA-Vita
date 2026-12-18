@@ -405,6 +405,50 @@ bool CheckOperandTemps(const dxbc::Instruction& op, const dxbc::Operand& operand
     return true;
 }
 
+// The vec4 size each dynamically indexed constant buffer's dcl_constantbuffer declares, by register
+// (SM 5.0 and older: dst0 index 0 the register, index 1 the size; an SM 5.1 range is left out).
+std::vector<std::pair<uint32_t, uint32_t>> DeclaredDynamicCbvSizes(const dxbc::Container& container) {
+    std::vector<std::pair<uint32_t, uint32_t>> sizes;
+    dxbc_spv::util::ByteReader code = container.getCodeChunk();
+    if (!code) return sizes;
+    dxbc::Parser parser(code);
+    if (!parser.getShaderInfo().getDwordCount()) return sizes;
+    while (parser) {
+        const dxbc::Instruction op = parser.parseInstruction();
+        if (!op) break;
+        if (op.getOpToken().getOpCode() != dxbc::OpCode::eDclConstantBuffer) continue;
+        if (!op.getOpToken().getCbvDynamicIndexingFlag() || op.getDstCount() < 1) continue;
+        const dxbc::Operand& reg = op.getDst(0);
+        if (reg.getIndexDimensions() != 2) continue;
+        if (reg.getIndexType(0) != dxbc::IndexType::eImm32) continue;
+        if (reg.getIndexType(1) != dxbc::IndexType::eImm32) continue;
+        sizes.emplace_back(reg.getIndex(0), reg.getIndex(1));
+    }
+    return sizes;
+}
+
+// ConvertOptions::dynamicCbvFloor: each DclCbv of a register in `sizes` that dxbc-spirv declared at its
+// 4096 vec4 takes max(declared, floor). Operand 2 of a DclCbv is its first register.
+void ShrinkDynamicCbvs(ir::Builder& builder, const std::vector<std::pair<uint32_t, uint32_t>>& sizes,
+                       uint32_t floor) {
+    constexpr uint32_t kConverterCbvSize = 4096;
+    auto [a, b] = builder.getDeclarations();
+    for (auto it = a; it != b; ++it) {
+        if (it->getOpCode() != ir::OpCode::eDclCbv) continue;
+        ir::Type type = it->getType();
+        if (type.getArrayDimensions() != 1 || type.getArraySize(0) != kConverterCbvSize) continue;
+        const uint32_t reg = uint32_t(it->getOperand(2u));
+        for (const auto& entry : sizes) {
+            if (entry.first != reg) continue;
+            const uint32_t size = entry.second > floor ? entry.second : floor;
+            if (size == 0 || size >= kConverterCbvSize) break;
+            type.setArraySize(0, size);
+            builder.setOpType(it->getDef(), type);
+            break;
+        }
+    }
+}
+
 bool CheckProgramTokens(const dxbc::Container& container, std::string* why) {
     dxbc_spv::util::ByteReader code = container.getCodeChunk();
     if (!code) return true;   // the converter reports a missing code chunk itself
@@ -525,6 +569,8 @@ bool ConvertDxbc(const uint8_t* dxbc, size_t size, Stage stage, std::vector<uint
         return false;
     }
     if (!CheckProgramTokens(container, why)) return false;
+    std::vector<std::pair<uint32_t, uint32_t>> dynamicCbvSizes;
+    if (options.dynamicCbvFloor != 0) dynamicCbvSizes = DeclaredDynamicCbvSizes(container);
 
     // Semantic names ride on the IR's debug names (dxbc-spirv emits them only with
     // includeDebugNames), and the reflection and the link passes need them.
@@ -540,6 +586,7 @@ bool ConvertDxbc(const uint8_t* dxbc, size_t size, Stage stage, std::vector<uint
         SetWhy(why, "dxbc-spirv produced a different stage");
         return false;
     }
+    if (!dynamicCbvSizes.empty()) ShrinkDynamicCbvs(builder, dynamicCbvSizes, options.dynamicCbvFloor);
 
     ir::legalizeIr(builder, DxvkCompileOptions());
 
@@ -667,6 +714,8 @@ Ext::DerivedCache::Key CacheKey(const uint8_t* dxbc, size_t size, Stage stage, c
     key.shape[3] = static_cast<uint32_t>(link ^ (link >> 32));
     // P8: the combined module is a different entry (bit 31 of the stage word; the stage is 0 or 1).
     if (options.combineSamplers) key.shape[0] |= 0x80000000u;
+    // The 1.0 path's constant-buffer floor (ConvertOptions::dynamicCbvFloor): bits 8..23 of the stage word.
+    key.shape[0] |= (options.dynamicCbvFloor & 0xFFFFu) << 8;
     key.sourceSize = size;
     key.sourceHash = Ext::DerivedCache::Hash64(dxbc, size);
     return key;

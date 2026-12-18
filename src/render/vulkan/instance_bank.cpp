@@ -21,9 +21,15 @@ namespace VideoVulkan {
 int32_t LiveInstanceCap() {
     if (kVulkanInstanceCap == kRetailTransformSlots) return kRetailTransformSlots;
     if (!DeviceLive()) return kRetailTransformSlots;
+    if (LiveCaps().vulkan10) return kRetailTransformSlots;
     const uint32_t limit = LiveProperties().limits.maxUniformBufferRange;
     const int32_t fits = static_cast<int32_t>(limit / kTransformBytes) / kRetailTransformSlots * kRetailTransformSlots;
     return std::max(kRetailTransformSlots, std::min(kVulkanInstanceCap, fits));
+}
+
+uint32_t DynamicCbvFloor() {
+    if (!DeviceLive() || !LiveCaps().vulkan10) return 0;
+    return static_cast<uint32_t>(LiveInstanceCap() * kTransformBytes / 16);
 }
 
 uint32_t ConstantBufferRange() {

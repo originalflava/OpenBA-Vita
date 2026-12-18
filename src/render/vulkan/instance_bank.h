@@ -32,8 +32,15 @@ static_assert(kVulkanInstanceCap >= kRetailTransformSlots && kVulkanInstanceCap 
 static_assert(kVulkanInstanceCap * kTransformBytes <= 65536, "4096 float4 is a D3D constant buffer's limit");
 
 // The cap on this device: kVulkanInstanceCap, cut to the largest multiple of 52 the device's
-// maxUniformBufferRange holds (never below 52). 52 before the device exists.
+// maxUniformBufferRange holds (never below 52). 52 before the device exists, and 52 on the Vulkan 1.0
+// path (VkVita): there a program's whole transforms array is reserved from GXM's vertex ring at every
+// draw, so the bank stays retail's 52 slots (DynamicCbvFloor).
 int32_t LiveInstanceCap();
+
+// ConvertOptions::dynamicCbvFloor for the game's programs on this device: on the Vulkan 1.0 path the
+// live cap's bank in vec4 (4 per transform), so a dynamically indexed constant buffer keeps its declared
+// size and the bank still fits; 0 elsewhere (dxbc-spirv's 4096 vec4).
+uint32_t DynamicCbvFloor();
 
 // The range of every constant-buffer descriptor: kBaseConstantRange, or the live cap's bank when that
 // is larger.

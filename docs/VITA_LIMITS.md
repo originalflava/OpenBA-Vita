@@ -136,6 +136,14 @@ Seen on the device (instanced run): GXM draws 74-88 a frame (one per recorded dr
 every tree and house in its place; fps unchanged at 11.8-13.5, so the cost is per draw: each
 instanced draw reserves 64-128 KB of GXM's 2 MB vertex uniform ring, which wraps 2-3 times a frame.
 
+Changed for the uniring run: on the 1.0 path a dynamically indexed constant buffer keeps the size its
+`dcl_constantbuffer` declares (`ConvertOptions::dynamicCbvFloor`, shader_convert.cpp; unit test
+`vulkan_dynamic_cbv_floor`), the instance batch cap is retail's 52 (`LiveInstanceCap`), GXM's vertex
+ring is 4 MB (`vkvita_patches/0003`), VkVita builds at -O3, and seed revision 4 puts the reflection at
+low detail (`VideoReflectionDetail=0`) and on every 8th frame of a still view. The second `[Vulkan]`
+line splits the triangles between the main view and the other targets. Not done: LTO (it can bypass
+the `--wrap` link wraps the Vita build relies on); bundled `.gxp` (compiled from retail shaders: rule 1).
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

@@ -11,6 +11,7 @@
 
 #include "VideoVulkanData.h"
 #include "device_objects.h"
+#include "instance_bank.h"   // DynamicCbvFloor
 #include "pipelines.h"
 #include "shader_convert.h"
 
@@ -159,6 +160,7 @@ ShaderEntry* EntryOf(const std::vector<uint8_t>& dxbc, Shaders::Stage stage, std
     bool hit = false;
     Shaders::ConvertOptions options;
     options.combineSamplers = true;   // P8: as the retail programs (shader_convert.h)
+    options.dynamicCbvFloor = DynamicCbvFloor();   // as companions.cpp (instance_bank.h)
     if (!Shaders::LoadOrConvert(Ext::DerivedCache::OpenShared(), dxbc.data(), dxbc.size(), stage, &spirv, &refl, &hit,
                                 why, options)) {
         return nullptr;

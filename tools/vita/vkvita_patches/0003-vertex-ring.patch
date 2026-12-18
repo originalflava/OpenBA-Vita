@@ -1,0 +1,32 @@
+diff --git a/src/vkv_device.c b/src/vkv_device.c
+index 2e1c15c..21e5d2f 100644
+--- a/src/vkv_device.c
++++ b/src/vkv_device.c
+@@ -31,6 +31,9 @@ static void  vkv_patcher_host_free(void *user, void *mem) { (void)user; free(mem
+ #define VKV_PATCHER_BUFFER_SIZE (64 * 1024)
+ #define VKV_PATCHER_VUSSE_SIZE  (64 * 1024)
+ #define VKV_PATCHER_FUSSE_SIZE  (64 * 1024)
++// OpenBA: twice GXM's default. Every draw reserves its programs' default uniform buffers from this ring;
++// when a frame's reservations outrun it, the CPU waits for the GPU to drain it.
++#define VKV_VERTEX_RING_SIZE    (4 * 1024 * 1024)
+ 
+ static bool s_gxmInitialized;
+ 
+@@ -109,7 +112,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateDevice(VkPhysicalDevice pd, const VkDevic
+ 	                                         &d->fragUsseRingUid, &fragUsseOffset);
+ 	if (!d->ctxHostMem || !fragUsse ||
+ 	    !vkv_gpu_alloc(VKV_HEAP_RAM, SCE_GXM_DEFAULT_VDM_RING_BUFFER_SIZE, SCE_GXM_MEMORY_ATTRIB_READ, &d->vdmRing) ||
+-	    !vkv_gpu_alloc(VKV_HEAP_RAM, SCE_GXM_DEFAULT_VERTEX_RING_BUFFER_SIZE, SCE_GXM_MEMORY_ATTRIB_READ, &d->vertexRing) ||
++	    !vkv_gpu_alloc(VKV_HEAP_RAM, VKV_VERTEX_RING_SIZE, SCE_GXM_MEMORY_ATTRIB_READ, &d->vertexRing) ||
+ 	    !vkv_gpu_alloc(VKV_HEAP_RAM, SCE_GXM_DEFAULT_FRAGMENT_RING_BUFFER_SIZE, SCE_GXM_MEMORY_ATTRIB_READ, &d->fragmentRing)) {
+ 		VKV_ERROR("failed to allocate GXM ring buffers");
+ 		vkv_device_teardown(d);
+@@ -123,7 +126,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateDevice(VkPhysicalDevice pd, const VkDevic
+ 	cp.vdmRingBufferMem              = d->vdmRing.base;
+ 	cp.vdmRingBufferMemSize          = SCE_GXM_DEFAULT_VDM_RING_BUFFER_SIZE;
+ 	cp.vertexRingBufferMem           = d->vertexRing.base;
+-	cp.vertexRingBufferMemSize       = SCE_GXM_DEFAULT_VERTEX_RING_BUFFER_SIZE;
++	cp.vertexRingBufferMemSize       = VKV_VERTEX_RING_SIZE;
+ 	cp.fragmentRingBufferMem         = d->fragmentRing.base;
+ 	cp.fragmentRingBufferMemSize     = SCE_GXM_DEFAULT_FRAGMENT_RING_BUFFER_SIZE;
+ 	cp.fragmentUsseRingBufferMem     = fragUsse;

@@ -6,6 +6,7 @@
 
 #include "pipelines.h"
 #include "device_objects.h"
+#include "instance_bank.h"   // DynamicCbvFloor
 #include "spirv_legalize.h"
 #include "vulkan11.h"
 
@@ -417,6 +418,7 @@ VkShaderModule LinkedPixelModule(const ShaderEntry* vs, const ShaderEntry* ps, s
     Shaders::ConvertOptions options;
     options.previousStage = &vs->reflection;
     options.combineSamplers = true;   // P8 (shader_convert.h)
+    options.dynamicCbvFloor = DynamicCbvFloor();   // as companions.cpp (instance_bank.h)
     std::vector<uint32_t> spirv;
     Shaders::ShaderReflection refl;
     bool hit = false;
@@ -462,6 +464,7 @@ VkShaderModule BgraVertexModule(const ShaderEntry* vs, uint32_t mask, std::strin
     }
     Shaders::ConvertOptions options;
     options.combineSamplers = true;   // as companions.cpp converts every game program
+    options.dynamicCbvFloor = DynamicCbvFloor();
     std::vector<uint32_t> spirv;
     Shaders::ShaderReflection refl;
     bool hit = false;

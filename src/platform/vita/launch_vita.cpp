@@ -33,8 +33,9 @@ const char kSettingsPath[] = "ux0:data/OpenBA/Documents/Banished/settings.cfg";
 // MSAA, shadows off (Shadow Quality = None) and the smallest sun map should they be turned on; the
 // graphics extensions that cost time on every frame off (ambient occlusion, depth of field, the
 // better trees, water, clouds and terrain, the larger shadow map);
-// the wider zoom, the camera angle and the fog distance off, as on a phone; the shadow map and the
-// water's reflection on alternate frames while the view is still; the frame rate held to 30; the
+// the wider zoom, the camera angle and the fog distance off, as on a phone; the shadow map on
+// alternate frames and the water's reflection on every 8th while the view is still, the reflection at
+// retail's low detail (only the objects of detail id 0, cull.cpp); the frame rate held to 30; the
 // textures loaded at Quarter (drop 2: the first town ran the 112 MB of video memory and the 244 MB of
 // user memory out at Half under VkVita, docs/VITA_LIMITS.md §3). No release check: the Vita build has
 // no network (net_vita.cpp). Each one is a row of Options and stays the player's.
@@ -43,6 +44,7 @@ const char kVitaSettings[] =
     "VideoMultisample=0\n"
     "VideoShadowScalar=2\n"
     "VideoShaderDetail=0\n"
+    "VideoReflectionDetail=0\n"
     "ext.ambient_occlusion=0\n"
     "ext.depth_of_field=0\n"
     "ext.better_trees=0\n"
@@ -54,6 +56,7 @@ const char kVitaSettings[] =
     "ext.camera_angle=0\n"
     "ext.no_fog=0\n"
     "ext.staggered_passes=1\n"
+    "ext.staggered_passes_reflection=8\n"
     "ext.fps_cap=1\n"
     "ext.fps_cap_rate=30\n"
     "ext.texture_quality=1\n"
@@ -65,8 +68,10 @@ const char kVitaSettings[] =
 // Revision 2: texture_quality_drop 1 -> 2. Revision 3: shadows off (retail's Options > Shadow
 // Quality = None, VideoShaderDetail=0: no sun-map pass, no casters, the unshadowed pixel programs;
 // docs/android/P8_SHADOWS_RELEASE.md) and the smallest sun map should they be turned back on (the
-// quitfix run drew a 1024x1024 sun map every frame at 2.2 fps, docs/VITA_LIMITS.md).
-const int  kSeedRevision = 3;
+// quitfix run drew a 1024x1024 sun map every frame at 2.2 fps, docs/VITA_LIMITS.md). Revision 4: the
+// water's reflection at low detail and on every 8th frame of a still view (its scene was one of the
+// town frame's three, docs/VITA_LIMITS.md).
+const int  kSeedRevision = 4;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
 struct RevisedKey {
     int         revision;
@@ -77,6 +82,8 @@ const RevisedKey kRevisedKeys[] = {
     { 2, "ext.texture_quality_drop", "2" },
     { 3, "VideoShaderDetail",        "0" },
     { 3, "VideoShadowScalar",        "2" },
+    { 4, "VideoReflectionDetail",    "0" },
+    { 4, "ext.staggered_passes_reflection", "8" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.

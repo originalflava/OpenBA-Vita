@@ -116,7 +116,23 @@ VkVita's host-cached memory type (`resources.cpp`); seed revision 3 sets Shadow 
 tuned for the Cortex-A9; VkVita builds at -O2, the game at the perf flavour's -O2 -g.
 
 Not done: draws or triangles cut (450k triangles a frame: LOD and draw distance are retail's, an
-ext row each), GXM-native instancing (`sceGxmDrawInstanced`), -O3 / LTO.
+ext row each), -O3 / LTO.
+
+### The town frame's cost (speed2 run) [M]
+
+13 fps in the town (2.2 before), clean exit; free in game: user 114 MB, CDRAM 12 MB. 83 ms a frame:
+submit 49 ms, GPU wait 27 ms; ~85 recorded draws, ~575 GXM draws, 382k triangles. Still three scenes
+(`passes=3 (other targets 1)`): the sun map is off, so the third is the water's reflection.
+
+The `uniform shape` lines name the next cost: every instanced vertex program's default uniforms are
+64-128 KB (`float4[4096]`, the transforms bank that dxbc-spirv declares at D3D's full size), so each
+draw reserves that much of the vertex uniform ring and copies the bound 16 KB range.
+
+They also showed a correctness bug: the instanced programs read GXM's `INSTANCE` input, which only
+`sceGxmDrawInstanced` counts; under VkVita's one-`sceGxmDraw`-per-instance loop it is 0, so every
+instance of a batch drew with transform 0. Changed for the next run (`vkvita_patches/0002`): one
+`sceGxmDrawInstanced` per instanced draw, instance-rate streams fetched by the instance index.
+Not yet seen on the device.
 
 ### Main RAM [M]
 

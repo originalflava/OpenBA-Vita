@@ -1,0 +1,70 @@
+diff --git a/src/vkv_draw.c b/src/vkv_draw.c
+index 2ade952..a23d88a 100644
+--- a/src/vkv_draw.c
++++ b/src/vkv_draw.c
+@@ -482,7 +482,13 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 	}
+ 
+ 	int32_t baseVertex = indexed ? c->vertexOffset : (int32_t)c->first;
+-	for (uint32_t inst = 0; inst < c->instances; inst++) {
++	// OpenBA: instance-rate streams are fetched by the GXM instance index (vkv_create_vertex_program), so
++	// one sceGxmDrawInstanced draws every instance and the shader's INSTANCE input counts them; the
++	// per-instance loop read INSTANCE 0 for all of them. Line strips keep the loop: their indices are
++	// rebuilt for the one draw, and an instance index of 0 with the stream advanced is still right.
++	bool native = c->instances > 1 && !p->lineStrip;
++	uint32_t loops = native ? 1 : c->instances;
++	for (uint32_t inst = 0; inst < loops; inst++) {
+ 		bool ok = true;
+ 		for (uint32_t s = 0; s < p->streamCount; s++) {
+ 			uint32_t b = p->streamBinding[s];
+@@ -515,7 +521,8 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 
+ 		R->sceneDraws++;
+ 		if (timed && !inst) t2 = vkv_time_us();
+-		int r = sceGxmDraw(R->ctx, p->prim, ifmt, indices, drawCount);
++		int r = native ? sceGxmDrawInstanced(R->ctx, p->prim, ifmt, indices, drawCount * c->instances, drawCount)
++		               : sceGxmDraw(R->ctx, p->prim, ifmt, indices, drawCount);
+ 		if (timed && !inst) {
+ 			uint64_t t3 = vkv_time_us();
+ 			g_vkv.cur.drawSamples++;
+@@ -525,7 +532,7 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 		}
+ 		if (r < 0) VKV_ERROR("sceGxmDraw failed 0x%08X (pipeline '%s')", (unsigned)r, p->vname);
+ 		g_vkv.cur.drawCalls++;
+-		g_vkv.cur.indices += drawCount;
++		g_vkv.cur.indices += native ? drawCount * c->instances : drawCount;
+ 	}
+ }
+ 
+diff --git a/src/vkv_pipeline.c b/src/vkv_pipeline.c
+index b2db34a..3d6d221 100644
+--- a/src/vkv_pipeline.c
++++ b/src/vkv_pipeline.c
+@@ -561,8 +561,12 @@ static void vkv_stencil_face(VkvPipeline *p, int face, const VkStencilOpState *s
+ static VkResult vkv_create_vertex_program(VkvPipeline *p, int variant) {
+ 	SceGxmVertexStream streams[SCE_GXM_MAX_VERTEX_STREAMS];
+ 	memcpy(streams, p->streams, sizeof(streams));
+-	for (uint32_t i = 0; i < p->streamCount; i++)
+-		streams[i].indexSource = variant ? SCE_GXM_INDEX_SOURCE_INDEX_32BIT : SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
++	for (uint32_t i = 0; i < p->streamCount; i++) {
++		if (p->streamInstanced[i])
++			streams[i].indexSource = variant ? SCE_GXM_INDEX_SOURCE_INSTANCE_32BIT : SCE_GXM_INDEX_SOURCE_INSTANCE_16BIT;
++		else
++			streams[i].indexSource = variant ? SCE_GXM_INDEX_SOURCE_INDEX_32BIT : SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
++	}
+ 	int r = sceGxmShaderPatcherCreateVertexProgram(p->device->patcher, p->vpid, p->attrs, p->attrCount, streams,
+ 	                                               p->streamCount, &p->vp[variant]);
+ 	if (r < 0) {
+@@ -676,9 +680,10 @@ VkResult vkv_create_pipeline(struct VkDevice_T *dev, const VkGraphicsPipelineCre
+ 			p->streamBinding[s] = b->binding;
+ 			p->streamInstanced[s] = b->inputRate == VK_VERTEX_INPUT_RATE_INSTANCE;
+ 			p->streamStride[s] = (uint16_t)b->stride;
+-			p->streams[s].stride = p->streamInstanced[s] ? 0 : (uint16_t)b->stride;
++			// OpenBA: an instance-rate stream keeps its stride and is fetched by the GXM instance index
++			// (vkv_create_vertex_program), so one sceGxmDrawInstanced draws every instance.
++			p->streams[s].stride = (uint16_t)b->stride;
+ 			p->streams[s].indexSource = SCE_GXM_INDEX_SOURCE_INDEX_16BIT;
+-			if (p->streamInstanced[s]) p->streams[s].stride = 0;
+ 		}
+ 		uint32_t covered = 0;
+ 		for (uint32_t i = 0; i < vi->vertexAttributeDescriptionCount; i++) {

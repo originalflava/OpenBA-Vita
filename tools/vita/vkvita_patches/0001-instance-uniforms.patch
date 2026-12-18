@@ -1,5 +1,5 @@
 diff --git a/src/vkv_draw.c b/src/vkv_draw.c
-index 7a26a1b..2ade952 100644
+index 7a26a1b..effc52b 100644
 --- a/src/vkv_draw.c
 +++ b/src/vkv_draw.c
 @@ -402,6 +402,33 @@ static const void *vkv_strip_indices(VkvReplay *R, const void *appIdx, bool *is3
@@ -43,8 +43,8 @@ index 7a26a1b..2ade952 100644
 -		vkv_feed_uniforms(R, 0, p->vDefaultSize, p->vuni, p->vuniCount, p->vname);
 -		if (exact) vkv_feed_uniforms(R, 1, p->fDefaultSizeScissor, p->funiScissor, p->funiScissorCount, p->fname);
 -		else vkv_feed_uniforms(R, 1, p->fDefaultSize, p->funi, p->funiCount, p->fname);
-+		// OpenBA: the instances of one draw differ only in their instance-rate vertex streams (no
-+		// shader sees an instance index), so their uniforms are the first instance's. Not reserving
++		// OpenBA: the instances of one draw differ only in their instance-rate vertex streams and the
++		// INSTANCE input, never in their uniforms, so theirs are the first instance's. Not reserving
 +		// leaves the default uniform buffers of the previous draw in use, as vkv_feed_uniforms' own
 +		// reuse path does.
 +		if (!inst) {

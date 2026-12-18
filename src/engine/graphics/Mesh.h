@@ -459,6 +459,11 @@ public:
     // Called from ext.gather_threads' helpers too (src/ext/draw_gather/draw_gather.cpp DISPATCHPAR), two
     // at a time: an installed body is thread-safe (create_on_demand's is a lock-free test and a locked queue).
     static void (*_extLevelGathered)(const MeshInstance& instance, int32_t level);
+    // EXT SEAM (NOT RETAIL, src/ext/lod_distance/lod_distance.h): the squared scale of every detail
+    // level's switch distance in AddDrawItems. 1 is retail's; ext.lod_distance sets (percent / 100)^2,
+    // so below 1 a mesh takes its lighter levels nearer the camera. Written on the main thread, read by
+    // the gather (a plain float: a torn read is impossible and a stale one lasts a frame).
+    static float _extLodDistanceSq;
     // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md): ext.leaf_lod's reduced canopies. Run by Draw
     // where it binds a rigid list's buffers, with the level and list the draw item carries: the extension
     // may replace the vertex buffer, the index buffer and the list's range (same vertex layout, same node).

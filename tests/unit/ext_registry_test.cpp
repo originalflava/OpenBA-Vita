@@ -115,9 +115,11 @@ UNIT_TEST(ext_registry_table_shape) {
         // citizen_skins is class A but changes how every citizen looks and reads each mod's skin file: the
         // player's call, OFF (CITIZENSKINS).
         // render_backend was OFF in the table until 1.0.3; ON since (maintainer ruling 2026-11-08).
+        // lod_distance is class A but draws plainer far models than retail: OFF; the Vita's first run turns it on.
         if (e.tier == Ext::Tier::Extension && std::strncmp(e.id, "unit_", 5) != 0)
             CHECK(e.defaultOn == (e.cls == Ext::Class::A ? (std::strcmp(e.id, "eye_camera") != 0 &&                                  std::strcmp(e.id, "show_grid") != 0 &&
                                   std::strcmp(e.id, "fps_counter") != 0 &&
+                                  std::strcmp(e.id, "lod_distance") != 0 &&
                                   std::strcmp(e.id, "citizen_skins") != 0 &&
                                   std::strcmp(e.id, "building_finder") != 0 &&
                                   std::strcmp(e.id, "storage_metrics") != 0 &&

@@ -61,6 +61,8 @@ const char kVitaSettings[] =
     "ext.fps_cap_rate=30\n"
     "ext.texture_quality=1\n"
     "ext.texture_quality_drop=2\n"
+    "ext.lod_distance=1\n"
+    "ext.lod_distance_percent=50\n"
     "ext.update_check=0\n";
 
 // A default changed after players had the older one: rewritten once (the marker file records the
@@ -70,8 +72,9 @@ const char kVitaSettings[] =
 // docs/android/P8_SHADOWS_RELEASE.md) and the smallest sun map should they be turned back on (the
 // quitfix run drew a 1024x1024 sun map every frame at 2.2 fps, docs/VITA_LIMITS.md). Revision 4: the
 // water's reflection at low detail and on every 8th frame of a still view (its scene was one of the
-// town frame's three, docs/VITA_LIMITS.md).
-const int  kSeedRevision = 4;
+// town frame's three, docs/VITA_LIMITS.md). Revision 5: meshes take their lighter detail levels at half
+// retail's distances (ext.lod_distance; the nodrain run's main view drew ~222k triangles).
+const int  kSeedRevision = 5;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
 struct RevisedKey {
     int         revision;
@@ -84,6 +87,8 @@ const RevisedKey kRevisedKeys[] = {
     { 3, "VideoShadowScalar",        "2" },
     { 4, "VideoReflectionDetail",    "0" },
     { 4, "ext.staggered_passes_reflection", "8" },
+    { 5, "ext.lod_distance",         "1" },
+    { 5, "ext.lod_distance_percent", "50" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.

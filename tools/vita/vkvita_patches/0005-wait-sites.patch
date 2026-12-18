@@ -1,0 +1,104 @@
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index c4b6815..eea467a 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -316,6 +316,7 @@ void vkv_stats_frame_end(void) {
+ 			        (unsigned)s->descriptorBinds, (unsigned)s->clears, (unsigned)s->copies, (unsigned)s->ffDraws,
+ 			        (unsigned)(s->cdramBytes / 1024), (unsigned)(s->ramBytes / 1024),
+ 			        (unsigned)s->validationErrors);
++			vkv_wait_sites_log();
+ 			if (g_vkv.drawSamples)
+ 				vkv_log(VKV_LOG_INFO, "profile per draw: state=%.2fus uniforms=%.2fus gxmdraw=%.2fus (%u samples), "
+ 				        "uniform buffers reused %u of %u",
+diff --git a/src/vkv_device.c b/src/vkv_device.c
+index 21e5d2f..a6aed4f 100644
+--- a/src/vkv_device.c
++++ b/src/vkv_device.c
+@@ -1,6 +1,8 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ #include "vkv_internal.h"
+ 
++#include <stdio.h>
++
+ int32_t vkv_notif_alloc(struct VkDevice_T *dev) {
+ 	for (int32_t i = 0; i < VKV_NOTIF_SLOTS; i++)
+ 		if (!dev->notifUsed[i]) { dev->notifUsed[i] = 1; return i; }
+@@ -203,7 +205,15 @@ bool vkv_serial_done(const struct VkDevice_T *dev, uint32_t serial) {
+ 	return (int32_t)(*dev->progress.address - serial) >= 0;
+ }
+ 
+-void vkv_device_wait_gpu(struct VkDevice_T *dev) {
++#define VKV_WAIT_SITES 16
++static struct {
++	const char *file;
++	int         line;
++	uint32_t    count;
++	uint64_t    us;
++} s_waitSites[VKV_WAIT_SITES];
++
++void vkv_device_wait_gpu_at(struct VkDevice_T *dev, const char *file, int line) {
+ 	uint64_t t0 = vkv_time_us();
+ 	sceGxmFinish(dev->ctx);
+ 	dev->gpuBusy = false;
+@@ -211,7 +221,43 @@ void vkv_device_wait_gpu(struct VkDevice_T *dev) {
+ 		sceGxmTransferFinish();
+ 		dev->usedTransfer = false;
+ 	}
+-	g_vkv.cur.gpuWaitUs += vkv_time_us() - t0;
++	uint64_t us = vkv_time_us() - t0;
++	g_vkv.cur.gpuWaitUs += us;
++	for (int i = 0; i < VKV_WAIT_SITES; i++) {
++		if (s_waitSites[i].file == NULL) {
++			s_waitSites[i].file = file;
++			s_waitSites[i].line = line;
++		}
++		if (s_waitSites[i].line == line && s_waitSites[i].file == file) {
++			s_waitSites[i].count++;
++			s_waitSites[i].us += us;
++			break;
++		}
++	}
++}
++
++void vkv_wait_sites_log(void) {
++	char text[512];
++	size_t at = 0;
++	text[0] = 0;
++	for (int n = 0; n < 6; n++) {
++		int best = -1;
++		for (int i = 0; i < VKV_WAIT_SITES; i++)
++			if (s_waitSites[i].count && (best < 0 || s_waitSites[i].us > s_waitSites[best].us)) best = i;
++		if (best < 0) break;
++		const char *f = strrchr(s_waitSites[best].file, '/');
++		f = f ? f + 1 : s_waitSites[best].file;
++		int w = snprintf(text + at, sizeof(text) - at, " %s:%d %ux %.1fms", f, s_waitSites[best].line,
++		                 (unsigned)s_waitSites[best].count, s_waitSites[best].us / 1000.0f);
++		if (w < 0 || (size_t)w >= sizeof(text) - at) break;
++		at += (size_t)w;
++		s_waitSites[best].count = 0;
++	}
++	vkv_log(VKV_LOG_INFO, "profile gpu waits by site (interval):%s", at ? text : " none");
++	for (int i = 0; i < VKV_WAIT_SITES; i++) {
++		s_waitSites[i].count = 0;
++		s_waitSites[i].us = 0;
++	}
+ }
+ 
+ VKAPI_ATTR void VKAPI_CALL vkDestroyDevice(VkDevice device, const VkAllocationCallbacks *alloc) {
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index b4a0ac8..b8082fa 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -782,7 +782,11 @@ typedef struct VkSwapchainKHR_T {
+ 
+ VkResult vkv_queue_execute(struct VkDevice_T *dev, uint32_t cbCount, const VkCommandBuffer *cbs,
+                            VkvFence *fence);
+-void     vkv_device_wait_gpu(struct VkDevice_T *dev);
++/* Every full GPU wait is counted by its call site (file:line); vkv_wait_sites_log prints the sites of the
++ * profile interval, most time first, and clears them. */
++void     vkv_device_wait_gpu_at(struct VkDevice_T *dev, const char *file, int line);
++#define  vkv_device_wait_gpu(dev) vkv_device_wait_gpu_at((dev), __FILE__, __LINE__)
++void     vkv_wait_sites_log(void);
+ bool     vkv_serial_done(const struct VkDevice_T *dev, uint32_t serial);
+ int32_t  vkv_notif_alloc(struct VkDevice_T *dev);
+ void     vkv_notif_free(struct VkDevice_T *dev, int32_t slot);

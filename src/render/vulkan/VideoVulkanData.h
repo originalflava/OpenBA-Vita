@@ -115,6 +115,17 @@ public:
     // table), or ext.compress_ao made it BC4 (the engine still says R8). Both refuse Update.
     bool shared = false;
     bool bc4 = false;
+    // The 1.0 path (VkVita, docs/VITA_LIMITS.md "nodrain run"): a Resolve destination alternates between
+    // two images, one a frame (FlipCopyTarget, draw.cpp DrawResolve). VkVita's transfer unit is not
+    // ordered after the 3D unit's texture reads, so a copy into the image the previous frame's draws
+    // still sample made the CPU wait for the whole GPU frame. The second image, its attachment view and
+    // its layout state are swapped with `image` / `attachmentView` / `state`; `flipFrame` is the frame
+    // index of the last flip (one flip a frame: a second copy in the same frame writes the same image).
+    bool FlipCopyTarget(uint64_t frame);
+    GpuImage altImage;
+    VkImageView altAttachmentView = VK_NULL_HANDLE;
+    ImageState altState;
+    uint64_t flipFrame = UINT64_MAX;
 };
 
 // The storage of a vertex or index buffer (companions.cpp). A static buffer is one device-local

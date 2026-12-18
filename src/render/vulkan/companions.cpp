@@ -44,6 +44,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace VideoVulkan {
@@ -360,11 +361,66 @@ static void RetireAttachmentView(VkImageView* view) {
     });
 }
 
+// The Resolve destination's second image (FlipCopyTarget), retired as the first one is.
+static void RetireAltImage(ImageBufferData* d) {
+    RetireAttachmentView(&d->altAttachmentView);
+    if (d->altImage.image) RetireImage(&d->altImage);
+    d->altImage = GpuImage{};
+    d->altState = ImageState{};
+    d->flipFrame = UINT64_MAX;
+}
+
+bool ImageBufferData::FlipCopyTarget(uint64_t frame) {
+    if (cube || shared || !image.image || image.layers != 1) return false;
+    if (flipFrame == frame) return true;   // flipped already this frame: the same image again
+    if (!altImage.image) {
+        ImageDesc desc;
+        desc.width = image.width;
+        desc.height = image.height;
+        desc.mips = image.mips;
+        desc.layers = 1;
+        desc.format = image.format;
+        desc.usage = attachmentView ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : 0;
+        std::string why;
+        if (!CreateImage(desc, &altImage, &why)) {
+            std::fprintf(stderr, "[Vulkan] frame-copy second image %ux%u: %s (one image, the GPU waits)\n",
+                         image.width, image.height, why.c_str());
+            altImage = GpuImage{};
+            return false;
+        }
+        if (attachmentView) {
+            VkImageViewCreateInfo vi = Make<VkImageViewCreateInfo>(VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO);
+            vi.image = altImage.image;
+            vi.viewType = VK_IMAGE_VIEW_TYPE_2D;
+            vi.format = altImage.format;
+            vi.subresourceRange = { altImage.aspect, 0, 1, 0, 1 };
+            if (vkCreateImageView(LiveDevice(), &vi, nullptr, &altAttachmentView) != VK_SUCCESS) {
+                altAttachmentView = VK_NULL_HANDLE;
+                RetireImage(&altImage);
+                altImage = GpuImage{};
+                return false;
+            }
+        }
+        // Written whole by the copy that follows before anything samples it: no clear.
+        altState.image = altImage.image;
+        altState.aspect = altImage.aspect;
+        altState.layout = VK_IMAGE_LAYOUT_UNDEFINED;
+        std::fprintf(stderr, "[Vulkan] frame copy %ux%u double-buffered (VkVita: no GPU wait before the copy)\n",
+                     image.width, image.height);
+    }
+    std::swap(image, altImage);
+    std::swap(attachmentView, altAttachmentView);
+    std::swap(state, altState);
+    flipFrame = frame;
+    return true;
+}
+
 ImageBufferData::~ImageBufferData() {
     AsyncCreate::Await(this);       // NOT RETAIL (ext.async_gpu_create): never free under a running create
     CreateOnDemand::Forget(this);   // NOT RETAIL (ext.create_on_demand): nor under a materialization
     DrawForget(this);
     DrawForgetImage(this);
+    RetireAltImage(this);
     RetireAttachmentView(&attachmentView);
     ReleaseImage(&image, &shared);   // NOT RETAIL (ext.share_gpu_data): a shared image drops its use
 }
@@ -382,6 +438,7 @@ bool ImageBufferData::Create(const Collection::Array<Collection::Array<uint8_t>>
     const int height = ib->Height();
     if (!ib->IsGenerated() && !ib->IsRendered() && (width == 0 || height == 0)) return true;
     DrawForgetImage(this);
+    RetireAltImage(this);
     RetireAttachmentView(&attachmentView);
     ReleaseImage(&image, &shared);   // NOT RETAIL (ext.share_gpu_data): a shared image drops its use
     bc4 = false;

@@ -1492,6 +1492,7 @@ void MeshInstance::SetMaterialInstance(int index, Object::ExternalPtr<MaterialIn
 
 void (*MeshInstance::_extMaterialAssigned)(const MaterialInstance* material) = nullptr;
 void (*MeshInstance::_extLevelGathered)(const MeshInstance& instance, int32_t level) = nullptr;
+float MeshInstance::_extLodDistanceSq = 1.0f;
 void (*MeshInstance::_extDrawLists)(const MeshInstance& instance, int32_t level, int32_t list,
                                     const Video::VertexBuffer** vertexBuffer,
                                     const Video::IndexBuffer** indexBuffer,
@@ -1671,7 +1672,10 @@ void MeshInstance::AddDrawItems(const Scene& scene, Renderer& renderer) const {
         float dy = view.y - cy;
         float dz = view.z - cz;
         dx *= dx; dy *= dy; dz *= dz;
-        const float distSq = (dy + dx) + dz;                   // retail's order
+        float distSq = (dy + dx) + dz;                         // retail's order
+        // EXT SEAM (NOT RETAIL, src/ext/lod_distance/): ext.lod_distance scales the switch distances
+        // (d^2 * s > distSq is d^2 > distSq / s). 1, retail's, leaves the comparison as it was.
+        if (_extLodDistanceSq != 1.0f) distSq /= _extLodDistanceSq;
 
         const GraphicsMesh::DetailLevel* const lvl =
             mesh->_detailLevels._data;

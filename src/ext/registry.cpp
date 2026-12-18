@@ -586,6 +586,13 @@ const Entry kEntries[] = {
       "Lighter far trees",
       "When the camera is zoomed out, leafy trees are drawn with fewer, larger leaves. Faster over forests.",
       0, [](State& s) -> bool& { return s.ext.leaf_lod; } },
+    // LOD_DISTANCE (src/ext/lod_distance/lod_distance.h, docs/VITA_LIMITS.md): every mesh switches to its
+    // lighter detail levels nearer the camera (ext.lod_distance_percent of retail's distances). Class A:
+    // drawing only, nothing saved, live. Off by default; the Vita's first run turns it on at 50.
+    { "lod_distance", Tier::Extension, Class::A, false,
+      "Nearer detail levels",
+      "Buildings, trees and props switch to their simpler models closer to the camera. Faster, plainer far away.",
+      0, [](State& s) -> bool& { return s.ext.lod_distance; } },
     // FAA-SHADOW (docs/extensions/FOLIAGE_AA.md section 7): the sun map at ext.max_shadow_size (4096 or 8192) when the retail
     // Shadow Resolution combo is at High; Medium / Low keep their retail sizes.
     { "max_shadow_res", Tier::Extension, Class::A, true,
@@ -1246,6 +1253,9 @@ const ValueKey kValueKeys[] = {
       [](State& s) -> int32_t& { return s.val.staggered_passes_shadow; }, kStaggerShadowEvery, 4 },
     { "staggered_passes_reflection", "staggered_passes", 1, 8, 2,
       [](State& s) -> int32_t& { return s.val.staggered_passes_reflection; }, kStaggerReflectionEvery, 4 },
+    // ext.lod_distance: the share of retail's detail-level switch distances, in percent; settings.cfg only.
+    { "lod_distance_percent", "lod_distance", 25, 100, 60,
+      [](State& s) -> int32_t& { return s.val.lod_distance_percent; }, nullptr, 0 },
 };
 
 constexpr int kValueKeyCount = static_cast<int>(sizeof(kValueKeys) / sizeof(kValueKeys[0]));

@@ -28,6 +28,7 @@
 #include "ext/renamed_mods/renamed_mods.h"         // ext.renamed_mods: the UpdateLoop mod-list seam
 #include "ext/phone_menu/phone_menu.h"             // ext.phone_menu: the menu safe area and backdrop seam
 #include "ext/fps_cap/fps_cap.h"                     // ext.fps_cap: the frame limiter's settings cap
+#include "ext/lod_distance/lod_distance.h"           // ext.lod_distance: MeshInstance::_extLodDistanceSq
 #include "ext/staggered_passes/staggered_passes.h"   // ext.staggered_passes: the shadow / reflection hold seams
 #include "ext/fps_counter/fps_counter.h"             // ext.fps_counter: the frame limiter's game-frame seam
 #include "ext/touch_pointer/touch_pointer.h"         // ext.touch_pointer: the Input::Device::_extAfterUpdate seam
@@ -272,6 +273,8 @@ void InitFromSettings() {
     Ext::PhoneMenu::KeepVSyncOnFixedSurface();
     // ext.fps_cap (class A, live): the frame limiter's settings cap (src/app/frame_limiter.h).
     Ext::FpsCap::Sync();
+    // ext.lod_distance (class A, live): the detail-level switch distances (Mesh.h _extLodDistanceSq).
+    Ext::LodDistance::Sync();
     // ext.staggered_passes (class A, live): the SunLight / ReflectionImageBuffer hold seams (issue #253).
     Ext::StaggeredPasses::Sync();
     // ext.fps_counter (class A, live): FrameLimiter::g_extGameFrame (src/app/frame_limiter.h).
@@ -419,6 +422,7 @@ bool SetAndRecord(const Entry& e, bool on) {
     Ext::BackgroundSave::Sync();     // on: the save seam is set now; off: cleared now, or after a running save
     Ext::AsyncGpuCreate::Sync();     // on / off: from the next load the loader opens
     Ext::FpsCap::Sync();             // on / off: the frame limiter's ceiling from the next frame
+    Ext::LodDistance::Sync();        // on / off: the detail-level distances from the next gather
     Ext::FpsCounter::Sync();         // on: counting from the next game frame (sums reset); off: the seam cleared
     Ext::StaggeredPasses::Sync();    // on / off: the hold seams set or cleared, every held target renders next frame
     // ext.max_shadow_res: the sun map is rebuilt through Device::settingsChanged, raised HERE (main thread,
@@ -445,6 +449,7 @@ int32_t SetValueAndRecord(const ValueKey& k, int64_t v) {
     if (::IO::Persistence* p = ::IO::Persistence::_singleton)
         p->Set(KeyPrefix(Tier::Extension), k.id, static_cast<int>(stored));   // "ext.<id>" = "%i"
     if (std::strcmp(k.id, "fps_cap_rate") == 0) Ext::FpsCap::Sync();   // live: the next frame's ceiling
+    if (std::strcmp(k.id, "lod_distance_percent") == 0) Ext::LodDistance::Sync();   // live: the next gather
     // ext.staggered_passes_*: live (the seams read the value); a held target renders next frame.
     if (std::strncmp(k.id, "staggered_passes_", 17) == 0) Ext::StaggeredPasses::Sync();
     std::fprintf(stderr, "[Ext] %s=%d\n", SettingsKey(k).c_str(), stored);

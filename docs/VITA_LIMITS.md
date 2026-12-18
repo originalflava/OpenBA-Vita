@@ -166,6 +166,30 @@ fence wait per frame (the GPU's real lag behind the CPU, now that the submit no 
 Expected: ~20-22 fps, no visual change; the risk is flicker or corruption in the water or reflection.
 Deferred until those numbers are in: a Vita LOD distance bias and fewer leaf cards (ext rows).
 
+### The town frame's cost (nodrain run) [M]
+
+Clean exit after 370 s; 10-13.6 fps in town, 6-9 while placing buildings and fences. `submit` 52-60 ms a
+frame of which `gpuwait` 48-55 ms, while BeginFrame's fence wait was 0.01 ms: the GPU wait had moved,
+not gone. The recording itself is ~4 ms. The prime suspect is the frame copy (1-2 GPU image copies a
+frame): its destination was sampled by the previous frame's water, and VkVita's transfer unit is not
+ordered after the 3D unit's texture reads, so `vkv_gpu_copy_image` waits for that reader (`readSerial`),
+which is the whole previous GPU frame. Main view ~222k triangles: vs `859fd693` 74.5k in 313 instances
+(trees), `0b94ee91` 43k in 5 un-instanced draws (terrain), `3f894b89` 23k in 131 instances, `b854ebd5`
+~16k. Building frames ran 120-260 ms with almost no GPU wait (CPU side; 14-17 MB of uploads per 300
+frames, an 8 MB staging chunk made and freed each time). The 5 lost wakeups, resolved in the ELF: four
+in `System::Thread::ThreadFunc` (thread.cpp:189 and :218, a worker's start / stop wait), one in
+`Audio::Stream::Run` (audio_stream_run.cpp:402, the buffer wait).
+
+Changed for the next run: on the 1.0 path a Resolve destination alternates between two images, one a
+frame (`ImageBufferData::FlipCopyTarget`), so the copy writes the image the frame before last sampled;
+VkVita patch 0005 prints `profile gpu waits by site` (file:line, count, ms) every interval to name any
+wait left; seed revision 5 turns on `ext.lod_distance` at 50 (a new class A row: every mesh's
+detail-level switch distances scaled, `MeshInstance::_extLodDistanceSq`); the Vita's events are kernel
+semaphores (`sync_vita.cpp`), and a re-read only counts a wakeup lost when the event was set over 20 ms
+before; one 8 MB staging chunk is kept between upload batches. Not done: a coarser terrain level of
+detail (the terrain is not drawn through MeshInstance), spreading big uploads over frames, fp16 and LTO
+(declined: the CPU is ~4 ms of the frame).
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

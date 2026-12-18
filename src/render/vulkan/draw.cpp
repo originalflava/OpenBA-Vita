@@ -1914,6 +1914,10 @@ void DrawResolve(const Video::RenderBuffer* dst, const Video::RenderBuffer* src)
     } else {
         return;
     }
+    // The 1.0 path (VkVita): copy into the destination's other image, the one the frame before last
+    // sampled (its fence was waited for), not the one the previous frame's draws may still be reading
+    // (ImageBufferData::FlipCopyTarget). False keeps the one image, and VkVita waits as before.
+    if (LiveCaps().vulkan10 && to != from) to->FlipCopyTarget(g_frame.index);
     TransitionImage(*source, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, &g_barriers);
     TransitionImage(to->state, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &g_barriers);
     Touch(&to->state);

@@ -119,6 +119,11 @@ std::mutex g_uploadLock;
 UploadBatch* g_open = nullptr;
 std::deque<UploadBatch*> g_inFlight;
 std::vector<UploadBatch*> g_freeBatches;
+// Standard-size staging chunks kept between batches instead of destroyed and made again (the nodrain
+// run's building frames made and freed an 8 MB chunk every few frames). At most kSpareChunks: one,
+// 8 MB of host memory held for good (the Vita had ~104 MB of user memory free in town).
+constexpr size_t kSpareChunks = 1;
+std::vector<GpuBuffer> g_spareChunks;
 VkDeviceSize g_inFlightBytes = 0;
 uint64_t g_statBytes = 0;
 uint32_t g_statBatches = 0;
@@ -236,8 +241,13 @@ void RecycleBatchesLocked() {
     while (!g_inFlight.empty() && g_inFlight.front()->serial <= done) {
         UploadBatch* b = g_inFlight.front();
         g_inFlight.pop_front();
-        for (GpuBuffer& s : b->staging)
-            DestroyBufferNow(&s);
+        for (GpuBuffer& s : b->staging) {
+            if (s.size == kStagingChunk && g_spareChunks.size() < kSpareChunks) {
+                g_spareChunks.push_back(s);
+            } else {
+                DestroyBufferNow(&s);
+            }
+        }
         b->staging.clear();
         g_inFlightBytes -= b->bytes;
         b->bytes = 0;
@@ -317,7 +327,10 @@ uint8_t* StageLocked(UploadBatch* b, VkDeviceSize size, VkDeviceSize align, VkBu
     if (b->staging.empty() || at + size > b->staging.back().size) {
         GpuBuffer chunk;
         std::string why;
-        if (!MakeBuffer(std::max(kStagingChunk, size), VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+        if (size <= kStagingChunk && !g_spareChunks.empty()) {
+            chunk = g_spareChunks.back();
+            g_spareChunks.pop_back();
+        } else if (!MakeBuffer(std::max(kStagingChunk, size), VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
                         VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT,
                         VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, &chunk, &why)) {
             std::fprintf(stderr, "[Vulkan] staging memory for %llu bytes: %s\n",
@@ -495,6 +508,9 @@ void ResourcesShutdown() {
             delete b;
         }
         g_freeBatches.clear();
+        for (GpuBuffer& s : g_spareChunks)
+            DestroyBufferNow(&s);
+        g_spareChunks.clear();
     }
     std::vector<RetireEntry> retired;
     {

@@ -259,6 +259,19 @@ struct Frame {
     // Recorded draws and the instances they draw (PORTING_VITA_TASKS.md V1-4: instances per draw, U7).
     uint32_t recordedDraws = 0;
     uint64_t instances = 0;
+    // The main view's triangles by vertex program (VITA_LIMITS.md: the terrain / trees / buildings split
+    // of a triangle cut). The backend has no names: the terrain is the un-instanced program, the trees
+    // the one with the most instances. The first kProgramSplit programs; the rest go to `otherIndices`.
+    static constexpr int kProgramSplit = 8;
+    struct ProgramSplit {
+        const ShaderEntry* vs = nullptr;
+        uint64_t indices = 0;
+        uint32_t draws = 0;
+        uint64_t instances = 0;
+    };
+    ProgramSplit programs[kProgramSplit];
+    int programCount = 0;
+    uint64_t otherIndices = 0;
 };
 Frame g_frame;
 
@@ -1511,6 +1524,24 @@ void IssueDraw(bool indexed, uint32_t count, uint32_t instances, uint32_t first,
     const uint64_t drawn = static_cast<uint64_t>(count) * instances;
     if (g_frame.pass.main) {
         g_frame.mainIndices += drawn;
+        Frame::ProgramSplit* split = nullptr;
+        for (int i = 0; i < g_frame.programCount; ++i) {
+            if (g_frame.programs[i].vs == vs) {
+                split = &g_frame.programs[i];
+                break;
+            }
+        }
+        if (split == nullptr && g_frame.programCount < Frame::kProgramSplit) {
+            split = &g_frame.programs[g_frame.programCount++];
+            split->vs = vs;
+        }
+        if (split != nullptr) {
+            split->indices += drawn;
+            ++split->draws;
+            split->instances += instances;
+        } else {
+            g_frame.otherIndices += drawn;
+        }
     } else {
         g_frame.targetIndices += drawn;
     }
@@ -1733,6 +1764,36 @@ void DrawLogFrame(uint64_t frame, const Video::Context* context) {
                  static_cast<unsigned long long>(g_frame.mainIndices / 3),
                  static_cast<unsigned long long>(g_frame.targetIndices / 3), memText, static_cast<unsigned long long>(vmaBlockBytes >> 10), vmaBlocks,
                  static_cast<unsigned long long>(vmaUsedBytes >> 10));
+    // The main view's triangles by vertex program, largest first: "vs <hash> <triangles>t/<draws>d/<instances>i".
+    Frame::ProgramSplit sorted[Frame::kProgramSplit];
+    const int n = g_frame.programCount;
+    for (int i = 0; i < n; ++i) {
+        // Insertion, largest first (at most kProgramSplit entries).
+        int at = i;
+        while (at > 0 && sorted[at - 1].indices < g_frame.programs[i].indices) {
+            sorted[at] = sorted[at - 1];
+            --at;
+        }
+        sorted[at] = g_frame.programs[i];
+    }
+    char splitText[512];
+    size_t used = 0;
+    splitText[0] = '\0';
+    for (int i = 0; i < n && used < sizeof(splitText); ++i) {
+        const uint32_t hash = sorted[i].vs ? static_cast<uint32_t>(sorted[i].vs->hash) : 0u;
+        const int w = std::snprintf(splitText + used, sizeof(splitText) - used, " vs %08x %llut/%ud/%llui", hash,
+                                    static_cast<unsigned long long>(sorted[i].indices / 3), sorted[i].draws,
+                                    static_cast<unsigned long long>(sorted[i].instances));
+        if (w < 0) break;
+        used += static_cast<size_t>(w);
+    }
+    uint64_t fenceWaitUs = 0;
+    uint32_t fenceWaits = 0;
+    TakeFenceWaitStats(&fenceWaitUs, &fenceWaits);
+    std::fprintf(stderr, "[Vulkan] frame=%llu main triangles by program:%s rest %llut | fence wait %.2f ms/frame over %u\n",
+                 static_cast<unsigned long long>(frame), splitText,
+                 static_cast<unsigned long long>(g_frame.otherIndices / 3),
+                 fenceWaits ? static_cast<double>(fenceWaitUs) / 1000.0 / fenceWaits : 0.0, fenceWaits);
 }
 
 void DrawTargetsChanged() {

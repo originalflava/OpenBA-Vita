@@ -144,6 +144,28 @@ low detail (`VideoReflectionDetail=0`) and on every 8th frame of a still view. T
 line splits the triangles between the main view and the other targets. Not done: LTO (it can bypass
 the `--wrap` link wraps the Vita build relies on); bundled `.gxp` (compiled from retail shaders: rule 1).
 
+### The town frame's cost (uniring run) [M]
+
+12.8 fps: 79 ms a frame, submit 48 ms of it, and 44 ms of the submit was `gpuwait`. Per-draw uniforms are
+down to 19 µs. Main view ~207k triangles in ~85 draws; the reflection 160 triangles. 3 lost wakeups.
+
+The 44 ms is VkVita draining the GPU in the middle of the submit, so the CPU and the GPU never overlap
+(`kFramesInFlight` 2 bought nothing; RenderPipe's governor logged "overlap off"). Two `sceGxmFinish`
+calls: one at every `VKV_CMD_BARRIER` (compat `fast_transfers` off), and one before each GPU image
+copy whose source and destination both carry a sync object.
+
+Changed for the nodrain run (`vkvita_patches/0004`): a barrier no longer drains (scenes run in order on
+the one GXM context; GPU copies sync on the image's sync object and the next scene waits on the
+transfer; CPU-run copies, clears and blits wait for the GPU themselves), and a GPU image copy waits
+only when its destination may still have a scene writing it (`VkvImage::writeSerial`). `fast_transfers`
+stays off: it would also skip the wait before the CPU-run copies. New log fields: the third `[Vulkan]`
+line gives the main view's triangles by vertex program (`vs <hash> <tri>t/<draws>d/<instances>i`,
+largest first: the un-instanced one is the terrain, the one with the most instances the trees) and the
+fence wait per frame (the GPU's real lag behind the CPU, now that the submit no longer waits); the
+`[Vita] event wait:` line names the thread and the caller (caller − WaitWithRecheck + its `nm` address).
+Expected: ~20-22 fps, no visual change; the risk is flicker or corruption in the water or reflection.
+Deferred until those numbers are in: a Vita LOD distance bias and fewer leaf cards (ext rows).
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

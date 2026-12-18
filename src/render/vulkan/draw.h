@@ -92,6 +92,9 @@ void DrawBeginFrame(const FrameTarget& target);
 void DrawEndFrame();
 // The periodic frame line: the engine's counters of this frame plus the backend's own.
 void DrawLogFrame(uint64_t frame, const Video::Context* context);
+// device.cpp: the time BeginFrame spent in vkWaitForFences on the slot's previous frame, and how many
+// waits, since the last call (the GPU's lag behind the CPU: the frame line's "fence wait").
+void TakeFenceWaitStats(uint64_t* waitUs, uint32_t* waits);
 // The swap chain was rebuilt or the device is going: the next pass remakes the depth image.
 void DrawTargetsChanged();
 

@@ -1,0 +1,51 @@
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index fc2ae15..b4a0ac8 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -339,6 +339,7 @@ typedef struct VkImage_T {
+ 	bool                  written;
+ 	bool                  pendingDepthClear;
+ 	uint32_t              readSerial;
++	uint32_t              writeSerial;
+ 	float                 clearDepth;
+ 	uint32_t              clearStencil;
+ } VkvImage;
+diff --git a/src/vkv_queue.c b/src/vkv_queue.c
+index 2a4fb1a..daeb2c4 100644
+--- a/src/vkv_queue.c
++++ b/src/vkv_queue.c
+@@ -66,6 +66,7 @@ void vkv_begin_scene(VkvReplay *R, bool loadDepth, bool clearDepth, float depth,
+ 		return;
+ 	}
+ 	R->inScene = true;
++	if (R->colorImg) R->colorImg->writeSerial = R->dev->sceneSerial + 1;
+ 	sceGxmSetViewportEnable(R->ctx, SCE_GXM_VIEWPORT_ENABLED);
+ 	R->pipeDirty = true;
+ 	R->resDirty = true;
+@@ -308,7 +309,9 @@ void vkv_replay(VkvReplay *R, struct VkCommandBuffer_T *cb) {
+ 			vkv_exec_clear_color_image(R, (const VkvCmdClearColorImage *)h);
+ 			break;
+ 		case VKV_CMD_BARRIER:
+-			if (R->dev->gpuBusy && !vkv_compat(VKV_COMPAT_FAST_TRANSFERS)) vkv_device_wait_gpu(R->dev);
++			/* No drain: scenes run in order on the one GXM context, GPU copies sync on the image's sync
++			 * object (FRAGMENT_SYNC, and the next scene waits on the transfer), and every CPU-run copy,
++			 * clear or blit waits for the GPU itself before it touches memory. */
+ 			break;
+ 		case VKV_CMD_FF_DRAW:
+ 			vkv_exec_ff_draw(R, (const VkvCmdFFDraw *)h);
+diff --git a/src/vkv_transfer.c b/src/vkv_transfer.c
+index 093b0d5..4b7533d 100644
+--- a/src/vkv_transfer.c
++++ b/src/vkv_transfer.c
+@@ -86,7 +86,10 @@ static bool vkv_gpu_copy_image(VkvReplay *R, const VkvCmdCopyImage *c) {
+ 			return false;
+ 	}
+ 	SceGxmSyncObject *sync = src->sync ? src->sync : dst->sync;
+-	if (src->sync && dst->sync && src != dst && R->dev->gpuBusy) vkv_device_wait_gpu(R->dev);
++	/* The transfer syncs on src's object only: wait when dst may still have a scene writing it. */
++	if (src->sync && dst->sync && src != dst && dst->writeSerial && R->dev->gpuBusy &&
++	    !vkv_serial_done(R->dev, dst->writeSerial))
++		vkv_device_wait_gpu(R->dev);
+ 	if (dst->readSerial && R->dev->gpuBusy && !vkv_serial_done(R->dev, dst->readSerial)) vkv_device_wait_gpu(R->dev);
+ 	for (uint32_t i = 0; i < c->n; i++) {
+ 		const VkImageCopy *r = &c->r[i];

@@ -1520,7 +1520,16 @@ bool BeginLostFrame(::Video::Device* dev, ::Video::Context* ctx) NO_THREAD_SAFET
     return true;
 }
 
+// TakeFenceWaitStats: BeginFrame's vkWaitForFences time and count since the last take.
+std::atomic<uint64_t> g_fenceWaitUs{0};
+std::atomic<uint32_t> g_fenceWaits{0};
+
 }  // namespace
+
+void TakeFenceWaitStats(uint64_t* waitUs, uint32_t* waits) {
+    *waitUs = g_fenceWaitUs.exchange(0, std::memory_order_relaxed);
+    *waits = g_fenceWaits.exchange(0, std::memory_order_relaxed);
+}
 
 // Slot 1 (dx11 contextdata.cpp 0x180001650). A settings change is answered and the frame refused,
 // as retail does (Dx11_DeviceData_Resize, then `return false`); the next frame begins normally.
@@ -1585,7 +1594,12 @@ bool ContextData::BeginCommands() NO_THREAD_SAFETY_ANALYSIS {
     }
 
     Frame& f = frames[frameSlot];
+    const auto fenceT0 = std::chrono::steady_clock::now();
     NoteResult(vkWaitForFences(device, 1, &f.done, VK_TRUE, UINT64_MAX), "vkWaitForFences");
+    const auto fenceUs =
+        std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - fenceT0).count();
+    g_fenceWaitUs.fetch_add(static_cast<uint64_t>(fenceUs), std::memory_order_relaxed);
+    g_fenceWaits.fetch_add(1, std::memory_order_relaxed);
     if (lost.load()) return BeginLostFrame(dev, ctx);
     VkResult r = vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, f.imageAvailable, VK_NULL_HANDLE,
                                        &imageIndex);

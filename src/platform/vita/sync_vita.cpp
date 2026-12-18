@@ -15,11 +15,13 @@
 #include "platform_sync.h"
 #include "event_std.h"
 
+#include <psp2/kernel/threadmgr.h>   // sceKernelGetThreadInfo: the lost-wakeup line's thread name
 #include <pthread.h>
 #include <sched.h>
 
 #include <atomic>
 #include <cstdio>
+#include <cstring>
 #include <new>
 
 RT_PIN_LAYOUT(sizeof(pthread_mutex_t) <= sizeof(Platform::LockStorage),
@@ -43,13 +45,22 @@ constexpr uint32_t kRecheckMs = 100;
 constexpr int kMissedLogLimit = 8;
 std::atomic<int> g_missedLogged{ 0 };
 
-uint32_t WaitWithRecheck(uint32_t count, const EventHandle* events, uint32_t timeoutMs) {
+// `caller`: the return address in EventWait / EventWaitAny's caller. The line names the waiting thread
+// and that address with WaitWithRecheck's own beside it: caller - self + nm(WaitWithRecheck) is the
+// caller's address in the ELF, whatever the module's load base.
+uint32_t WaitWithRecheck(uint32_t count, const EventHandle* events, uint32_t timeoutMs, const void* caller) {
     uint32_t missed = 0;
     const uint32_t r = StdEvent::WaitAnyRechecked(count, events, timeoutMs, kRecheckMs, &missed);
     if (missed != 0 && g_missedLogged.fetch_add(1, std::memory_order_relaxed) < kMissedLogLimit) {
+        SceKernelThreadInfo info;
+        std::memset(&info, 0, sizeof(info));
+        info.size = sizeof(info);
+        const char* name = sceKernelGetThreadInfo(sceKernelGetThreadId(), &info) >= 0 ? info.name : "?";
         std::fprintf(stderr, "[Vita] event wait: an event was set but its wakeup never came; found by the %u ms "
-                             "re-read (first %d logged)\n",
-                     kRecheckMs, kMissedLogLimit);
+                             "re-read (first %d logged): thread '%s', %u event(s), timeout %u ms, caller %p "
+                             "(WaitWithRecheck at %p)\n",
+                     kRecheckMs, kMissedLogLimit, name, count, timeoutMs, caller,
+                     reinterpret_cast<const void*>(&WaitWithRecheck));
     }
     return r;
 }
@@ -86,9 +97,11 @@ EventHandle EventCreate(bool manualReset, bool initiallySignaled) {
 }
 bool EventSet(EventHandle e)   { return StdEvent::Set(e); }
 bool EventReset(EventHandle e) { return StdEvent::Reset(e); }
-uint32_t EventWait(EventHandle e, uint32_t timeoutMs) { return WaitWithRecheck(1, &e, timeoutMs); }
+uint32_t EventWait(EventHandle e, uint32_t timeoutMs) {
+    return WaitWithRecheck(1, &e, timeoutMs, __builtin_return_address(0));
+}
 uint32_t EventWaitAny(uint32_t count, const EventHandle* events, uint32_t timeoutMs) {
-    return WaitWithRecheck(count, events, timeoutMs);
+    return WaitWithRecheck(count, events, timeoutMs, __builtin_return_address(0));
 }
 bool EventClose(EventHandle e) { return StdEvent::Close(e); }
 

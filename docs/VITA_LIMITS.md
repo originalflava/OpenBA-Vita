@@ -92,6 +92,10 @@ event code is correct; the wakeup was lost in the condition variable. `sync_vita
 event wait re-read its events each 100 ms and logs the first 8 rescues (`[Vita] event wait:`).
 Other `std::condition_variable` waits (path_workers Pool, render_pipe Handoff) are not covered yet.
 
+Confirmed by the quitfix run (2026-12-17): 5 rescues in 13 minutes of town play (the first within
+10 s of the first frame), then a clean shutdown (`STATE=EXITED … clean-shutdown`, teardown ~2 s,
+the path pool joined after 99 requests). The lost wakeups are real, not a theory.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

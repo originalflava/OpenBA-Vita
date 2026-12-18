@@ -96,6 +96,28 @@ Confirmed by the quitfix run (2026-12-17): 5 rescues in 13 minutes of town play 
 10 s of the first frame), then a clean shutdown (`STATE=EXITED … clean-shutdown`, teardown ~2 s,
 the path pool joined after 99 requests). The lost wakeups are real, not a theory.
 
+Every wait is covered now: `-Wl,--wrap=pthread_cond_wait` (`src/platform/vita/cond_wait_vita.cpp`)
+makes each untimed condition wait a 100 ms timed one that returns as a spurious wakeup, so
+`std::condition_variable` (libstdc++ calls the wrap) re-checks its predicate in the pool, the render
+pipe's handoff, the derived cache and the rest.
+
+### The town frame's cost (quitfix run) [M]
+
+277 ms a frame: VkVita's submit 243 ms, the GPU wait 56 ms. Our ~85 draws are ~600 GXM draws
+(VkVita has no instance index: one `sceGxmDraw` per instance), and each re-fed its default uniforms
+(~300 µs, read on the CPU from the uniform ring in CDRAM, uncached) plus `sceGxmDraw` (~100 µs). Three
+scenes: the main view, the water's reflection and the 1024² sun map (VideoShadowScalar was 1 and
+Shadow Quality was not None: the seed's line lost to the file's own).
+
+Changed for the speed run: VkVita feeds uniforms for an instanced draw's first instance only
+(`tools/vita/vkvita_patches/0001`, with a capped `uniform shape` log per pipeline); the uniform ring in
+VkVita's host-cached memory type (`resources.cpp`); seed revision 3 sets Shadow Quality None
+(`VideoShaderDetail=0`) and the Low sun map. The toolchain already defaults to hard-float NEON Thumb-2
+tuned for the Cortex-A9; VkVita builds at -O2, the game at the perf flavour's -O2 -g.
+
+Not done: draws or triangles cut (450k triangles a frame: LOD and draw distance are retail's, an
+ext row each), GXM-native instancing (`sceGxmDrawInstanced`), -O3 / LTO.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

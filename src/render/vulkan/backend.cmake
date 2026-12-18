@@ -116,6 +116,27 @@ if(VITA)
   set(VKV_BUILD_SAMPLES OFF CACHE BOOL "VkVita samples (OpenBA: off)" FORCE)
   set(VKV_INSTALL_VULKAN_HEADERS OFF CACHE BOOL "VkVita header install (OpenBA: off)" FORCE)
   set(VKV_WITH_SHARK ON CACHE STRING "VkVita runtime Cg compiler (OpenBA: on)" FORCE)
+  # OpenBA's changes to VkVita, kept as patches against the pinned commit (tools/vita/vkvita_patches/,
+  # its README) and applied to the submodule's tree here, once: a patch that reverses cleanly is
+  # already in; one that neither applies nor reverses stops the configure.
+  file(GLOB VKVITA_PATCHES ${CMAKE_SOURCE_DIR}/tools/vita/vkvita_patches/*.patch)
+  list(SORT VKVITA_PATCHES)
+  foreach(vkv_patch IN LISTS VKVITA_PATCHES)
+    # --ignore-whitespace: a Windows checkout holds the submodule's files with CRLF line ends.
+    execute_process(COMMAND git apply --ignore-whitespace --reverse --check ${vkv_patch}
+                    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/third_party/vkvita
+                    RESULT_VARIABLE vkv_applied OUTPUT_QUIET ERROR_QUIET)
+    if(NOT vkv_applied EQUAL 0)
+      execute_process(COMMAND git apply --ignore-whitespace ${vkv_patch}
+                      WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/third_party/vkvita
+                      RESULT_VARIABLE vkv_result ERROR_VARIABLE vkv_error)
+      if(NOT vkv_result EQUAL 0)
+        message(FATAL_ERROR "VkVita patch ${vkv_patch} does not apply: ${vkv_error}")
+      endif()
+      message(STATUS "OpenBA vulkan: applied ${vkv_patch}")
+    endif()
+  endforeach()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${VKVITA_PATCHES})
   add_subdirectory(${CMAKE_SOURCE_DIR}/third_party/vkvita ${CMAKE_BINARY_DIR}/third_party/vkvita EXCLUDE_FROM_ALL)
   list(APPEND RENDER_BACKEND_LINK_LIBRARIES VkVita::vkvita)
   list(REMOVE_ITEM RENDER_SRCS ${CMAKE_SOURCE_DIR}/src/render/vulkan/vk_window_sdl.cpp)

@@ -1,0 +1,15 @@
+# tools/vita/vkvita_patches — OpenBA's changes to VkVita
+
+NOT RETAIL. `third_party/vkvita` is the pinned upstream submodule (DrDecki/VkVita, GPL-3.0-or-later,
+`THIRD_PARTY_NOTICES.md`). OpenBA's changes to it live here as patches against that commit, and
+`src/render/vulkan/backend.cmake` applies them, in name order, to the submodule's working tree at
+configure time. A patch that already reverses cleanly is skipped; one that does neither stops the
+configure. Moving the submodule pin means refreshing every patch here.
+
+Make a patch: edit the file in `third_party/vkvita`, then
+`git -C third_party/vkvita diff > tools/vita/vkvita_patches/NNNN-name.patch` (one change a file;
+the diff of the whole tree only while it holds that one change).
+
+| Patch | What |
+|---|---|
+| `0001-instance-uniforms.patch` | An instanced draw feeds its default uniforms for the first instance only (VkVita loops one GXM draw per instance and re-fed them every time, ~300 µs each in the town: docs/VITA_LIMITS.md); a capped `uniform shape` log per pipeline in profile builds |

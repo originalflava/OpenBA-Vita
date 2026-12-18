@@ -1,0 +1,60 @@
+diff --git a/src/vkv_draw.c b/src/vkv_draw.c
+index 7a26a1b..2ade952 100644
+--- a/src/vkv_draw.c
++++ b/src/vkv_draw.c
+@@ -402,6 +402,33 @@ static const void *vkv_strip_indices(VkvReplay *R, const void *appIdx, bool *is3
+ 	return out;
+ }
+ 
++// OpenBA: the shape of a pipeline's default uniforms, once per pipeline for the first 48 (profile
++// builds only), to see which ones the per-draw uniform cost comes from.
++static void vkv_log_uniform_shape(const VkvPipeline *p, bool exact) {
++	static const VkvPipeline *s_seen[48];
++	static uint32_t s_count;
++	if (s_count >= 48) return;
++	for (uint32_t i = 0; i < s_count; i++)
++		if (s_seen[i] == p) return;
++	s_seen[s_count++] = p;
++	const VkvUniformMap *fm = exact ? p->funiScissor : p->funi;
++	uint32_t fn = exact ? p->funiScissorCount : p->funiCount;
++	uint32_t fsize = exact ? p->fDefaultSizeScissor : p->fDefaultSize;
++	uint32_t vind = 0, find = 0, vel = 0, fel = 0;
++	for (uint32_t i = 0; i < p->vuniCount; i++) {
++		vind += !p->vuni[i].direct;
++		vel += p->vuni[i].elems > 1 ? p->vuni[i].elems : 1;
++	}
++	for (uint32_t i = 0; i < fn; i++) {
++		find += !fm[i].direct;
++		fel += fm[i].elems > 1 ? fm[i].elems : 1;
++	}
++	vkv_log(VKV_LOG_INFO, "uniform shape '%s/%s': vertex %u B, %u uniforms (%u elements, %u not direct); fragment %u B, "
++	        "%u uniforms (%u elements, %u not direct)", p->vname, p->fname, (unsigned)p->vDefaultSize,
++	        (unsigned)p->vuniCount, (unsigned)vel, (unsigned)vind, (unsigned)fsize, (unsigned)fn, (unsigned)fel,
++	        (unsigned)find);
++}
++
+ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 	static uint32_t s_sample;
+ 	bool timed = vkv_dbg(VKV_DEBUG_PROFILE) && (++s_sample & 7) == 0;
+@@ -473,9 +500,18 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 		if (!ok) return;
+ 
+ 		if (timed && !inst) t1 = vkv_time_us();
+-		vkv_feed_uniforms(R, 0, p->vDefaultSize, p->vuni, p->vuniCount, p->vname);
+-		if (exact) vkv_feed_uniforms(R, 1, p->fDefaultSizeScissor, p->funiScissor, p->funiScissorCount, p->fname);
+-		else vkv_feed_uniforms(R, 1, p->fDefaultSize, p->funi, p->funiCount, p->fname);
++		// OpenBA: the instances of one draw differ only in their instance-rate vertex streams (no
++		// shader sees an instance index), so their uniforms are the first instance's. Not reserving
++		// leaves the default uniform buffers of the previous draw in use, as vkv_feed_uniforms' own
++		// reuse path does.
++		if (!inst) {
++			vkv_feed_uniforms(R, 0, p->vDefaultSize, p->vuni, p->vuniCount, p->vname);
++			if (exact) vkv_feed_uniforms(R, 1, p->fDefaultSizeScissor, p->funiScissor, p->funiScissorCount, p->fname);
++			else vkv_feed_uniforms(R, 1, p->fDefaultSize, p->funi, p->funiCount, p->fname);
++			if (timed) vkv_log_uniform_shape(p, exact);
++		} else {
++			g_vkv.cur.uniformReuses += 2;
++		}
+ 
+ 		R->sceneDraws++;
+ 		if (timed && !inst) t2 = vkv_time_us();

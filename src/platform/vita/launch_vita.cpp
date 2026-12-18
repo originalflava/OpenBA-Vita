@@ -30,8 +30,9 @@ const char kSettingsDir[] = "ux0:data/OpenBA/Documents/Banished";
 const char kSettingsPath[] = "ux0:data/OpenBA/Documents/Banished/settings.cfg";
 
 // The Vita defaults (the phone's, docs/android/README.md, for a device that is smaller still): no
-// MSAA and the smallest sun map; the graphics extensions that cost time on every frame off (ambient
-// occlusion, depth of field, the better trees, water, clouds and terrain, the larger shadow map);
+// MSAA, shadows off (Shadow Quality = None) and the smallest sun map should they be turned on; the
+// graphics extensions that cost time on every frame off (ambient occlusion, depth of field, the
+// better trees, water, clouds and terrain, the larger shadow map);
 // the wider zoom, the camera angle and the fog distance off, as on a phone; the shadow map and the
 // water's reflection on alternate frames while the view is still; the frame rate held to 30; the
 // textures loaded at Quarter (drop 2: the first town ran the 112 MB of video memory and the 244 MB of
@@ -41,6 +42,7 @@ const char kVitaSettings[] =
     "GameEdgeScroll=false\n"
     "VideoMultisample=0\n"
     "VideoShadowScalar=2\n"
+    "VideoShaderDetail=0\n"
     "ext.ambient_occlusion=0\n"
     "ext.depth_of_field=0\n"
     "ext.better_trees=0\n"
@@ -59,11 +61,22 @@ const char kVitaSettings[] =
     "ext.update_check=0\n";
 
 // A default changed after players had the older one: rewritten once (the marker file records the
-// revision done), then the player's again. Revision 2: texture_quality_drop 1 -> 2.
-const int  kSeedRevision = 2;
+// revision done), then the player's again; a file at an older revision gets only the newer rows.
+// Revision 2: texture_quality_drop 1 -> 2. Revision 3: shadows off (retail's Options > Shadow
+// Quality = None, VideoShaderDetail=0: no sun-map pass, no casters, the unshadowed pixel programs;
+// docs/android/P8_SHADOWS_RELEASE.md) and the smallest sun map should they be turned back on (the
+// quitfix run drew a 1024x1024 sun map every frame at 2.2 fps, docs/VITA_LIMITS.md).
+const int  kSeedRevision = 3;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
-const char* const kRevisedKeys[][2] = {
-    { "ext.texture_quality_drop", "2" },
+struct RevisedKey {
+    int         revision;
+    const char* key;
+    const char* value;
+};
+const RevisedKey kRevisedKeys[] = {
+    { 2, "ext.texture_quality_drop", "2" },
+    { 3, "VideoShaderDetail",        "0" },
+    { 3, "VideoShadowScalar",        "2" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.
@@ -138,13 +151,15 @@ void ApplyLaunchFile() {
 // The kRevisedKeys lines of an existing settings.cfg set to their new values, once per revision.
 static std::string ReviseSettings() {
     std::string mark;
-    if (ReadWholeFile(kSeedRevisionPath, &mark) && std::atoi(mark.c_str()) >= kSeedRevision) return "";
+    const int had = ReadWholeFile(kSeedRevisionPath, &mark) ? std::atoi(mark.c_str()) : 0;
+    if (had >= kSeedRevision) return "";
     std::string text;
     if (!ReadWholeFile(kSettingsPath, &text)) text.clear();
     std::string done;
-    for (const auto& kv : kRevisedKeys) {
-        const std::string prefix = std::string(kv[0]) + "=";
-        const std::string line = prefix + kv[1];
+    for (const RevisedKey& kv : kRevisedKeys) {
+        if (kv.revision <= had) continue;
+        const std::string prefix = std::string(kv.key) + "=";
+        const std::string line = prefix + kv.value;
         size_t at = 0;
         bool found = false;
         while ((at = text.find(prefix, at)) != std::string::npos) {

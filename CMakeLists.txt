@@ -739,10 +739,12 @@ if(RENDER_BACKEND_READY)
     # happens to end within ~2.5 KiB of a boundary fails with "segment 1 overlaps". 64 KiB of
     # headroom (`. += __sce_headroom` before the data segment's ALIGN) makes that impossible.
     # --wrap: newlib's printf cores, for the z / t / j length modifiers its build lacks
-    # (src/platform/vita/printf_vita.cpp).
+    # (src/platform/vita/printf_vita.cpp); pthread_cond_wait, bounded against pthread-embedded's lost
+    # wakeups (src/platform/vita/cond_wait_vita.cpp).
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -Wl,--defsym=__sce_headroom=0x10000
                         -Wl,--wrap=_vfprintf_r -Wl,--wrap=_svfprintf_r -Wl,--wrap=_vfiprintf_r
-                        -Wl,--wrap=_svfiprintf_r -Wl,--wrap=vfprintf -Wl,--wrap=vfiprintf)
+                        -Wl,--wrap=_svfiprintf_r -Wl,--wrap=vfprintf -Wl,--wrap=vfiprintf
+                        -Wl,--wrap=pthread_cond_wait)
   else()
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -rdynamic)
   endif()
@@ -898,7 +900,8 @@ else()
                           SceIofilemgr_stub SceProcessmgr_stub)
     target_link_options(unit PRIVATE -Wl,--defsym=__sce_headroom=0x10000
                         -Wl,--wrap=_vfprintf_r -Wl,--wrap=_svfprintf_r -Wl,--wrap=_vfiprintf_r
-                        -Wl,--wrap=_svfiprintf_r -Wl,--wrap=vfprintf -Wl,--wrap=vfiprintf)
+                        -Wl,--wrap=_svfiprintf_r -Wl,--wrap=vfprintf -Wl,--wrap=vfiprintf
+                        -Wl,--wrap=pthread_cond_wait)
     # OpenBAUnit.vpk (docs/PORTING_VITA_TASKS.md V2-17): `unit` as a Vita app, its output in
     # ux0:data/OpenBA/unit.log (tests/unit/vita/unit_vita_start.cpp). Off by default: VitaSDK's VPK
     # targets join the default build, and the game's build dirs should not build the suite.

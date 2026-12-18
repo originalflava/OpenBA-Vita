@@ -203,6 +203,17 @@ bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VmaAllocationCreate
     if (LiveCaps().vulkan10 && usage == VK_BUFFER_USAGE_TRANSFER_SRC_BIT) ai.usage = VMA_MEMORY_USAGE_AUTO_PREFER_HOST;
     ai.flags = flags;
     ai.requiredFlags = required;
+    // The 1.0 path (VkVita): a uniform-only buffer in host-CACHED memory. VkVita's Cg translator
+    // turns uniform-block members into default uniforms that it copies on the CPU before every GXM
+    // draw, reading the bound buffer; in CDRAM (VMA's pick for a write-only host buffer) every such
+    // read is an uncached one (the town frame spent ~300 us a draw there, docs/VITA_LIMITS.md).
+    // VkVita's cached type is newlib-heap memory the GPU never reads, which is all this buffer needs.
+    if (LiveCaps().vulkan10 && usage == VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT) {
+        ai.usage = VMA_MEMORY_USAGE_AUTO_PREFER_HOST;
+        ai.flags = (flags & ~VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT) |
+                   VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
+        ai.requiredFlags = required | VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
+    }
     VmaAllocationInfo info{};
     const VkResult r = vmaCreateBuffer(g_allocator, &bi, &ai, &out->buffer, &out->allocation, &info);
     if (r != VK_SUCCESS) {

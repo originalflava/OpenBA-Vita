@@ -298,8 +298,8 @@ water popped at the screen edges.
   of the fragment time is not measured.
 - **With panels open the GPU idles** 21-33 ms a frame at 2700-3000: the CPU is the limit there. Which CPU work is
   not known.
-- **Two waits still stop the whole GPU.** `vkv_queue.c:288` (the image read-back; the minimap repaint is its only
-  in-play caller found): 6-7 per 300 frames, 25-108 ms each, up to 755 ms an interval. `vkv_transfer.c:5` (every
+- **Two waits still stop the whole GPU.** `vkv_queue.c:288` (the image read-back; caller not
+  known: the minimap's `PaintTerrain`, blamed in the flipcopy notes, runs only while it has no image): 1-7 per 300 frames, 25-108 ms each on average, up to 755 ms an interval. `vkv_transfer.c:5` (every
   buffer upload; it really is line 5, not a cut-off 93): up to 29 per interval, about 7 ms each, and 9 at 64 ms.
   Both fit the stutter the player saw while panning [H].
 - **The frame copy** ran in every logged frame. `scenes=1` was never logged in town; whether water was always in view

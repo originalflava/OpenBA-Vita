@@ -35,6 +35,7 @@
 #include "Game/WorldGeometry.h"    // caller batch CB6: m_worldGeometry's class
 #include "Player/Tool.h"            // caller batch CB6: the active tool's Draw
 #include "Object/internal_factory_audit.h"
+#include "diag/frame_log.h"  // BANISHED_FRAME_LOG (diagnostic)
 #include "platform_time.h"   // Platform::PerfCounter / PerfFrequency (the SIMPROF probes)
 #include "ui/DialogInstance.h"
 #include "object/TypeInfo.h"
@@ -149,6 +150,7 @@ extern "C" void BuildingGoal_Probe(const char* templateName);  // src/game/Goal/
 #include "ext/town_screenshot/town_screenshot.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/TOWNSCREENSHOT.md): ext.town_screenshot, Draw step 7
 #include "ext/better_camera/better_camera.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/BETTERCAM.md): ext.better_camera, Draw step 4 (the far plane)
 #include "ext/eye_camera/eye_camera.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md): ext.eye_camera, Update step 6 / Draw steps 4 and 7
+#include "ext/scene_scale/scene_scale.h"   // EXT SEAM (NOT RETAIL, docs/VITA_LIMITS.md): ext.scene_scale, Draw steps 7 and 12
 #include "ext/sharp_ui/sharp_ui.h"       // EXT SEAM (NOT RETAIL, docs/extensions/handins/SHARPUI.md): ext.sharp_ui, Draw step 12
 #include "ext/ambient_occlusion/ambient_occlusion.h"     // EXT SEAM (NOT RETAIL, docs/extensions/AO.md): ext.ambient_occlusion, Draw step 7
 #include "ext/touch_pointer/touch_pointer.h"   // EXT SEAM (NOT RETAIL, docs/android/P11B_POINTER.md): ext.touch_pointer, Draw step 11 (ToolAimHeld)
@@ -644,6 +646,7 @@ bool GameUpdateLoop::Update(const System::Time& timeRef) {
 
     s_frameNum++;
 
+    Diag::FrameLog::Scope frameLog(Diag::FrameLog::kUpdate);   // [diag] BANISHED_FRAME_LOG
     // [SIMPROF] whole-Update stamp + deterministic speed override (both diagnostic-only)
     const bool simProf = SimProfOn();
     const long long frameT0 = simProf ? QpcNow() : 0;
@@ -1186,6 +1189,7 @@ post_simulation:
     int uiCursor = 0;
     {
         PassSplit::Scope split(PassSplit::kPsUI);
+        Diag::FrameLog::Scope frameLogUI(Diag::FrameLog::kUIUpdate);
         uiCursor = m_userInterface->Update(*time);
     }
     MouseInject::PostUpdate(m_userInterface);
@@ -1379,6 +1383,7 @@ post_simulation:
     TRACE("[GameUpdateLoop::Update] calling Graphics::Scene::Clean...\n");
     {
         PassSplit::Scope split(PassSplit::kPsClean);
+        Diag::FrameLog::Scope frameLogClean(Diag::FrameLog::kSceneClean);
         m_graphicsScene->Clean();
     }
     TRACE("[GameUpdateLoop::Update] Graphics::Scene::Clean done\n");
@@ -1466,7 +1471,11 @@ void GameUpdateLoop::Draw(float alpha) {
     // NOT RETAIL: the in-game frame cap (src/app/frame_limiter.h). A no-op unless the settings cap
     // (ext.fps_cap, the phone's first run sets it to 60) or BANISHED_FPS_CAP asks for one; it sleeps
     // before the frame's draw work, and MainLoop::Frame's accumulator still runs every sim step owed.
-    FrameLimiter::TickInGame();
+    const int64_t frameLogDraw = Diag::FrameLog::g_every > 0 ? Diag::FrameLog::Ticks() : 0;   // [diag] BANISHED_FRAME_LOG
+    {
+        Diag::FrameLog::Scope frameLogCap(Diag::FrameLog::kCap);
+        FrameLimiter::TickInGame();
+    }
 
     StressHarness_DrawBegin();   // [STRESS] render-frame period + Draw bracket
 
@@ -1626,6 +1635,9 @@ void GameUpdateLoop::Draw(float alpha) {
     TRACE("[GameUpdateLoop::Draw] calling Renderer::Draw...\n");
     {
         Video::Context* videoCtx = ::Engine::MainLoop::_singleton->_context;
+        // EXT SEAM (NOT RETAIL, src/ext/scene_scale/scene_scale.h): ext.scene_scale draws the 3D view from here
+        // to step 12 smaller; a frame read back for a save's picture stays at full size. The row off: nothing.
+        Ext::SceneScale::SceneBegins(m_quickSavePressed != 0 || m_quickLoadPressed != 0);
         // EXT SEAM (NOT RETAIL, docs/extensions/handins/AOCORE.md): ext.ambient_occlusion
         // arms Graphics::Renderer::_extAo for this one Draw (the game's main scene
         // only: the menu backdrop and the minimap never come through here).
@@ -1645,6 +1657,7 @@ void GameUpdateLoop::Draw(float alpha) {
         // to the eye-level view misses it).
         // EXT SEAM (NOT RETAIL, docs/extensions/handins/TOWNSCREENSHOT.md): while ext.town_screenshot takes a screenshot, the
         // same Renderer::Draw through the camera of the screenshot's current tile.
+        Diag::FrameLog::Scope frameLogScene(Diag::FrameLog::kSceneDraw);
         if (Ext::Ext().town_screenshot && Ext::TownScreenshot::Active())
             Ext::TownScreenshot::DrawScene(*m_renderer, *videoCtx, alpha, *m_graphicsScene, *m_playerController);
         else if (Ext::Ext().eye_camera && Ext::EyeCamera::Active())
@@ -1740,6 +1753,8 @@ void GameUpdateLoop::Draw(float alpha) {
     TRACE("[GameUpdateLoop::Draw] calling UI::UserInterface::Draw...\n");
     {
         Video::Context* videoCtx = ::Engine::MainLoop::_singleton->_context;
+        Diag::FrameLog::Scope frameLogUI(Diag::FrameLog::kUIDraw);
+        Ext::SceneScale::InterfaceBegins();   // EXT SEAM (NOT RETAIL): step 7's; the interface at full size
         // EXT SEAM (NOT RETAIL, docs/extensions/handins/SHARPUI.md): ext.sharp_ui, retail's Draw inside Ext::SharpUI::Draw
         // (font variants, pixel snap); off = retail's call.
         if (Ext::Ext().sharp_ui)
@@ -1756,6 +1771,11 @@ void GameUpdateLoop::Draw(float alpha) {
         TRACE("[GameUpdateLoop::Draw] quickload screenshot done\n");
     }
 
+    if (frameLogDraw != 0) {
+        Diag::FrameLog::Add(Diag::FrameLog::kDraw, frameLogDraw);
+        Diag::FrameLog::EndFrame(m_playerController != nullptr ? m_playerController->distance : 0.0f,
+                                 m_userInterface->_dialogs._count);
+    }
     StressHarness_DrawEnd();   // [STRESS]
     if (stampDraw) LoadTime::Stamp("game.draw.first.done");   // NOT RETAIL: print-only
     TRACE("[GameUpdateLoop::Draw] EXIT\n");

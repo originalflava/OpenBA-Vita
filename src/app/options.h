@@ -107,6 +107,7 @@ struct Options {
     const char* cameraPin            = nullptr;// CLAUDE.md "Camera Pinning" — x,y[,dist[,yaw[,pitch]]] or town[,dist[,yaw]];
                                                //   a trailing ",sweep" moves yaw / zoom / pitch every frame (HITCH_BGSAVE)
     const char* forceSpeed           = nullptr;// perf/README.md — game speed override
+    const char* frameLog             = nullptr;// BANISHED_FRAME_LOG=<frames> — the main thread's time, one line per <frames> (src/diag/frame_log.h)
     const char* simprof              = nullptr;// perf/README.md — SIMPROF phase-split interval
 
     // ── founding-town flags the stress town needs (read in src/game and src/diag) ─
@@ -353,6 +354,8 @@ struct Options {
     const char* fingerTap            = nullptr;// BANISHED_FINGER_TAP=<fx>,<fy>[,<frames>[,<hold>]] — one synthetic finger tap (held <hold> frames) at that
                                                //   fraction of the window, <frames> (default 30) after the harness
                                                //   fires (tool_harness.cpp); tools/device_sim.sh sets it
+    const char* padScript            = nullptr;// BANISHED_PAD_SCRIPT=<second>:<buttons>[:<held seconds>],... — a gamepad's presses for
+                                               //   ext.gamepad (src/diag/pad_script.cpp)
     const char* mapTestPattern       = nullptr;
     const char* dlgSettingsRoute     = nullptr;
     const char* housePanelIndex      = nullptr;

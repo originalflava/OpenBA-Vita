@@ -370,41 +370,59 @@ static void RetireAltImage(ImageBufferData* d) {
     d->flipFrame = UINT64_MAX;
 }
 
+// The second image, `width` x `height`, otherwise made as the first one.
+static bool MakeAltImage(ImageBufferData* d, uint32_t width, uint32_t height) {
+    ImageDesc desc;
+    desc.width = width;
+    desc.height = height;
+    desc.mips = d->image.mips;
+    desc.layers = 1;
+    desc.format = d->image.format;
+    desc.usage = d->attachmentView ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : 0;
+    std::string why;
+    if (!CreateImage(desc, &d->altImage, &why)) {
+        std::fprintf(stderr, "[Vulkan] frame-copy image %ux%u: %s\n", width, height, why.c_str());
+        d->altImage = GpuImage{};
+        return false;
+    }
+    if (d->attachmentView) {
+        VkImageViewCreateInfo vi = Make<VkImageViewCreateInfo>(VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO);
+        vi.image = d->altImage.image;
+        vi.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        vi.format = d->altImage.format;
+        vi.subresourceRange = { d->altImage.aspect, 0, 1, 0, 1 };
+        if (vkCreateImageView(LiveDevice(), &vi, nullptr, &d->altAttachmentView) != VK_SUCCESS) {
+            d->altAttachmentView = VK_NULL_HANDLE;
+            RetireImage(&d->altImage);
+            d->altImage = GpuImage{};
+            return false;
+        }
+    }
+    // Written whole by the copy that follows before anything samples it: no clear.
+    d->altState.image = d->altImage.image;
+    d->altState.aspect = d->altImage.aspect;
+    d->altState.layout = VK_IMAGE_LAYOUT_UNDEFINED;
+    return true;
+}
+
+bool ImageBufferData::ResizeCopyTarget(uint32_t width, uint32_t height) {
+    if (image.width == width && image.height == height) return true;
+    if (cube || shared || !image.image || image.layers != 1 || image.mips != 1) return false;
+    RetireAltImage(this);
+    if (!MakeAltImage(this, width, height)) return false;
+    DrawForgetImage(this);
+    std::swap(image, altImage);
+    std::swap(attachmentView, altAttachmentView);
+    std::swap(state, altState);
+    RetireAltImage(this);
+    return true;
+}
+
 bool ImageBufferData::FlipCopyTarget(uint64_t frame) {
     if (cube || shared || !image.image || image.layers != 1) return false;
     if (flipFrame == frame) return true;   // flipped already this frame: the same image again
     if (!altImage.image) {
-        ImageDesc desc;
-        desc.width = image.width;
-        desc.height = image.height;
-        desc.mips = image.mips;
-        desc.layers = 1;
-        desc.format = image.format;
-        desc.usage = attachmentView ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : 0;
-        std::string why;
-        if (!CreateImage(desc, &altImage, &why)) {
-            std::fprintf(stderr, "[Vulkan] frame-copy second image %ux%u: %s (one image, the GPU waits)\n",
-                         image.width, image.height, why.c_str());
-            altImage = GpuImage{};
-            return false;
-        }
-        if (attachmentView) {
-            VkImageViewCreateInfo vi = Make<VkImageViewCreateInfo>(VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO);
-            vi.image = altImage.image;
-            vi.viewType = VK_IMAGE_VIEW_TYPE_2D;
-            vi.format = altImage.format;
-            vi.subresourceRange = { altImage.aspect, 0, 1, 0, 1 };
-            if (vkCreateImageView(LiveDevice(), &vi, nullptr, &altAttachmentView) != VK_SUCCESS) {
-                altAttachmentView = VK_NULL_HANDLE;
-                RetireImage(&altImage);
-                altImage = GpuImage{};
-                return false;
-            }
-        }
-        // Written whole by the copy that follows before anything samples it: no clear.
-        altState.image = altImage.image;
-        altState.aspect = altImage.aspect;
-        altState.layout = VK_IMAGE_LAYOUT_UNDEFINED;
+        if (!MakeAltImage(this, image.width, image.height)) return false;   // one image: the GPU waits
         std::fprintf(stderr, "[Vulkan] frame copy %ux%u double-buffered (VkVita: no GPU wait before the copy)\n",
                      image.width, image.height);
     }

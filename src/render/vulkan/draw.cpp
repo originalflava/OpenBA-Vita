@@ -22,6 +22,9 @@
 #include "vulkan11.h"
 #include "create_on_demand/lazy_create.h"   // P4: ext.create_on_demand's use gate around a draw
 
+#include "ext/scene_scale/scene_scale.h"        // ext.scene_scale: this backend draws the 3D view smaller
+#include "ext/scene_scale/scene_scale_math.h"   //   its sizes
+
 #include "video/Buffers.h"
 #include "video/Context.h"
 #include "video/Device.h"
@@ -198,6 +201,14 @@ struct Frame {
     bool active = false;
     bool passActive = false;
     bool mainDrawn = false;       // a pass ran on the main colour this frame
+    // ext.scene_scale (SCENE SCALE below). `Scene`: `target` and g_swap name the scene image, `window` the
+    // real ones. `Interface`: the real ones again, with no main depth.
+    enum class ScenePhase : uint8_t { None, Scene, Interface };
+    ScenePhase scenePhase = ScenePhase::None;
+    bool sceneFresh = false;      // nothing was drawn into the scene image yet: the first pass loads nothing
+    VkImage windowImage = VK_NULL_HANDLE;
+    VkImageView windowView = VK_NULL_HANDLE;
+    VkExtent2D windowExtent{};
     Target pass;                  // the attachments of the active (or last) pass
     uint64_t index = 0;           // the frame index (FramesSubmitted at BeginCommands)
     // THE READABLE DEPTH (draw.h) as requested when the frame began: the main targets are (re)made with
@@ -304,6 +315,20 @@ struct MainTargets {
 MainTargets g_main;
 ImageState g_swap;                // the acquired swap-chain image, this frame
 bool g_targetsChanged = false;
+
+// ---- SCENE SCALE (ext.scene_scale, src/ext/scene_scale/scene_scale.h) ----
+// From SceneBegins to InterfaceBegins the frame's main colour is this image, smaller than the window: g_swap
+// and g_frame.target name it, so the main depth, the passes, the resolves and THE DEPTH DISCARD follow its
+// size with nothing else to know. The engine's viewports and scissors stay the window's; IssueDraw moves them
+// into it. InterfaceBegins draws it over the window's image and leaves that pass open for the interface, with
+// no depth attached (nothing of the interface tests depth). One image for all frames in flight: submission
+// order and the barriers order its uses.
+struct SceneImage {
+    GpuImage image;
+    ImageState state;
+    VkExtent2D extent{};
+};
+SceneImage g_scene;
 // P4 (draw.h THE READABLE DEPTH): the readers' requests (DepthReader bits, any thread) and what the
 // main targets have (built on the recording thread).
 std::atomic<uint32_t> g_readableRequested{0};
@@ -437,6 +462,8 @@ bool MakeMainImage(VkFormat format, VkImageUsageFlags usage, uint32_t samples, b
 }
 
 bool EnsureMainTargets() {
+    // The interface over a scaled scene draws with no main depth: the scene's stays as it is.
+    if (g_frame.scenePhase == Frame::ScenePhase::Interface) return true;
     const VkExtent2D extent = g_frame.target.extent;
     const uint32_t samples = MainSampleCount();
     const bool msrtss = samples > 1 && LiveCaps().msrtss;
@@ -509,6 +536,7 @@ void MainColorInto(Target* t) {
 }
 
 void MainDepthInto(Target* t) {
+    if (g_frame.scenePhase == Frame::ScenePhase::Interface) return;   // SCENE SCALE
     t->depth = &g_main.depthState;
     t->depthView = g_main.depth.view;
     t->depthFormat = g_main.depth.format;
@@ -590,7 +618,11 @@ void EndPass() {
 
 bool BeginPass(const Target& t) {
     VkCommandBuffer cb = g_frame.target.cb;
-    const VkImageLayout colorWas = t.color ? t.color->layout : VK_IMAGE_LAYOUT_UNDEFINED;
+    VkImageLayout colorWas = t.color ? t.color->layout : VK_IMAGE_LAYOUT_UNDEFINED;
+    if (t.color == &g_swap && g_frame.sceneFresh) {
+        colorWas = VK_IMAGE_LAYOUT_UNDEFINED;   // SCENE SCALE: the last frame's scene is not loaded
+        g_frame.sceneFresh = false;
+    }
     const VkImageLayout depthWas = t.depth ? t.depth->layout : VK_IMAGE_LAYOUT_UNDEFINED;
     if (t.color) TransitionImage(*t.color, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, &g_barriers);
     if (t.resolve) TransitionImage(*t.resolve, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, &g_barriers);
@@ -1443,6 +1475,15 @@ void IssueDraw(bool indexed, uint32_t count, uint32_t instances, uint32_t first,
     const Video::Viewport& v = g_bound.viewport;
     VkViewport vp{ static_cast<float>(v.x), static_cast<float>(v.y + v.height), static_cast<float>(v.width),
                    -static_cast<float>(v.height), 0.0f, 1.0f };
+    const bool sceneScaled = g_frame.scenePhase == Frame::ScenePhase::Scene && g_frame.pass.main;   // SCENE SCALE
+    if (sceneScaled) {
+        const float sx = static_cast<float>(g_scene.extent.width) / static_cast<float>(g_frame.windowExtent.width);
+        const float sy = static_cast<float>(g_scene.extent.height) / static_cast<float>(g_frame.windowExtent.height);
+        vp.x *= sx;
+        vp.width *= sx;
+        vp.y *= sy;
+        vp.height *= sy;
+    }
     if (!g_frame.viewportSet || std::memcmp(&vp, &g_frame.viewport, sizeof(vp)) != 0) {
         vkCmdSetViewport(cb, 0, 1, &vp);
         g_frame.viewport = vp;
@@ -1451,10 +1492,16 @@ void IssueDraw(bool indexed, uint32_t count, uint32_t instances, uint32_t first,
     VkRect2D sc{ { 0, 0 }, g_frame.pass.extent };
     if (g_bound.state && g_bound.state->scissorEnable) {
         const Video::Viewport& s = g_bound.scissor;
-        const int32_t x0 = std::max(s.x, 0);
-        const int32_t y0 = std::max(s.y, 0);
-        const int32_t x1 = std::max(s.x + s.width, x0);
-        const int32_t y1 = std::max(s.y + s.height, y0);
+        int32_t x0 = std::max(s.x, 0);
+        int32_t y0 = std::max(s.y, 0);
+        int32_t x1 = std::max(s.x + s.width, x0);
+        int32_t y1 = std::max(s.y + s.height, y0);
+        if (sceneScaled) {
+            Ext::SceneScale::ScaleSpan(&x0, &x1, static_cast<int32_t>(g_frame.windowExtent.width),
+                                       static_cast<int32_t>(g_scene.extent.width));
+            Ext::SceneScale::ScaleSpan(&y0, &y1, static_cast<int32_t>(g_frame.windowExtent.height),
+                                       static_cast<int32_t>(g_scene.extent.height));
+        }
         sc = { { x0, y0 }, { static_cast<uint32_t>(x1 - x0), static_cast<uint32_t>(y1 - y0) } };
     }
     if (!g_frame.scissorSet || std::memcmp(&sc, &g_frame.scissor, sizeof(sc)) != 0) {
@@ -1547,6 +1594,93 @@ void IssueDraw(bool indexed, uint32_t count, uint32_t instances, uint32_t first,
     }
 }
 
+// ---- SCENE SCALE ----
+
+void ReleaseSceneImage() {
+    if (g_scene.image.image) RetireImage(&g_scene.image);
+    g_scene = SceneImage{};
+}
+
+bool EnsureSceneImage(VkExtent2D extent) {
+    if (g_scene.image.image && g_scene.extent.width == extent.width && g_scene.extent.height == extent.height &&
+        g_scene.image.format == SwapchainFormat()) {
+        return true;
+    }
+    ReleaseSceneImage();
+    ImageDesc d;
+    d.width = extent.width;
+    d.height = extent.height;
+    d.format = SwapchainFormat();
+    d.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;   // + SAMPLED / TRANSFER (resources.h ImageDesc)
+    std::string why;
+    if (!CreateImage(d, &g_scene.image, &why) || !PresentSetScene(g_scene.image.view, d.format, &why)) {
+        std::fprintf(stderr, "[Vulkan] scene image %ux%u: %s (the 3D view stays at full size)\n", extent.width,
+                     extent.height, why.c_str());
+        ReleaseSceneImage();
+        return false;
+    }
+    g_scene.state.image = g_scene.image.image;
+    g_scene.state.aspect = g_scene.image.aspect;
+    g_scene.state.layout = VK_IMAGE_LAYOUT_UNDEFINED;
+    g_scene.extent = extent;
+    std::fprintf(stderr, "[Vulkan] the 3D view is drawn at %ux%u of %ux%u\n", extent.width, extent.height,
+                 g_frame.target.extent.width, g_frame.target.extent.height);
+    return true;
+}
+
+bool SceneBegins(int32_t percent) {
+    if (!g_frame.active || g_frame.scenePhase != Frame::ScenePhase::None || g_frame.mainDrawn ||
+        g_frame.passActive || g_frame.target.presentImage || g_frame.readableWanted || MainSampleCount() > 1) {
+        return false;
+    }
+    const VkExtent2D window = g_frame.target.extent;
+    const Ext::SceneScale::Size s = Ext::SceneScale::SceneSize(static_cast<int32_t>(window.width),
+                                                               static_cast<int32_t>(window.height), percent);
+    const VkExtent2D extent{ static_cast<uint32_t>(s.width), static_cast<uint32_t>(s.height) };
+    if (extent.width == window.width && extent.height == window.height) return false;
+    if (!EnsureSceneImage(extent)) return false;
+    g_frame.windowImage = g_frame.target.image;
+    g_frame.windowView = g_frame.target.view;
+    g_frame.windowExtent = window;
+    g_frame.target.image = g_scene.image.image;
+    g_frame.target.view = g_scene.image.view;
+    g_frame.target.extent = extent;
+    g_swap = g_scene.state;
+    g_frame.sceneFresh = true;
+    g_frame.scenePhase = Frame::ScenePhase::Scene;
+    return true;
+}
+
+void InterfaceBegins() {
+    if (!g_frame.active || g_frame.scenePhase != Frame::ScenePhase::Scene) return;
+    FlushPendingClear();
+    EndPass();
+    const bool drawn = g_frame.mainDrawn;
+    if (drawn) {
+        TransitionImage(g_swap, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, &g_barriers);
+        FlushBarriers(g_frame.target.cb, &g_barriers);
+    }
+    g_scene.state = g_swap;
+    g_frame.target.image = g_frame.windowImage;
+    g_frame.target.view = g_frame.windowView;
+    g_frame.target.extent = g_frame.windowExtent;
+    g_swap = ImageState{};
+    g_swap.image = g_frame.windowImage;
+    g_swap.aspect = VK_IMAGE_ASPECT_COLOR_BIT;
+    g_swap.layout = VK_IMAGE_LAYOUT_UNDEFINED;
+    g_frame.sceneFresh = false;
+    g_frame.mainDrawn = false;
+    g_frame.scenePhase = Frame::ScenePhase::Interface;
+    if (!drawn) return;
+    Target t;
+    MainColorInto(&t);
+    BeginPass(t);
+    PresentRecordScene(g_frame.target.cb, t.extent);
+    ResetCommandState();
+}
+
+constexpr Ext::SceneScale::Backend kSceneScale = { SceneBegins, InterfaceBegins };
+
 }  // namespace
 
 // ---- lifecycle ------------------------------------------------------------------------------------
@@ -1566,10 +1700,14 @@ bool DrawStartup(std::string* why) {
         *why = "vkCreateCommandPool (read-back) failed";
         return false;
     }
+    Ext::SceneScale::SetBackend(&kSceneScale);
     return true;
 }
 
 void DrawShutdown() {
+    Ext::SceneScale::SetBackend(nullptr);
+    DestroyImageNow(&g_scene.image);
+    g_scene = SceneImage{};
     for (SlotResources& s : g_slots) {
         for (GpuBuffer& b : s.ring)
             DestroyBufferNow(&b);
@@ -1660,6 +1798,7 @@ void CopyColor(VkCommandBuffer cb, VkImage src, VkFormat srcFormat, VkExtent2D s
 
 void DrawEndFrame() {
     if (!g_frame.active) return;
+    InterfaceBegins();   // SCENE SCALE: a frame whose interface never drew
     FlushPendingClear();
     EndPass();
     g_discard.EndFrame();
@@ -1914,6 +2053,11 @@ void DrawResolve(const Video::RenderBuffer* dst, const Video::RenderBuffer* src)
     } else {
         return;
     }
+    // SCENE SCALE: the copy takes the size of the frame it copies, whichever that is now.
+    if (from->mainTarget == ImageBufferData::MainTarget::Color &&
+        (to->image.width != sourceExtent.width || to->image.height != sourceExtent.height)) {
+        to->ResizeCopyTarget(sourceExtent.width, sourceExtent.height);
+    }
     // The 1.0 path (VkVita): copy into the destination's other image, the one the frame before last
     // sampled (its fence was waited for), not the one the previous frame's draws may still be reading
     // (ImageBufferData::FlipCopyTarget). False keeps the one image, and VkVita waits as before.
@@ -1942,6 +2086,13 @@ bool DrawReadImage(ImageBufferData* image, void* dst, int width, int height) {
         !dst || width <= 0 || height <= 0 || static_cast<uint32_t>(width) > image->image.width ||
         static_cast<uint32_t>(height) > image->image.height) {
         return false;
+    }
+    // Each read stops the CPU for the whole GPU (25-108 ms on the Vita): the first of a session are named.
+    static uint32_t s_reads = 0;
+    if (++s_reads <= 40) {
+        std::fprintf(stderr, "[Vulkan] image read-back %u: %dx%d of %ux%u, engine format %d, frame %llu%s\n", s_reads,
+                     width, height, image->image.width, image->image.height, format,
+                     static_cast<unsigned long long>(FramesSubmitted()), g_frame.active ? "" : " (between frames)");
     }
     const uint32_t texel = (format == 3 || format == 4) ? 1u : 4u;
     const VkDeviceSize bytes = static_cast<VkDeviceSize>(width) * static_cast<VkDeviceSize>(height) * texel;

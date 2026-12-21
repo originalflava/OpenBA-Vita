@@ -117,16 +117,23 @@ if(VITA)
   set(VKV_INSTALL_VULKAN_HEADERS OFF CACHE BOOL "VkVita header install (OpenBA: off)" FORCE)
   set(VKV_WITH_SHARK ON CACHE STRING "VkVita runtime Cg compiler (OpenBA: on)" FORCE)
   # OpenBA's changes to VkVita, kept as patches against the pinned commit (tools/vita/vkvita_patches/,
-  # its README) and applied to the submodule's tree here, once: a patch that reverses cleanly is
-  # already in; one that neither applies nor reverses stops the configure.
+  # its README) and applied to the submodule's tree here, once and in name order. The newest one that
+  # reverses cleanly is already in, and so is every one before it (a later patch may change an earlier
+  # one's lines, which then no longer reverse on their own); one that does not apply stops the configure.
   file(GLOB VKVITA_PATCHES ${CMAKE_SOURCE_DIR}/tools/vita/vkvita_patches/*.patch)
   list(SORT VKVITA_PATCHES)
+  set(vkv_newest_applied "")
   foreach(vkv_patch IN LISTS VKVITA_PATCHES)
     # --ignore-whitespace: a Windows checkout holds the submodule's files with CRLF line ends.
     execute_process(COMMAND git apply --ignore-whitespace --reverse --check ${vkv_patch}
                     WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/third_party/vkvita
                     RESULT_VARIABLE vkv_applied OUTPUT_QUIET ERROR_QUIET)
-    if(NOT vkv_applied EQUAL 0)
+    if(vkv_applied EQUAL 0)
+      set(vkv_newest_applied ${vkv_patch})
+    endif()
+  endforeach()
+  foreach(vkv_patch IN LISTS VKVITA_PATCHES)
+    if(vkv_patch STRGREATER vkv_newest_applied)
       execute_process(COMMAND git apply --ignore-whitespace ${vkv_patch}
                       WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/third_party/vkvita
                       RESULT_VARIABLE vkv_result ERROR_VARIABLE vkv_error)

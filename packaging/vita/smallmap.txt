@@ -2,17 +2,13 @@
 # Built in with -DOPENBA_VITA_LAUNCH_FILE=packaging/vita/smallmap.txt; it rides in the VPK as
 # app0:launch.txt. A ux0:data/OpenBA/launch.txt, when present, is read instead of this file.
 #
-# Boot, generate a small map (seed 31337, easy, fair) and play it unattended, then quit by itself
-# through the pause menu: does the game boot, load a small map's assets and run inside the Vita's
-# memory? standalone_error.log gets a [Memory] line every 10 s (src/platform/vita/app_vita.cpp) and
+# Boot, generate a small map (seed 31337, easy, fair) and hand it to the player, who quits through the
+# pause menu (Start). standalone_error.log gets a [Memory] line every 10 s (src/platform/vita/app_vita.cpp) and
 # the [LoadTime] stamps.
 BANISHED_AUTOSTART=1
 BANISHED_SEED=31337
 BANISHED_MAP_SIZE=small
 BANISHED_DIFFICULTY=easy
 BANISHED_CLIMATE=fair
-# Open the pause menu at frame 3600 (about 4 minutes at 15 fps: a minute with the camera left alone, for
-# numbers that compare with the last run, then time to drag the map to water and tap around) and choose
-# Quit 120 frames later (src/diag/autostart.cpp).
-BANISHED_PAUSEMENU=3600
-BANISHED_PAUSEMENU_QUIT=120
+# Where the main thread's time goes, one line per 300 frames (src/diag/frame_log.h).
+BANISHED_FRAME_LOG=300

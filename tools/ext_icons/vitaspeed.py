@@ -1,4 +1,4 @@
-"""tools/ext_icons/vitaspeed.py -- the white pictograms of ext.water_cull and ext.touch_pan (programmer art, our own).
+"""tools/ext_icons/vitaspeed.py -- the white pictograms of ext.water_cull, ext.touch_pan, ext.scene_scale and ext.gamepad (programmer art, our own).
 
 Same conventions as water.py: draw(px) paints the 12 x 12 interior (x, y in [2, 13]) of a 16 x 16 tile.
 '#' = white, 'k' = the dark accent, '.' = leave the tier colour showing.
@@ -54,7 +54,45 @@ def draw_touch_pan(px):
     ])
 
 
+def draw_scene_scale(px):
+    """A small picture stretched to a large one."""
+    _paint(px, [
+        "############",
+        "#..........#",
+        "#..........#",
+        "#......##..#",
+        "#.......#..#",
+        "#.....#.#..#",
+        "#....#.....#",
+        "######.....#",
+        "#kkkk#.....#",
+        "#kkkk#.....#",
+        "#kkkk#.....#",
+        "############",
+    ])
+
+
+def draw_gamepad(px):
+    """A pad: a cross on the left, buttons on the right."""
+    _paint(px, [
+        "............",
+        "............",
+        ".##......##.",
+        "############",
+        "##k#####k###",
+        "#kkk###k#k##",
+        "##k#####k###",
+        "############",
+        "####....####",
+        "###......###",
+        ".#........#.",
+        "............",
+    ])
+
+
 ICONS = {
+    "scene_scale": ("A", draw_scene_scale),
+    "gamepad": ("A", draw_gamepad),
     "water_cull": ("A", draw_water_cull),
     "touch_pan": ("A", draw_touch_pan),
 }

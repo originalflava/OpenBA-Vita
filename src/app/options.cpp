@@ -161,6 +161,7 @@ void OptionsInit() {
     o.cameraPin       = Raw("BANISHED_CAMERA_PIN");
     o.forceSpeed      = Raw("BANISHED_FORCE_SPEED");
     o.simprof         = Raw("BANISHED_SIMPROF");
+    o.frameLog        = Raw("BANISHED_FRAME_LOG");
 
     o.buildDemoFishingDock = Raw("BANISHED_BUILD_DEMO_FISHINGDOCK");
     o.buildDemoTradingPost = Raw("BANISHED_BUILD_DEMO_TRADINGPOST");
@@ -389,6 +390,7 @@ void OptionsInit() {
     o.fencedSide          = Raw("BANISHED_FENCED_SIDE");
     o.utilityTemplate     = Raw("BANISHED_UTILITY_TEMPLATE");
     o.fingerTap           = Raw("BANISHED_FINGER_TAP");
+    o.padScript           = Raw("BANISHED_PAD_SCRIPT");
     o.mapTestPattern      = Raw("BANISHED_MAP_TESTPATTERN");
     o.dlgSettingsRoute    = Raw("BANISHED_DLGSETTINGS_ROUTE");
     o.housePanelIndex     = Raw("BANISHED_HOUSEPANEL_INDEX");

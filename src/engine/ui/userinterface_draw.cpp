@@ -623,11 +623,40 @@ void UI::UserInterface::Draw(Video::Context& context) {
         }
     }
 
+    // EXT SEAM (NOT RETAIL, src/ext/gamepad/gamepad.h): ext.gamepad's frame around the control the pad is on,
+    // four quads of the fade's plain sprite, and the game's own cursor. Null: neither.
+    bool extCursor = false;
+    if (_extFocusFrame != nullptr && _spriteCapture == nullptr) {
+        int32_t r[4] = {0, 0, 0, 0};
+        if (_extFocusFrame(this, r, &extCursor) && _fadeSpriteSheet != nullptr && _fadeSpriteIndex >= 0) {
+            constexpr int32_t kThick = 3;
+            constexpr uint32_t kFrameColor = 0xFFFFC840u;   // a warm yellow over the game's greys
+            const int32_t quad[4][4] = {{r[0] - kThick, r[1] - kThick, r[2] + kThick, r[1]},
+                                        {r[0] - kThick, r[3], r[2] + kThick, r[3] + kThick},
+                                        {r[0] - kThick, r[1], r[0], r[3]},
+                                        {r[2], r[1], r[2] + kThick, r[3]}};
+            selectSheet(_fadeSpriteSheet);
+            for (const int32_t(&q)[4] : quad) {
+                SpriteDraw sd;
+                sd.sheet = _fadeSpriteSheet;
+                sd.spriteIndex = _fadeSpriteIndex;
+                sd.x1 = q[0];
+                sd.y1 = q[1];
+                sd.x2 = q[2];
+                sd.y2 = q[3];
+                sd.rotation = 0.0f;
+                sd.color = kFrameColor;
+                sd.isLine = 0;
+                sc->AddSpriteDraw(sd);
+            }
+        }
+    }
+
     // ---- 0x1801220ec: the mouse cursor -------------------------------------
     {
         const Cursor* const cursor = _cursor;
         const ::Input::Configuration* const cfg = ::Input::Configuration::_singleton;
-        if (cursor != nullptr && _cursorEnabled != 0 && cfg->_mouseDisplay) {   // +0x0a
+        if (cursor != nullptr && _cursorEnabled != 0 && (cfg->_mouseDisplay || extCursor)) {   // +0x0a
             const ::Input::Device* const in = ::Input::Device::_singleton;
 
             // MOVSX — SIGNED 16-bit mouse coordinates, which Ghidra prints as a

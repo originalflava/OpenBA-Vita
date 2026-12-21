@@ -1,0 +1,667 @@
+// ============================================================================
+// src/ext/gamepad/gamepad.cpp -- NOT RETAIL. ext.gamepad (gamepad.h has the contract)
+// ============================================================================
+
+#include "ext/gamepad/gamepad.h"
+#include "ext/gamepad/gamepad_math.h"
+#include "ext/gamepad/targets.h"
+
+#include "ext/registry.h"
+#include "ext/touch_mode/touch_math.h"   // the camera controls' rates
+#include "ext/touch_pan/touch_pan.h"
+
+#include "platform_gamepad.h"
+
+#include "Dialog/ToolbarDialog.h"
+#include "Entity/ComponentEntity.h"   // the tools' InternalPtr<ComponentEntity>
+#include "Game/GameUpdateLoop.h"
+#include "Game/PlayerToolManager.h"
+#include "Game/inputbindings.h"
+#include "Player/EditTool.h"
+#include "Player/PathTool.h"
+#include "Player/PlacementTool.h"
+#include "Player/Tool.h"
+#include "input/Device.h"
+#include "input/Input.h"
+#include "system/EnumFlags.h"
+#include "ui/ButtonElement.h"
+#include "ui/ComboDialog.h"
+#include "ui/ContainerElement.h"
+#include "ui/DialogInstance.h"
+#include "ui/ScrollElement.h"
+#include "ui/TabElement.h"
+#include "ui/UserInterface.h"
+#include "video/Device.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+
+namespace Ext {
+namespace Gamepad {
+
+namespace {
+
+namespace Pad = Platform::Gamepad;
+using Device = ::Input::Device;
+
+constexpr int32_t kMouseX = ToUnderlying(Device::MouseInput::X);
+constexpr int32_t kMouseY = ToUnderlying(Device::MouseInput::Y);
+constexpr int32_t kMouseDx = ToUnderlying(Device::MouseInput::DeltaX);
+constexpr int32_t kMouseDy = ToUnderlying(Device::MouseInput::DeltaY);
+constexpr int32_t kMouseLeft = ToUnderlying(Device::MouseInput::Left);
+constexpr int32_t kMouseWheel = ToUnderlying(Device::MouseInput::Wheel);
+
+// Speeds, in the screen's short edge a second.
+constexpr float kStickPointer = 1.5f;      // the left stick's pointer at full tilt
+constexpr float kMapPointer = 0.55f;       // the D-pad held on the map
+constexpr float kMapPointerStep = 0.03f;   // one press of it, in short edges (16 px on the Vita)
+constexpr float kMapHoldDelay = 0.25f;     // seconds from the press to the steady move
+constexpr float kScrollEvery = 0.12f;      // seconds between two wheel steps
+constexpr float kScrollTilt = 0.5f;
+constexpr int32_t kRowMargin = 6;          // kept free above and below a row scrolled into view, layout units
+constexpr double kEdgeLife = 0.5;          // a press no window took in this time (a loading screen) is dropped
+
+struct Step {
+    float x;
+    float y;
+    bool left;
+};
+
+struct Remembered {
+    const void* window;   // compared, never read
+    float x;
+    float y;
+};
+
+bool (*g_source)(Pad::State* out) = nullptr;
+bool g_active = false;        // the pad has the pointer
+Pad::State g_pad;             // the last read
+uint32_t g_pressed = 0;       // presses the windows have not seen yet
+double g_pressedAt = 0.0;
+double g_lastPoll = 0.0;
+double g_lastLayout = 0.0;
+float g_x = 0.0f;             // the pointer, engine pixels
+float g_y = 0.0f;
+std::vector<Step> g_steps;    // pointer states to show, one per poll, before the pad's own
+int16_t g_prev[Device::kMouseInputCount] = {};
+int16_t g_rawX = 0;           // the platform's own pointer, to notice a mouse
+int16_t g_rawY = 0;
+bool g_rawKnown = false;      // false right after a finger wrote over it
+bool g_windows = true;        // the pad works on windows (false: on the map)
+bool g_toolbar = false;       // the player asked for the toolbar and panels (Select)
+bool g_toolBefore = false;
+bool g_onSlider = false;
+bool g_snapped = false;       // the pointer was put on a control: the frame shows it, the cursor is hidden
+float g_scrollWait = 0.0f;
+float g_mapHeld = 0.0f;
+Repeat g_repeat;
+const void* g_scope = nullptr;   // the window the D-pad works in, compared, never read
+std::vector<Remembered> g_remembered;
+
+struct Frame {
+    const UI::UserInterface* ui = nullptr;
+    bool on = false;
+    Rect rect;
+};
+Frame g_frame;
+
+double Now() {
+    using Clock = std::chrono::steady_clock;
+    static const Clock::time_point start = Clock::now();
+    return std::chrono::duration<double>(Clock::now() - start).count();
+}
+
+void ScreenSize(float& w, float& h) {
+    const Video::Device* dev = Video::Device::_singleton;
+    w = dev != nullptr ? static_cast<float>(dev->backBufferWidth) : 1.0f;
+    h = dev != nullptr ? static_cast<float>(dev->backBufferHeight) : 1.0f;
+}
+
+float ShortEdge() {
+    float w = 0.0f;
+    float h = 0.0f;
+    ScreenSize(w, h);
+    return w < h ? w : h;
+}
+
+void MovePointer(float x, float y) {
+    float w = 0.0f;
+    float h = 0.0f;
+    ScreenSize(w, h);
+    g_x = std::clamp(x, 0.0f, w - 1.0f);
+    g_y = std::clamp(y, 0.0f, h - 1.0f);
+}
+
+void PointerToMiddle() {
+    float w = 0.0f;
+    float h = 0.0f;
+    ScreenSize(w, h);
+    MovePointer(0.5f * w, 0.5f * h);
+    g_snapped = false;
+}
+
+void Click(float x, float y) {
+    MovePointer(x, y);
+    g_steps.push_back({ g_x, g_y, false });
+    g_steps.push_back({ g_x, g_y, true });
+    g_steps.push_back({ g_x, g_y, false });
+}
+
+Dir DirOf(uint32_t buttons) {
+    if ((buttons & Pad::kUp) != 0) return Dir::Up;
+    if ((buttons & Pad::kDown) != 0) return Dir::Down;
+    if ((buttons & Pad::kLeft) != 0) return Dir::Left;
+    if ((buttons & Pad::kRight) != 0) return Dir::Right;
+    return Dir::None;
+}
+
+void SetInput(Device::State& st, int16_t value, int16_t& prev) {
+    st.pressed = prev == 0 && value != 0;
+    st.released = prev != 0 && value == 0;
+    st.value = value;
+    st.normalized = static_cast<float>(value) / 32767.0f;
+    if (value == 0) {
+        st.holdTicks = 0;
+        st.repeat = false;
+    }
+    prev = value;
+}
+
+// The input the KeyMap binds `action` to (its first bound slot), pressed until the next poll.
+void PressAction(GameKey action) {
+    Device* dev = Device::_singleton;
+    const ::Input::KeyMap* km = ::Input::Configuration::_singleton != nullptr
+                                    ? ::Input::Configuration::_singleton->_keyMap
+                                    : nullptr;
+    if (dev == nullptr || km == nullptr) return;
+    const int32_t id = ToUnderlying(action);
+    for (int32_t slot = 0; slot < 2; ++slot) {
+        const int32_t device = static_cast<int8_t>(km->GetDeviceForId(id, slot));
+        const int32_t input = km->GetInputForId(id, slot);
+        if (device != ToUnderlying(Device::InputDevice::Keyboard) || input < 0 ||
+            input >= Device::kKeyboardInputCount) {
+            continue;
+        }
+        dev->_keyboard[input].pressed = true;
+        return;
+    }
+}
+
+// ---- the game's tool -----------------------------------------------------------------------------------
+
+PlayerToolManager* ToolManager() {
+    return GameUpdateLoop::_singleton != nullptr ? GameUpdateLoop::_singleton->m_toolManager : nullptr;
+}
+
+Tool* BuildTool() {
+    const PlayerToolManager* manager = ToolManager();
+    Tool* tool = manager != nullptr ? manager->currentTool.Get() : nullptr;
+    if (tool == nullptr || tool->IsA(EditTool::TypeId()) || tool->IsA(PathTool::TypeId())) return nullptr;
+    return tool;
+}
+
+// PlayerToolManager::UpdateHotkeys' right click: a drag in progress ends first, then the tool goes.
+bool PutToolDown() {
+    PlayerToolManager* manager = ToolManager();
+    Tool* tool = BuildTool();
+    if (tool == nullptr || manager->tutorialRestricted != 0) return false;
+    if (tool->OnCancel() == 0) manager->SelectTool(nullptr);
+    return true;
+}
+
+// Engine pixel (x, y) lies on the toolbar or one of its menus.
+bool OnToolbar(float x, float y) {
+    const GameUpdateLoop* game = GameUpdateLoop::_singleton;
+    const UI::UserInterface* ui = game != nullptr ? game->m_userInterface : nullptr;
+    if (ui == nullptr) return false;
+    const ::Object::InternalPtr<UI::DialogInstance> hit = ui->GetFirstContainedDialog(
+        static_cast<int32_t>(x * ui->_uiScale), static_cast<int32_t>(y * ui->_uiScale));
+    return ::Object::IsDerivedFromNullSafe(hit.Get(), ToolbarDialog::TypeId());
+}
+
+// The D-pad on the map: the pointer stops at the toolbar, where a building in hand would vanish and Cross would
+// press a button. It slides along the edge.
+void MoveOnMap(float dx, float dy) {
+    const float x = g_x;
+    const float y = g_y;
+    const float tries[3][2] = { { dx, dy }, { dx, 0.0f }, { 0.0f, dy } };
+    for (const float(&t)[2] : tries) {
+        MovePointer(x + t[0], y + t[1]);
+        if (!OnToolbar(g_x, g_y)) return;
+    }
+    MovePointer(x, y);
+}
+
+// ---- the windows ---------------------------------------------------------------------------------------
+
+int32_t SpotUnderPointer(const Scan& scan, float uiScale) {
+    const int32_t x = static_cast<int32_t>(g_x * uiScale);
+    const int32_t y = static_cast<int32_t>(g_y * uiScale);
+    int32_t best = -1;
+    int64_t bestArea = 0;
+    for (size_t i = 0; i < scan.spots.size(); ++i) {
+        const Spot& s = scan.spots[i];
+        if (!s.visible || !s.rect.Contains(x, y)) continue;
+        const int64_t area = static_cast<int64_t>(s.rect.right - s.rect.left) * (s.rect.bottom - s.rect.top);
+        if (best >= 0 && area >= bestArea) continue;
+        best = static_cast<int32_t>(i);
+        bestArea = area;
+    }
+    return best;
+}
+
+// Scrolls spot `i`'s list until it shows; the spot's rectangle moves with it.
+void ShowSpot(Scan& scan, int32_t i) {
+    Spot& s = scan.spots[static_cast<size_t>(i)];
+    const Target& t = scan.targets[static_cast<size_t>(i)];
+    if (t.list == nullptr || t.list->_children.GetSize() < 2 || t.list->_children[1] == nullptr) return;
+    UI::ScrollElement* bar = static_cast<UI::ScrollElement*>(t.list->_children[1]);
+    const int32_t want = ScrollToShow(s.rect, t.window, kRowMargin);
+    if (want == 0) return;
+    const float before = bar->_currentValue;
+    const float after = std::clamp(before + static_cast<float>(want) / t.scale, 0.0f, std::max(bar->_maxValue, 0.0f));
+    bar->_currentValue = after;
+    t.list->_wheelImpulse = 0;
+    const int32_t moved = static_cast<int32_t>(
+        static_cast<float>(static_cast<int32_t>(after) - static_cast<int32_t>(before)) * t.scale);
+    s.rect.top -= moved;
+    s.rect.bottom -= moved;
+}
+
+void PointAt(Scan& scan, int32_t i, float uiScale) {
+    if (i < 0) return;
+    ShowSpot(scan, i);
+    const Rect& r = scan.spots[static_cast<size_t>(i)].rect;
+    MovePointer((static_cast<float>(r.CentreX()) + 0.5f) / uiScale, (static_cast<float>(r.CentreY()) + 0.5f) / uiScale);
+    g_snapped = true;
+}
+
+void ClickElement(const UI::Element* e, float scale, float uiScale) {
+    const Rect r = HitRect(e, scale);
+    Click((static_cast<float>(r.CentreX()) + 0.5f) / uiScale, (static_cast<float>(r.CentreY()) + 0.5f) / uiScale);
+    g_snapped = true;
+}
+
+ToolbarDialog* Toolbar(const Scan& scan) {
+    for (UI::DialogInstance* d : scan.dialogs) {
+        if (!::Object::IsDerivedFromNullSafe(d, ToolbarDialog::TypeId()) || d->_parent.Get() != nullptr) continue;
+        return static_cast<ToolbarDialog*>(d);
+    }
+    return nullptr;
+}
+
+// The first control of `dialog`.
+int32_t FirstOf(const Scan& scan, const UI::DialogInstance* dialog) {
+    std::vector<Spot> own;
+    std::vector<int32_t> index;
+    for (size_t i = 0; i < scan.spots.size(); ++i) {
+        if (scan.targets[i].dialog != dialog) continue;
+        own.push_back(scan.spots[i]);
+        index.push_back(static_cast<int32_t>(i));
+    }
+    const int32_t first = First(own);
+    return first >= 0 ? index[static_cast<size_t>(first)] : -1;
+}
+
+bool CloseToolbarMenu(const Scan& scan) {
+    ToolbarDialog* bar = Toolbar(scan);
+    if (bar == nullptr || bar->subDialog.Get() == nullptr) return false;
+    bar->CloseSubDialog();
+    return true;
+}
+
+bool ClosePanel(const Scan& scan, float uiScale) {
+    for (UI::DialogInstance* d : scan.dialogs) {
+        if (::Object::IsDerivedFromNullSafe(d, ToolbarDialog::TypeId())) continue;
+        const UI::ButtonElement* back = BackButton(scan, d);
+        if (back == nullptr) continue;
+        ClickElement(back, UI::UserInterface::_extDialogScale != nullptr ? UI::UserInterface::_extDialogScale(d) : 1.0f,
+                     uiScale);
+        return true;
+    }
+    return false;
+}
+
+// Circle over the game with no window in the way.
+void BackInGame(Scan& scan, float uiScale) {
+    const int32_t under = SpotUnderPointer(scan, uiScale);
+    const bool onBar = g_toolbar && under >= 0 &&
+                       ::Object::IsDerivedFromNullSafe(scan.targets[static_cast<size_t>(under)].dialog,
+                                                       ToolbarDialog::TypeId());
+    if (PutToolDown()) return;
+    if (onBar && CloseToolbarMenu(scan)) {
+        PointAt(scan, FirstOf(scan, Toolbar(scan)), uiScale);
+        return;
+    }
+    if (ClosePanel(scan, uiScale)) {
+        if (!g_toolbar) {
+            float w = 0.0f;
+            float h = 0.0f;
+            ScreenSize(w, h);
+            g_steps.push_back({ 0.5f * w, 0.5f * h, false });
+            PointerToMiddle();
+        }
+        return;
+    }
+    if (CloseToolbarMenu(scan)) return;
+    if (!g_toolbar) return;
+    g_toolbar = false;
+    PointerToMiddle();
+}
+
+// Circle on a window that holds the mouse.
+void BackInWindow(const Scan& scan, float uiScale) {
+    if (scan.dialogs.empty()) return;
+    UI::DialogInstance* front = scan.modal != nullptr ? scan.modal : scan.dialogs.front();
+    if (::Object::IsDerivedFromNullSafe(front, UI::ComboDialog::TypeId())) {
+        // The open list closes on a press anywhere outside it.
+        const Rect r = HitRect(front->_root.Get(), 1.0f);
+        Click(static_cast<float>(r.left > 4 ? r.left - 3 : r.right + 3) / uiScale,
+              static_cast<float>(r.CentreY()) / uiScale);
+        return;
+    }
+    const UI::ButtonElement* back = BackButton(scan, front);
+    if (back == nullptr) return;
+    if (back->_keyIndex == ToUnderlying(GameKey::Cancel)) {
+        PressAction(GameKey::Cancel);
+        return;
+    }
+    ClickElement(back, UI::UserInterface::_extDialogScale != nullptr ? UI::UserInterface::_extDialogScale(front) : 1.0f,
+                 uiScale);
+}
+
+void NextTab(const Scan& scan, int32_t by, float uiScale) {
+    if (scan.tabs == nullptr) return;
+    const int32_t n = scan.tabs->_tabCount;
+    for (int32_t i = 1; i < n; ++i) {
+        const UI::Element* button = TabButton(scan.tabs, (scan.tabs->_activeTab + by * i + n * i) % n);
+        if (button == nullptr || !button->IsVisible() || !button->IsEnabled()) continue;
+        ClickElement(button, scan.tabScale, uiScale);
+        return;
+    }
+}
+
+// A slider moves by one of its steps for a press beside its thumb.
+void NudgeSlider(const Rect& r, bool right, float uiScale) {
+    const float x = static_cast<float>(right ? r.right - 2 : r.left + 2) / uiScale;
+    const float y = static_cast<float>(r.CentreY()) / uiScale;
+    Click(x, y);
+    MovePointer((static_cast<float>(r.CentreX()) + 0.5f) / uiScale, y);
+}
+
+// The window in front changed: its pointer is kept for when it comes back, the new one's is put on its first
+// control (or back where it was).
+void EnterScope(Scan& scan, const void* scope, float uiScale) {
+    if (scope == g_scope) return;
+    g_remembered.erase(std::remove_if(g_remembered.begin(), g_remembered.end(),
+                                      [](const Remembered& r) { return r.window == g_scope; }),
+                       g_remembered.end());
+    if (g_remembered.size() >= 8) g_remembered.erase(g_remembered.begin());
+    g_remembered.push_back({ g_scope, g_x, g_y });
+    g_scope = scope;
+    for (const Remembered& r : g_remembered) {
+        if (r.window != scope) continue;
+        MovePointer(r.x, r.y);
+        break;
+    }
+    if (SpotUnderPointer(scan, uiScale) < 0) PointAt(scan, First(scan.spots), uiScale);
+}
+
+// UI::UserInterface::_extAfterLayout: the windows are laid out and the mouse is about to be read.
+void AfterLayout(UI::UserInterface* ui) {
+    g_frame = Frame();
+    const double now = Now();
+    const float dt = static_cast<float>(std::min(now - g_lastLayout, 0.25));
+    g_lastLayout = now;
+    if (!Ext().gamepad || !g_active) return;
+    Scan scan;
+    Collect(ui, scan);
+    if (scan.dialogs.empty()) return;
+    const float uiScale = ui->_uiScale > 0.0f ? ui->_uiScale : 1.0f;
+    const uint32_t pressed = now - g_pressedAt < kEdgeLife ? g_pressed : 0;
+    g_pressed = 0;
+
+    const GameUpdateLoop* game = GameUpdateLoop::_singleton;
+    const bool inGame = game != nullptr && game->m_userInterface == ui && scan.modal == nullptr;
+    if (!inGame) g_toolbar = false;
+    const bool tool = inGame && BuildTool() != nullptr;
+    if (tool && !g_toolBefore) {
+        // A tool was just chosen: on to the map with it.
+        g_toolbar = false;
+        PointerToMiddle();
+    }
+    g_toolBefore = tool;
+
+    if (inGame && (pressed & Pad::kSelect) != 0) {
+        g_toolbar = !g_toolbar;
+        if (g_toolbar) PointAt(scan, FirstOf(scan, Toolbar(scan)), uiScale);
+        else PointerToMiddle();
+    }
+    const bool wasWindows = g_windows;
+    g_windows = !inGame || g_toolbar;
+    if (!g_windows && wasWindows) PointerToMiddle();
+    const void* scope = scan.modal != nullptr ? static_cast<const void*>(scan.modal)
+                                              : (inGame ? nullptr : static_cast<const void*>(scan.dialogs.front()));
+    if (g_windows) EnterScope(scan, scope, uiScale);
+    else g_scope = scope;
+
+    if ((pressed & Pad::kStart) != 0) {
+        const UI::ButtonElement* back = inGame ? nullptr : BackButton(scan, scan.dialogs.front());
+        if (inGame || (back != nullptr && back->_keyIndex == ToUnderlying(GameKey::Cancel)))
+            PressAction(GameKey::Cancel);
+    }
+    if ((pressed & Pad::kEast) != 0) {
+        if (inGame) BackInGame(scan, uiScale);
+        else BackInWindow(scan, uiScale);
+    }
+
+    const Dir dir = g_repeat.Step(g_windows ? DirOf(pressed) : Dir::None, g_windows ? DirOf(g_pad.down) : Dir::None, dt);
+    if (g_windows) {
+        if ((pressed & Pad::kLeftShoulder) != 0) NextTab(scan, -1, uiScale);
+        if ((pressed & Pad::kRightShoulder) != 0) NextTab(scan, 1, uiScale);
+        if (dir != Dir::None && g_steps.empty()) {
+            const int32_t at = SpotUnderPointer(scan, uiScale);
+            const bool sideways = dir == Dir::Left || dir == Dir::Right;
+            if (at < 0) {
+                PointAt(scan, Nearest(scan.spots, static_cast<int32_t>(g_x * uiScale), static_cast<int32_t>(g_y * uiScale)),
+                        uiScale);
+            } else if (sideways && scan.targets[static_cast<size_t>(at)].kind == Kind::Slider) {
+                NudgeSlider(scan.spots[static_cast<size_t>(at)].rect, dir == Dir::Right, uiScale);
+            } else {
+                PointAt(scan, Next(scan.spots, at, dir), uiScale);
+            }
+        }
+    } else if (tool && BuildTool() != nullptr) {
+        if ((pressed & Pad::kLeftShoulder) != 0) PressAction(GameKey::StructureLeft);
+        if ((pressed & Pad::kRightShoulder) != 0) PressAction(GameKey::StructureRight);
+        if ((pressed & Pad::kWest) != 0) PressAction(GameKey::StructureType);
+    }
+
+    const int32_t at = g_windows ? SpotUnderPointer(scan, uiScale) : -1;
+    g_onSlider = at >= 0 && scan.targets[static_cast<size_t>(at)].kind == Kind::Slider;
+    g_frame.ui = ui;
+    g_frame.on = at >= 0;
+    if (at >= 0) g_frame.rect = scan.spots[static_cast<size_t>(at)].rect;
+
+    // This frame's hover already sees the pointer where it went.
+    if (Device* dev = Device::_singleton; dev != nullptr && g_steps.empty()) {
+        dev->_mouse[kMouseX].value = static_cast<int16_t>(g_x);
+        dev->_mouse[kMouseY].value = static_cast<int16_t>(g_y);
+    }
+}
+
+// UI::UserInterface::_extFocusFrame.
+bool FocusFrame(const UI::UserInterface* ui, int32_t* rect, bool* cursor) {
+    if (!Ext().gamepad || !g_active || g_frame.ui != ui) return false;
+    *cursor = !(g_frame.on && g_snapped);
+    if (!g_frame.on) return false;
+    rect[0] = g_frame.rect.left;
+    rect[1] = g_frame.rect.top;
+    rect[2] = g_frame.rect.right;
+    rect[3] = g_frame.rect.bottom;
+    return true;
+}
+
+void LetGo() {
+    if (!g_active) return;
+    g_active = false;
+    g_steps.clear();
+    g_pressed = 0;
+    g_toolbar = false;
+}
+
+void TakePointer(const Device& dev) {
+    g_active = true;
+    g_x = static_cast<float>(dev._mouse[kMouseX].value);
+    g_y = static_cast<float>(dev._mouse[kMouseY].value);
+    for (int32_t i = 0; i < Device::kMouseInputCount; ++i) g_prev[i] = dev._mouse[i].value;
+    g_steps.clear();
+    g_snapped = false;
+    g_toolbar = false;
+    g_windows = true;   // the map, when there is one, puts the pointer in the middle
+    g_scope = nullptr;
+    static bool s_said = false;
+    if (!s_said) std::fprintf(stderr, "[Gamepad] the pad has the pointer\n");
+    s_said = true;
+}
+
+}  // namespace
+
+void SetSource(bool (*read)(Pad::State* out)) {
+    g_source = read;
+}
+
+void Sync() {
+    const bool faithful = CurrentProfile() == Profile::Faithful;
+    UI::UserInterface::_extAfterLayout = faithful ? nullptr : &AfterLayout;
+    UI::UserInterface::_extFocusFrame = faithful ? nullptr : &FocusFrame;
+}
+
+void AfterUpdate(Device& dev) {
+    if (!Ext().gamepad) {
+        LetGo();
+        return;
+    }
+    const double now = Now();
+    const float dt = static_cast<float>(std::min(now - g_lastPoll, 0.25));
+    g_lastPoll = now;
+    Pad::State pad;
+    if (!(g_source != nullptr ? g_source(&pad) : Pad::Read(&pad))) {
+        LetGo();
+        return;
+    }
+    g_pad = pad;
+    float lx = 0.0f;
+    float ly = 0.0f;
+    float rx = 0.0f;
+    float ry = 0.0f;
+    Stick(pad.leftX, pad.leftY, lx, ly);
+    Stick(pad.rightX, pad.rightY, rx, ry);
+    const bool used = pad.pressed != 0 || lx != 0.0f || ly != 0.0f || rx != 0.0f || ry != 0.0f;
+
+    // The last device used has the pointer: a finger down keeps it, and a mouse that moves takes it back.
+    const bool finger = TouchPan::PointerIsFinger();
+    if (used) TouchPan::ReleasePointer();
+    const int16_t rawX = dev._mouse[kMouseX].value;
+    const int16_t rawY = dev._mouse[kMouseY].value;
+    const bool mouseMoved = g_rawKnown && !finger && (std::abs(rawX - g_rawX) > 2 || std::abs(rawY - g_rawY) > 2);
+    g_rawKnown = !finger;
+    g_rawX = rawX;
+    g_rawY = rawY;
+    if (TouchPan::PointerIsFinger() || (mouseMoved && !used)) {
+        LetGo();
+        return;
+    }
+    if (used && !g_active) TakePointer(dev);
+    if (!g_active) return;
+    if (pad.pressed != 0) {
+        g_pressed |= pad.pressed;
+        g_pressedAt = now;
+    }
+
+    int16_t wheel = 0;
+    if (g_windows) {
+        if (lx != 0.0f || ly != 0.0f) {
+            const float speed = kStickPointer * ShortEdge() * dt;
+            MovePointer(g_x + lx * speed, g_y + ly * speed);
+            g_snapped = false;
+        }
+        g_scrollWait -= dt;
+        if (std::abs(ry) < kScrollTilt * kScrollTilt) {
+            g_scrollWait = 0.0f;
+        } else if (g_scrollWait <= 0.0f) {
+            g_scrollWait = kScrollEvery;
+            wheel = ry < 0.0f ? 1 : -1;
+        }
+    } else {
+        const auto axis = [&pad](Pad::Button minus, Pad::Button plus, uint32_t buttons) {
+            return ((buttons & plus) != 0 ? 1.0f : 0.0f) - ((buttons & minus) != 0 ? 1.0f : 0.0f);
+        };
+        constexpr uint32_t kDpad = Pad::kUp | Pad::kDown | Pad::kLeft | Pad::kRight;
+        float move = 0.0f;
+        uint32_t buttons = pad.down;
+        if ((pad.pressed & kDpad) != 0) {
+            buttons = pad.pressed;
+            g_mapHeld = 0.0f;
+            move = kMapPointerStep;
+        } else if ((pad.down & kDpad) != 0) {
+            g_mapHeld += dt;
+            if (g_mapHeld > kMapHoldDelay) move = kMapPointer * dt;
+        }
+        if (move > 0.0f) {
+            const float by = move * ShortEdge();
+            MoveOnMap(axis(Pad::kLeft, Pad::kRight, buttons) * by, axis(Pad::kUp, Pad::kDown, buttons) * by);
+        }
+    }
+
+    // Cross is the left button for as long as it is held; a press that already ended gets its two polls.
+    bool left = (pad.down & Pad::kSouth) != 0;
+    if (g_onSlider) left = false;
+    if (!left && !g_onSlider && (pad.pressed & Pad::kSouth) != 0) {
+        g_steps.push_back({ g_x, g_y, true });
+        g_steps.push_back({ g_x, g_y, false });
+    }
+    Step s{ g_x, g_y, left };
+    if (!g_steps.empty()) {
+        s = g_steps.front();
+        g_steps.erase(g_steps.begin());
+    }
+    const int16_t x = static_cast<int16_t>(s.x);
+    const int16_t y = static_cast<int16_t>(s.y);
+    const int16_t dx = static_cast<int16_t>(x - g_prev[kMouseX]);
+    const int16_t dy = static_cast<int16_t>(g_prev[kMouseY] - y);
+    for (int32_t i = 0; i < Device::kMouseInputCount; ++i) {
+        int16_t v = 0;
+        if (i == kMouseX) v = x;
+        if (i == kMouseY) v = y;
+        if (i == kMouseDx) v = dx;
+        if (i == kMouseDy) v = dy;
+        if (i == kMouseLeft) v = s.left ? Device::kFullScale : 0;
+        if (i == kMouseWheel) v = wheel;
+        SetInput(dev._mouse[i], v, g_prev[i]);
+    }
+}
+
+void CameraInput(float dt, float& yaw, float& panX, float& panY, float& panGain, float& heldZoom) {
+    if (!g_active || g_windows) return;
+    float x = 0.0f;
+    float y = 0.0f;
+    Stick(g_pad.leftX, g_pad.leftY, x, y);
+    const float speed = std::sqrt(x * x + y * y);
+    if (speed > 0.0f && panX == 0.0f && panY == 0.0f) {
+        panX = x / speed;
+        panY = y / speed;
+        panGain = speed;
+    }
+    Stick(g_pad.rightX, g_pad.rightY, x, y);
+    yaw += x * dt * TouchMode::kRotateDegPerSecond;
+    heldZoom -= y * dt * TouchMode::kZoomStepsPerSecond;
+}
+
+}  // namespace Gamepad
+}  // namespace Ext

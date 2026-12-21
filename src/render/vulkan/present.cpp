@@ -30,6 +30,8 @@ VkDescriptorSet g_set = VK_NULL_HANDLE;
 VkPipeline g_pipeline = VK_NULL_HANDLE;
 VkFormat g_pipelineFormat = VK_FORMAT_UNDEFINED;
 VkSampler g_sampler = VK_NULL_HANDLE;
+VkDescriptorPool g_scenePool = VK_NULL_HANDLE;   // ext.scene_scale: a pool and a set for each scene image
+VkDescriptorSet g_sceneSet = VK_NULL_HANDLE;
 
 VkSurfaceTransformFlagBitsKHR g_transform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
 GpuImage g_source;
@@ -153,6 +155,58 @@ bool MakePipeline(VkFormat format, std::string* why) {
     return true;
 }
 
+// A pool with the one set in it. The pool is null when it failed.
+VkResult MakeSet(VkDescriptorPool* pool, VkDescriptorSet* set) {
+    VkDescriptorPoolSize size{ VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1 };
+    auto pc = Make<VkDescriptorPoolCreateInfo>(VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO);
+    pc.maxSets = 1;
+    pc.poolSizeCount = 1;
+    pc.pPoolSizes = &size;
+    VkResult r = vkCreateDescriptorPool(LiveDevice(), &pc, nullptr, pool);
+    if (r != VK_SUCCESS) {
+        *pool = VK_NULL_HANDLE;
+        return r;
+    }
+    auto ai = Make<VkDescriptorSetAllocateInfo>(VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO);
+    ai.descriptorPool = *pool;
+    ai.descriptorSetCount = 1;
+    ai.pSetLayouts = &g_setLayout;
+    r = vkAllocateDescriptorSets(LiveDevice(), &ai, set);
+    if (r != VK_SUCCESS) {
+        vkDestroyDescriptorPool(LiveDevice(), *pool, nullptr);
+        *pool = VK_NULL_HANDLE;
+    }
+    return r;
+}
+
+void WriteSet(VkDescriptorSet set, VkImageView view) {
+    VkDescriptorImageInfo ii{};
+    ii.imageView = view;
+    ii.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    auto w = Make<VkWriteDescriptorSet>(VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET);
+    w.dstSet = set;
+    w.dstBinding = 0;
+    w.descriptorCount = 1;
+    w.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    w.pImageInfo = &ii;
+    vkUpdateDescriptorSets(LiveDevice(), 1, &w, 0, nullptr);
+}
+
+// The triangle over all of `extent`, in the pass in progress.
+void RecordTriangle(VkCommandBuffer cb, VkDescriptorSet set, const Transform& t, VkExtent2D extent) {
+    vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_pipeline);
+    vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_layout, 0, 1, &set, 0, nullptr);
+    vkCmdPushConstants(cb, g_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(t), &t);
+    VkViewport vp{};
+    vp.width = static_cast<float>(extent.width);
+    vp.height = static_cast<float>(extent.height);
+    vp.maxDepth = 1.0f;
+    vkCmdSetViewport(cb, 0, 1, &vp);
+    const VkRect2D scissor{ { 0, 0 }, extent };
+    vkCmdSetScissor(cb, 0, 1, &scissor);
+    vkCmdDraw(cb, 3, 1, 0, 0);
+}
+
 void ReleaseSource() {
     if (g_source.image) DestroyImageNow(&g_source);
     g_source = GpuImage{};
@@ -201,19 +255,8 @@ bool PresentStartup(std::string* why) {
     r = vkCreatePipelineLayout(LiveDevice(), &pl, nullptr, &g_layout);
     if (r != VK_SUCCESS) return Fail(why, "vkCreatePipelineLayout", r);
 
-    VkDescriptorPoolSize size{ VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1 };
-    auto pc = Make<VkDescriptorPoolCreateInfo>(VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO);
-    pc.maxSets = 1;
-    pc.poolSizeCount = 1;
-    pc.pPoolSizes = &size;
-    r = vkCreateDescriptorPool(LiveDevice(), &pc, nullptr, &g_pool);
-    if (r != VK_SUCCESS) return Fail(why, "vkCreateDescriptorPool", r);
-    auto ai = Make<VkDescriptorSetAllocateInfo>(VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO);
-    ai.descriptorPool = g_pool;
-    ai.descriptorSetCount = 1;
-    ai.pSetLayouts = &g_setLayout;
-    r = vkAllocateDescriptorSets(LiveDevice(), &ai, &g_set);
-    if (r != VK_SUCCESS) return Fail(why, "vkAllocateDescriptorSets", r);
+    r = MakeSet(&g_pool, &g_set);
+    if (r != VK_SUCCESS) return Fail(why, "descriptor set", r);
     return true;
 }
 
@@ -223,6 +266,7 @@ void PresentShutdown() {
     if (d) {
         if (g_pipeline) vkDestroyPipeline(d, g_pipeline, nullptr);
         if (g_pool) vkDestroyDescriptorPool(d, g_pool, nullptr);
+        if (g_scenePool) vkDestroyDescriptorPool(d, g_scenePool, nullptr);
         if (g_layout) vkDestroyPipelineLayout(d, g_layout, nullptr);
         if (g_setLayout) vkDestroyDescriptorSetLayout(d, g_setLayout, nullptr);
         if (g_vert) vkDestroyShaderModule(d, g_vert, nullptr);
@@ -232,6 +276,8 @@ void PresentShutdown() {
     g_pipelineFormat = VK_FORMAT_UNDEFINED;
     g_pool = VK_NULL_HANDLE;
     g_set = VK_NULL_HANDLE;
+    g_scenePool = VK_NULL_HANDLE;
+    g_sceneSet = VK_NULL_HANDLE;
     g_layout = VK_NULL_HANDLE;
     g_setLayout = VK_NULL_HANDLE;
     g_vert = VK_NULL_HANDLE;
@@ -268,16 +314,7 @@ bool PresentConfigure(VkSurfaceTransformFlagBitsKHR transform, VkFormat format, 
             return false;
         }
         g_sourceExtent = renderExtent;
-        VkDescriptorImageInfo ii{};
-        ii.imageView = g_source.view;
-        ii.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-        auto w = Make<VkWriteDescriptorSet>(VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET);
-        w.dstSet = g_set;
-        w.dstBinding = 0;
-        w.descriptorCount = 1;
-        w.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        w.pImageInfo = &ii;
-        vkUpdateDescriptorSets(LiveDevice(), 1, &w, 0, nullptr);
+        WriteSet(g_set, g_source.view);
     }
     return true;
 }
@@ -311,20 +348,31 @@ void PresentRecord(VkCommandBuffer cb, VkImage swapImage, VkImageView swapView, 
     ri.colorAttachmentCount = 1;
     ri.pColorAttachments = &color;
     CmdBeginRendering(cb, ri, &g_pipelineFormat, VK_FORMAT_UNDEFINED, VK_SAMPLE_COUNT_1_BIT);
-    vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_pipeline);
-    vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_layout, 0, 1, &g_set, 0, nullptr);
-    const Transform t = InverseOf(g_transform);
-    vkCmdPushConstants(cb, g_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(t), &t);
-    VkViewport vp{};
-    vp.width = static_cast<float>(swapExtent.width);
-    vp.height = static_cast<float>(swapExtent.height);
-    vp.maxDepth = 1.0f;
-    vkCmdSetViewport(cb, 0, 1, &vp);
-    const VkRect2D scissor{ { 0, 0 }, swapExtent };
-    vkCmdSetScissor(cb, 0, 1, &scissor);
-    vkCmdDraw(cb, 3, 1, 0, 0);
+    RecordTriangle(cb, g_set, InverseOf(g_transform), swapExtent);
     CmdEndRendering(cb);
     g_sourceRead = true;
+}
+
+bool PresentSetScene(VkImageView view, VkFormat format, std::string* why) {
+    if (!MakePipeline(format, why)) return false;
+    VkDescriptorPool pool = VK_NULL_HANDLE;
+    VkDescriptorSet set = VK_NULL_HANDLE;
+    const VkResult r = MakeSet(&pool, &set);
+    if (r != VK_SUCCESS) return Fail(why, "scene descriptor set", r);
+    if (g_scenePool) {
+        const VkDescriptorPool old = g_scenePool;
+        Retire([old]() {
+            if (LiveDevice()) vkDestroyDescriptorPool(LiveDevice(), old, nullptr);
+        });
+    }
+    g_scenePool = pool;
+    g_sceneSet = set;
+    WriteSet(set, view);
+    return true;
+}
+
+void PresentRecordScene(VkCommandBuffer cb, VkExtent2D extent) {
+    RecordTriangle(cb, g_sceneSet, InverseOf(VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR), extent);
 }
 
 }  // namespace VideoVulkan

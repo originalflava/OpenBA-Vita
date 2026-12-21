@@ -1,0 +1,129 @@
+diff --git a/src/vkv_draw.c b/src/vkv_draw.c
+index 8d79a6b..8f9b3b6 100644
+--- a/src/vkv_draw.c
++++ b/src/vkv_draw.c
+@@ -140,6 +140,7 @@ static const uint8_t *vkv_uniform_buffer_data(VkvReplay *R, int set, uint32_t bi
+ 		if (dynamic && lb->dynIndex < VKV_MAX_DYNAMIC)
+ 			off += R->dyn[set][lb->dynIndex];
+ 		*range = d->range;
++		d->buffer->useSerial = R->dev->sceneSerial + 1;
+ 		return d->buffer->ptr + off;
+ 	}
+ 	return NULL;
+@@ -298,6 +299,7 @@ static void vkv_bind_resources(VkvReplay *R, const VkvPipeline *p) {
+ 					uint32_t off = d->offset;
+ 					if (d->type == VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC) off += R->dyn[si][lb->dynIndex + e];
+ 					const void *ptr = d->buffer->ptr + off;
++					d->buffer->useSerial = R->dev->sceneSerial + 1;
+ 					sceGxmSetVertexUniformBuffer(ctx, slot, ptr);
+ 					sceGxmSetFragmentUniformBuffer(ctx, slot, ptr);
+ 					boundBuffers |= 1u << slot;
+@@ -453,6 +455,7 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 			return;
+ 		}
+ 		indices = R->ib->ptr + R->ibOff + c->first * isz;
++		R->ib->useSerial = R->dev->sceneSerial + 1;
+ 	} else {
+ 		indices = vkv_linear_indices(R->dev, c->count, &is32);
+ 		if (!indices) return;
+@@ -499,6 +502,7 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 				break;
+ 			}
+ 			const uint8_t *base = vb->ptr + R->vbOff[b];
++			vb->useSerial = R->dev->sceneSerial + 1;
+ 			if (p->streamInstanced[s]) base += (size_t)(c->firstInstance + inst) * p->streamStride[s];
+ 			else base += (intptr_t)baseVertex * p->streamStride[s];
+ 			sceGxmSetVertexStream(R->ctx, s, base);
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index 15b9c04..4e291b6 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -315,6 +315,7 @@ typedef struct VkBuffer_T {
+ 	VkBufferUsageFlags usage;
+ 	VkvMemory         *mem;
+ 	uint8_t           *ptr;
++	uint32_t           useSerial;   /* the last scene that draws from it: a CPU copy into it waits only for that */
+ } VkvBuffer;
+ 
+ #define VKV_MAX_LEVELS 13
+diff --git a/src/vkv_queue.c b/src/vkv_queue.c
+index 0cb0614..736bb64 100644
+--- a/src/vkv_queue.c
++++ b/src/vkv_queue.c
+@@ -275,7 +275,7 @@ void vkv_replay(VkvReplay *R, struct VkCommandBuffer_T *cb) {
+ 		case VKV_CMD_COPY_BUFFER: {
+ 			const VkvCmdCopyBuffer *c = (const VkvCmdCopyBuffer *)h;
+ 			if (!c->src->ptr || !c->dst->ptr) break;
+-			vkv_transfer_sync(R);
++			vkv_buffer_write_sync(R, c->dst);
+ 			for (uint32_t i = 0; i < c->n; i++)
+ 				memmove(c->dst->ptr + c->r[i].dstOffset, c->src->ptr + c->r[i].srcOffset, c->r[i].size);
+ 			g_vkv.cur.copies += c->n;
+@@ -291,7 +291,7 @@ void vkv_replay(VkvReplay *R, struct VkCommandBuffer_T *cb) {
+ 		case VKV_CMD_UPDATE_BUFFER: {
+ 			const VkvCmdUpdateBuffer *c = (const VkvCmdUpdateBuffer *)h;
+ 			if (!c->dst->ptr) break;
+-			vkv_transfer_sync(R);
++			vkv_buffer_write_sync(R, c->dst);
+ 			memcpy(c->dst->ptr + c->off, c->data, c->size);
+ 			g_vkv.cur.copies++;
+ 			break;
+@@ -299,7 +299,7 @@ void vkv_replay(VkvReplay *R, struct VkCommandBuffer_T *cb) {
+ 		case VKV_CMD_FILL_BUFFER: {
+ 			const VkvCmdFillBuffer *c = (const VkvCmdFillBuffer *)h;
+ 			if (!c->dst->ptr) break;
+-			vkv_transfer_sync(R);
++			vkv_buffer_write_sync(R, c->dst);
+ 			uint32_t *q = (uint32_t *)(c->dst->ptr + c->off);
+ 			for (uint32_t i = 0; i < c->size / 4; i++) q[i] = c->value;
+ 			break;
+diff --git a/src/vkv_replay.h b/src/vkv_replay.h
+index f4cb557..2b7573b 100644
+--- a/src/vkv_replay.h
++++ b/src/vkv_replay.h
+@@ -79,7 +79,7 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed);
+ void vkv_exec_draw_indirect(VkvReplay *R, const VkvCmdDrawIndirect *c);
+ void vkv_exec_ff_draw(VkvReplay *R, const VkvCmdFFDraw *c);
+ 
+-void vkv_transfer_sync(VkvReplay *R);
++void vkv_buffer_write_sync(VkvReplay *R, const VkvBuffer *dst);
+ void vkv_exec_copy_buf_img(VkvReplay *R, const VkvCmdCopyBufImg *c, bool toImage);
+ void vkv_exec_copy_image(VkvReplay *R, const VkvCmdCopyImage *c);
+ void vkv_exec_blit_image(VkvReplay *R, const VkvCmdBlitImage *c);
+diff --git a/src/vkv_transfer.c b/src/vkv_transfer.c
+index 4b7533d..c2f912a 100644
+--- a/src/vkv_transfer.c
++++ b/src/vkv_transfer.c
+@@ -1,15 +1,29 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ #include "vkv_replay.h"
+ 
+-void vkv_transfer_sync(VkvReplay *R) {
+-	if (R->dev->gpuBusy && !vkv_compat(VKV_COMPAT_FAST_TRANSFERS)) vkv_device_wait_gpu(R->dev);
++/* A copy the CPU runs needs the GPU's scenes over only where one still reads its destination. A new texture or
++ * mesh is read by none, and the rest of the frame in flight goes on. */
++void vkv_buffer_write_sync(VkvReplay *R, const VkvBuffer *dst) {
++	if (!R->dev->gpuBusy || vkv_compat(VKV_COMPAT_FAST_TRANSFERS)) return;
++	if (dst->useSerial && !vkv_serial_done(R->dev, dst->useSerial)) vkv_device_wait_gpu(R->dev);
++}
++
++/* Render targets are written by scenes and by the transfer unit: those wait for everything, as before. */
++static void vkv_image_write_sync(VkvReplay *R, const VkvImage *dst) {
++	if (!R->dev->gpuBusy || vkv_compat(VKV_COMPAT_FAST_TRANSFERS)) return;
++	if (dst->sync || dst->fi->isDepth) {
++		vkv_device_wait_gpu(R->dev);
++		return;
++	}
++	if (dst->readSerial && !vkv_serial_done(R->dev, dst->readSerial)) vkv_device_wait_gpu(R->dev);
+ }
+ 
+ void vkv_exec_copy_buf_img(VkvReplay *R, const VkvCmdCopyBufImg *c, bool toImage) {
+ 	VkvImage *img = c->img;
+ 	VkvBuffer *buf = c->buf;
+ 	if (!img->ptr || !buf->ptr) return;
+-	vkv_transfer_sync(R);
++	if (toImage) vkv_image_write_sync(R, img);
++	else if (R->dev->gpuBusy) vkv_device_wait_gpu(R->dev);
+ 	const uint32_t es = img->fi->bpp, bd = img->fi->block ? 4 : 1;
+ 	for (uint32_t i = 0; i < c->n; i++) {
+ 		const VkBufferImageCopy *r = &c->r[i];

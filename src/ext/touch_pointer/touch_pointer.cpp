@@ -9,6 +9,7 @@
 
 #include "ext/registry.h"
 #include "ext/touch_pan/touch_pan.h"      // ext.touch_pan has the fingers while this row is off
+#include "ext/gamepad/gamepad.h"          // ext.gamepad writes the pointer last
 #include "ext/touch_mode/touch_mode.h"    // the camera hold (Source::Fingers), the bar's and cell's sizes
 #include "ext/touch_mode/touch_math.h"    // Margin: the bar keeps touch_mode's safe margin rule
 #include "ext/phone_menu/phone_math.h"    // SafeMargin (read only)
@@ -823,6 +824,12 @@ void AfterUpdate(Input::Device& dev) {
     TouchMode::Hold(TouchMode::Source::Fingers, hold);
 }
 
+// The seam: the fingers' writers, then the pad's, which leaves the pointer alone until a button is pressed.
+void AfterPoll(Input::Device& dev) {
+    AfterUpdate(dev);
+    Gamepad::AfterUpdate(dev);
+}
+
 // ---- the dialogs ---------------------------------------------------------------------------------------
 
 const UI::Dialog* LoadDialog(const char* path) {
@@ -1062,7 +1069,7 @@ Bar CurrentBar(const UI::UserInterface* ui, uint32_t shown, int32_t& baseCell, i
 
 void Sync() {
     const bool faithful = CurrentProfile() == Profile::Faithful;
-    Input::Device::_extAfterUpdate = faithful ? nullptr : &AfterUpdate;
+    Input::Device::_extAfterUpdate = faithful ? nullptr : &AfterPoll;
 }
 
 bool Shown() {

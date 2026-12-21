@@ -31,6 +31,9 @@
 #include "ext/lod_distance/lod_distance.h"           // ext.lod_distance: MeshInstance::_extLodDistanceSq
 #include "ext/staggered_passes/staggered_passes.h"   // ext.staggered_passes: the shadow / reflection hold seams
 #include "ext/fps_counter/fps_counter.h"             // ext.fps_counter: the frame limiter's game-frame seam
+#include "diag/frame_log.h"                           // BANISHED_FRAME_LOG (diagnostic)
+#include "diag/pad_script.h"                          // BANISHED_PAD_SCRIPT (harness)
+#include "ext/gamepad/gamepad.h"                      // ext.gamepad: the interface seams
 #include "ext/touch_pointer/touch_pointer.h"         // ext.touch_pointer: the Input::Device::_extAfterUpdate seam
 #include "ext/decode_ahead/decode_ahead.h"       // ext.decode_ahead: the CompressedStream decode seam
 #include "ext/async_gpu_create/async_gpu_create.h"   // ext.async_gpu_create: the backend's request follows the toggle
@@ -281,6 +284,10 @@ void InitFromSettings() {
     Ext::FpsCounter::Sync();
     // ext.touch_pointer (class A, live): the Input::Device::_extAfterUpdate seam (P11_TOUCH_POINTER.md).
     Ext::TouchPointer::Sync();
+    // ext.gamepad (class A, live): the UI::UserInterface seams _extAfterLayout and _extFocusFrame.
+    Ext::Gamepad::Sync();
+    Diag::FrameLog::Arm();    // BANISHED_FRAME_LOG, a diagnostic; unset: nothing
+    Diag::PadScript::Arm();   // BANISHED_PAD_SCRIPT, a harness; unset: nothing
     // ext.ambient_occlusion (class A, live): the main depth's format + the per-frame arm.
     Ext::AmbientOcclusion::Sync();
     // ext.better_trees (class A, live): the VideoDX11::g_extFoliageAA seam + the mode, and the

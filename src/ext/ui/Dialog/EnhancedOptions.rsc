@@ -1,5 +1,5 @@
 // Dialog/EnhancedOptions.rsc -- the Options dialog's fifth tab "Enhanced" (NOT RETAIL; blocks AOMENU,
-// FAA-MENU, BETTER-TREES, BETTERWATER, TEXQUALITY, COMPRESSAO, P8 render scale + frame rate cap, TOUCHMODE touch controls, P11b touch pointer, issue #96's "Touch screen" and "General" groups: twenty-six rows in the Game tab's container, docs/extensions/AO.md §6.3; was AoOptions.rsc). Added at run time by UI::TabElement::AddTab from
+// FAA-MENU, BETTER-TREES, BETTERWATER, TEXQUALITY, COMPRESSAO, P8 render scale + frame rate cap, TOUCHMODE touch controls, P11b touch pointer, issue #96's "Touch screen" and "General" groups: twenty-eight rows in the Game tab's container, docs/extensions/AO.md §6.3; was AoOptions.rsc). Added at run time by UI::TabElement::AddTab from
 // OptionsDialog::OnOpened (src/ext/enhanced_tab/enhanced_tab.cpp). Every name here is NEW:
 // a loose .crs never overrides a name the game's packages hold (IO::FileSystem::OpenFile looks
 // in the packfile index first, handins/AOSPIKE.md S5). The look inherits the kit's own
@@ -29,6 +29,8 @@ StringTable aoStrings
 		{ String _name = "SeamlessLoops";	String _text = "Seamless ambient loops"; }
 		{ String _name = "TextureQuality";	String _text = "Texture quality"; }
 		{ String _name = "RenderScale";		String _text = "Render scale"; }
+		{ String _name = "SceneScale";		String _text = "3D resolution"; }
+		{ String _name = "ToolbarSize";		String _text = "Toolbar size"; }
 		{ String _name = "FpsCap";			String _text = "Frame rate cap"; }
 		{ String _name = "TouchMode";		String _text = "Touch controls"; }
 		{ String _name = "TouchPointer";	String _text = "Touch pointer"; }
@@ -178,6 +180,30 @@ StringTable renderScaleItems
 		{ String _name = "Item0";		String _text = "Full";		}
 		{ String _name = "Item1";		String _text = "Half";		}
 		{ String _name = "Item2";		String _text = "Quarter";	}
+	]
+}
+
+// 3D resolution (docs/VITA_LIMITS.md): Full = the row ext.scene_scale off, else on with ext.scene_scale_percent 75 / 67.
+StringTable sceneScaleItems
+{
+	Entry _strings
+	[
+		{ String _name = "Item0";		String _text = "Full";		}
+		{ String _name = "Item1";		String _text = "75 %";		}
+		{ String _name = "Item2";		String _text = "67 %";		}
+	]
+}
+
+// Toolbar size: ext.touch_pan_toolbar_scale, one item per choice of the key.
+StringTable toolbarSizeItems
+{
+	Entry _strings
+	[
+		{ String _name = "Item0";		String _text = "100 %";		}
+		{ String _name = "Item1";		String _text = "125 %";		}
+		{ String _name = "Item2";		String _text = "150 %";		}
+		{ String _name = "Item3";		String _text = "175 %";		}
+		{ String _name = "Item4";		String _text = "200 %";		}
 	]
 }
 
@@ -348,7 +374,7 @@ ContainerDescription enhancedOptions : "Options.rsc:gameOptions"
 	ElementDescription _content = "enhancedOptionsTable";
 }
 
-// The rows: Options.rsc:gameOptionsTable's shape, twenty-six rows. First the "Touch screen" group (issue #96: its header,
+// The rows: Options.rsc:gameOptionsTable's shape, twenty-eight rows. First the "Touch screen" group (issue #96: its header,
 // Touch controls, Camera pad, Placement bar, Touch pointer, Screen edge margin), at the top so a phone shows it without
 // scrolling the page; then the "General" header over the rest: AO combo, AO slider, Better trees, natural tree growth,
 // Better water, Better ice (WINTERICE), Better clouds (BETTERCLOUDS), Sharp UI, Wider zoom (BETTERCAM), Camera angle (CAMERAANGLE), Fog distance (NOFOG), shadow resolution, adaptive shadow map (SHADOWZOOM), loops, texture quality (TEXQUALITY), render scale and frame rate cap (P8), the derived-data cache's
@@ -395,8 +421,10 @@ TableDescription enhancedOptionsTable
 		{ int _x = 0; int _y = 24; ElementDescription _element = "textSeamlessLoops"; }
 		{ int _x = 0; int _y = 25; ElementDescription _element = "textTextureQuality"; }
 		{ int _x = 0; int _y = 26; ElementDescription _element = "textRenderScale"; }
-		{ int _x = 0; int _y = 27; ElementDescription _element = "textFpsCap"; }
-		{ int _x = 0; int _y = 28; ElementDescription _element = "textDerivedCache"; }
+		{ int _x = 0; int _y = 27; ElementDescription _element = "textSceneScale"; }
+		{ int _x = 0; int _y = 28; ElementDescription _element = "textToolbarSize"; }
+		{ int _x = 0; int _y = 29; ElementDescription _element = "textFpsCap"; }
+		{ int _x = 0; int _y = 30; ElementDescription _element = "textDerivedCache"; }
 
 		{ int _x = 1; int _y = 1; ElementDescription _element = "comboTouchMode"; }
 		{ int _x = 1; int _y = 2; ElementDescription _element = "comboTouchPad"; }
@@ -423,9 +451,11 @@ TableDescription enhancedOptionsTable
 		{ int _x = 1; int _y = 24; ElementDescription _element = "comboSeamlessLoops"; }
 		{ int _x = 1; int _y = 25; ElementDescription _element = "comboTextureQuality"; }
 		{ int _x = 1; int _y = 26; ElementDescription _element = "comboRenderScale"; }
-		{ int _x = 1; int _y = 27; ElementDescription _element = "comboFpsCap"; }
-		{ int _x = 1; int _y = 28; ElementDescription _element = "textDerivedCacheSize"; }
-		{ int _x = 1; int _y = 29; ElementDescription _element = "buttonDerivedCacheClear"; }
+		{ int _x = 1; int _y = 27; ElementDescription _element = "comboSceneScale"; }
+		{ int _x = 1; int _y = 28; ElementDescription _element = "comboToolbarSize"; }
+		{ int _x = 1; int _y = 29; ElementDescription _element = "comboFpsCap"; }
+		{ int _x = 1; int _y = 30; ElementDescription _element = "textDerivedCacheSize"; }
+		{ int _x = 1; int _y = 31; ElementDescription _element = "buttonDerivedCacheClear"; }
 	]
 }
 
@@ -456,6 +486,8 @@ TextDescription textShadowZoom : "textAoOption" { String _text = "ShadowZoom"; }
 TextDescription textSeamlessLoops : "textAoOption" { String _text = "SeamlessLoops"; }
 TextDescription textTextureQuality : "textAoOption" { String _text = "TextureQuality"; }
 TextDescription textRenderScale : "textAoOption" { String _text = "RenderScale"; }
+TextDescription textSceneScale : "textAoOption" { String _text = "SceneScale"; }
+TextDescription textToolbarSize : "textAoOption" { String _text = "ToolbarSize"; }
 TextDescription textFpsCap : "textAoOption" { String _text = "FpsCap"; }
 TextDescription textTouchMode : "textAoOption" { String _text = "TouchMode"; }
 TextDescription textTouchPointer : "textAoOption" { String _text = "TouchPointer"; }
@@ -621,6 +653,20 @@ ComboDescription comboRenderScale : "Options.rsc:comboAutosave"
 	int _minWidth = 180;
 	int _bottomPad = 3;
 	StringTable _initialData = "EnhancedOptions.rsc:renderScaleItems";
+}
+
+ComboDescription comboSceneScale : "Options.rsc:comboAutosave"
+{
+	int _minWidth = 180;
+	int _bottomPad = 3;
+	StringTable _initialData = "EnhancedOptions.rsc:sceneScaleItems";
+}
+
+ComboDescription comboToolbarSize : "Options.rsc:comboAutosave"
+{
+	int _minWidth = 180;
+	int _bottomPad = 3;
+	StringTable _initialData = "EnhancedOptions.rsc:toolbarSizeItems";
 }
 
 ComboDescription comboFpsCap : "Options.rsc:comboAutosave"

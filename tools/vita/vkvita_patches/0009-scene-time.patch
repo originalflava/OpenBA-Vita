@@ -1,0 +1,147 @@
+diff --git a/src/vkv_gpu_time.c b/src/vkv_gpu_time.c
+index ce80cb0..d4b5b86 100644
+--- a/src/vkv_gpu_time.c
++++ b/src/vkv_gpu_time.c
+@@ -3,14 +3,29 @@
+ 
+ #include <psp2/kernel/threadmgr.h>
+ 
++#include <stdio.h>
++#include <string.h>
++
+ /* Every scene writes its serial twice: to `vertexProgress` when its vertices are done and to `progress` when
+  * its fragments are. So the GPU has vertex work while the first trails the last scene handed over, and
+  * fragment work while the second trails the first. A thread reads the three every VKV_GT_STEP_US for
+  * VKV_GT_FRAMES presents, three times a profile interval, and adds up the time each was the case; the
+- * thread that presents prints the result. Copies on the transfer unit are not counted on their own. */
++ * thread that presents prints the result. Copies on the transfer unit are not counted on their own.
++ * The same samples are also split by the scene's place in its frame (the GPU works on the scene after the
++ * last one finished): the reflection, the frame up to the water's copy, the frame after it, the interface. */
+ #define VKV_GT_FRAMES  8
+ #define VKV_GT_STEP_US 250
+ #define VKV_GT_MAX_US  4000000
++#define VKV_GT_SCENES  6     /* places in a frame told apart; the rest count with the last */
++#define VKV_GT_RING    64    /* serials remembered: far more than are in flight */
++
++typedef struct VkvGtScene {
++	uint32_t serial, place, width, height, draws;
++} VkvGtScene;
++static VkvGtScene s_scenes[VKV_GT_RING];   /* written before the scene is handed over */
++static uint32_t   s_place;                 /* the next scene's place in the frame being submitted */
++static uint64_t   s_sceneVertexUs[VKV_GT_SCENES], s_sceneFragmentUs[VKV_GT_SCENES];
++static VkvGtScene s_sceneSeen[VKV_GT_SCENES];
+ 
+ static struct {
+ 	SceUID             thread, sema;
+@@ -23,6 +38,13 @@ static struct {
+ 	uint32_t           frames;
+ } s_gt = { .thread = -1, .sema = -1 };
+ 
++static void vkv_gpu_time_add(uint64_t *into, uint32_t serial, uint64_t us) {
++	const VkvGtScene *s = &s_scenes[serial % VKV_GT_RING];
++	if (s->serial != serial) return;
++	into[s->place] += us;
++	s_sceneSeen[s->place] = *s;
++}
++
+ static int vkv_gpu_time_thread(SceSize args, void *argp) {
+ 	(void)args; (void)argp;
+ 	for (;;) {
+@@ -31,6 +53,9 @@ static int vkv_gpu_time_thread(SceSize args, void *argp) {
+ 		const struct VkDevice_T *dev = s_gt.dev;
+ 		uint64_t vertex = 0, fragment = 0, busy = 0, gap = 0;
+ 		uint32_t samples = 0;
++		memset(s_sceneVertexUs, 0, sizeof(s_sceneVertexUs));
++		memset(s_sceneFragmentUs, 0, sizeof(s_sceneFragmentUs));
++		memset(s_sceneSeen, 0, sizeof(s_sceneSeen));
+ 		uint64_t start = vkv_time_us(), last = start;
+ 		while (s_gt.run && !s_gt.quit && last - start < VKV_GT_MAX_US) {
+ 			sceKernelDelayThread(VKV_GT_STEP_US);
+@@ -39,8 +64,14 @@ static int vkv_gpu_time_thread(SceSize args, void *argp) {
+ 			uint32_t k = dev->kickedSerial;
+ 			uint64_t now = vkv_time_us(), dt = now - last;
+ 			bool inVertex = (int32_t)(k - v) > 0, inFragment = (int32_t)(v - f) > 0;
+-			if (inVertex) vertex += dt;
+-			if (inFragment) fragment += dt;
++			if (inVertex) {
++				vertex += dt;
++				vkv_gpu_time_add(s_sceneVertexUs, v + 1, dt);
++			}
++			if (inFragment) {
++				fragment += dt;
++				vkv_gpu_time_add(s_sceneFragmentUs, f + 1, dt);
++			}
+ 			if (inVertex || inFragment) busy += dt;
+ 			if (dt > gap) gap = dt;
+ 			samples++;
+@@ -76,7 +107,36 @@ static bool vkv_gpu_time_start(void) {
+ 	return true;
+ }
+ 
++void vkv_gpu_time_scene(uint32_t serial, uint32_t width, uint32_t height, uint32_t draws) {
++	VkvGtScene *s = &s_scenes[serial % VKV_GT_RING];
++	s->serial = serial - 1;   /* not the sampler's until it is whole */
++	__sync_synchronize();
++	s->place = VKV_MIN(s_place, VKV_GT_SCENES - 1u);
++	s->width = width;
++	s->height = height;
++	s->draws = draws;
++	__sync_synchronize();
++	s->serial = serial;
++	s_place++;
++}
++
++static void vkv_gpu_time_log_scenes(float frames) {
++	char text[384];
++	size_t at = 0;
++	text[0] = 0;
++	for (uint32_t i = 0; i < VKV_GT_SCENES; i++) {
++		if (!s_sceneSeen[i].width) continue;
++		int w = snprintf(text + at, sizeof(text) - at, " | %u: %ux%u %u draws vertex=%.1f fragment=%.1f", (unsigned)i,
++		                 (unsigned)s_sceneSeen[i].width, (unsigned)s_sceneSeen[i].height, (unsigned)s_sceneSeen[i].draws,
++		                 s_sceneVertexUs[i] / (1000.0f * frames), s_sceneFragmentUs[i] / (1000.0f * frames));
++		if (w < 0 || (size_t)w >= sizeof(text) - at) break;
++		at += (size_t)w;
++	}
++	vkv_log(VKV_LOG_INFO, "profile gpu time by scene, ms a frame%s", at ? text : ": none");
++}
++
+ void vkv_gpu_time_frame(struct VkDevice_T *dev) {
++	s_place = 0;
+ 	if (!vkv_dbg(VKV_DEBUG_PROFILE) || dev->vertexSlot < 0 || !vkv_gpu_time_start()) return;
+ 	s_gt.frame++;
+ 	if (s_gt.run) {
+@@ -92,6 +152,7 @@ void vkv_gpu_time_frame(struct VkDevice_T *dev) {
+ 		        "(%u frames, %u samples, longest gap %.1fms)", s_gt.vertexUs / n, s_gt.fragmentUs / n,
+ 		        s_gt.busyUs / n, s_gt.totalUs / n, (unsigned)s_gt.frames, (unsigned)s_gt.samples,
+ 		        s_gt.gapUs / 1000.0f);
++		vkv_gpu_time_log_scenes((float)s_gt.frames);
+ 		s_gt.done = false;
+ 		s_gt.dev = NULL;
+ 	}
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index 4e291b6..6d8421f 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -801,6 +801,8 @@ void     vkv_notif_free(struct VkDevice_T *dev, int32_t slot);
+  * each profile interval by a thread that reads the scene notifications (the two overlap: a scene's
+  * fragments run beside the next scene's vertices). Called at every present. */
+ void     vkv_gpu_time_frame(struct VkDevice_T *dev);
++/* The scene of `serial` is about to be handed over: its size and draws, for the split by scene. */
++void     vkv_gpu_time_scene(uint32_t serial, uint32_t width, uint32_t height, uint32_t draws);
+ void     vkv_gpu_time_stop(void);
+ 
+ VkResult vkv_memory_alloc(struct VkDevice_T *dev, uint32_t typeIndex, uint32_t size, uint32_t align,
+diff --git a/src/vkv_queue.c b/src/vkv_queue.c
+index 736bb64..a29a6b4 100644
+--- a/src/vkv_queue.c
++++ b/src/vkv_queue.c
+@@ -85,6 +85,8 @@ void vkv_end_scene(VkvReplay *R, bool final) {
+ 		R->fenceAttached = true;
+ 	}
+ 	R->dev->vertexProgress.value = R->dev->sceneSerial;
++	if (vkv_dbg(VKV_DEBUG_PROFILE) && R->fb)
++		vkv_gpu_time_scene(R->dev->sceneSerial, R->fb->width, R->fb->height, R->sceneDraws);
+ 	int r = sceGxmEndScene(R->ctx, R->dev->vertexSlot >= 0 ? &R->dev->vertexProgress : NULL, &R->dev->progress);
+ 	R->dev->kickedSerial = R->dev->sceneSerial;
+ 	if (r < 0) VKV_ERROR("sceGxmEndScene failed 0x%08X", (unsigned)r);

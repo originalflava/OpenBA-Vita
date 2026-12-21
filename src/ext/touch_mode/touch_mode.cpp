@@ -144,6 +144,14 @@ const UI::Dialog* ToolbarDescription() {
     return g_toolbarDesc;
 }
 
+// ext.touch_pan's own toolbar size (ext.touch_pan_toolbar_scale): this row's toolbar without the controls, so the
+// bar has the whole width. ext.touch_mode has the toolbar when it is on.
+bool PanToolbar() {
+    return !Ext().touch_mode && Ext().touch_pan && !Ext().touch_pointer;
+}
+
+constexpr int32_t kPanNoticeGap = 4;   // between the bar and the event notices above it, layout units
+
 bool IsToolbar(const UI::DialogInstance* d) {
     return d != nullptr && g_toolbarDesc != nullptr && d->_dialog == g_toolbarDesc;
 }
@@ -359,17 +367,19 @@ bool ToolbarShown(const UI::UserInterface* ui) {
 
 // ---- the place rules ----------------------------------------------------------
 
-void PlaceToolbar(int32_t point, const UI::DialogInstance* d, int32_t width, int32_t* rect) {
+void PlaceToolbar(int32_t point, const UI::DialogInstance* d, int32_t width, int32_t height, int32_t* rect) {
     UI::Element* const root = const_cast<UI::Element*>(d->_root.Get());
     if (root == nullptr) return;
     const bool top = d->_parent.Get() == nullptr;
-    const Rect& region = g_cluster.barRegion;
+    const bool pan = PanToolbar();
+    const Rect region = pan ? Rect{0, 0, width, height} : g_cluster.barRegion;
     if (point == UI::UserInterface::kExtPlaceLayout) {
         if (top) {
             int32_t ownW = 0;
             int32_t ownH = 0;
             PaddedSize(root, ownW, ownH);
-            const float requested = ScaleOfPercent(Val().touch_mode_toolbar_scale);
+            const float requested = ScaleOfPercent(pan ? Val().touch_pan_toolbar_scale
+                                                       : Val().touch_mode_toolbar_scale);
             g_k = ToolbarScale(requested, region.Width(), ownW);
             if (g_k != g_loggedK || ownW != g_loggedOwnWidth) {
                 g_loggedK = g_k;
@@ -424,23 +434,24 @@ void HideEmptyNotices(UI::DialogInstance* dialog) {
 }  // namespace
 
 float Scale(const UI::DialogInstance* dialog) {
-    if (!Ext().touch_mode) return 1.0f;
+    if (!Ext().touch_mode && !PanToolbar()) return 1.0f;
     return IsToolbar(dialog) ? g_k : 1.0f;
 }
 
 bool Place(int32_t point, const UI::DialogInstance* dialog, int32_t width, int32_t height, int32_t* rect) {
     // ext.touch_pointer's action bar and aim marker (docs/android/P11_TOUCH_POINTER.md), whatever this row's state.
     if (TouchPointer::Place(point, dialog, width, height, rect)) return true;
-    if (!Ext().touch_mode || dialog == nullptr) return false;
+    const bool pan = PanToolbar();
+    if ((!Ext().touch_mode && !pan) || dialog == nullptr) return false;
     if (point == UI::UserInterface::kExtPlaceBackdrop) return false;
     // The game's own interface only (the front end and the loading screens have their own).
     const GameUpdateLoop* game = GameUpdateLoop::_singleton;
     if (game == nullptr || dialog->_ui != game->m_userInterface) return false;
-    UpdateCluster(width, height);
+    if (!pan) UpdateCluster(width, height);
     ToolbarDescription();
 
     if (IsToolbar(dialog)) {
-        PlaceToolbar(point, dialog, width, rect);
+        PlaceToolbar(point, dialog, width, height, rect);
         return true;
     }
     if (dialog == g_open) {
@@ -491,7 +502,7 @@ bool Place(int32_t point, const UI::DialogInstance* dialog, int32_t width, int32
                 if (t < 0.0f) t = 0.0f;
                 if (t > 1.0f) t = 1.0f;
                 const int32_t hiddenBottom = g_bar[3];
-                const int32_t shownBottom = g_bar[1] - g_cluster.gap;
+                const int32_t shownBottom = g_bar[1] - (pan ? kPanNoticeGap : g_cluster.gap);
                 const int32_t bottom = hiddenBottom + static_cast<int32_t>(t * static_cast<float>(shownBottom - hiddenBottom));
                 const int32_t dx = g_bar[0] - root->_layoutLeft;
                 const int32_t dy = bottom - root->_layoutBottom;

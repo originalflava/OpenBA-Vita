@@ -55,6 +55,7 @@
 #include "ext/eye_camera/eye_camera.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md): ext.eye_camera's zoom
 #include "ext/camera_angle/camera_angle.h"     // EXT SEAM (NOT RETAIL, docs/extensions/handins/CAMERAANGLE.md): ext.camera_angle's far pitch pair
 #include "ext/better_camera/better_camera.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/BETTERCAM.md): ext.better_camera's zoom range + steady tilt
+#include "ext/gamepad/gamepad.h"   // EXT SEAM (NOT RETAIL): ext.gamepad's sticks
 #include "ext/touch_mode/touch_mode.h"   // EXT SEAM (NOT RETAIL, docs/android/TOUCH_MODE.md): ext.touch_mode's camera controls
 #include "ext/touch_mode/touch_math.h"   // EXT SEAM (NOT RETAIL, docs/android/TOUCH_MODE.md): ApplyHeldZoom
 #include "ext/touch_pan/touch_pan.h"   // ext.touch_pan: the map dragged by a finger
@@ -207,6 +208,8 @@ void PlayerToolManager::UpdateCamera(int inputFlag, int64_t timeTicks) {
     // EXT SEAM (NOT RETAIL, src/ext/touch_pan/touch_pan.h): ext.touch_pan's drag moves the camera's target;
     // the clamp to the map below applies to it as to a key's pan.
     if (Ext::Ext().touch_pan) Ext::TouchPan::CameraInput(yaw);
+    // EXT SEAM (NOT RETAIL, src/ext/gamepad/gamepad.h): ext.gamepad's sticks drive the locals the keys drive.
+    if (Ext::Ext().gamepad) Ext::Gamepad::CameraInput(dt, yaw, panX, panY, panGain, heldZoom);
 
     // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md): while
     // ext.eye_camera follows a citizen the zoom moves the eye's own distance

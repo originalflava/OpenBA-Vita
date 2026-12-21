@@ -121,6 +121,8 @@ void (*UI::UserInterface::_extDialogPlace)(int32_t, const UI::DialogInstance*, i
                                            int32_t*) = nullptr;   // ext.phone_menu seam
 float (*UI::UserInterface::_extDialogScale)(const UI::DialogInstance*) = nullptr;   // ext.touch_mode seam
 bool (*UI::UserInterface::_extHoverWhileDown)(const UI::DialogInstance*) = nullptr;   // ext.phone_menu seam (P11b)
+void (*UI::UserInterface::_extAfterLayout)(UI::UserInterface*) = nullptr;   // ext.gamepad seam
+bool (*UI::UserInterface::_extFocusFrame)(const UI::UserInterface*, int32_t*, bool*) = nullptr;   // ext.gamepad seam
 // ext.phone_menu seam (P9)
 bool (*UI::UserInterface::_extBackdropOver)(const UI::DialogInstance*, int32_t, int32_t, int32_t*, int32_t*,
                                             UI::SpriteSheet**, int32_t*) = nullptr;
@@ -277,6 +279,10 @@ int32_t UI::UserInterface::Update(const System::Time& timeRef) {
     // return value.
     if (_fadeVelocity != 0.0f)
         return 0;
+
+    // EXT SEAM (NOT RETAIL, src/ext/gamepad/gamepad.h): ext.gamepad puts the mouse on the control the pad
+    // chose, read just below. Null: nothing.
+    if (_extAfterLayout != nullptr) _extAfterLayout(this);
 
     // ---- gather input into UpdateState ------------------------------------
     // ??0UpdateState (0x180115600) inlined, 0x180121635..0x18012164d: the

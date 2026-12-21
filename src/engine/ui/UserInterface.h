@@ -451,6 +451,15 @@ public:
     // (the tooltip delay) only with no mouse button down; a true answer lets `dialog` count it with a
     // button down too (a finger held on a control: the press-and-hold tooltip). Main thread.
     static bool (*_extHoverWhileDown)(const DialogInstance* dialog);
+    // EXT SEAM (NOT RETAIL, src/ext/gamepad/gamepad.h; DESIGN.md hook rule 5): ext.gamepad. Null by default
+    // (always under the faithful profile). Update, once every dialog is laid out and before the mouse is read:
+    // the hook may move the mouse (Input::Device) and scroll the lists it walks. Main thread.
+    static void (*_extAfterLayout)(UserInterface* ui);
+    // EXT SEAM (NOT RETAIL, src/ext/gamepad/gamepad.h; DESIGN.md hook rule 5): ext.gamepad. Null by default
+    // (always under the faithful profile). Draw, over every dialog: a true answer draws a frame around `rect`
+    // {left, top, right, bottom} (layout units) with the fade's plain sprite; `cursor` true draws the game's own
+    // cursor although the system's is chosen (a console has none).
+    static bool (*_extFocusFrame)(const UserInterface* ui, int32_t* rect, bool* cursor);
     // EXT SEAM (NOT RETAIL, P9, docs/extensions/handins/PHONEMENU.md §3): ext.phone_menu. Null by
     // default (always under the faithful profile). Draw, just AFTER a dialog's backdrop: `rect` holds
     // the backdrop's {x1, y1, x2, y2} as drawn, `sheet` / `sprite` the backdrop's sprite; a true

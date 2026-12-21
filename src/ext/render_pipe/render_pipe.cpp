@@ -109,6 +109,7 @@
 #include "ui/UserInterface.h"
 #include "save/SaveLoad.h"
 #include "Game/GameUpdateLoop.h"
+#include "diag/frame_log.h"    // BANISHED_FRAME_LOG (diagnostic)
 #include "frame_limiter.h"     // src/app: FrameLimiter::TickInGame (the in-game frame cap), LastWaitUs
 #include "platform_perf_hint.h"   // Platform::PerfHint: the render thread's performance hint session (Android P12)
 #include "Game/Minimap.h"
@@ -127,6 +128,7 @@
 #include "ext/touch_pointer/touch_pointer.h"   // ToolAimHeld: the tool flag (P11b)
 #include "ext/ground_draw.h"   // the ground draw (ext.map_overlays, ext.show_grid), carried to pass 2 in the packet
 #include "ext/scene_draw.h"    // the scene draw (ext.depth_of_field), carried to pass 2 in the packet
+#include "ext/scene_scale/scene_scale.h"
 #include "ext/sharp_ui/sharp_ui.h"
 #include "ext/ambient_occlusion/ambient_occlusion.h"   // AOCORE: the AO arm, recorded into the packet
 #include "options.h"
@@ -281,7 +283,9 @@ void IdemCamera(PlayerController& pc) {
 // ===========================================================================
 void MainHalf(::Engine::MainLoop& loop, GameUpdateLoop& g, Graphics::Renderer& r, float alpha,
               bool renderIdle, bool verify, Packet& p) {
+    const int64_t frameLogDraw = Diag::FrameLog::g_every > 0 ? Diag::FrameLog::Ticks() : 0;   // [diag] BANISHED_FRAME_LOG
     FrameLimiter::TickInGame();   // the in-game frame cap, as GameUpdateLoop::Draw's (src/app/frame_limiter.h)
+    if (frameLogDraw != 0) Diag::FrameLog::Add(Diag::FrameLog::kCap, frameLogDraw);
     StressHarness_DrawBegin();   // [STRESS] render-frame period + the Draw bracket
 
     // Step 1: pause -> alpha 1.0 (no interpolation).
@@ -390,6 +394,10 @@ void MainHalf(::Engine::MainLoop& loop, GameUpdateLoop& g, Graphics::Renderer& r
     p.sceneDraw = Ext::SceneDraw();
 
     StressHarness_PipeMainEnd();   // [STRESS] draw main ms
+    if (frameLogDraw != 0) {
+        Diag::FrameLog::Add(Diag::FrameLog::kDraw, frameLogDraw);
+        Diag::FrameLog::EndFrame(g.m_playerController->distance, g.m_userInterface->_dialogs._count);
+    }
 }
 
 // ===========================================================================
@@ -510,6 +518,7 @@ struct EngineOps {
                                      static_cast<long long>(static_cast<uint32_t>(ctx->_frameIndex)));
         }
         if (clocked) p.renderer->_alphaT = shownAlpha;   // SMOOTHREPLAY: the display clock (the packet's own slot)
+        Ext::SceneScale::SceneBegins(false);   // ext.scene_scale: GameUpdateLoop::Draw's step 7 seam (no screenshot is piped)
         Ext::RenderPipe::Pass2(*p.renderer, *ctx, p.aoOn ? &p.ao : nullptr, p.groundDraw, p.shadowHeld,
                                p.sceneDraw);
     }
@@ -569,6 +578,7 @@ struct EngineOps {
             const int64_t t0 = NowUs();
             // The last real frame's interface over the world. False: a step freed a material the
             // record names (ui_layer.cpp); this frame stays as it is for the real interface draw.
+            Ext::SceneScale::InterfaceBegins();
             if (!UiLayerDraw(*ctx)) return true;
             ctx->_contextData->EndCommands();
             const int32_t r = FinishPresent(*ctx);   // Present + Unlock
@@ -598,6 +608,7 @@ struct EngineOps {
             SetTimeAt(p, shownAlpha);
             WeatherContext(p);
             ForceSnow(p);
+            Ext::SceneScale::SceneBegins(false);
             Ext::RenderPipe::Pass2(*p.renderer, *ctx, p.aoOn ? &p.ao : nullptr, p.groundDraw, p.shadowHeld,
                                    p.sceneDraw);
             estimateUs = (estimateUs * 3 + (NowUs() - t0)) / 4;
@@ -650,6 +661,8 @@ struct EngineOps {
     }
     void UIDraw(const Packet& p) {
         PassSplit::Scope split(PassSplit::kEmUI);
+        Diag::FrameLog::Scope frameLog(Diag::FrameLog::kUIDraw);
+        Ext::SceneScale::InterfaceBegins();   // ext.scene_scale: GameUpdateLoop::Draw's step 12 seam
         if (p.sharpUi)
             Ext::SharpUI::Draw(*p.game->m_userInterface, *ctx);
         else
@@ -799,6 +812,7 @@ struct EngineHost {
         // whose tail emits (no other thread writes it).
         const int64_t start = threaded ? p.frameStartTicks : loop->_frameStartTicks;
 
+        Diag::FrameLog::Scope frameLog(Diag::FrameLog::kEmit);
         StressHarness_PipeEmitBegin();
         EngineOps ops{ *loop, ctx, handoff, start };
         ops.check = check;
@@ -944,7 +958,10 @@ void Hook(::Engine::MainLoop& loop, int32_t point, float alpha, float time) {
     if (g_host.loop != &loop) g_host.loop = &loop;   // once (nothing is in flight before the first tail)
     if (point == ::Engine::MainLoop::kExtBeforeSteps) {
         StressHarness_PipeSegBegin(0);   // HITCH_TAIL: the hitch rows' fence_ms
-        g_driver.BeforeSteps(g_host);   // THE FENCE
+        {
+            Diag::FrameLog::Scope frameLog(Diag::FrameLog::kFence);
+            g_driver.BeforeSteps(g_host);   // THE FENCE
+        }
         StressHarness_PipeSegEnd(0);
         return;
     }

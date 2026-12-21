@@ -154,6 +154,8 @@ SpriteSheet resource
 		{ String _name = "ExtensionsEntry_touch_mode";	String _source = "Sprite/Extensions/Entry_touch_mode.png"; }
 		{ String _name = "ExtensionsEntry_touch_pointer";	String _source = "Sprite/Extensions/Entry_touch_pointer.png"; }
 		{ String _name = "ExtensionsEntry_touch_pan";	String _source = "Sprite/Extensions/Entry_touch_pan.png"; }
+		{ String _name = "ExtensionsEntry_gamepad";	String _source = "Sprite/Extensions/Entry_gamepad.png"; }
+		{ String _name = "ExtensionsEntry_scene_scale";	String _source = "Sprite/Extensions/Entry_scene_scale.png"; }
 		{ String _name = "ExtensionsEntry_custom_maps";	String _source = "Sprite/Extensions/Entry_custom_maps.png"; }
 		{ String _name = "TreeLink1";	String _source = "Sprite/Extensions/TreeLink1.png"; }
 		{ String _name = "TreeLink2";	String _source = "Sprite/Extensions/TreeLink2.png"; }

@@ -147,6 +147,7 @@ struct Extensions {
     bool map_edge_fade = false; // class A, live: src/ext/map_edge_fade/, the map's rim fades to black at the scene-draw seam (docs/extensions/handins/MAPEDGE.md)
     bool leaf_lod = false; // class A, live: src/ext/leaf_lod/, fewer, larger leaf cards when zoomed out at MeshInstance::_extDrawLists (docs/extensions/LEAF_LOD.md)
     bool lod_distance = false; // class A, live: src/ext/lod_distance/, every mesh's detail-level switch distances scaled by ext.lod_distance_percent at MeshInstance::_extLodDistanceSq (docs/VITA_LIMITS.md)
+    bool scene_scale = false; // class A, live: src/ext/scene_scale/, the town's 3D view at ext.scene_scale_percent of the frame under a full-size interface (docs/VITA_LIMITS.md)
     bool water_cull = false; // class A, live: src/ext/water_cull/, a river or lake out of view is not queued at WorldGeometry::AddDrawItems (docs/VITA_LIMITS.md)
     // class C: src/ext/restricted_foods/ (docs/extensions/handins/RESTRICTEDFOODS.md); the foods checked on the
     // Foods page are not eaten
@@ -209,6 +210,7 @@ struct Extensions {
     bool fps_cap = false; // class A, live: src/ext/fps_cap/, FrameLimiter::SetSettingsCap (src/app/frame_limiter.h; docs/android/P8_INPUT_OPTIONS.md)
     bool touch_mode = false; // class A, live: src/ext/touch_mode/, seam UI::UserInterface::_extDialogScale + ext.phone_menu's place hook + PlayerToolManager::UpdateCamera (docs/android/TOUCH_MODE.md)
     bool touch_pan = false; // class A, live: src/ext/touch_pan/, a finger dragged over the map moves it; seams Platform::Touch::SetSink, Input::Device::_extAfterUpdate (through touch_pointer) and PlayerToolManager::UpdateCamera
+    bool gamepad = false; // class A, live: src/ext/gamepad/, buttons and sticks move the game's pointer; seams Input::Device::_extAfterUpdate (through touch_pointer), UI::UserInterface::_extAfterLayout / _extFocusFrame and PlayerToolManager::UpdateCamera
     bool touch_pointer = false; // class A, live: src/ext/touch_pointer/, seams Input::Device::_extAfterUpdate + Platform::Touch::SetSink + ext.touch_mode's camera hold and place hook (docs/android/P11_TOUCH_POINTER.md)
     bool staggered_passes = false; // class A, live: src/ext/staggered_passes/, seams Graphics::SunLight::_extStaggerEvery + Graphics::ReflectionImageBuffer::_extStaggerEvery (graphics/stagger_hold.h; issue #253)
     bool fullscreen_mode = true; // class A, next video reset: src/ext/fullscreen_mode/, the Options Video tab's Fullscreen cell + the DX11 swap chain's seams (src/render/dx11/devicedata.cpp)
@@ -268,6 +270,8 @@ struct Values {
     int32_t phone_menu_safe_margin = 3375; // ext.phone_menu_safe_margin 0 | 2000 | 3375 | 4500 | 6000 (owner phone_menu): the safe-area inset in thousandths of a percent of the screen height (3375 = 3.375 %, the margin it always had: phone_math.h kSafeMarginFraction), 0 = none (a tablet without cut-outs; issue #96, handins/PHONEMENU.md)
     int32_t staggered_passes_shadow = 2; // ext.staggered_passes_shadow 1 | 2 | 3 | 4 (owner staggered_passes): the sun's shadow map renders at least every N frames on a near-still view (1 = every frame, as retail); 2 is the ruled default (issue #253)
     int32_t lod_distance_percent = 60; // ext.lod_distance_percent 25..100 (owner lod_distance): the share of retail's detail-level switch distances a mesh uses (100 = retail's); the Vita seed sets 50
+    int32_t scene_scale_percent = 75; // ext.scene_scale_percent 67 | 75 (owner scene_scale): the 3D view's size along each axis, in percent of the frame (67 = two thirds)
+    int32_t touch_pan_toolbar_scale = 150; // ext.touch_pan_toolbar_scale 100 | 125 | 150 | 175 | 200 (owner touch_pan): the in-game toolbar's own scale in percent, shrunk to fit (src/ext/touch_mode/touch_mode.cpp PanToolbar)
     int32_t staggered_passes_reflection = 2; // ext.staggered_passes_reflection 1 | 2 | 4 | 8 (owner staggered_passes): the water's reflection image renders at least every N frames on a near-still view (1 = every frame); 2 is the ruled default (issue #253)
     int32_t sharp_ui_icons = 0; // ext.sharp_ui_icons 0..1 (owner sharp_ui): 1 = the dialog and Extensions sheets drawn from their magnified copies with our art (SHARP_SPRITES.md); 0 = the text only (the default, the user 2026-11-04)
     int32_t depth_blur = 0;         // ext.depth_blur 0..1 (owner depth_of_field): the Enhanced tab's "Depth blur", 0 Off (the default), 1 On (docs/extensions/DOF.md)

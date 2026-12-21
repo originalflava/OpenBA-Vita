@@ -23,6 +23,8 @@
 //   seamless_loops/enhanced_entry.cpp      combo "Seamless ambient loops"
 //   texture_quality/enhanced_entry.cpp     combo "Texture quality" (TEXQUALITY)
 //   enhanced_tab/render_scale_entry.cpp    combo "Render scale" (P8; the platform key VideoRenderScale)
+//   scene_scale/enhanced_entry.cpp         combo "3D resolution" Full / 75 % / 67 % (ext.scene_scale)
+//   touch_pan/enhanced_entry.cpp           combo "Toolbar size" 100 .. 200 % (ext.touch_pan_toolbar_scale)
 //   fps_cap/enhanced_entry.cpp             combo "Frame rate cap" (P8; ext.fps_cap)
 //   touch_mode/enhanced_entry.cpp          combos "Touch controls" (TOUCHMODE; ext.touch_mode), "Camera pad",
 //                                          "Corner camera buttons" and "Placement bar" (issue #96;
@@ -88,6 +90,8 @@ const Contribution& MaxShadowResEntry();
 const Contribution& SeamlessLoopsEntry();
 const Contribution& TextureQualityEntry();   // src/ext/texture_quality/enhanced_entry.cpp (TEXQUALITY)
 const Contribution& RenderScaleEntry();   // src/ext/enhanced_tab/render_scale_entry.cpp: VideoRenderScale (P8)
+const Contribution& SceneScaleEntry();    // src/ext/scene_scale/enhanced_entry.cpp: ext.scene_scale (docs/VITA_LIMITS.md)
+const Contribution& ToolbarSizeEntry();   // src/ext/touch_pan/enhanced_entry.cpp: ext.touch_pan_toolbar_scale
 const Contribution& FpsCapEntry();        // src/ext/fps_cap/enhanced_entry.cpp: ext.fps_cap (P8)
 const Contribution& TouchModeEntry();     // src/ext/touch_mode/enhanced_entry.cpp: ext.touch_mode (TOUCHMODE)
 const Contribution& TouchPointerEntry();  // src/ext/touch_pointer/enhanced_entry.cpp: ext.touch_pointer (P11b)

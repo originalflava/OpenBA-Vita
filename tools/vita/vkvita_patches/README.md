@@ -3,8 +3,8 @@
 NOT RETAIL. `third_party/vkvita` is the pinned upstream submodule (DrDecki/VkVita, GPL-3.0-or-later,
 `THIRD_PARTY_NOTICES.md`). OpenBA's changes to it live here as patches against that commit, and
 `src/render/vulkan/backend.cmake` applies them, in name order, to the submodule's working tree at
-configure time. A patch that already reverses cleanly is skipped; one that does neither stops the
-configure. Moving the submodule pin means refreshing every patch here.
+configure time. The newest patch that reverses cleanly and all before it are taken as applied; one after
+it that does not apply stops the configure. Moving the submodule pin means refreshing every patch here.
 
 Make a patch: edit the file in `third_party/vkvita`, then
 `git -C third_party/vkvita diff > tools/vita/vkvita_patches/NNNN-name.patch` (one change a file;
@@ -19,3 +19,5 @@ the diff of the whole tree only while it holds that one change).
 | `0005-wait-sites.patch` | Every full GPU wait (`vkv_device_wait_gpu`, now a macro over `vkv_device_wait_gpu_at`) is counted by its call site, and each profile interval prints `profile gpu waits by site (interval): <file>:<line> <count>x <ms>` (most time first). The nodrain run still waited ~50 ms a frame inside the submit with the barrier drain gone |
 | `0006-empty-submit-fence.patch` | The fence of a submit with no command buffers signals when the GPU has finished everything submitted before it (the last scene's notification). It signalled at once, so OpenBA's per-frame fence never waited, the CPU ran ahead, and the frame copy met an image still being read: a full drain of ~134 ms, 81-95 times in 300 frames |
 | `0007-gpu-time.patch` | Profile builds: `profile gpu time a frame: vertex=.. fragment=.. busy=..`, three times an interval. Each scene also notifies when its vertices are done; a thread reads the notifications every 250 us for 8 frames (new file `src/vkv_gpu_time.c`) |
+| `0008-copy-sync.patch` | A copy the CPU runs into a buffer or a sampled texture waits for the GPU only while a scene handed over earlier still reads it (new `VkvBuffer::useSerial`, `VkvImage::readSerial`). It waited for the whole GPU every time: up to 29 stops in 300 frames of the round1 run, for new meshes and textures nothing had drawn yet |
+| `0009-scene-time.patch` | Profile builds: `profile gpu time by scene, ms a frame`: 0007's samples split by the scene's place in its frame, with its size and draws |

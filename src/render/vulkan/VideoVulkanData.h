@@ -122,6 +122,10 @@ public:
     // its layout state are swapped with `image` / `attachmentView` / `state`; `flipFrame` is the frame
     // index of the last flip (one flip a frame: a second copy in the same frame writes the same image).
     bool FlipCopyTarget(uint64_t frame);
+    // ext.scene_scale: a Resolve destination takes its source's size, so the copy never scales (VkVita's
+    // blit is per pixel on the CPU). Its images are remade; the copy that follows writes them whole. The
+    // engine's object keeps its own size: shaders sample it by 0..1 coordinates. False: it stays as it is.
+    bool ResizeCopyTarget(uint32_t width, uint32_t height);
     GpuImage altImage;
     VkImageView altAttachmentView = VK_NULL_HANDLE;
     ImageState altState;

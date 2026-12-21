@@ -55,6 +55,7 @@
 #include "Game/PlayerToolManager.h"
 // EXT SEAM (NOT RETAIL, docs/extensions/handins/RESTRICTEDFOODS.md): the extension window's toolbar button
 #include "ext/toolbar/toolbar.h"
+#include "ext/touch_pan/touch_pan.h"   // EXT SEAM (NOT RETAIL): ToolbarMenuClosed
 #include "ext/dynamic_professions/dynamic_professions.h"
 #include "Game/PlayerController.h"
 #include "Game/Map.h"
@@ -1342,6 +1343,9 @@ void ToolbarDialog::OnElementEvent(Object::InternalPtr<UI::Element>* element, UI
                 // Same button clicked again — toggle off
                 openSubIndex = -1;
                 subDialog = Object::InternalPtr<UI::DialogInstance>(nullptr);
+                // EXT SEAM (NOT RETAIL, src/ext/touch_pan/touch_pan.h): on a touch screen the menu's tool goes
+                // with it. Rows off: nothing.
+                Ext::TouchPan::ToolbarMenuClosed();
             } else {
                 // Open new sub-toolbar
                 // Allocate new ToolbarDialog (0x108 bytes)

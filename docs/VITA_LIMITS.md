@@ -311,6 +311,26 @@ Touch, from the player: icons too small for a finger; a building is placed the m
 chosen); a tool such as Increase priority stays chosen after its menu is closed (retail cancels it with the right
 mouse button, which the Vita has no way to send).
 
+### Round 2 (round2 VPK): what it changes
+
+- **3D at 720x408** (`ext.scene_scale`, seed revision 7; 640x363 and full size in Options > Enhanced): the main
+  targets, the depth and the water's frame copy are that size, and one linear stretch puts them under a 960x544
+  interface. 56 % of the pixels. Expected [H]: fragment time down by up to that much where pixels are the cost,
+  less where the tiles' geometry or the interface is.
+- **`ext.winter_ice` off** (seed revision 7): the second draw of every river while it freezes is gone. People
+  still walk on ice.
+- **Uploads wait only for a busy buffer** (patch 0008): `vkv_transfer.c:5` stopped the whole GPU for every
+  buffer upload. The first 40 image read-backs name their size and frame (`[Vulkan] image read-back`).
+- **Time per scene** (patch 0009) in the profile lines, and `[FrameLog]` every 300 frames
+  (`BANISHED_FRAME_LOG`, src/diag/frame_log.h): the main thread's update and draw time, the windows' part of
+  both, the camera's distance and how many windows were open. This is for the frames with panels open, where the
+  GPU idled and the CPU work was not known.
+- **Touch**: a building follows the finger, stays where it is lifted and is built by a tap on it; closing a
+  toolbar menu puts its tool down; the toolbar is 1.5x (`ext.touch_pan_toolbar_scale`).
+- **Buttons** (`ext.gamepad`): sceCtrl's last 64 samples are read each poll, so a short press is not lost at
+  10 fps. The D-pad moves the game's own pointer from control to control.
+- The launch file no longer quits by itself; the player leaves through Start > Quit.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

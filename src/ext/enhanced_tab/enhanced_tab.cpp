@@ -68,7 +68,7 @@ const Contribution* const* Contributions(int* n) {
         &FancyTerrainEntry(), &DepthOfFieldEntry(), &SharpUiEntry(),
         &BetterCameraEntry(), &CameraAngleEntry(), &FogDistanceEntry(), &MapEdgeFadeEntry(),
         &MaxShadowResEntry(), &SeamlessLoopsEntry(),
-        &TextureQualityEntry(), &RenderScaleEntry(), &FpsCapEntry(), &TouchModeEntry(), &TouchPointerEntry(),
+        &TextureQualityEntry(), &RenderScaleEntry(), &SceneScaleEntry(), &ToolbarSizeEntry(), &FpsCapEntry(), &TouchModeEntry(), &TouchPointerEntry(),
         &PhoneMenuEntry(), &DerivedCacheEntry(),
     };
     *n = static_cast<int>(sizeof(list) / sizeof(list[0]));

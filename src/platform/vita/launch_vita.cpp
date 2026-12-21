@@ -65,6 +65,10 @@ const char kVitaSettings[] =
     "ext.lod_distance_percent=50\n"
     "ext.water_cull=1\n"
     "ext.touch_pan=1\n"
+    "ext.gamepad=1\n"
+    "ext.scene_scale=1\n"
+    "ext.scene_scale_percent=75\n"
+    "ext.winter_ice=0\n"
     "ext.update_check=0\n";
 
 // A default changed after players had the older one: rewritten once (the marker file records the
@@ -77,8 +81,11 @@ const char kVitaSettings[] =
 // town frame's three, docs/VITA_LIMITS.md). Revision 5: meshes take their lighter detail levels at half
 // retail's distances (ext.lod_distance; the nodrain run's main view drew ~222k triangles). Revision 6:
 // water out of view is not drawn (ext.water_cull: the flipcopy run copied every town frame for a river
-// off the screen) and a finger dragged over the map moves it (ext.touch_pan).
-const int  kSeedRevision = 6;
+// off the screen) and a finger dragged over the map moves it (ext.touch_pan). Revision 7: the town is drawn at
+// 720x408 under a full-size interface (ext.scene_scale: the round1 run's pixel half took 40 to 185 ms a frame), the
+// ice picture off (ext.winter_ice draws every river twice; people still walk on ice) and the buttons work
+// (ext.gamepad).
+const int  kSeedRevision = 7;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
 struct RevisedKey {
     int         revision;
@@ -95,6 +102,10 @@ const RevisedKey kRevisedKeys[] = {
     { 5, "ext.lod_distance_percent", "50" },
     { 6, "ext.water_cull",           "1" },
     { 6, "ext.touch_pan",            "1" },
+    { 7, "ext.scene_scale",          "1" },
+    { 7, "ext.scene_scale_percent",  "75" },
+    { 7, "ext.winter_ice",           "0" },
+    { 7, "ext.gamepad",              "1" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.

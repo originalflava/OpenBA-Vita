@@ -21,10 +21,13 @@
 #include "Game/PlayerToolManager.h"
 #include "Entity/ComponentEntity.h"   // the tools' InternalPtr<ComponentEntity>
 #include "Player/EditTool.h"
+#include "math/Math.h"
 #include "Player/PathTool.h"
+#include "Player/PlacementTool.h"
 #include "Player/Tool.h"
 
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 
@@ -61,21 +64,25 @@ float ShortEdge() {
     return s > 0 ? static_cast<float>(s) : 1.0f;
 }
 
-// No build tool: retail's own selection tool, the path display, or none yet (the manager puts the
-// selection tool in at its next update).
-bool PickingTool() {
+Tool* CurrentTool() {
     const PlayerToolManager* manager = GameUpdateLoop::_singleton->m_toolManager;
-    const Tool* tool = manager != nullptr ? manager->currentTool.Get() : nullptr;
-    if (tool == nullptr) return true;
-    return tool->IsA(EditTool::TypeId()) || tool->IsA(PathTool::TypeId());
+    return manager != nullptr ? manager->currentTool.Get() : nullptr;
 }
 
-// A finger down at engine pixel (x, y) is the map's: a game runs, no build tool is chosen, no modal dialog
-// is open and no dialog is under it.
+// What the current tool makes of a finger on the map. No build tool is retail's own selection tool, the path
+// display, or none yet (the manager puts the selection tool in at its next update); the single-building tool
+// has a ghost; every other tool draws a line or an area with the button held.
+Under ToolUnder() {
+    const Tool* tool = CurrentTool();
+    if (tool == nullptr || tool->IsA(EditTool::TypeId()) || tool->IsA(PathTool::TypeId())) return Under::Map;
+    return tool->IsA(PlacementTool::TypeId()) ? Under::Ghost : Under::Button;
+}
+
+// A finger down at engine pixel (x, y) is on the map: a game runs, no modal dialog is open and no dialog is
+// under it.
 bool OnMap(float x, float y) {
     const GameUpdateLoop* game = GameUpdateLoop::_singleton;
     if (game == nullptr || game->m_userInterface == nullptr || game->m_playerController == nullptr) return false;
-    if (!PickingTool()) return false;
     const UI::UserInterface* ui = game->m_userInterface;
     for (auto* node = ui->_dialogs._tail; node != nullptr; node = node->prev) {
         const UI::DialogInstance* open = node->element;
@@ -87,6 +94,45 @@ bool OnMap(float x, float y) {
     if (hit.Get() == nullptr) return true;
     const UI::Element* root = hit.Get()->_root.Get();
     return root != nullptr && !root->IsVisible();
+}
+
+// Half the diagonal of the building in hand on the screen, in engine pixels (its flat footprint, a tile = one
+// world unit); -1 when the cursor has no ghost: it is over a dialog or off the map.
+float GhostHalfDiagonal(float cursorX, float cursorY) {
+    Tool* tool = CurrentTool();
+    if (tool == nullptr || !tool->IsA(PlacementTool::TypeId()) || !OnMap(cursorX, cursorY)) return -1.0f;
+    int startCol = 0;
+    int startRow = 0;
+    int endCol = 0;
+    int endRow = 0;
+    Math::Vector3 centre(0.0f, 0.0f, 0.0f);
+    float yaw[2] = {0.0f, 0.0f};
+    if (static_cast<PlacementTool*>(tool)->GetPlacement(&startCol, &startRow, &endCol, &endRow, &centre, yaw) == 0)
+        return -1.0f;
+    const float w = static_cast<float>(endCol - startCol + 1);
+    const float h = static_cast<float>(endRow - startRow + 1);
+    // The world a drag over the short edge crosses at this distance (the map drag's own rule).
+    float edgeX = 0.0f;
+    float edgeY = 0.0f;
+    TouchMode::FingerDragToWorld(1.0f, 0.0f, 0.0f, GameUpdateLoop::_singleton->m_playerController->distance, edgeX,
+                                 edgeY);
+    const float worldPerEdge = std::sqrt(edgeX * edgeX + edgeY * edgeY);
+    if (worldPerEdge <= 0.0f) return 0.0f;
+    return 0.5f * std::sqrt(w * w + h * h) / worldPerEdge * ShortEdge();
+}
+
+Result FingerDown(const Platform::Touch::Event& e) {
+    const Under under = OnMap(e.x, e.y) ? ToolUnder() : Under::Button;
+    if (under != Under::Ghost) return g_finger.Down(e.finger, e.x, e.y, under);
+    float gx = 0.0f;
+    float gy = 0.0f;
+    if (const ::Input::Device* dev = ::Input::Device::_singleton) {
+        gx = static_cast<float>(dev->_mouse[kMouseX].value);
+        gy = static_cast<float>(dev->_mouse[kMouseY].value);
+    }
+    const float half = GhostHalfDiagonal(gx, gy);
+    const bool on = half >= 0.0f && OnGhost(e.x, e.y, gx, gy, half, ShortEdge());
+    return g_finger.Down(e.finger, e.x, e.y, under, on, gx, gy);
 }
 
 void Queue(float x, float y, bool left) {
@@ -116,7 +162,7 @@ void OnFinger(const Platform::Touch::Event& e) {
             g_queue.Reset(s);
             g_owns = true;
         }
-        if (!g_finger.IsDown()) r = g_finger.Down(e.finger, e.x, e.y, OnMap(e.x, e.y));
+        if (!g_finger.IsDown()) r = FingerDown(e);
         break;
     case Phase::Move:
         r = g_finger.Move(e.finger, e.x, e.y, ShortEdge());
@@ -134,6 +180,7 @@ void OnFinger(const Platform::Touch::Event& e) {
         Queue(r.x, r.y, true);
         break;
     case Act::Release:
+    case Act::Aim:
         Queue(r.x, r.y, false);
         break;
     case Act::Tap:
@@ -214,6 +261,23 @@ void AfterUpdate(::Input::Device& dev) {
         if (i == kMouseLeft) v = s.left ? ::Input::Device::kFullScale : 0;
         SetInput(dev._mouse[i], v, g_prev[i]);
     }
+}
+
+void ReleasePointer() {
+    if (g_owns && !g_finger.IsDown() && g_queue.Empty()) g_owns = false;
+}
+
+bool PointerIsFinger() {
+    return g_owns;
+}
+
+void ToolbarMenuClosed() {
+    if (!Ext().touch_pan && !Ext().gamepad) return;
+    PlayerToolManager* manager = GameUpdateLoop::_singleton != nullptr ? GameUpdateLoop::_singleton->m_toolManager
+                                                                       : nullptr;
+    if (manager == nullptr || manager->tutorialRestricted != 0) return;
+    if (ToolUnder() == Under::Map) return;
+    manager->SelectTool(nullptr);
 }
 
 void CameraInput(float yaw) {

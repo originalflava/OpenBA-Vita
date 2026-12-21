@@ -593,6 +593,14 @@ const Entry kEntries[] = {
       "Nearer detail levels",
       "Buildings, trees and props switch to their simpler models closer to the camera. Faster, plainer far away.",
       0, [](State& s) -> bool& { return s.ext.lod_distance; } },
+    // SCENE_SCALE (src/ext/scene_scale/scene_scale.h, docs/VITA_LIMITS.md): the town's 3D view is drawn at
+    // ext.scene_scale_percent of the frame and stretched under a full-size interface. Class A: drawing only,
+    // nothing saved, live. Off by default; the Vita's first run turns it on.
+    { "scene_scale", Tier::Extension, Class::A, false,
+      "Lower 3D resolution",
+      "The town is drawn smaller and stretched; dialogs and text stay sharp. Faster, softer. The size is set on the "
+      "Options' Enhanced tab.",
+      0, [](State& s) -> bool& { return s.ext.scene_scale; } },
     // WATER_CULL (src/ext/water_cull/water_cull.h, docs/VITA_LIMITS.md): a river or lake with no part in view is not
     // queued, so a view with no water skips the frame copy its refraction needs. Class A: drawing only, nothing
     // saved, live. Off by default; the Vita's first run turns it on.
@@ -1004,9 +1012,16 @@ const Entry kEntries[] = {
     // live. Off by default; the Vita's first run turns it on. Touch pointer has the fingers while it is on.
     { "touch_pan", Tier::Extension, Class::A, false,
       "Drag the map by touch",
-      "A finger dragged over the map moves it, and a tap selects. Windows, menus and building work as with the "
-      "mouse. Not used while Touch pointer is on.",
+      "A finger dragged over the map moves it, and a tap selects. A building to place follows the finger and is "
+      "built by a tap on it. Makes the toolbar larger. Not used while Touch pointer is on.",
       0, [](State& s) -> bool& { return s.ext.touch_pan; } },
+    // GAMEPAD (src/ext/gamepad/gamepad.h): the Vita's buttons and sticks. Class A: input and one drawn frame,
+    // nothing saved, live. Off by default; the Vita's first run turns it on. No other platform reads a pad.
+    { "gamepad", Tier::Extension, Class::A, false,
+      "Buttons and D-pad",
+      "The PS Vita's buttons work the menus and the map: the D-pad goes from button to button, Cross presses, "
+      "Circle goes back, L and R change the tab or turn a building, the sticks move the map.",
+      0, [](State& s) -> bool& { return s.ext.gamepad; } },
     // CUSTOMMAPS (docs/extensions/handins/CUSTOMMAPS.md): a new game can start on a map file (.bmap) instead
     // of a generated map. Class A: the terrain stage runs only for a new game and the save carries its own
     // terrain, so nothing is stored and there is no lock. ON by default (maintainer ruling 2026-11-16): the
@@ -1112,8 +1127,10 @@ int s_retiredCount = kRetiredCount;
 // the owner row's bool; opacity 0..30 percent, default 20: the user's look of 2026-10-14 put
 // the usable maximum at 20 and anything past 30 "iffy").
 constexpr int32_t kMaxShadowSizes[] = { 4096, 8192 };
+constexpr int32_t kSceneScalePercents[] = { 67, 75 };
 constexpr int32_t kFpsCapRates[] = { 30, 60, 90, 120 };
 constexpr int32_t kTouchToolbarScales[] = { 100, 125, 150, 175, 200 };
+constexpr int32_t kPanToolbarScales[] = { 100, 125, 150, 175, 200 };
 constexpr int32_t kTouchPadScales[] = { 0, 50, 60, 75, 100, 125 };
 constexpr int32_t kTouchActionBarScales[] = { 25, 30, 35, 50, 60, 75, 100, 125 };
 constexpr int32_t kTouchCameraButtonScales[] = { 0, 15, 20, 25, 35, 50, 75, 100, 125 };
@@ -1271,6 +1288,14 @@ const ValueKey kValueKeys[] = {
     // ext.lod_distance: the share of retail's detail-level switch distances, in percent; settings.cfg only.
     { "lod_distance_percent", "lod_distance", 25, 100, 60,
       [](State& s) -> int32_t& { return s.val.lod_distance_percent; }, nullptr, 0 },
+    // ext.scene_scale: the 3D view's size along each axis in percent of the frame (the Enhanced tab's "3D
+    // resolution"; Full is the row off). Any other number reads as 75.
+    { "scene_scale_percent", "scene_scale", 67, 75, 75,
+      [](State& s) -> int32_t& { return s.val.scene_scale_percent; }, kSceneScalePercents, 2 },
+    // ext.touch_pan: the in-game toolbar's own scale in percent (the Enhanced tab's "Toolbar size"), shrunk to
+    // fit the screen; while ext.touch_mode or ext.touch_pointer is on, that row's sizes hold instead.
+    { "touch_pan_toolbar_scale", "touch_pan", 100, 200, 150,
+      [](State& s) -> int32_t& { return s.val.touch_pan_toolbar_scale; }, kPanToolbarScales, 5 },
 };
 
 constexpr int kValueKeyCount = static_cast<int>(sizeof(kValueKeys) / sizeof(kValueKeys[0]));

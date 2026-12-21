@@ -249,7 +249,7 @@ draws, `3f894b89` 24k, `b854ebd5` 15k, 42k in programs past the eight listed. `e
 Not tried: the 16 MB GXM parameter buffer against ~205k vertices a frame [H: an overflow makes partial
 renders]. `parameter_buffer_kb` in `ux0:data/OpenBA/vkvita.txt` changes it without a build.
 
-### Round 1 (round1 VPK), built, not yet run on the device
+### Round 1 (round1 VPK): what it changed
 
 - **Frame fence** (VkVita patch 0006): the fence of an empty submit signals when the last scene before it has
   completed, so `kFramesInFlight` = 2 holds the CPU back and `FlipCopyTarget`'s premise is true. Expected: the
@@ -269,6 +269,47 @@ renders]. `parameter_buffer_kb` in `ux0:data/OpenBA/vkvita.txt` changes it witho
   is dropped at the pump (`touch_sdl.cpp`), so it cannot act as a finger.
 - The launch file plays to frame 3600 (was 1800). The log line `[TouchPan] the first pan starts` ends the part
   of the run that compares with flipcopy's.
+
+### The town frame's cost (round1 run) [M]
+
+Clean exit after 263 s and 3638 frames, no crash. The player panned, opened panels and placed buildings; no
+water popped at the screen edges.
+
+| Frame | View | fps near it | vertex / fragment ms (3 samples) | GPU busy of the frame |
+|---|---|---|---|---|
+| 1500 | the start, before the first pan (109.5 s) | 13.9 | 23-30 / 51-76 | 96-100 % |
+| 1800 | panned, water in view | 13.7 | 17-19 / 40-46 | 100 % |
+| 2100 | panned | 20.5-21.0 | 15-21 / 43-60 | 77-100 % |
+| 2400 | trees and water, the worst view | 5.3-11.6 | 22-24 / 99-185 | 100 % |
+| 2700-3000 | panels and the map window open | 10.8-12.7 | 17-22 / 51-56 | 66-100 % |
+| 3300-3600 | panels | 11.0-15.7 | 15-20 / 47-50 | 80-100 % |
+
+(The samples are those printed under each frame's profile line.)
+
+- **The start view did not get faster**: 13.9 fps against 12.6-14.8 in the flipcopy run. The 20-21 fps came in
+  another view. Round 1 removed the waits, not GPU work.
+- **The `vkv_transfer.c:93` waits are gone.** CDRAM free is 26 MB (was 10), user memory 87 MB (was 107).
+- **Fragment work is the limit wherever the GPU is full** [M]. Vertex work overlaps it.
+- **The worst view is not explained by trees alone** [H]. From frame 1800 to 2400 the trees (`859fd693`) go
+  from 54.5k to 81.2k triangles, x1.5, and fragment time x2-4.
+- **`ext.winter_ice` draws every water range a second time** with its own pixel program (13 uniforms, 44
+  elements) while `freeze > 0`. It ran in this town: the twin and its pipeline (vs `ea8f0aeb`) were made just
+  after the start at 34 F. `ea8f0aeb` is in the split at 1800 and 2400 with 4 draws, 19.7k triangles. Its share
+  of the fragment time is not measured.
+- **With panels open the GPU idles** 21-33 ms a frame at 2700-3000: the CPU is the limit there. Which CPU work is
+  not known.
+- **Two waits still stop the whole GPU.** `vkv_queue.c:288` (the image read-back; the minimap repaint is its only
+  in-play caller found): 6-7 per 300 frames, 25-108 ms each, up to 755 ms an interval. `vkv_transfer.c:5` (every
+  buffer upload; it really is line 5, not a cut-off 93): up to 29 per interval, about 7 ms each, and 9 at 64 ms.
+  Both fit the stutter the player saw while panning [H].
+- **The frame copy** ran in every logged frame. `scenes=1` was never logged in town; whether water was always in view
+  is not logged.
+- **Depth discard** still misses once in the menu and once in town; 0/2 or 1/2 passes discard.
+
+Touch, from the player: icons too small for a finger; a building is placed the moment the screen is touched
+(`PlacementTool::OnKey` places on the press, and `ext.touch_pan` sends a press at once when a build tool is
+chosen); a tool such as Increase priority stays chosen after its menu is closed (retail cancels it with the right
+mouse button, which the Vita has no way to send).
 
 ### Main RAM [M]
 

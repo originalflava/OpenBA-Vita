@@ -117,7 +117,7 @@ UNIT_TEST(vulkan_depth_discard_occasional_prefix_change_keeps_armed) {
     CHECK_EQ(p.Mispredicts(), 0u);
 }
 
-UNIT_TEST(vulkan_depth_discard_appended_pass_is_one_miss_then_off) {
+UNIT_TEST(vulkan_depth_discard_appended_pass_is_one_miss_then_banned) {
     DepthDiscardPredictor p;
     for (int i = 0; i < 300; ++i)
         RunFrame(p, kMenuFrame);
@@ -126,13 +126,37 @@ UNIT_TEST(vulkan_depth_discard_appended_pass_is_one_miss_then_off) {
     const FrameResult r = RunFrame(p, appended);
     CHECK_EQ(r.discards, 1);
     CHECK_EQ(r.misses, 1);
-    CHECK(p.Off());
-    // Off for the session: no second wrong frame, whatever the structure.
-    for (int i = 0; i < 500; ++i) {
-        CHECK_EQ(RunFrame(p, appended).discards, 0);
+    CHECK(!p.Off());
+    // The signature that missed never discards again, however long it ends the frame, and a remade target
+    // does not forgive it.
+    for (int i = 0; i < 500; ++i)
         CHECK_EQ(RunFrame(p, kMenuFrame).discards, 0);
-    }
+    p.StructureChanged();
+    for (int i = 0; i < 500; ++i)
+        CHECK_EQ(RunFrame(p, kMenuFrame).discards, 0);
+    // The other structures still arm: the appended pass as the last one, then the game's frame.
+    for (uint32_t i = 0; i < DepthDiscardPredictor::kStableFrames; ++i)
+        CHECK_EQ(RunFrame(p, appended).discards, 0);
+    CHECK_EQ(RunFrame(p, appended).lastDiscardedIndex, 1);
+    for (uint32_t i = 0; i < DepthDiscardPredictor::kStableFrames; ++i)
+        RunFrame(p, kGameFrame);
+    CHECK_EQ(RunFrame(p, kGameFrame).discards, 1);
     CHECK_EQ(p.Mispredicts(), 1u);
+}
+
+UNIT_TEST(vulkan_depth_discard_many_misses_turn_it_off) {
+    DepthDiscardPredictor p;
+    for (size_t round = 0; round < DepthDiscardPredictor::kMaxBanned; ++round) {
+        CHECK(!p.Off());
+        const std::vector<Event> frame = { { 100 + round, true, false } };
+        const std::vector<Event> longer = { { 100 + round, true, false }, { kMain, true, true } };
+        for (uint32_t i = 0; i < DepthDiscardPredictor::kStableFrames; ++i)
+            RunFrame(p, frame);
+        CHECK_EQ(RunFrame(p, longer).misses, 1);
+    }
+    CHECK(p.Off());
+    for (int i = 0; i < 500; ++i)
+        CHECK_EQ(RunFrame(p, kGameFrame).discards, 0);
 }
 
 UNIT_TEST(vulkan_depth_discard_non_terminal_sighting_resets_evidence) {

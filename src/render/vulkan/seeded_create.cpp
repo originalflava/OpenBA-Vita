@@ -126,8 +126,10 @@ bool MakeTexture(const TextureShape& s, const SourceLevel* levels, int count, bo
     if (compressed && !made->bc4 && !transcoded && desc.format == VK_FORMAT_R8G8B8A8_UNORM && levels != nullptr) {
         static std::atomic<bool> logged{ false };
         if (!logged.exchange(true)) {
-            std::fprintf(stderr, "[Vulkan] no textureCompressionBC: BC1 / BC3 textures decoded to RGBA8 "
-                                 "at load\n");
+            std::fprintf(stderr, "[Vulkan] %s: BC1 / BC3 textures decoded to RGBA8 at load (the first is %ux%u)\n",
+                         LiveCaps().textureCompressionBC ? "a BC texture of a size the device cannot sample as BC"
+                                                         : "no textureCompressionBC",
+                         desc.width, desc.height);
         }
         convertedOffsets.push_back(0);
         for (int i = 0; i < count; ++i) {

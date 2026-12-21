@@ -44,6 +44,7 @@
 #include "ext/render_culling/render_culling.h"
 #include "ext/terrain_batch/terrain_batch.h"   // ext.terrain_batch: the row merge + the shadow chunk cull
 #include "ext/better_water/better_water.h"     // ext.better_water: the shore pass after a water range
+#include "ext/water_cull/water_cull.h"         // ext.water_cull: a water range out of view is not queued
 #include "ext/winter_ice/winter_ice.h"         // ext.winter_ice: the ice pass after a water range
 #include "ext/terrain_late/terrain_late.h"     // ext.terrain_late: the late terrain's less-test state
 #include "ext/registry.h"                      // Ext::Fix().reflection_hills
@@ -117,6 +118,8 @@ WorldGeometry::~WorldGeometry() {
     // EXT SEAM (NOT RETAIL, docs/extensions/handins/BETTERWATER.md): ext.better_water's shore strip
     // goes with its geometry (nothing to do unless a strip was ever built).
     Ext::BetterWater::Forget(*this);
+    // EXT SEAM (NOT RETAIL, docs/VITA_LIMITS.md): ext.water_cull's boxes go with their geometry.
+    Ext::WaterCull::Forget(*this);
     // +0x148: the height ImageBuffer, deleted through its own slot 0 with
     // flags 1 (retail: MOV RAX,[RCX]; MOV EDX,1; CALL [RAX]).
     if (_heightImage) {
@@ -295,9 +298,14 @@ void WorldGeometry::AddDrawItems(const Graphics::Scene& /*scene*/,
 
     // The b260 contour mesh occupies VB+0x160/IB+0x180 and is drawn via the
     // +0x1c0/+0x1d0 range tables (modes 0x6000/0x8000).
+    // EXT SEAM (NOT RETAIL, docs/VITA_LIMITS.md): with ext.water_cull on, a river or lake with no part in this
+    // group's frustum is not queued. Row off: every range, as retail.
+    const bool waterCull = Ext::WaterCull::Enabled();
     int countA = _contourRangesA.size;
     const Graphics::MaterialInstance* matInst1 = _waterMaterialA;    // +0x150
     for (int idx = 0; idx < countA; ++idx) {
+        if (waterCull &&
+            !Ext::WaterCull::RangeVisible(*this, Ext::WaterCull::Kind::River, idx, localPlanes, cullVerify)) continue;
         uint16_t key1 = static_cast<uint16_t>(idx | 0x3900);
         uint16_t key2 = static_cast<uint16_t>(idx | DrawKey::kModeRiverRange);
         renderer.AddDrawItem(this, matInst1, key1, key2, 0.0f, uvScale, 1, nullptr, 0);
@@ -306,6 +314,8 @@ void WorldGeometry::AddDrawItems(const Graphics::Scene& /*scene*/,
     int countB = _contourRangesB.size;
     const Graphics::MaterialInstance* matInst2 = _waterMaterialB;    // +0x158
     for (int idx = 0; idx < countB; ++idx) {
+        if (waterCull &&
+            !Ext::WaterCull::RangeVisible(*this, Ext::WaterCull::Kind::Lake, idx, localPlanes, cullVerify)) continue;
         uint16_t key1 = static_cast<uint16_t>(idx | 0x4000);
         uint16_t key2 = static_cast<uint16_t>(idx | DrawKey::kModeLakeRange);
         renderer.AddDrawItem(this, matInst2, key1, key2, 0.0f, uvScale, 1, nullptr, 0);

@@ -147,6 +147,7 @@ struct Extensions {
     bool map_edge_fade = false; // class A, live: src/ext/map_edge_fade/, the map's rim fades to black at the scene-draw seam (docs/extensions/handins/MAPEDGE.md)
     bool leaf_lod = false; // class A, live: src/ext/leaf_lod/, fewer, larger leaf cards when zoomed out at MeshInstance::_extDrawLists (docs/extensions/LEAF_LOD.md)
     bool lod_distance = false; // class A, live: src/ext/lod_distance/, every mesh's detail-level switch distances scaled by ext.lod_distance_percent at MeshInstance::_extLodDistanceSq (docs/VITA_LIMITS.md)
+    bool water_cull = false; // class A, live: src/ext/water_cull/, a river or lake out of view is not queued at WorldGeometry::AddDrawItems (docs/VITA_LIMITS.md)
     // class C: src/ext/restricted_foods/ (docs/extensions/handins/RESTRICTEDFOODS.md); the foods checked on the
     // Foods page are not eaten
     bool restricted_foods = false;
@@ -207,6 +208,7 @@ struct Extensions {
     bool phone_menu = false; // class A, live: src/ext/phone_menu/, seam UI::UserInterface::_extDialogPlace + the Options UI-scale slider (docs/extensions/handins/PHONEMENU.md)
     bool fps_cap = false; // class A, live: src/ext/fps_cap/, FrameLimiter::SetSettingsCap (src/app/frame_limiter.h; docs/android/P8_INPUT_OPTIONS.md)
     bool touch_mode = false; // class A, live: src/ext/touch_mode/, seam UI::UserInterface::_extDialogScale + ext.phone_menu's place hook + PlayerToolManager::UpdateCamera (docs/android/TOUCH_MODE.md)
+    bool touch_pan = false; // class A, live: src/ext/touch_pan/, a finger dragged over the map moves it; seams Platform::Touch::SetSink, Input::Device::_extAfterUpdate (through touch_pointer) and PlayerToolManager::UpdateCamera
     bool touch_pointer = false; // class A, live: src/ext/touch_pointer/, seams Input::Device::_extAfterUpdate + Platform::Touch::SetSink + ext.touch_mode's camera hold and place hook (docs/android/P11_TOUCH_POINTER.md)
     bool staggered_passes = false; // class A, live: src/ext/staggered_passes/, seams Graphics::SunLight::_extStaggerEvery + Graphics::ReflectionImageBuffer::_extStaggerEvery (graphics/stagger_hold.h; issue #253)
     bool fullscreen_mode = true; // class A, next video reset: src/ext/fullscreen_mode/, the Options Video tab's Fullscreen cell + the DX11 swap chain's seams (src/render/dx11/devicedata.cpp)

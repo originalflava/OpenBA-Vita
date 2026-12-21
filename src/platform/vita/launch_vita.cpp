@@ -63,6 +63,8 @@ const char kVitaSettings[] =
     "ext.texture_quality_drop=2\n"
     "ext.lod_distance=1\n"
     "ext.lod_distance_percent=50\n"
+    "ext.water_cull=1\n"
+    "ext.touch_pan=1\n"
     "ext.update_check=0\n";
 
 // A default changed after players had the older one: rewritten once (the marker file records the
@@ -73,8 +75,10 @@ const char kVitaSettings[] =
 // quitfix run drew a 1024x1024 sun map every frame at 2.2 fps, docs/VITA_LIMITS.md). Revision 4: the
 // water's reflection at low detail and on every 8th frame of a still view (its scene was one of the
 // town frame's three, docs/VITA_LIMITS.md). Revision 5: meshes take their lighter detail levels at half
-// retail's distances (ext.lod_distance; the nodrain run's main view drew ~222k triangles).
-const int  kSeedRevision = 5;
+// retail's distances (ext.lod_distance; the nodrain run's main view drew ~222k triangles). Revision 6:
+// water out of view is not drawn (ext.water_cull: the flipcopy run copied every town frame for a river
+// off the screen) and a finger dragged over the map moves it (ext.touch_pan).
+const int  kSeedRevision = 6;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
 struct RevisedKey {
     int         revision;
@@ -89,6 +93,8 @@ const RevisedKey kRevisedKeys[] = {
     { 4, "ext.staggered_passes_reflection", "8" },
     { 5, "ext.lod_distance",         "1" },
     { 5, "ext.lod_distance_percent", "50" },
+    { 6, "ext.water_cull",           "1" },
+    { 6, "ext.touch_pan",            "1" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.

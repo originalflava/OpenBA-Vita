@@ -593,6 +593,13 @@ const Entry kEntries[] = {
       "Nearer detail levels",
       "Buildings, trees and props switch to their simpler models closer to the camera. Faster, plainer far away.",
       0, [](State& s) -> bool& { return s.ext.lod_distance; } },
+    // WATER_CULL (src/ext/water_cull/water_cull.h, docs/VITA_LIMITS.md): a river or lake with no part in view is not
+    // queued, so a view with no water skips the frame copy its refraction needs. Class A: drawing only, nothing
+    // saved, live. Off by default; the Vita's first run turns it on.
+    { "water_cull", Tier::Extension, Class::A, false,
+      "Skip unseen water",
+      "Rivers and lakes out of view are not drawn. The picture is the same. Faster where no water is in view.",
+      0, [](State& s) -> bool& { return s.ext.water_cull; } },
     // FAA-SHADOW (docs/extensions/FOLIAGE_AA.md section 7): the sun map at ext.max_shadow_size (4096 or 8192) when the retail
     // Shadow Resolution combo is at High; Medium / Low keep their retail sizes.
     { "max_shadow_res", Tier::Extension, Class::A, true,
@@ -992,6 +999,14 @@ const Entry kEntries[] = {
       "two fingers move, zoom and turn the view, and a tap selects the nearest person or building. For "
       "phones and touch screens.",
       0, [](State& s) -> bool& { return s.ext.touch_pointer; } },
+    // TOUCH_PAN (src/ext/touch_pan/touch_pan.h): one finger dragged over the map moves it; a finger on a dialog or
+    // with a build tool chosen stays the mouse. No controls on the screen. Class A: input only, nothing saved,
+    // live. Off by default; the Vita's first run turns it on. Touch pointer has the fingers while it is on.
+    { "touch_pan", Tier::Extension, Class::A, false,
+      "Drag the map by touch",
+      "A finger dragged over the map moves it, and a tap selects. Windows, menus and building work as with the "
+      "mouse. Not used while Touch pointer is on.",
+      0, [](State& s) -> bool& { return s.ext.touch_pan; } },
     // CUSTOMMAPS (docs/extensions/handins/CUSTOMMAPS.md): a new game can start on a map file (.bmap) instead
     // of a generated map. Class A: the terrain stage runs only for a new game and the save carries its own
     // terrain, so nothing is stored and there is no lock. ON by default (maintainer ruling 2026-11-16): the

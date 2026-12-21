@@ -1,0 +1,18 @@
+diff --git b/src/vkv_queue.c a/src/vkv_queue.c
+index daeb2c4..1398a14 100644
+--- b/src/vkv_queue.c
++++ a/src/vkv_queue.c
+@@ -401,6 +401,13 @@ VkResult vkv_queue_execute(struct VkDevice_T *dev, uint32_t cbCount, const VkCom
+ 	if (fence) {
+ 		fence->signaled = false;
+ 		fence->pending = R.scenesLeft > 0;
++		/* An empty submit's fence signals once everything submitted before it completed: the last scene's
++		 * progress notification, when that scene is still running. */
++		if (!cbCount && dev->gpuBusy && !vkv_serial_done(dev, dev->sceneSerial)) {
++			fence->serial = dev->sceneSerial;
++			fence->pending = true;
++			R.fenceAttached = true;
++		}
+ 		if (!fence->pending) fence->signaled = true;
+ 	}
+ 	for (uint32_t i = 0; i < cbCount; i++) {

@@ -85,6 +85,7 @@ SpriteSheet resource
 		{ String _name = "ExtensionsEntry_map_edge_fade";	String _source = "Sprite/Extensions/Entry_map_edge_fade.png"; }
 		{ String _name = "ExtensionsEntry_leaf_lod";	String _source = "Sprite/Extensions/Entry_leaf_lod.png"; }
 		{ String _name = "ExtensionsEntry_lod_distance";	String _source = "Sprite/Extensions/Entry_lod_distance.png"; }
+		{ String _name = "ExtensionsEntry_water_cull";	String _source = "Sprite/Extensions/Entry_water_cull.png"; }
 		{ String _name = "ExtensionsEntry_boat_lane";	String _source = "Sprite/Extensions/Entry_boat_lane.png"; }
 		{ String _name = "ExtensionsEntry_max_shadow_res";	String _source = "Sprite/Extensions/Entry_max_shadow_res.png"; }
 		{ String _name = "ExtensionsEntry_seamless_loops";	String _source = "Sprite/Extensions/Entry_seamless_loops.png"; }
@@ -152,6 +153,7 @@ SpriteSheet resource
 		{ String _name = "ExtensionsEntry_fps_cap";	String _source = "Sprite/Extensions/Entry_fps_cap.png"; }
 		{ String _name = "ExtensionsEntry_touch_mode";	String _source = "Sprite/Extensions/Entry_touch_mode.png"; }
 		{ String _name = "ExtensionsEntry_touch_pointer";	String _source = "Sprite/Extensions/Entry_touch_pointer.png"; }
+		{ String _name = "ExtensionsEntry_touch_pan";	String _source = "Sprite/Extensions/Entry_touch_pan.png"; }
 		{ String _name = "ExtensionsEntry_custom_maps";	String _source = "Sprite/Extensions/Entry_custom_maps.png"; }
 		{ String _name = "TreeLink1";	String _source = "Sprite/Extensions/TreeLink1.png"; }
 		{ String _name = "TreeLink2";	String _source = "Sprite/Extensions/TreeLink2.png"; }

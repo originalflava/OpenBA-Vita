@@ -57,6 +57,7 @@
 #include "ext/better_camera/better_camera.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/BETTERCAM.md): ext.better_camera's zoom range + steady tilt
 #include "ext/touch_mode/touch_mode.h"   // EXT SEAM (NOT RETAIL, docs/android/TOUCH_MODE.md): ext.touch_mode's camera controls
 #include "ext/touch_mode/touch_math.h"   // EXT SEAM (NOT RETAIL, docs/android/TOUCH_MODE.md): ApplyHeldZoom
+#include "ext/touch_pan/touch_pan.h"   // ext.touch_pan: the map dragged by a finger
 #include "ext/touch_pointer/touch_pointer.h"   // EXT SEAM (NOT RETAIL, docs/android/P11_TOUCH_POINTER.md): ext.touch_pointer's bar
 
 extern "C" bool StartTown_GetSpawnTile(int* x, int* y);   // starttown.cpp (BANISHED_CAMERA_PIN=town)
@@ -203,6 +204,9 @@ void PlayerToolManager::UpdateCamera(int inputFlag, int64_t timeTicks) {
         Ext::TouchMode::CameraInput(dt, yaw, panX, panY, zoomDir, panGain, heldZoom);
     if (Ext::Ext().touch_pointer || Ext::TouchPointer::Shown())
         Ext::TouchPointer::GameFrame();
+    // EXT SEAM (NOT RETAIL, src/ext/touch_pan/touch_pan.h): ext.touch_pan's drag moves the camera's target;
+    // the clamp to the map below applies to it as to a key's pan.
+    if (Ext::Ext().touch_pan) Ext::TouchPan::CameraInput(yaw);
 
     // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md): while
     // ext.eye_camera follows a citizen the zoom moves the eye's own distance

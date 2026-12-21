@@ -76,6 +76,8 @@ bool ObservePumpEvent(const SDL_Event& ev) {
     }
     // A mouse turned into touches by SDL (SDL_HINT_MOUSE_TOUCH_EVENTS) is the mouse, not a finger.
     if (ev.tfinger.touchID == SDL_MOUSE_TOUCHID) return true;
+    // A pad that is not the screen (the Vita's rear touch pad): its positions are not places on the picture.
+    if (SDL_GetTouchDeviceType(ev.tfinger.touchID) == SDL_TOUCH_DEVICE_INDIRECT_ABSOLUTE) return true;
     int w = 0;
     int h = 0;
     Window::Sdl::WindowSizeInEnginePixels(Window::Sdl::GameWindow(), &w, &h);

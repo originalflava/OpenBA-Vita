@@ -206,6 +206,14 @@ bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VmaAllocationCreate
     // The 1.0 path (VkVita): staging (a transfer source only) in main memory, not the CDRAM the
     // textures and meshes need (VkVita copies on the CPU, so the source's memory costs nothing there).
     if (LiveCaps().vulkan10 && usage == VK_BUFFER_USAGE_TRANSFER_SRC_BIT) ai.usage = VMA_MEMORY_USAGE_AUTO_PREFER_HOST;
+    // The same for the vertices and indices the CPU writes every frame (25.6 MB in the town): the GPU reads
+    // main memory as well, and the CDRAM is the textures', the meshes' and the targets'.
+    constexpr VkBufferUsageFlags kVertexIndex = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT;
+    constexpr VmaAllocationCreateFlags kHostAccess = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |
+                                                     VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT;
+    if (LiveCaps().vulkan10 && (usage & kVertexIndex) != 0 && (flags & kHostAccess) != 0) {
+        ai.usage = VMA_MEMORY_USAGE_AUTO_PREFER_HOST;
+    }
     ai.flags = flags;
     ai.requiredFlags = required;
     // The 1.0 path (VkVita): a uniform-only buffer in host-CACHED memory. VkVita's Cg translator

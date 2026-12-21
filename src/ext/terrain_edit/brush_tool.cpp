@@ -34,6 +34,7 @@
 #include "Game/exe_bodies.h"
 #include "ext/registry.h"
 #include "ext/rock_seat/rock_seat.h"
+#include "ext/water_cull/water_cull.h"     // the boxes of the water made again here
 #include "system/Value.h"                // RtSystem_Time_Ctor
 #include "Game/PlayerToolManager.h"
 #include "Game/Map.h"
@@ -560,6 +561,7 @@ bool AppendToArray(RawArray<T>& array, const T* items, int count, int align) {
 // The mesh's two GPU buffers, made again from its arrays (BuildWaterMesh's tail): the old buffer is let go
 // first, the way the buffer's own destructor and constructor do, since Create alone would leave it behind.
 void UploadWaterMesh(WorldGeometry* terrain) {
+    Ext::WaterCull::Forget(*terrain);   // its boxes were the old mesh's
     terrain->_waterIndexBuffer.PlatformDestruct();
     terrain->_waterIndexBuffer.PlatformConstruct();
     terrain->_waterIndexBuffer.Create(terrain->_contourIndices.size * 2, false,

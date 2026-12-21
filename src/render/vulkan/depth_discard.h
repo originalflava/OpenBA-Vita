@@ -18,9 +18,14 @@
 // main-depth pass came after it) has its evidence reset. What the signature cannot see is a pass
 // appended AFTER a pass whose prefix is unchanged; that is the one miss left, and it is caught where
 // it matters: a main-depth pass that loads discarded contents clears instead (one frame drawn against
-// an empty depth) and the discard is off for the rest of the session, so no second wrong frame.
+// an empty depth) and the signature that discarded is banned for the session, so it never draws a second
+// wrong frame. The other signatures go on: one miss while the game loaded cost the Vita the discard for the
+// whole town (flipcopy run, docs/VITA_LIMITS.md). Past kMaxBanned bans the frame is not predictable and the
+// discard is off.
 #pragma once
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -30,6 +35,7 @@ namespace VideoVulkan {
 class DepthDiscardPredictor {
 public:
     static constexpr uint32_t kStableFrames = 120;     // terminal sightings before a signature arms
+    static constexpr size_t kMaxBanned = 8;            // misses before the discard is off for the session
     static constexpr size_t kMaxSignatures = 64;       // the table is cleared past this (a churning frame)
 
     // A new frame: the signature restarts.
@@ -52,7 +58,8 @@ public:
         *missed = false;
         if (lost_ && loads) {
             *missed = true;
-            off_ = true;
+            banned_.push_back(lostSig_);
+            if (banned_.size() >= kMaxBanned) off_ = true;
             ++mispredicts_;
         }
         lost_ = false;
@@ -60,7 +67,9 @@ public:
         if (!allowed || off_) return false;
         const auto it = terminal_.find(sig_);
         if (it == terminal_.end() || it->second < kStableFrames) return false;
+        if (std::find(banned_.begin(), banned_.end(), sig_) != banned_.end()) return false;
         lost_ = true;
+        lostSig_ = sig_;
         return true;
     }
 
@@ -75,7 +84,7 @@ public:
         if (terminal_.size() > kMaxSignatures) terminal_.clear();
     }
 
-    // A known structure change (the main targets remade): every signature starts again.
+    // A known structure change (the main targets remade): every signature starts again; a ban stays.
     void StructureChanged() {
         terminal_.clear();
     }
@@ -89,7 +98,9 @@ private:
     std::vector<uint64_t> frameSigs_;                  // this frame's main-depth pass signatures, in order
     std::unordered_map<uint64_t, uint32_t> terminal_;  // signature -> frames it ended (reset when not last)
     bool lost_ = false;                                // the main depth's contents were discarded
-    bool off_ = false;                                 // a prediction missed: off for the session
+    uint64_t lostSig_ = 0;                             // by the pass of this signature
+    std::vector<uint64_t> banned_;                     // signatures whose prediction missed (kMaxBanned at most)
+    bool off_ = false;                                 // kMaxBanned predictions missed: off for the session
     uint32_t mispredicts_ = 0;
 };
 

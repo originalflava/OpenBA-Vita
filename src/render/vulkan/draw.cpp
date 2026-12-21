@@ -666,8 +666,8 @@ bool BeginPass(const Target& t) {
             stencil.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
             stencil.clearValue.depthStencil.stencil = 0;
             std::fprintf(stderr, "[Vulkan] the main depth was discarded by a pass predicted last, then loaded "
-                                 "(pass %u): cleared instead; the discard is off for the session "
-                                 "(THE DEPTH DISCARD)\n", index);
+                                 "(pass %u): cleared instead; that frame structure no longer "
+                                 "discards (THE DEPTH DISCARD)\n", index);
         }
         if (discard) {
             depth.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;

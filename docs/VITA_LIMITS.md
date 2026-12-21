@@ -190,6 +190,86 @@ before; one 8 MB staging chunk is kept between upload batches. Not done: a coars
 detail (the terrain is not drawn through MeshInstance), spreading big uploads over frames, fp16 and LTO
 (declined: the CPU is ~4 ms of the frame).
 
+### The town frame's cost (flipcopy run) [M]
+
+Clean exit after 198 s, no lost wakeups logged; 12.6-14.8 fps in town, buildings placed. The player saw no
+water (the camera did not move) and found the far models fine at `ext.lod_distance` 50.
+
+| Per 300 frames in town | f=2100 | f=2400 | f=2700 |
+|---|---|---|---|
+| fps | 13.1 | 13.2 | 12.8 |
+| Waits at `vkv_transfer.c:93` | 95, 12.8 s | 87, 11.7 s | 81, 10.9 s |
+| Waits at `vkv_queue.c:286` | 10, 0.62 s | 4, 0.22 s | 10, 0.86 s |
+| Wall time a frame outside those waits | 32 ms | 36 ms | 39 ms |
+
+The profile line's own `gpuwait=0.00ms` is one sampled frame, not an average; read the site line.
+
+**The frame fence never waited [F].** `SubmitCommands11` signals the frame's fence with an empty
+`vkQueueSubmit` after the real one. Vulkan signals such a fence once everything before it completed;
+VkVita's `vkv_queue_execute` marks a fence with no scenes signalled at once. So `kFramesInFlight` never
+held the CPU back on the Vita, `fence wait 0.01 ms` never meant the GPU was idle, and `FlipCopyTarget`'s
+premise (the other image's fence was waited for) was false. About one frame in 3.4 the CPU caught up with
+the image the frame before last still sampled, and line 93 ran `sceGxmFinish`: 134 ms, a drain of
+everything queued, not of the one frame it needed. (The serial fences behind `CompletedSerial` are right.)
+
+**The GPU is the limit [H, from the timings].** A drain covers less than three frames of GPU work and the
+whole cycle bounds it above: the GPU frame is between 45 and 76 ms, and the wait's period fits 65-70 ms.
+Removing the drains alone is then worth ~1-2 fps (about 15), not the 20-22 expected before. Not
+known: how much of it is vertex work and how much is fragment work.
+
+**The frame copy runs with no water in view [F].** `WorldGeometry::AddDrawItems` adds every contour (water)
+range with no frustum test; the decals just below get one. The water material samples the frame copy, so
+the copy, the second scene, its colour load, and the depth store and load happen every frame. The copy is
+the water's refraction, not its reflection: `VideoReflectionDetail` has no bearing on it.
+
+`vkv_queue.c:286` is `vkCmdCopyImageToBuffer`, a read-back (`ImageBufferData::Read`), not an upload:
+1-3 ms a frame. The only in-play caller in the source is the minimap repaint (`minimap_paint.cpp:227`).
+
+**Main-memory use is mostly by design.** `ram=24404KB` adds up exactly: 8,192 KB staging, 4,736 KB GXM
+rings, 464 KB patcher, 2,560 KB cached uniform memory, and two failed CDRAM allocations, 4,356 + 4,096 KB.
+Only those 8.3 MB spilled, during the load; 10-14 MB of CDRAM is free in town. What does sit in CDRAM
+without need is `host-vb/ib`, 25.6 MB of CPU-written vertex and index memory: VMA's AUTO usage picks
+VkVita's type 0, which is device local and host visible. `HOST_CACHED` (type 2) is newlib-heap memory the
+GPU cannot see: right for the uniform ring (which has it), impossible for vertex data. Type 1 is the one.
+
+**BC textures are native.** `bc=1`. The "no textureCompressionBC" line is printed once, by the 1600x900
+loading picture (gap #18), and its wording is wrong for that case. VkVita stores every compressed texture
+swizzled. There is no saving to collect here.
+
+**The depth discard** is turned off by the menu: 120 loading frames of one pass arm the prediction, the menu
+scene then adds a pass after the same prefix, and one miss disables it for the session. VkVita already maps
+DONT_CARE to `FORCE_STORE_DISABLED` and CLEAR / DONT_CARE loads to `FORCE_LOAD_DISABLED`
+(`vkv_begin_scene`), so `VK_EXT_load_store_op_none` would add nothing. Worth one 2 MB store a frame,
+under 1 ms [H].
+
+**Triangles** hardly moved: ~207k against ~222k, trees 74.5k → 59.7k. The rest: terrain `0b94ee91` 43k in 5
+draws, `3f894b89` 24k, `b854ebd5` 15k, 42k in programs past the eight listed. `ext.leaf_lod` keeps at least
+~60 % of a tree's cards, so the distance setting cannot take the trees much lower.
+
+Not tried: the 16 MB GXM parameter buffer against ~205k vertices a frame [H: an overflow makes partial
+renders]. `parameter_buffer_kb` in `ux0:data/OpenBA/vkvita.txt` changes it without a build.
+
+### Round 1 (round1 VPK), built, not yet run on the device
+
+- **Frame fence** (VkVita patch 0006): the fence of an empty submit signals when the last scene before it has
+  completed, so `kFramesInFlight` = 2 holds the CPU back and `FlipCopyTarget`'s premise is true. Expected: the
+  `vkv_transfer.c:93` waits gone, their time in our fence wait instead, at one frame's worth each. Uploads
+  signal as before (they are submits with a command buffer).
+- **GPU time split** (patch 0007): `profile gpu time a frame: vertex=.. fragment=.. busy=.. of ..`, three times
+  an interval. Vertex and fragment work overlap, so they add up to more than busy. Fragment time includes the
+  scene's wait for a transfer or a flip. The sampler wakes every 250 us for 8 frames and is on in every town
+  interval alike.
+- **Water out of view** (`ext.water_cull`, seed revision 6): a river or lake is queued only when one of its
+  boxes (64 triangles each, along the river) meets the draw group's frustum. With no water item there is no
+  frame copy, no second scene, and no depth store and load. Look for `scenes=1` in the profile line.
+- **`host-vb/ib` in main memory**: `MakeBuffer` asks VMA for host memory for vertex and index buffers the CPU
+  writes, on the 1.0 path. Expected: CDRAM ~25 MB freer, user memory ~25 MB less (107 MB was free).
+- **Depth discard**: a miss bans the signature that missed, not the session (`depth_discard.h`).
+- **`ext.touch_pan`**: one finger drags the map; a tap selects on the lift. No draws added. The Vita's rear pad
+  is dropped at the pump (`touch_sdl.cpp`), so it cannot act as a finger.
+- The launch file plays to frame 3600 (was 1800). The log line `[TouchPan] the first pan starts` ends the part
+  of the run that compares with flipcopy's.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

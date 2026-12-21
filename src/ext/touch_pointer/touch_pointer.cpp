@@ -8,6 +8,7 @@
 #include "ext/touch_pointer/touch_pointer_math.h"
 
 #include "ext/registry.h"
+#include "ext/touch_pan/touch_pan.h"      // ext.touch_pan has the fingers while this row is off
 #include "ext/touch_mode/touch_mode.h"    // the camera hold (Source::Fingers), the bar's and cell's sizes
 #include "ext/touch_mode/touch_math.h"    // Margin: the bar keeps touch_mode's safe margin rule
 #include "ext/phone_menu/phone_math.h"    // SafeMargin (read only)
@@ -738,6 +739,7 @@ void HoldAction(Input::Device& dev, int32_t action, bool down, int16_t& prev) {
 
 void AfterUpdate(Input::Device& dev) {
     const bool on = Ext().touch_pointer;
+    if (on) TouchPan::LetGo();
     if (on != g_sinkOn) {
         g_sinkOn = on;
         Platform::Touch::SetSink(on ? &OnFinger : nullptr);
@@ -748,7 +750,11 @@ void AfterUpdate(Input::Device& dev) {
         SetUiHold(false);
         std::fprintf(stderr, "[TouchPointer] %s\n", on ? "fingers taken (touch-to-mouse off)" : "fingers released");
     }
-    if (!on || !g_owns) return;
+    if (!on) {
+        TouchPan::AfterUpdate(dev);
+        return;
+    }
+    if (!g_owns) return;
 
     // ext.radius_all (docs/extensions/handins/RADIUSALL.md): a finger held still on the world with no tool is a
     // long press, the finger's Shift+click: the pick a tap makes, armed so that EditTool::OnKey shows or hides

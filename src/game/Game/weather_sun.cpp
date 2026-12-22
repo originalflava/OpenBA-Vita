@@ -31,6 +31,7 @@
 #include "Component/EnvironmentDescription.h"
 // EXT SEAM (NOT RETAIL, docs/extensions/handins/NOFOG.md): ext.no_fog (class A), Ext::NoFog::kFogMax
 #include "ext/no_fog/no_fog.h"
+#include "ext/grounded_light/grounded_light.h"   // EXT SEAM (NOT RETAIL): Tint
 #include "ext/registry.h"
 #include "math/Math.h"
 #include "system/Value.h"
@@ -88,6 +89,8 @@ EnvironmentSetting* WeatherSimulation::BlendLighting(EnvironmentSetting* out) co
     // lighting goes through this function. With the row off Apply touches nothing, so the faithful record
     // is unchanged.
     Ext::NoFog::Apply(out->fogNear, out->fogFar, out->fogMax, ::Ext::Ext().no_fog, ::Ext::Val().fog_distance);
+    // EXT SEAM (NOT RETAIL, src/ext/grounded_light/): a warmer sun and a cooler sky. The row off: untouched.
+    Ext::GroundedLight::Tint(out->lightColor, out->ambientColor);
     return out;
 }
 

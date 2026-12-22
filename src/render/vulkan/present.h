@@ -50,8 +50,8 @@ void PresentRecord(VkCommandBuffer cb, VkImage swapImage, VkImageView swapView, 
 // smaller. SetScene names its image (already made; the one named before is still in use by frames in flight)
 // and makes the pipeline for `format`; RecordScene draws it over `extent` in the pass in progress, one with no
 // depth attachment. The caller has moved the image to SHADER_READ_ONLY. `boost`: ext.color_boost's strength (0 the
-// plain copy, 1 subtle, 2 strong; src/render/common/color_boost/).
+// plain copy, 1 subtle, 2 strong; src/render/common/color_boost/); `sharpen`: ext.scene_scale_sharpen.
 bool PresentSetScene(VkImageView view, VkFormat format, std::string* why);
-void PresentRecordScene(VkCommandBuffer cb, VkExtent2D extent, int32_t boost);
+void PresentRecordScene(VkCommandBuffer cb, VkExtent2D extent, int32_t boost, bool sharpen);
 
 }  // namespace VideoVulkan

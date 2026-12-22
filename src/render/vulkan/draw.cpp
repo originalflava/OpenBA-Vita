@@ -469,9 +469,11 @@ bool EnsureMainTargets() {
     // The interface over a scaled scene draws with no main depth: the scene's stays as it is.
     if (g_frame.scenePhase == Frame::ScenePhase::Interface) return true;
     const VkExtent2D extent = g_frame.target.extent;
-    const uint32_t samples = MainSampleCount();
-    const bool msrtss = samples > 1 && LiveCaps().msrtss;
-    const bool onSource = msrtss && g_frame.target.presentImage != VK_NULL_HANDLE;
+    // ext.scene_msaa: the scene's image has the samples itself, so nothing else is made and nothing resolved.
+    const bool sceneSamples = g_frame.scenePhase == Frame::ScenePhase::Scene && WindowSceneSamples() > 1;
+    const uint32_t samples = sceneSamples ? WindowSceneSamples() : MainSampleCount();
+    const bool msrtss = !sceneSamples && samples > 1 && LiveCaps().msrtss;
+    const bool onSource = sceneSamples || (msrtss && g_frame.target.presentImage != VK_NULL_HANDLE);
     const bool readable = g_frame.readableWanted;
     if (g_main.depth.image && !g_targetsChanged && g_main.extent.width == extent.width &&
         g_main.extent.height == extent.height && g_main.samples == samples && g_main.msrtss == msrtss &&
@@ -517,16 +519,17 @@ ImageState* MainColorSource() {
 
 void MainColorInto(Target* t) {
     t->main = true;
-    t->samples = g_main.samples;
+    // The interface over a scaled scene (always single-sampled: SceneBegins): g_main is still the scene's.
+    t->samples = g_frame.scenePhase == Frame::ScenePhase::Interface ? 1 : g_main.samples;
     t->extent = g_frame.target.extent;
     t->colorFormat = SwapchainFormat();
-    if (g_main.samples == 1) {
+    if (t->samples == 1) {
         t->color = &g_swap;
         t->colorView = g_frame.target.view;
     } else if (g_main.onSource) {
         t->color = &g_swap;
         t->colorView = g_frame.target.view;
-        t->msrtss = true;
+        t->msrtss = g_main.msrtss;
     } else if (g_main.msrtss) {
         t->color = &g_main.colorState;
         t->colorView = g_main.color.view;
@@ -1618,6 +1621,7 @@ bool EnsureSceneImage(VkExtent2D extent) {
     d.height = extent.height;
     d.format = SwapchainFormat();
     d.usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;   // + SAMPLED / TRANSFER (resources.h ImageDesc)
+    d.samples = static_cast<VkSampleCountFlagBits>(WindowSceneSamples());
     std::string why;
     if (!CreateImage(d, &g_scene.image, &why) || !PresentSetScene(g_scene.image.view, d.format, &why)) {
         std::fprintf(stderr, "[Vulkan] scene image %ux%u: %s (the 3D view stays at full size)\n", extent.width,
@@ -1681,7 +1685,8 @@ void InterfaceBegins() {
     Target t;
     MainColorInto(&t);
     BeginPass(t);
-    PresentRecordScene(g_frame.target.cb, t.extent, Ext::Ext().color_boost ? Ext::Val().color_boost_level : 0);
+    PresentRecordScene(g_frame.target.cb, t.extent, Ext::Ext().color_boost ? Ext::Val().color_boost_level : 0,
+                       Ext::Val().scene_scale_sharpen != 0);
     ResetCommandState();
 }
 

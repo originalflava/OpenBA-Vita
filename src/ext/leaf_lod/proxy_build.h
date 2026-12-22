@@ -32,7 +32,7 @@ inline bool InLeaf(float months) {
     return months >= 2.0f && months < 6.0f;
 }
 
-constexpr int   kProxyCards = 6;
+constexpr int   kProxyCards = 8;
 constexpr float kMaxGrow    = 3.0f;   // a proxy card's size, in its own card's
 constexpr float kCover      = 0.8f;   // the share of a group's total card area its one card has (cards overlap)
 

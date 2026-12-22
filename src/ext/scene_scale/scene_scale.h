@@ -24,13 +24,17 @@ struct Backend {
     bool (*sceneBegins)(int32_t percent);
     // The 3D view is finished: stretch it over the frame; what follows draws at full size.
     void (*interfaceBegins)();
-    // The GPU's newest measured time a frame, for pixels and for triangles; true once per measurement. Null or
-    // always false where the backend cannot tell them apart: ext.scene_scale_auto then does nothing.
-    bool (*gpuTimes)(float* pixelMs, float* triangleMs);
+    // The GPU's newest measured time a frame, for all pixels, for the 3D view's alone and for triangles; true once
+    // per measurement. Null or always false where the backend cannot tell them apart: ext.scene_scale_auto then
+    // does nothing.
+    bool (*gpuTimes)(float* pixelMs, float* viewPixelMs, float* triangleMs);
 };
 
 // Null when the device goes. The recording thread is not running.
 void SetBackend(const Backend* backend);
+
+// The backend's newest gpuTimes, from any thread, while the row is on. False: never one.
+bool LastGpuTimes(float* pixelMs, float* viewPixelMs, float* triangleMs);
 
 // GameUpdateLoop::Draw and ext.render_pipe's emit, on the thread that records the frame. `screenshot`: the
 // frame is read back for a save's picture, so it is drawn at full size.

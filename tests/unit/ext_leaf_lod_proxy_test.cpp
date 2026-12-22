@@ -110,7 +110,8 @@ UNIT_TEST(ext_leaf_lod_proxy_is_small_and_covers_the_crown) {
         Vertex(r, v, p, corner);
         CHECK(std::sqrt(p[0] * p[0] + p[1] * p[1]) <= 2.01f);
         CHECK(p[2] >= 4.4f && p[2] <= 5.6f);
-        CHECK(std::abs(corner[0]) > 4000 && std::abs(corner[0]) <= 12000);
+        // Larger than the tree's own cards; how much, by how many of them a group has (kCover).
+        CHECK(std::abs(corner[0]) > 3000 && std::abs(corner[0]) <= 12000);
     }
 }
 

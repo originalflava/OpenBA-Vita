@@ -11,6 +11,9 @@
 #include "present/present_spirv.h"
 #include "render/common/color_boost/color_boost_strong_ps.h"
 #include "render/common/color_boost/color_boost_subtle_ps.h"
+#include "render/common/color_boost/sharp_ps.h"
+#include "render/common/color_boost/sharp_strong_ps.h"
+#include "render/common/color_boost/sharp_subtle_ps.h"
 #include "resources.h"
 #include "shader_convert.h"
 #include "spirv_legalize.h"
@@ -161,11 +164,11 @@ bool MakePipeline(VkFormat format, std::string* why) {
     return true;
 }
 
-// ---- ext.color_boost ----
-// The stretch with stronger colours: present.vert with our own DXBC pixel program (src/render/common/color_boost/),
-// converted like the game's, so its picture is at set 1, texture 0 of the game's layout (shader_convert.h).
+// ---- ext.color_boost, ext.scene_scale_sharpen ----
+// The stretch with stronger colours, steeper edges or both: present.vert with our own DXBC pixel program
+// (src/render/common/color_boost/), converted like the game's, so its picture is at set 1, texture 0 of the game's layout (shader_convert.h).
 
-constexpr int32_t kBoosts = 2;
+constexpr int32_t kBoosts = 5;   // PresentRecordScene's `look` 1 to 5
 
 struct Boost {
     VkDescriptorSetLayout sets[2] = { VK_NULL_HANDLE, VK_NULL_HANDLE };   // set 0 is empty
@@ -194,6 +197,9 @@ bool MakeBoostObjects() {
     const Blob blobs[kBoosts] = {
         { g_cb_PSSubtle, sizeof(g_cb_PSSubtle) },
         { g_cb_PSStrong, sizeof(g_cb_PSStrong) },
+        { g_cb_PSSharp, sizeof(g_cb_PSSharp) },
+        { g_cb_PSSharpSubtle, sizeof(g_cb_PSSharpSubtle) },
+        { g_cb_PSSharpStrong, sizeof(g_cb_PSSharpStrong) },
     };
     VkResult r = VK_SUCCESS;
     for (int32_t i = 0; i < kBoosts; ++i) {
@@ -235,12 +241,12 @@ bool MakeBoostObjects() {
     return true;
 }
 
-// The pipeline of strength `boost` for the scene pass, made at its first use; null: draw the plain copy.
-VkPipeline BoostPipeline(int32_t boost) {
-    if (boost < 1 || boost > kBoosts || g_boost.refused || !g_boost.set) return VK_NULL_HANDLE;
-    VkPipeline& pipeline = g_boost.pipeline[boost - 1];
+// The pipeline of `look` for the scene pass, made at its first use; null: draw the plain copy.
+VkPipeline BoostPipeline(int32_t look) {
+    if (look < 1 || look > kBoosts || g_boost.refused || !g_boost.set) return VK_NULL_HANDLE;
+    VkPipeline& pipeline = g_boost.pipeline[look - 1];
     if (pipeline) return pipeline;
-    const VkResult r = BuildPipeline(g_boost.frag[boost - 1], g_boost.layout, g_boost.format, &pipeline);
+    const VkResult r = BuildPipeline(g_boost.frag[look - 1], g_boost.layout, g_boost.format, &pipeline);
     if (r != VK_SUCCESS) BoostRefused("vkCreateGraphicsPipelines", ResultName(r));
     return pipeline;
 }
@@ -501,9 +507,9 @@ bool PresentSetScene(VkImageView view, VkFormat format, std::string* why) {
     return true;
 }
 
-void PresentRecordScene(VkCommandBuffer cb, VkExtent2D extent, int32_t boost) {
+void PresentRecordScene(VkCommandBuffer cb, VkExtent2D extent, int32_t boost, bool sharpen) {
     const Transform straight = InverseOf(VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR);
-    const VkPipeline boosted = BoostPipeline(boost);
+    const VkPipeline boosted = BoostPipeline(boost + (sharpen ? 3 : 0));
     if (boosted) RecordTriangle(cb, boosted, g_boost.layout, Shaders::kSetPixel, g_boost.set, straight, extent);
     else RecordTriangle(cb, g_pipeline, g_layout, 0, g_sceneSet, straight, extent);
 }

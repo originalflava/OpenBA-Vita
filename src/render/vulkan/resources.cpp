@@ -190,6 +190,20 @@ MemoryClass BufferClass(VkBufferUsageFlags usage, VmaAllocationCreateFlags flags
     return kMemStaticOther;
 }
 
+// The memory type of a third heap that is not the device's own (VkVita's contiguous main memory, vkvita_patches/0021;
+// on the 1.0 path no other driver has one), as a VMA type mask; 0 without one.
+uint32_t g_spareTypeBit = 0;
+
+uint32_t SpareTypeBit() {
+    const VkPhysicalDeviceMemoryProperties* p = nullptr;
+    vmaGetMemoryProperties(g_allocator, &p);
+    if (p->memoryHeapCount != 3 || (p->memoryHeaps[2].flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) != 0) return 0;
+    for (uint32_t i = 0; i < p->memoryTypeCount; ++i) {
+        if (p->memoryTypes[i].heapIndex == 2) return 1u << i;
+    }
+    return 0;
+}
+
 bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VmaAllocationCreateFlags flags,
                 VkMemoryPropertyFlags required, GpuBuffer* out, std::string* why) {
     *out = GpuBuffer{};
@@ -228,7 +242,15 @@ bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VmaAllocationCreate
         ai.requiredFlags = required | VK_MEMORY_PROPERTY_HOST_CACHED_BIT;
     }
     VmaAllocationInfo info{};
-    const VkResult r = vmaCreateBuffer(g_allocator, &bi, &ai, &out->buffer, &out->allocation, &info);
+    VkResult r = VK_ERROR_OUT_OF_DEVICE_MEMORY;
+    // The still meshes first try the driver's spare heap (ext.spare_memory), then the usual place.
+    if (g_spareTypeBit != 0 && (usage & kVertexIndex) != 0 && (flags & kHostAccess) == 0) {
+        VmaAllocationCreateInfo spare = ai;
+        spare.usage = VMA_MEMORY_USAGE_UNKNOWN;
+        spare.memoryTypeBits = g_spareTypeBit;
+        r = vmaCreateBuffer(g_allocator, &bi, &spare, &out->buffer, &out->allocation, &info);
+    }
+    if (r != VK_SUCCESS) r = vmaCreateBuffer(g_allocator, &bi, &ai, &out->buffer, &out->allocation, &info);
     if (r != VK_SUCCESS) {
         if (why) *why = std::string("vmaCreateBuffer: ") + ResultName(r);
         *out = GpuBuffer{};
@@ -432,6 +454,7 @@ bool ResourcesStartup(std::string* why) {
         g_allocator = nullptr;
         return false;
     }
+    g_spareTypeBit = LiveCaps().vulkan10 ? SpareTypeBit() : 0;
 
     if (Vulkan11Path()) {
         std::lock_guard<std::mutex> guard(g_fenceLock);

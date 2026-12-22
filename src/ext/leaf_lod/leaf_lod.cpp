@@ -59,7 +59,7 @@ constexpr int32_t kNeedleTriangles = 100;
 
 // The proxies' level, one past the thinned ones, and a pine's limits there.
 constexpr int kProxyLevel = kLevels + 1;
-constexpr float kProxyPineShare = 0.10f;
+constexpr float kProxyPineShare = 0.14f;
 constexpr float kProxyPineError = 1.0f;
 constexpr float kProxyBack = 0.95f;   // the proxies go again at this share of the distance they came at
 

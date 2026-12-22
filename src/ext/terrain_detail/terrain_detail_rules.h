@@ -6,9 +6,9 @@
 // alone.
 //
 // THE LEVELS (ext.terrain_lod). A chunk of ground is 32 x 32 cells. Level 0 is the game's own mesh, level 1
-// uses every 2nd vertex, level 2 every 4th: other index lists over the same vertices, so what is kept stays
-// where it was. A chunk's error at a level is how far the coarser surface lies from the full one; it takes
-// the coarsest level whose error is under kMaxPixels on screen, at any zoom.
+// uses every 2nd vertex, level 2 every 4th, level 3 every 8th: other index lists over the same vertices, so
+// what is kept stays where it was. A chunk's error at a level is how far the coarser surface lies from the full
+// one; it takes the coarsest level whose error is under MaxPixels on screen, at any zoom.
 //
 // THE SEAMS. Neighbours differ by at most one level (Relax), and a chunk beside a coarser one drops the
 // vertices of that side the neighbour does not have (the stitch bits): both sides then share every edge and
@@ -26,22 +26,30 @@
 namespace Ext {
 namespace TerrainDetail {
 
-constexpr int kLevels = 3;   // 0 = the game's mesh
+constexpr int kLevels = 4;   // 0 = the game's mesh
 
 // The side bits of a stitch mask: the neighbour on that side is one level coarser.
 enum : unsigned { kLowX = 1u, kHighX = 2u, kLowY = 4u, kHighY = 8u };
 
 enum : uint8_t { kHasCliff = 1u, kHasSnow = 2u };
 
-// The most a chunk's surface may move on screen, in pixels of the 544-line picture.
-constexpr float kMaxPixels = 1.0f;
+// The most a chunk's surface may move on screen, in pixels of the 544-line picture. The game's ground is bumpy
+// (the median chunk's worst vertex moves 0.6 units at level 1, 1.4 at level 2), so a limit near one pixel never
+// thins any of it; but a far bump is small beside the trees on it, and roads and decals keep the full surface.
+constexpr float kNearPixels = 1.5f;       // up to kNearDistance...
+constexpr float kNearDistance = 45.0f;
+constexpr float kPixelsPerUnit = 0.1f;    // ...growing by this
+constexpr float kMostPixels = 6.0f;       // ...to this
+inline float MaxPixels(float distance) {
+    return std::min(kMostPixels, kNearPixels + std::max(0.0f, distance - kNearDistance) * kPixelsPerUnit);
+}
 // Under a road or a decal, whose own mesh lies on the full surface: world units the ground may move.
 constexpr float kMaxUnderDecal = 0.02f;
 // How much a changed slope (shading) counts as a moved surface, per cell of the level's step.
-constexpr float kSlopeWeight = 0.15f;
+constexpr float kSlopeWeight = 0.10f;
 
 struct Errors {
-    float at[kLevels] = { 0.0f, 0.0f, 0.0f };   // world units; never falls with the level
+    float at[kLevels] = {};                     // world units; never falls with the level
     float low  = 0.0f;                          // the chunk's lowest and highest ground
     float high = 0.0f;
 };
@@ -114,12 +122,12 @@ Errors MeasureChunk(int cells, HeightFn height) {
     return e;
 }
 
-// The coarsest level whose error stays under kMaxPixels at `distance`; `focal` is the pixels a unit covers at
+// The coarsest level whose error stays under MaxPixels at `distance`; `focal` is the pixels a unit covers at
 // distance 1. `under` true: a road or a decal lies on the chunk.
 inline int LevelFor(const Errors& e, float distance, float focal, bool under) {
     if (distance < 1.0f) distance = 1.0f;
     for (int level = kLevels - 1; level > 0; --level) {
-        if (e.at[level] * focal > kMaxPixels * distance) continue;
+        if (e.at[level] * focal > MaxPixels(distance) * distance) continue;
         if (under && e.at[level] > kMaxUnderDecal) continue;
         return level;
     }

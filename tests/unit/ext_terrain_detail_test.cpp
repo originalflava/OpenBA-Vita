@@ -33,7 +33,7 @@ UNIT_TEST(ext_terrain_detail_a_bump_counts_at_its_height) {
     CHECK(e.at[1] >= 0.5f);
     CHECK(e.at[2] >= e.at[1]);
     CHECK(LevelFor(e, 10.0f, 600.0f, false) == 0);
-    CHECK(LevelFor(e, 1.0e6f, 600.0f, false) == 2);
+    CHECK(LevelFor(e, 1.0e6f, 600.0f, false) == kLevels - 1);
     CHECK(LevelFor(e, 1.0e6f, 600.0f, true) == 0);   // a road lies on it
 }
 
@@ -106,4 +106,18 @@ UNIT_TEST(ext_terrain_detail_flags_see_one_texel_past_the_chunk) {
     CHECK(FlagsOf(bytes.data(), kDim, 0, 32, kCells) == 0);
     bytes[(40 * kDim + 10) * 4 + 3] = 9;
     CHECK(FlagsOf(bytes.data(), kDim, 0, 32, kCells) == kHasSnow);
+}
+
+UNIT_TEST(ext_terrain_detail_the_limit_grows_with_the_distance) {
+    CHECK(MaxPixels(10.0f) == kNearPixels);
+    CHECK(MaxPixels(kNearDistance) == kNearPixels);
+    CHECK(MaxPixels(1000.0f) == kMostPixels);
+    Errors bumpy;   // the median chunk of a game's map
+    bumpy.at[1] = 0.6f;
+    bumpy.at[2] = 1.4f;
+    bumpy.at[3] = 2.7f;
+    CHECK(LevelFor(bumpy, 40.0f, 544.0f, false) == 0);
+    CHECK(LevelFor(bumpy, 90.0f, 544.0f, false) == 1);
+    CHECK(LevelFor(bumpy, 140.0f, 544.0f, false) == 2);
+    CHECK(LevelFor(bumpy, 140.0f, 544.0f, true) == 0);
 }

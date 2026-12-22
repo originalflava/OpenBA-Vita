@@ -64,6 +64,13 @@ SHADERS = [
      ["SATURATION=0.22", "CONTRAST=1.05"]),
     ("color_boost/color_boost.hlsl", "PSColorBoost", "ps_4_0", "g_cb_PSStrong", "color_boost/color_boost_strong_ps.h",
      ["SATURATION=0.5", "CONTRAST=1.12"]),
+    # ext.scene_scale_sharpen: the same three (none, subtle, strong) with steeper edges.
+    ("color_boost/color_boost.hlsl", "PSColorBoost", "ps_4_0", "g_cb_PSSharp", "color_boost/sharp_ps.h",
+     ["SATURATION=0.0", "CONTRAST=1.0", "SHARPEN=1.6"]),
+    ("color_boost/color_boost.hlsl", "PSColorBoost", "ps_4_0", "g_cb_PSSharpSubtle", "color_boost/sharp_subtle_ps.h",
+     ["SATURATION=0.22", "CONTRAST=1.05", "SHARPEN=1.6"]),
+    ("color_boost/color_boost.hlsl", "PSColorBoost", "ps_4_0", "g_cb_PSSharpStrong", "color_boost/sharp_strong_ps.h",
+     ["SATURATION=0.5", "CONTRAST=1.12", "SHARPEN=1.6"]),
 ]
 FLAGS = ["/O3", "/WX", "/Ges"]
 

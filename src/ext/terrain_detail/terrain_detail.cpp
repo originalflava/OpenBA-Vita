@@ -33,10 +33,10 @@ namespace TerrainDetail {
 namespace {
 
 constexpr float kHeightUnit = 1.0f / 256.0f;   // WorldGeometry::_heights
-// Half the lines of the picture kMaxPixels is about (the Vita's).
+// Half the lines of the picture MaxPixels is about (the Vita's).
 constexpr float kHalfLines = 272.0f;
 // Cliffs whose chunk is farther than this read one cliff picture instead of three.
-constexpr float kFarCliffDistance = 70.0f;
+constexpr float kFarCliffDistance = 50.0f;
 
 using Clock = std::chrono::steady_clock;
 // A resting camera's levels are chosen again this often: a road may have been laid meanwhile.
@@ -125,12 +125,15 @@ void MeasureAll(const WorldGeometry& geo, Table& t) {
     t.changed.clear();
     t.levels.clear();
     int flat = 0;
+    int coarse[kLevels] = {};   // chunks that take each level 90 units away on the Vita's screen, no road counted
     for (size_t i = 0; i < count; ++i) {
         Measure(geo, t.side, static_cast<int32_t>(i), t.chunks[i]);
         if ((t.chunks[i].flags & kHasCliff) == 0) ++flat;
+        ++coarse[LevelFor(t.chunks[i].errors, 90.0f, 2.0f * kHalfLines, false)];
     }
     t.stale = false;
-    std::fprintf(stderr, "[TerrainDetail] %d chunks measured, %d without cliff\n", static_cast<int>(count), flat);
+    std::fprintf(stderr, "[TerrainDetail] %d chunks measured, %d without cliff; levels at 90: %d %d %d %d\n",
+                 static_cast<int>(count), flat, coarse[0], coarse[1], coarse[2], coarse[3]);
 }
 
 // Marks the chunks a list of road or decal meshes touches (their boxes are in vertices, ends included).

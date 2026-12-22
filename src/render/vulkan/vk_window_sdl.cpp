@@ -49,8 +49,13 @@ bool WindowOffersMultisample() {
     return true;
 }
 
-bool WindowGpuTimes(float* pixelMs, float* triangleMs) {
+uint32_t WindowSceneSamples() {
+    return 1;
+}
+
+bool WindowGpuTimes(float* pixelMs, float* viewPixelMs, float* triangleMs) {
     (void)pixelMs;
+    (void)viewPixelMs;
     (void)triangleMs;
     return false;
 }

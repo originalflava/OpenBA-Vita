@@ -36,8 +36,13 @@ bool WindowShowsCursor();
 // shadows, ran the town at 6 fps, and it turns ext.scene_scale off (docs/VITA_LIMITS.md, round2 run).
 bool WindowOffersMultisample();
 
-// The GPU's newest measured time a frame, for pixels and for triangles, once per measurement (false in between).
-// The PS Vita's only (vkvita_patches/0015): false elsewhere.
-bool WindowGpuTimes(float* pixelMs, float* triangleMs);
+// The samples a pixel of ext.scene_scale's image, which the 3D view is drawn into and the interface is not. More
+// than one only where such an image holds the resolved pixels and can be read as it is: VkVita's do (vkv_image.c),
+// ext.scene_msaa. 1 elsewhere. The same for the whole run.
+uint32_t WindowSceneSamples();
+
+// The GPU's newest measured time a frame, for pixels, for the pixels of the town's view alone and for triangles,
+// once per measurement (false in between). The PS Vita's only (vkvita_patches/0015, 0023): false elsewhere.
+bool WindowGpuTimes(float* pixelMs, float* viewPixelMs, float* triangleMs);
 
 }  // namespace VideoVulkan

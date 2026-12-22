@@ -1,0 +1,71 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index e9c312a..11fd5a3 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -117,6 +117,8 @@ void vkvGetFrameStats(VkvFrameStats *stats);
+ /* The GPU's newest measured time a frame (VKV_DEBUG_PROFILE); *measurement counts them, 0: none yet.
+  * On the thread that presents. */
+ void vkvGetGpuTimes(float *vertexMs, float *fragmentMs, uint32_t *measurement);
++/* That measurement's fragment time of the scene with the most draws alone. */
++float	vkvGetMainSceneTime(void);
+ 
+ VkResult vkvCreateDisplaySurface(VkInstance instance, VkSurfaceKHR *surface);
+ 
+diff --git a/src/vkv_gpu_time.c b/src/vkv_gpu_time.c
+index 78606d8..6d8b888 100644
+--- a/src/vkv_gpu_time.c
++++ b/src/vkv_gpu_time.c
+@@ -162,10 +162,24 @@ static void vkv_gpu_time_log_scenes(float frames) {
+ }
+ 
+ /* The newest result, for the program (vkvGetGpuTimes): the presenting thread's. */
+-static float    s_vertexMs, s_fragmentMs;
++#define VKV_GT_ASKED_PERIOD 40   /* frames between two measurements while the program reads them */
++#define VKV_GT_ASKED_LOG    3    /* one of that many is logged then */
++static float    s_vertexMs, s_fragmentMs, s_mainFragmentMs;
+ static uint32_t s_measured;
++static bool     s_asked;
++
++/* The fragment time of the kind of scene with the most draws: the program's main view. */
++static float vkv_gpu_time_main_scene(float frames) {
++	uint32_t best = 0;
++	for (uint32_t i = 1; i < VKV_GT_SCENES; i++)
++		if (s_sceneSeen[i].draws > s_sceneSeen[best].draws) best = i;
++	return s_sceneFragmentUs[best] / (1000.0f * frames);
++}
++
++float vkvGetMainSceneTime(void) { return s_mainFragmentMs; }
+ 
+ void vkvGetGpuTimes(float *vertexMs, float *fragmentMs, uint32_t *measurement) {
++	s_asked = true;
+ 	*vertexMs = s_vertexMs;
+ 	*fragmentMs = s_fragmentMs;
+ 	*measurement = s_measured;
+@@ -184,11 +198,14 @@ void vkv_gpu_time_frame(struct VkDevice_T *dev) {
+ 	if (s_gt.done) {
+ 		__sync_synchronize();
+ 		float n = 1000.0f * (float)s_gt.frames;
+-		vkv_log(VKV_LOG_INFO, "profile gpu time a frame: vertex=%.1fms fragment=%.1fms busy=%.1fms of %.1fms "
+-		        "(%u frames, %u samples, longest gap %.1fms)", s_gt.vertexUs / n, s_gt.fragmentUs / n,
+-		        s_gt.busyUs / n, s_gt.totalUs / n, (unsigned)s_gt.frames, (unsigned)s_gt.samples,
+-		        s_gt.gapUs / 1000.0f);
+-		vkv_gpu_time_log_scenes((float)s_gt.frames);
++		if (!s_asked || s_measured % VKV_GT_ASKED_LOG == 0) {
++			vkv_log(VKV_LOG_INFO, "profile gpu time a frame: vertex=%.1fms fragment=%.1fms busy=%.1fms of %.1fms "
++			        "(%u frames, %u samples, longest gap %.1fms)", s_gt.vertexUs / n, s_gt.fragmentUs / n,
++			        s_gt.busyUs / n, s_gt.totalUs / n, (unsigned)s_gt.frames, (unsigned)s_gt.samples,
++			        s_gt.gapUs / 1000.0f);
++			vkv_gpu_time_log_scenes((float)s_gt.frames);
++		}
++		s_mainFragmentMs = vkv_gpu_time_main_scene((float)s_gt.frames);
+ 		s_vertexMs = s_gt.vertexUs / n;
+ 		s_fragmentMs = s_gt.fragmentUs / n;
+ 		s_measured++;
+@@ -196,6 +213,7 @@ void vkv_gpu_time_frame(struct VkDevice_T *dev) {
+ 		s_gt.dev = NULL;
+ 	}
+ 	uint32_t period = VKV_MAX(g_vkv.cfg.profileInterval / 3, 4u * VKV_GT_FRAMES);
++	if (s_asked) period = VKV_GT_ASKED_PERIOD;
+ 	if (s_gt.frame % period || s_gt.dev) return;
+ 	s_gt.dev = dev;
+ 	s_gt.startFrame = s_gt.frame;

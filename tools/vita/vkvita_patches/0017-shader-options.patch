@@ -1,0 +1,76 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index ea2d6c0..7c77145 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -61,6 +61,8 @@ typedef struct VkvConfig {
+ 	uint32_t       parameterBufferLpddr;   /* 1: the parameter buffer in main memory, not video memory */
+ 	uint32_t       halfFragments;          /* 1: fragment shaders do colour arithmetic in 16 bits (SPIR-V modules) */
+ 	uint32_t       depthBiasSteps;         /* 24-bit depth steps added to a depth bias whose slope is not a whole number */
++	uint32_t       shaderFast;             /* 1: Cg compiled at -O3, not -O2 */
++	uint32_t       shaderFastMath;         /* 1: Cg compiled with fast maths */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index 3f3971e..4c2a61e 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -173,6 +173,8 @@ int vkvLoadConfigFile(const char *path) {
+ 		else if (!strcmp(k, "parameter_buffer_lpddr")) c.parameterBufferLpddr = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "half_fragments"))   c.halfFragments = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "depth_bias_steps")) c.depthBiasSteps = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "shader_fast"))      c.shaderFast = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "shader_fast_math")) c.shaderFastMath = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+diff --git a/src/vkv_shader.c b/src/vkv_shader.c
+index 6c27858..5099439 100644
+--- a/src/vkv_shader.c
++++ b/src/vkv_shader.c
+@@ -18,7 +18,9 @@
+ #define VKV_SPIRV_MAGIC 0x07230203u
+ #endif
+ #define VKV_SPIRV_HASH_SEED 0x53965602u
+-#define VKV_HALF_HASH_SEED  0x4841F001u   /* the half precision program of a module; changes when its rules do */
++#define VKV_FAST_HASH_SEED      0x0F457003u
++#define VKV_FAST_MATH_HASH_SEED 0x0F457A78u
++#define VKV_HALF_HASH_SEED  0x4841F001u  /* the half precision program of a module; changes when its rules do */
+ 
+ static uint32_t vkv_fnv1a(const void *data, uint32_t size, uint32_t seed) {
+ 	const uint8_t *p = data;
+@@ -127,16 +129,30 @@ SceGxmProgram *vkv_shark_compile(struct VkDevice_T *dev, const char *src, VkvSta
+ 
+ SceGxmProgram *vkv_shark_compile_half(struct VkDevice_T *dev, const char *src, VkvStage stage, const char *name,
+                                       uint32_t hash, uint32_t *outSize, bool half) {
++	/* OpenBA: each set of compiler options has its own place in the cache. */
++	bool fast = g_vkv.cfg.shaderFast != 0;
++	bool fastMath = g_vkv.cfg.shaderFastMath != 0;
++	if (fast) hash ^= VKV_FAST_HASH_SEED;
++	if (fastMath) hash ^= VKV_FAST_MATH_HASH_SEED;
+ 	SceGxmProgram *copy = vkv_load_cached(hash, stage, outSize);
+ 	if (copy) return copy;
+ #if VKV_WITH_SHARK
+ 	if (!vkv_shark_init(dev)) return NULL;
+ 	uint64_t t0 = vkv_time_us();
+-	uint32_t size = (uint32_t)strlen(src);
++	uint32_t length = (uint32_t)strlen(src);
++	uint32_t size = length;
+ 	s_compilingName = name;
+-	SceGxmProgram *p = shark_compile_shader_extended(src, &size,
+-		stage == VKV_STAGE_VERTEX ? SHARK_VERTEX_SHADER : SHARK_FRAGMENT_SHADER, SHARK_OPT_DEFAULT, 0,
+-		half ? 1 : 0 /* a half with a float literal stays half */, 0);
++	shark_type type = stage == VKV_STAGE_VERTEX ? SHARK_VERTEX_SHADER : SHARK_FRAGMENT_SHADER;
++	/* fast precision: a half with a float literal stays half */
++	SceGxmProgram *p = shark_compile_shader_extended(src, &size, type, fast ? SHARK_OPT_FAST : SHARK_OPT_DEFAULT,
++	                                                 fastMath, half, 0);
++	if (!p && (fast || fastMath)) {
++		VKV_WARN("Cg compile of %s shader '%s' failed with the fast options, trying the plain ones",
++		         k_stageNames[stage], name);
++		shark_clear_output();
++		size = length;
++		p = shark_compile_shader_extended(src, &size, type, SHARK_OPT_DEFAULT, 0, half, 0);
++	}
+ 	if (!p) {
+ 		if (half) VKV_WARN("Cg compile of %s shader '%s' in half precision failed", k_stageNames[stage], name);
+ 		else VKV_ERROR("Cg compile of %s shader '%s' failed (see messages above)", k_stageNames[stage], name);

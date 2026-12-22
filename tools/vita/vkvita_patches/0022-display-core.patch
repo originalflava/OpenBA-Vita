@@ -1,0 +1,37 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index 626856b..e9c312a 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -67,6 +67,7 @@ typedef struct VkvConfig {
+ 	uint32_t       drawCache;              /* 1: a draw sets only the state, textures and constants that changed */
+ 	uint32_t       lateFrees;              /* 1: framebuffers and pipelines the GPU still uses are freed later */
+ 	uint32_t       spareMemoryKb;          /* offer that much of the contiguous main memory as a third heap; 0: do not */
++	uint32_t       displayCore;            /* 1, 2: the core GXM's display queue thread runs on; 0: any */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index dc566c4..15a0129 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -179,6 +179,7 @@ int vkvLoadConfigFile(const char *path) {
+ 		else if (!strcmp(k, "draw_cache"))       c.drawCache = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "late_frees"))       c.lateFrees = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "spare_memory_kb"))  c.spareMemoryKb = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "display_core"))     c.displayCore = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+diff --git a/src/vkv_device.c b/src/vkv_device.c
+index 6e7cf76..eab56dc 100644
+--- a/src/vkv_device.c
++++ b/src/vkv_device.c
+@@ -97,6 +97,8 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateDevice(VkPhysicalDevice pd, const VkDevic
+ 	SceGxmInitializeParams ip;
+ 	memset(&ip, 0, sizeof(ip));
+ 	ip.flags                        = g_vkv.cfg.parameterBufferLpddr ? SCE_GXM_INITIALIZE_FLAG_PB_LPDDR : 0;
++	if (g_vkv.cfg.displayCore == 1) ip.flags |= SCE_GXM_INITIALIZE_FLAG_DISPLAY_QUEUE_THREAD_AFFINITY_CPU_1;
++	if (g_vkv.cfg.displayCore == 2) ip.flags |= SCE_GXM_INITIALIZE_FLAG_DISPLAY_QUEUE_THREAD_AFFINITY_CPU_2;
+ 	ip.displayQueueMaxPendingCount  = g_vkv.cfg.displayQueueDepth;
+ 	ip.displayQueueCallback         = vkv_display_callback;
+ 	ip.displayQueueCallbackDataSize = sizeof(VkvDisplayData);

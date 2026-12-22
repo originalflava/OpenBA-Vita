@@ -1,0 +1,434 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index 73e4ad1..c81c058 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -64,6 +64,7 @@ typedef struct VkvConfig {
+ 	uint32_t       shaderFast;             /* 1: Cg compiled at -O3, not -O2 */
+ 	uint32_t       shaderFastMath;         /* 1: Cg compiled with fast maths */
+ 	uint32_t       splitCoords;            /* 1: a texture coordinate packed in a varying's .zw gets its own varying */
++	uint32_t       drawCache;              /* 1: a draw sets only the state, textures and constants that changed */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+diff --git a/src/vkv_clear.c b/src/vkv_clear.c
+index 83a2491..08bead1 100644
+--- a/src/vkv_clear.c
++++ b/src/vkv_clear.c
+@@ -244,6 +244,7 @@ static bool vkv_clear_with_quads(VkvReplay *R, const VkvCmdClearAttach *c) {
+ 		sceGxmSetBackVisibilityTestEnable(ctx, SCE_GXM_VISIBILITY_TEST_ENABLED);
+ 	}
+ 	if (depth || stencil) g_vkv.cur.clears++;
++	R->state.valid = false;
+ 	R->pipeDirty = true;
+ 	R->resDirty = true;
+ 	R->vpVariant = -1;
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index 7f9521b..8ed6367 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -176,6 +176,7 @@ int vkvLoadConfigFile(const char *path) {
+ 		else if (!strcmp(k, "shader_fast"))      c.shaderFast = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "shader_fast_math")) c.shaderFastMath = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "split_coords"))     c.splitCoords = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "draw_cache"))       c.drawCache = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+diff --git a/src/vkv_draw.c b/src/vkv_draw.c
+index 60e2439..e50d9bc 100644
+--- a/src/vkv_draw.c
++++ b/src/vkv_draw.c
+@@ -24,55 +24,111 @@ static int vkv_bias_factor(float slope, float *depth) {
+ static void vkv_apply_pipeline(VkvReplay *R, VkvPipeline *p, int variant) {
+ 	SceGxmContext *ctx = R->ctx;
+ 	SceGxmVertexProgram *vp = vkv_pipeline_vertex_program(p, variant == 1);
++	VkvGxmState *st = &R->state;
++	if (!g_vkv.cfg.drawCache) st->valid = false;
++	bool all = !st->valid;
++	if (all) st->texValid[0] = st->texValid[1] = 0;
+ 	if (R->pipeDirty || R->vpVariant != variant) {
+-		sceGxmSetVertexProgram(ctx, vp);
++		if (all || st->vp != vp) {
++			sceGxmSetVertexProgram(ctx, vp);
++			st->vp = vp;
++			R->uniShadowSize[0] = 0;
++		}
+ 		R->vpVariant = variant;
+-		R->uniShadowSize[0] = 0;
+ 	}
+ 	if (!R->pipeDirty) return;
+ 	R->pipeDirty = false;
+ 	g_vkv.cur.pipelineBinds++;
+-	sceGxmSetFragmentProgram(ctx, p->fp);
++	if (all || st->fp != p->fp) {
++		sceGxmSetFragmentProgram(ctx, p->fp);
++		st->fp = p->fp;
++		R->uniShadowSize[1] = 0;
++	}
+ 	R->fpScissorOn = false;
+-	R->uniShadowSize[1] = 0;
+-	sceGxmSetCullMode(ctx, vkv_cull(p));
+-	sceGxmSetFrontDepthFunc(ctx, p->depthFunc);
+-	sceGxmSetBackDepthFunc(ctx, p->depthFunc);
+-	sceGxmSetFrontDepthWriteEnable(ctx, p->depthWrite);
+-	sceGxmSetBackDepthWriteEnable(ctx, p->depthWrite);
+-	sceGxmSetFrontPolygonMode(ctx, p->polyMode);
+-	sceGxmSetBackPolygonMode(ctx, p->polyMode);
++	SceGxmCullMode cull = vkv_cull(p);
++	if (all || st->cull != cull) {
++		sceGxmSetCullMode(ctx, cull);
++		st->cull = cull;
++	}
++	if (all || st->depthFunc != p->depthFunc) {
++		sceGxmSetFrontDepthFunc(ctx, p->depthFunc);
++		sceGxmSetBackDepthFunc(ctx, p->depthFunc);
++		st->depthFunc = p->depthFunc;
++	}
++	if (all || st->depthWrite != p->depthWrite) {
++		sceGxmSetFrontDepthWriteEnable(ctx, p->depthWrite);
++		sceGxmSetBackDepthWriteEnable(ctx, p->depthWrite);
++		st->depthWrite = p->depthWrite;
++	}
++	if (all || st->polyMode != p->polyMode) {
++		sceGxmSetFrontPolygonMode(ctx, p->polyMode);
++		sceGxmSetBackPolygonMode(ctx, p->polyMode);
++		st->polyMode = p->polyMode;
++	}
+ 
+-	uint32_t cmp[2], wr[2], ref[2];
++	uint32_t want[2][7];
+ 	for (int f = 0; f < 2; f++) {
+-		cmp[f] = (p->dynamicMask & VKV_DYN_STENCIL_CMP) && (R->dynSet & VKV_DYN_STENCIL_CMP) ? R->sCmp[f] : p->sCompare[f];
+-		wr[f]  = (p->dynamicMask & VKV_DYN_STENCIL_WR)  && (R->dynSet & VKV_DYN_STENCIL_WR)  ? R->sWr[f]  : p->sWrite[f];
+-		ref[f] = (p->dynamicMask & VKV_DYN_STENCIL_REF) && (R->dynSet & VKV_DYN_STENCIL_REF) ? R->sRef[f] : p->sRef[f];
+-	}
+-	sceGxmSetTwoSidedEnable(ctx, p->stencilEnable ? SCE_GXM_TWO_SIDED_ENABLED : SCE_GXM_TWO_SIDED_DISABLED);
+-	sceGxmSetFrontStencilFunc(ctx, p->sFunc[0], p->sFail[0], p->sDepthFail[0], p->sPass[0], (unsigned char)cmp[0],
+-	                          (unsigned char)wr[0]);
+-	sceGxmSetBackStencilFunc(ctx, p->sFunc[1], p->sFail[1], p->sDepthFail[1], p->sPass[1], (unsigned char)cmp[1],
+-	                         (unsigned char)wr[1]);
+-	sceGxmSetFrontStencilRef(ctx, ref[0]);
+-	sceGxmSetBackStencilRef(ctx, ref[1]);
++		want[f][0] = p->sFunc[f];
++		want[f][1] = p->sFail[f];
++		want[f][2] = p->sDepthFail[f];
++		want[f][3] = p->sPass[f];
++		want[f][4] = (p->dynamicMask & VKV_DYN_STENCIL_CMP) && (R->dynSet & VKV_DYN_STENCIL_CMP) ? R->sCmp[f] : p->sCompare[f];
++		want[f][5] = (p->dynamicMask & VKV_DYN_STENCIL_WR)  && (R->dynSet & VKV_DYN_STENCIL_WR)  ? R->sWr[f]  : p->sWrite[f];
++		want[f][6] = (p->dynamicMask & VKV_DYN_STENCIL_REF) && (R->dynSet & VKV_DYN_STENCIL_REF) ? R->sRef[f] : p->sRef[f];
++	}
++	if (all || st->twoSided != p->stencilEnable) {
++		sceGxmSetTwoSidedEnable(ctx, p->stencilEnable ? SCE_GXM_TWO_SIDED_ENABLED : SCE_GXM_TWO_SIDED_DISABLED);
++		st->twoSided = p->stencilEnable;
++	}
++	if (all || memcmp(st->stencil, want, sizeof(want))) {
++		sceGxmSetFrontStencilFunc(ctx, p->sFunc[0], p->sFail[0], p->sDepthFail[0], p->sPass[0],
++		                          (unsigned char)want[0][4], (unsigned char)want[0][5]);
++		sceGxmSetBackStencilFunc(ctx, p->sFunc[1], p->sFail[1], p->sDepthFail[1], p->sPass[1],
++		                         (unsigned char)want[1][4], (unsigned char)want[1][5]);
++		sceGxmSetFrontStencilRef(ctx, want[0][6]);
++		sceGxmSetBackStencilRef(ctx, want[1][6]);
++		memcpy(st->stencil, want, sizeof(want));
++	}
+ 
+ 	int factor = 0, units = 0;
+-	R->biasDepth = 0.0f;
++	float biasDepth = 0.0f;
+ 	if (p->depthBiasEnable) {
+ 		bool dyn = (p->dynamicMask & VKV_DYN_DEPTH_BIAS) && (R->dynSet & VKV_DYN_DEPTH_BIAS);
+ 		units = dyn ? (int)R->biasConst : p->depthBiasUnits;
+-		factor = vkv_bias_factor(dyn ? R->biasSlope : p->depthBiasSlope, &R->biasDepth);
++		factor = vkv_bias_factor(dyn ? R->biasSlope : p->depthBiasSlope, &biasDepth);
++	}
++	if (all || st->biasFactor != factor || st->biasUnits != units) {
++		sceGxmSetFrontDepthBias(ctx, factor, units);
++		sceGxmSetBackDepthBias(ctx, factor, units);
++		st->biasFactor = factor;
++		st->biasUnits = units;
+ 	}
+-	sceGxmSetFrontDepthBias(ctx, factor, units);
+-	sceGxmSetBackDepthBias(ctx, factor, units);
+ 
+ 	float lw = (p->dynamicMask & VKV_DYN_LINE_WIDTH) && (R->dynSet & VKV_DYN_LINE_WIDTH) ? R->lineWidth : p->lineWidth;
+ 	unsigned lwi = lw < 1.0f ? 1u : lw > 16.0f ? 16u : (unsigned)(lw + 0.5f);
+-	sceGxmSetFrontPointLineWidth(ctx, lwi);
+-	sceGxmSetBackPointLineWidth(ctx, lwi);
+-	R->viewportDirty = true;
+-	R->scissorDirty = true;
++	if (all || st->lineWidth != lwi) {
++		sceGxmSetFrontPointLineWidth(ctx, lwi);
++		sceGxmSetBackPointLineWidth(ctx, lwi);
++		st->lineWidth = lwi;
++	}
++	if (all || p->hasViewport || st->pipeViewport || R->biasDepth != biasDepth) R->viewportDirty = true;
++	if (all || p->hasScissor || st->pipeScissor) R->scissorDirty = true;
++	R->biasDepth = biasDepth;
++	st->pipeViewport = p->hasViewport;
++	st->pipeScissor = p->hasScissor;
++	st->valid = true;
++}
++
++static void vkv_set_texture(VkvReplay *R, int stage, uint32_t unit, const SceGxmTexture *tex) {
++	VkvGxmState *st = &R->state;
++	if (unit < SCE_GXM_MAX_TEXTURE_UNITS) {
++		if (g_vkv.cfg.drawCache && (st->texValid[stage] >> unit & 1) && !memcmp(&st->tex[stage][unit], tex, sizeof(*tex)))
++			return;
++		st->tex[stage][unit] = *tex;
++		st->texValid[stage] |= (uint16_t)(1u << unit);
++	}
++	if (stage == VKV_STAGE_FRAGMENT) sceGxmSetFragmentTexture(R->ctx, unit, tex);
++	else sceGxmSetVertexTexture(R->ctx, unit, tex);
+ }
+ 
+ static VkViewport vkv_current_viewport(const VkvReplay *R, const VkvPipeline *p) {
+@@ -125,6 +181,11 @@ static void vkv_apply_viewport(VkvReplay *R, const VkvPipeline *p) {
+ 	}
+ }
+ 
++/* Where a layout's bindings of that number start: the list is sorted, and `indexOf` knows the low numbers. */
++static uint32_t vkv_binding_index(const VkvSetLayout *l, uint32_t binding) {
++	return binding < VKV_BINDING_LOOKUP ? l->indexOf[binding] : 0;
++}
++
+ static const uint8_t *vkv_uniform_buffer_data(VkvReplay *R, int set, uint32_t binding, uint32_t *range) {
+ 	if (set == VKV_INTERNAL_SET) {
+ 		if (binding == 2 || binding == 3) {
+@@ -140,7 +201,7 @@ static const uint8_t *vkv_uniform_buffer_data(VkvReplay *R, int set, uint32_t bi
+ 	}
+ 	if (set < 0 || set >= VKV_MAX_SETS || !R->sets[set]) return NULL;
+ 	VkvSet *s = R->sets[set];
+-	for (uint32_t b = 0; b < s->layout->bindingCount; b++) {
++	for (uint32_t b = vkv_binding_index(s->layout, binding); b < s->layout->bindingCount; b++) {
+ 		const VkvDslBinding *lb = &s->layout->bindings[b];
+ 		if (lb->binding != binding || !lb->count) continue;
+ 		const VkvDescriptor *d = &s->desc[lb->first];
+@@ -183,6 +244,9 @@ static void vkv_write_uniforms_one(void *buf, const VkvUniformMap *u, const uint
+ }
+ 
+ static void vkv_write_uniforms(VkvReplay *R, void *buf, const VkvUniformMap *map, uint32_t n, const char *shader) {
++	int lastSet = -1;
++	uint32_t lastBinding = 0, lastRange = 0;
++	const uint8_t *lastBase = NULL;
+ 	for (uint32_t i = 0; i < n; i++) {
+ 		const VkvUniformMap *u = &map[i];
+ 		uint32_t bytes = u->elems > 1 ? u->elemStride * u->elems : u->comps * 4;
+@@ -195,8 +259,20 @@ static void vkv_write_uniforms(VkvReplay *R, void *buf, const VkvUniformMap *map
+ 				         (unsigned)(u->offset + bytes));
+ 			base = R->push;
+ 		} else {
+-			uint32_t range = 0;
+-			base = vkv_uniform_buffer_data(R, u->set, u->binding, &range);
++			if (u->set != lastSet || u->binding != lastBinding) {
++				lastRange = 0;
++				lastBase = vkv_uniform_buffer_data(R, u->set, u->binding, &lastRange);
++				lastSet = u->set;
++				lastBinding = u->binding;
++			}
++			uint32_t range = lastRange;
++			base = lastBase;
++			if (base && u->merged && u->offset + bytes > range && u->offset < range) {
++				VkvUniformMap part = *u;
++				part.comps = (range - u->offset) / 4;
++				vkv_write_uniforms_one(buf, &part, base);
++				continue;
++			}
+ 			if (base && u->elems > 1 && u->offset + bytes > range && u->offset + u->elemStride <= range) {
+ 				VkvUniformMap part = *u;
+ 				part.elems = (range - u->offset) / u->elemStride;
+@@ -246,7 +322,7 @@ static void vkv_feed_uniforms(VkvReplay *R, int stage, uint32_t size, const VkvU
+ static VkvDescriptor *vkv_find_descriptor(VkvReplay *R, int set, uint32_t binding, uint32_t element) {
+ 	if (set < 0 || set >= VKV_MAX_SETS || !R->sets[set]) return NULL;
+ 	VkvSet *s = R->sets[set];
+-	for (uint32_t b = 0; b < s->layout->bindingCount; b++)
++	for (uint32_t b = vkv_binding_index(s->layout, binding); b < s->layout->bindingCount; b++)
+ 		if (s->layout->bindings[b].binding == binding && element < s->layout->bindings[b].count)
+ 			return &s->desc[s->layout->bindings[b].first + element];
+ 	return NULL;
+@@ -293,7 +369,9 @@ static void vkv_bind_resources(VkvReplay *R, const VkvPipeline *p) {
+ 	SceGxmContext *ctx = R->ctx;
+ 	uint32_t boundSamplers = 0, boundBuffers = 0;
+ 	bool legacyTex = !p->texExplicit[VKV_STAGE_VERTEX] || !p->texExplicit[VKV_STAGE_FRAGMENT];
+-	for (uint32_t si = 0; si < VKV_MAX_SETS; si++) {
++	/* A translated shader names its own textures below and copies its constants: nothing to look for here. */
++	bool scan = legacyTex || p->bufferMask || !g_vkv.cfg.drawCache;
++	for (uint32_t si = 0; scan && si < VKV_MAX_SETS; si++) {
+ 		VkvSet *s = R->sets[si];
+ 		if (!s) continue;
+ 		for (uint32_t b = 0; b < s->layout->bindingCount; b++) {
+@@ -319,9 +397,9 @@ static void vkv_bind_resources(VkvReplay *R, const VkvPipeline *p) {
+ 				} else if (legacyTex && d->type == VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER) {
+ 					if (slot >= SCE_GXM_MAX_TEXTURE_UNITS) continue;
+ 					if (d->view) d->view->image->readSerial = R->dev->sceneSerial + 1;
+-					if (!p->texExplicit[VKV_STAGE_FRAGMENT]) sceGxmSetFragmentTexture(ctx, slot, &d->tex);
++					if (!p->texExplicit[VKV_STAGE_FRAGMENT]) vkv_set_texture(R, VKV_STAGE_FRAGMENT, slot, &d->tex);
+ 					if (!p->texExplicit[VKV_STAGE_VERTEX] && (p->vSamplerMask & (1u << slot)))
+-						sceGxmSetVertexTexture(ctx, slot, &d->tex);
++						vkv_set_texture(R, VKV_STAGE_VERTEX, slot, &d->tex);
+ 					boundSamplers |= 1u << slot;
+ 				}
+ 			}
+@@ -340,8 +418,7 @@ static void vkv_bind_resources(VkvReplay *R, const VkvPipeline *p) {
+ 					         t->samplerSet >= 0 ? " and a sampler, but one of them is not bound" : ", which is not bound");
+ 				continue;
+ 			}
+-			if (st == VKV_STAGE_FRAGMENT) sceGxmSetFragmentTexture(ctx, t->unit, &tex);
+-			else sceGxmSetVertexTexture(ctx, t->unit, &tex);
++			vkv_set_texture(R, st, t->unit, &tex);
+ 			boundSamplers |= 1u << t->unit;
+ 		}
+ 	}
+@@ -488,6 +565,7 @@ void vkv_exec_draw(VkvReplay *R, const VkvCmdDraw *c, bool indexed) {
+ 	if (R->exactScissor && !exact) VKV_UNSUPPORTED("pixel-exact scissor for Cg shaders (GXM clips on 32x32 tiles)");
+ 	if (exact != R->fpScissorOn) {
+ 		sceGxmSetFragmentProgram(R->ctx, exact ? p->fpScissor : p->fp);
++		R->state.fp = exact ? p->fpScissor : p->fp;
+ 		R->fpScissorOn = exact;
+ 		R->uniShadowSize[1] = 0;
+ 	}
+@@ -566,7 +644,8 @@ void vkv_exec_ff_draw(VkvReplay *R, const VkvCmdFFDraw *c) {
+ 		sceGxmSetUniformDataF(ub, c->mvpParam, 0, 16, c->mvp);
+ 	if (p->fDefaultSize && sceGxmReserveFragmentDefaultUniformBuffer(R->ctx, &ub) >= 0 && c->alphaRefParam)
+ 		sceGxmSetUniformDataF(ub, c->alphaRefParam, 0, 1, &c->alphaRef);
+-	if (c->textured) sceGxmSetFragmentTexture(R->ctx, 0, &c->tex);
++	R->uniShadowSize[0] = R->uniShadowSize[1] = 0;
++	if (c->textured) vkv_set_texture(R, VKV_STAGE_FRAGMENT, 0, &c->tex);
+ 	R->sceneDraws++;
+ 	sceGxmDraw(R->ctx, c->prim, SCE_GXM_INDEX_FORMAT_U16, R->dev->linearIdx16.base, c->count);
+ 	g_vkv.cur.drawCalls++;
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index 14df1f9..d1b07c9 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -405,6 +405,7 @@ typedef struct VkvUniformMap {
+ 	uint8_t  binding;
+ 	uint8_t  scalar;
+ 	uint8_t  direct;
++	uint8_t  merged;	/* several neighbours of one buffer, copied at once */
+ 	uint16_t res;
+ } VkvUniformMap;
+ 
+@@ -482,6 +483,8 @@ typedef struct VkDescriptorSetLayout_T {
+ 	VkvDslBinding *bindings;
+ 	uint32_t       descriptorCount;
+ 	uint32_t       dynamicCount;
++#define VKV_BINDING_LOOKUP 64
++	uint8_t        indexOf[VKV_BINDING_LOOKUP];	/* binding number -> its place in `bindings`, or their count */
+ } VkvSetLayout;
+ 
+ typedef struct VkvDescriptor {
+diff --git a/src/vkv_pipeline.c b/src/vkv_pipeline.c
+index d0d41d2..5db3775 100644
+--- a/src/vkv_pipeline.c
++++ b/src/vkv_pipeline.c
+@@ -61,6 +61,9 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateDescriptorSetLayout(VkDevice device, cons
+ 	}
+ 	l->descriptorCount = first;
+ 	l->dynamicCount = dyn;
++	memset(l->indexOf, (int)VKV_MIN(l->bindingCount, 255u), sizeof(l->indexOf));
++	for (uint32_t i = VKV_MIN(l->bindingCount, 255u); i-- > 0;)
++		if (l->bindings[i].binding < VKV_BINDING_LOOKUP) l->indexOf[l->bindings[i].binding] = (uint8_t)i;
+ 	*pOut = VKV_H(VkDescriptorSetLayout, l);
+ 	return VK_SUCCESS;
+ }
+diff --git a/src/vkv_queue.c b/src/vkv_queue.c
+index a29a6b4..d0dd998 100644
+--- a/src/vkv_queue.c
++++ b/src/vkv_queue.c
+@@ -68,6 +68,7 @@ void vkv_begin_scene(VkvReplay *R, bool loadDepth, bool clearDepth, float depth,
+ 	R->inScene = true;
+ 	if (R->colorImg) R->colorImg->writeSerial = R->dev->sceneSerial + 1;
+ 	sceGxmSetViewportEnable(R->ctx, SCE_GXM_VIEWPORT_ENABLED);
++	R->state.valid = false;
+ 	R->pipeDirty = true;
+ 	R->resDirty = true;
+ 	R->vpVariant = -1;
+diff --git a/src/vkv_replay.h b/src/vkv_replay.h
+index c7f0d79..e69e206 100644
+--- a/src/vkv_replay.h
++++ b/src/vkv_replay.h
+@@ -8,6 +8,24 @@
+ 
+ #define VKV_UNI_SHADOW 2048
+ 
++/* OpenBA: what the context was last told (config `draw_cache`), so that a pipeline only sets what differs. */
++typedef struct VkvGxmState {
++	bool                  valid;
++	SceGxmVertexProgram  *vp;
++	SceGxmFragmentProgram *fp;
++	SceGxmCullMode        cull;
++	SceGxmDepthFunc       depthFunc;
++	SceGxmDepthWriteMode  depthWrite;
++	SceGxmPolygonMode     polyMode;
++	bool                  twoSided;
++	uint32_t              stencil[2][7];	/* func, the three ops, compare mask, write mask, reference */
++	int                   biasFactor, biasUnits;
++	unsigned              lineWidth;
++	bool                  pipeViewport, pipeScissor;	/* the viewport / scissor in force is a pipeline's own */
++	uint16_t              texValid[2];
++	SceGxmTexture         tex[2][SCE_GXM_MAX_TEXTURE_UNITS];
++} VkvGxmState;
++
+ typedef struct VkvReplay {
+ 	struct VkDevice_T        *dev;
+ 	SceGxmContext            *ctx;
+@@ -39,6 +57,7 @@ typedef struct VkvReplay {
+ 
+ 	VkvPipeline              *pipe;
+ 	bool                      pipeDirty;
++	VkvGxmState               state;
+ 	bool                      resDirty;
+ 	bool                      dynDirty;
+ 	int                       vpVariant;
+diff --git a/src/vkv_shader.c b/src/vkv_shader.c
+index 017fc5f..96f37a7 100644
+--- a/src/vkv_shader.c
++++ b/src/vkv_shader.c
+@@ -230,6 +230,31 @@ const SceGxmProgramParameter *vkv_shader_find_attribute(const VkvShaderModule *m
+ 	return NULL;
+ }
+ 
++/* OpenBA: neighbours in both the uniform buffer and the program's constants become one copy. Returns the new count. */
++static uint32_t vkv_merge_uniform_map(VkvUniformMap *map, uint32_t n) {
++	uint32_t kept = 0;
++	for (uint32_t i = 0; i < n; i++) {
++		VkvUniformMap u = map[i];
++		bool whole = u.direct && !u.scalar && u.set >= 0 && (u.elems <= 1 || u.elemStride == u.comps * 4);
++		uint32_t floats = u.comps * (u.elems > 1 ? u.elems : 1);
++		if (whole && kept) {
++			VkvUniformMap *p = &map[kept - 1];
++			bool before = p->direct && !p->scalar && p->set == u.set && p->binding == u.binding &&
++			              (p->elems <= 1 || p->elemStride == p->comps * 4);
++			uint32_t had = p->comps * (p->elems > 1 ? p->elems : 1);
++			if (before && p->offset + had * 4 == u.offset && (uint32_t)p->res + had == u.res) {
++				p->comps = had + floats;
++				p->elems = 1;
++				p->elemStride = p->comps * 4;
++				p->merged = 1;
++				continue;
++			}
++		}
++		map[kept++] = u;
++	}
++	return kept;
++}
++
+ uint32_t vkv_build_uniform_map(const VkvShaderModule *m, const SceGxmProgram *p, uint32_t base, VkvUniformMap *out,
+                                uint32_t max) {
+ 	unsigned n = sceGxmProgramGetParameterCount(p);
+@@ -272,6 +297,7 @@ uint32_t vkv_build_uniform_map(const VkvShaderModule *m, const SceGxmProgram *p,
+ 			continue;
+ 		}
+ 		if (count >= max) { VKV_WARN("shader '%s': too many default uniforms", m->name); break; }
++		out[count].merged = 0;
+ 		out[count].param = pp;
+ 		out[count].offset = off;
+ 		out[count].comps = comps;
+@@ -292,7 +318,7 @@ uint32_t vkv_build_uniform_map(const VkvShaderModule *m, const SceGxmProgram *p,
+ 		}
+ 		count++;
+ 	}
+-	return count;
++	return g_vkv.cfg.drawCache ? vkv_merge_uniform_map(out, count) : count;
+ }
+ 
+ static bool vkv_shader_add_uniform(VkvShaderModule *m, const char *name, uint32_t offset, int8_t set, uint8_t binding,

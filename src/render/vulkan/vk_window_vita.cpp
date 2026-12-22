@@ -10,7 +10,8 @@
 
 #include "vk_window.h"
 
-#include "ext/registry.h"   // ext.half_shaders
+#include "ext/registry.h"   // ext.half_shaders and round 7's rows
+#include "platform/vita/thread_cores_vita.h"
 
 #include <vkvita/vkvita.h>
 
@@ -21,6 +22,10 @@
 extern "C" VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL vkGetInstanceProcAddr(VkInstance instance, const char* name);
 
 namespace VideoVulkan {
+
+namespace {
+uint32_t g_sceneSamples = 1;   // set before the device is made
+}
 
 bool WindowLoadVulkan(PFN_vkGetInstanceProcAddr* gipa, std::string* why) {
     (void)why;
@@ -45,8 +50,24 @@ bool WindowLoadVulkan(PFN_vkGetInstanceProcAddr* gipa, std::string* why) {
     config.parameterBufferSize = 24u * 1024 * 1024;
     // ext.half_shaders: colours in 16 bits, texture coordinates in 32 (vkvita_patches/0014). From settings.cfg:
     // the video starts before Ext::InitFromSettings.
-    config.halfFragments = Ext::ResolveFromSettings().ext.half_shaders ? 1u : 0u;
-    std::fprintf(stderr, "[Vulkan] pixel shaders in %s precision\n", config.halfFragments != 0 ? "half" : "full");
+    const Ext::Extensions ext = Ext::ResolveFromSettings().ext;
+    config.halfFragments = ext.half_shaders ? 1u : 0u;
+    // Round 7 (vkvita_patches/0017 to 0022), each its own row.
+    config.shaderFast = ext.fast_shaders ? 1u : 0u;
+    config.shaderFastMath = config.shaderFast;
+    config.splitCoords = ext.direct_textures ? 1u : 0u;
+    config.drawCache = ext.draw_cache ? 1u : 0u;
+    config.lateFrees = config.drawCache;
+    // The contiguous memory a game may have is 26 MB, given out by the megabyte (MakeBuffer, resources.cpp).
+    config.spareMemoryKb = ext.spare_memory ? 26u * 1024 : 0u;
+    config.displayCore = ext.thread_cores ? 2u : 0u;
+    if (ext.thread_cores) Platform::PinMainThread();
+    g_sceneSamples = ext.scene_msaa ? 2u : 1u;
+    std::fprintf(stderr,
+                 "[Vulkan] VkVita: half=%u fast=%u split=%u drawcache=%u spare=%u KB displaycore=%u\n",
+                 static_cast<unsigned>(config.halfFragments), static_cast<unsigned>(config.shaderFast),
+                 static_cast<unsigned>(config.splitCoords), static_cast<unsigned>(config.drawCache),
+                 static_cast<unsigned>(config.spareMemoryKb), static_cast<unsigned>(config.displayCore));
     vkvSetConfig(&config);
     vkvLoadConfigFile("ux0:data/OpenBA/vkvita.txt");
     *gipa = &::vkGetInstanceProcAddr;
@@ -78,10 +99,15 @@ bool WindowOffersMultisample() {
     return false;
 }
 
-bool WindowGpuTimes(float* pixelMs, float* triangleMs) {
+uint32_t WindowSceneSamples() {
+    return g_sceneSamples;
+}
+
+bool WindowGpuTimes(float* pixelMs, float* viewPixelMs, float* triangleMs) {
     static uint32_t s_seen = 0;   // the drawing thread's
     uint32_t sample = 0;
     vkvGetGpuTimes(triangleMs, pixelMs, &sample);
+    *viewPixelMs = vkvGetMainSceneTime();
     if (sample == s_seen) return false;
     s_seen = sample;
     return true;

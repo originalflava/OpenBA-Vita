@@ -1,0 +1,420 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index 7c77145..73e4ad1 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -63,6 +63,7 @@ typedef struct VkvConfig {
+ 	uint32_t       depthBiasSteps;         /* 24-bit depth steps added to a depth bias whose slope is not a whole number */
+ 	uint32_t       shaderFast;             /* 1: Cg compiled at -O3, not -O2 */
+ 	uint32_t       shaderFastMath;         /* 1: Cg compiled with fast maths */
++	uint32_t       splitCoords;            /* 1: a texture coordinate packed in a varying's .zw gets its own varying */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index 4c2a61e..7f9521b 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -175,6 +175,7 @@ int vkvLoadConfigFile(const char *path) {
+ 		else if (!strcmp(k, "depth_bias_steps")) c.depthBiasSteps = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "shader_fast"))      c.shaderFast = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "shader_fast_math")) c.shaderFastMath = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "split_coords"))     c.splitCoords = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index 8487958..14df1f9 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -436,8 +436,17 @@ typedef struct VkShaderModule_T {
+ 	VkvTexBinding            *texb[VKV_STAGE_COUNT];
+ 	uint32_t                  texCount[VKV_STAGE_COUNT];
+ 	bool                      texExplicit[VKV_STAGE_COUNT];
++	/* OpenBA: the varyings (vkv_spirv.h), and the copies of the module that split some of them. */
++	bool                      described;
++	uint16_t                  varyings, wideVaryings, packedCoords;
++	uint8_t                   splitTo[10];
++	struct VkShaderModule_T **splits;
++	uint32_t                  splitCount;
+ } VkvShaderModule;
+ 
++/* Replaces both by the copies that carry packed texture coordinates in slots of their own, where that is possible. */
++void vkv_shader_split_pair(VkvShaderModule **vmod, VkvShaderModule **fmod);
++
+ void vkv_shader_retain(VkvShaderModule *m);
+ void vkv_shader_release(VkvShaderModule *m);
+ 
+diff --git a/src/vkv_pipeline.c b/src/vkv_pipeline.c
+index 31d7bc8..d0d41d2 100644
+--- a/src/vkv_pipeline.c
++++ b/src/vkv_pipeline.c
+@@ -645,6 +645,8 @@ VkResult vkv_create_pipeline(struct VkDevice_T *dev, const VkGraphicsPipelineCre
+ 		return VK_ERROR_FEATURE_NOT_PRESENT;
+ 	}
+ 
++	if (g_vkv.cfg.splitCoords) vkv_shader_split_pair(&vmod, &fmod);
++
+ 	VkvPipeline *p = calloc(1, sizeof(*p));
+ 	if (!p) return VK_ERROR_OUT_OF_HOST_MEMORY;
+ 	p->obj.magic = VKV_MAGIC_PIPELINE;
+diff --git a/src/vkv_shader.c b/src/vkv_shader.c
+index 5099439..017fc5f 100644
+--- a/src/vkv_shader.c
++++ b/src/vkv_shader.c
+@@ -348,9 +348,11 @@ static SceGxmProgram *vkv_spirv_compile(struct VkDevice_T *dev, VkvShaderModule
+ 	vkv_spirv_set_scissor_variant(scissor);
+ 	bool half = g_vkv.cfg.halfFragments && stage == VKV_STAGE_FRAGMENT;
+ 	vkv_spirv_set_half_fragments(half);
++	vkv_spirv_set_split_varyings(m->splitTo);
+ 	int tr = vkv_spirv_translate((const uint32_t *)m->code, m->codeSize / 4,
+ 	                             stage == VKV_STAGE_VERTEX ? VKV_SPIRV_VERTEX : VKV_SPIRV_FRAGMENT, vkv_spirv_log, m, &r);
+ 	vkv_spirv_set_scissor_variant(0);
++	vkv_spirv_set_split_varyings(NULL);
+ 	if (tr != 0) {
+ 		VKV_ERROR("shader '%s': SPIR-V to Cg translation of the %s stage failed (see messages above)", m->name,
+ 		          k_stageNames[stage]);
+@@ -390,8 +392,10 @@ static SceGxmProgram *vkv_spirv_compile(struct VkDevice_T *dev, VkvShaderModule
+ 	if (!p && ok && half) {   /* the same shader in full precision */
+ 		vkv_spirv_set_half_fragments(0);
+ 		vkv_spirv_set_scissor_variant(scissor);
++		vkv_spirv_set_split_varyings(m->splitTo);
+ 		tr = vkv_spirv_translate((const uint32_t *)m->code, m->codeSize / 4, VKV_SPIRV_FRAGMENT, vkv_spirv_log, m, &r);
+ 		vkv_spirv_set_scissor_variant(0);
++		vkv_spirv_set_split_varyings(NULL);
+ 		if (tr == 0) {
+ 			p = vkv_shark_compile(dev, r.cg, stage, m->name, hash ^ VKV_HALF_HASH_SEED, size);
+ 			vkv_spirv_free(&r);
+@@ -399,6 +403,86 @@ static SceGxmProgram *vkv_spirv_compile(struct VkDevice_T *dev, VkvShaderModule
+ 	}
+ 	return p;
+ }
++
++/* OpenBA: what the module's varyings are, from a translation that is thrown away. */
++static bool vkv_shader_describe(VkvShaderModule *m, VkvStage stage) {
++	if (m->described) return true;
++	VkvSpirvResult r;
++	vkv_spirv_set_storage_array_size(g_vkv.cfg.storageArraySize);
++	vkv_spirv_set_scissor_variant(0);
++	vkv_spirv_set_half_fragments(0);
++	vkv_spirv_set_split_varyings(NULL);
++	if (vkv_spirv_translate((const uint32_t *)m->code, m->codeSize / 4,
++	                        stage == VKV_STAGE_VERTEX ? VKV_SPIRV_VERTEX : VKV_SPIRV_FRAGMENT, NULL, NULL, &r) != 0)
++		return false;
++	m->varyings = r.varyings;
++	m->wideVaryings = r.wideVaryings;
++	m->packedCoords = r.packedCoords;
++	m->described = true;
++	vkv_spirv_free(&r);
++	return true;
++}
++
++/* The copy of `m` that splits its varyings as `splitTo` says, made once. NULL: out of memory. */
++static VkvShaderModule *vkv_shader_split_copy(VkvShaderModule *m, const uint8_t *splitTo) {
++	for (uint32_t i = 0; i < m->splitCount; i++)
++		if (!memcmp(m->splits[i]->splitTo, splitTo, sizeof(m->splitTo))) return m->splits[i];
++	VkvShaderModule **list = realloc(m->splits, (m->splitCount + 1) * sizeof(*list));
++	if (!list) return NULL;
++	m->splits = list;
++	VkvShaderModule *s = calloc(1, sizeof(*s));
++	if (!s) return NULL;
++	s->code = memalign(16, m->codeSize + 1);
++	if (!s->code) {
++		free(s);
++		return NULL;
++	}
++	memcpy(s->code, m->code, m->codeSize + 1);
++	s->obj.magic = VKV_MAGIC_SHADER;
++	s->device = m->device;
++	s->source = m->source;
++	s->codeSize = m->codeSize;
++	s->hash = vkv_fnv1a(splitTo, sizeof(m->splitTo), m->hash);
++	memcpy(s->name, m->name, sizeof(s->name));
++	memcpy(s->splitTo, splitTo, sizeof(s->splitTo));
++	s->refs = 1;            /* the list's */
++	s->destroyed = true;    /* nobody else can destroy it: the last reference frees it */
++	m->splits[m->splitCount++] = s;
++	return s;
++}
++
++void vkv_shader_split_pair(VkvShaderModule **vmod, VkvShaderModule **fmod) {
++	VkvShaderModule *v = *vmod, *f = *fmod;
++	if (v == f || v->source != VKV_SHADER_SOURCE_SPIRV || f->source != VKV_SHADER_SOURCE_SPIRV) return;
++	/* Bindings by name come from the creator, not from the code: such a module stays as it is. */
++	if (v->attrCount || f->attrCount || (v->uniCount && !v->prog[VKV_STAGE_VERTEX]) ||
++	    (f->uniCount && !f->prog[VKV_STAGE_FRAGMENT]))
++		return;
++	if (!vkv_shader_describe(f, VKV_STAGE_FRAGMENT) || !f->packedCoords) return;
++	if (!vkv_shader_describe(v, VKV_STAGE_VERTEX)) return;
++	uint16_t wanted = f->packedCoords & v->wideVaryings;
++	uint16_t used = v->varyings | f->varyings;
++	uint8_t splitTo[VKV_SPIRV_SLOTS];
++	memset(splitTo, VKV_SPIRV_NO_SPLIT, sizeof(splitTo));
++	bool any = false;
++	for (int slot = 0; slot < VKV_SPIRV_SLOTS; slot++) {
++		if (!(wanted & (1u << slot))) continue;
++		int to = 0;
++		while (to < VKV_SPIRV_SLOTS && (used & (1u << to))) to++;
++		if (to == VKV_SPIRV_SLOTS) break;
++		used |= (uint16_t)(1u << to);
++		splitTo[slot] = (uint8_t)to;
++		any = true;
++	}
++	if (!any) return;
++	VkvShaderModule *vs = vkv_shader_split_copy(v, splitTo);
++	VkvShaderModule *fs = vkv_shader_split_copy(f, splitTo);
++	if (!vs || !fs) return;
++	*vmod = vs;
++	*fmod = fs;
++}
++#else
++void vkv_shader_split_pair(VkvShaderModule **vmod, VkvShaderModule **fmod) { (void)vmod; (void)fmod; }
+ #endif
+ 
+ bool vkv_shader_get_scissor_program(struct VkDevice_T *dev, VkvShaderModule *m, const SceGxmProgram **prog,
+@@ -509,6 +593,7 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateShaderModule(VkDevice device, const VkSha
+ 	m->obj.magic = VKV_MAGIC_SHADER;
+ 	m->device = device;
+ 	m->source = src;
++	memset(m->splitTo, 0xFF, sizeof(m->splitTo));
+ 	m->refs = 1;
+ 	m->code = memalign(16, size + 1);
+ 	if (!m->code) { free(m); return VK_ERROR_OUT_OF_HOST_MEMORY; }
+@@ -563,6 +648,8 @@ void vkv_shader_retain(VkvShaderModule *m) { m->refs++; }
+ void vkv_shader_release(VkvShaderModule *m) {
+ 	if (m->refs) m->refs--;
+ 	if (m->refs || !m->destroyed) return;
++	for (uint32_t i = 0; i < m->splitCount; i++) vkv_shader_release(m->splits[i]);
++	free(m->splits);
+ 	for (int s = 0; s < VKV_STAGE_COUNT; s++) {
+ 		if (m->registered[s] && sceGxmShaderPatcherUnregisterProgram(m->device->patcher, m->pid[s]) < 0)
+ 			VKV_WARN("shader '%s': unregister failed", m->name);
+diff --git a/src/vkv_spirv.h b/src/vkv_spirv.h
+index 7402a37..fdcb482 100644
+--- a/src/vkv_spirv.h
++++ b/src/vkv_spirv.h
+@@ -42,8 +42,15 @@ typedef struct VkvSpirvResult {
+ 	uint32_t         uniCount;
+ 	VkvSpirvTexture *texs;
+ 	uint32_t         texCount;
++	/* The texture coordinate slots (bit = location 0..9) of the stage's varyings: */
++	uint16_t         varyings;         /* in use */
++	uint16_t         wideVaryings;     /* four floats */
++	uint16_t         packedCoords;     /* fragment: a texture is read straight from the slot's .zw */
+ } VkvSpirvResult;
+ 
++#define VKV_SPIRV_SLOTS 10
++#define VKV_SPIRV_NO_SPLIT 0xFF
++
+ typedef enum VkvSpirvLogLevel { VKV_SPIRV_LOG_INFO = 0, VKV_SPIRV_LOG_WARN = 1, VKV_SPIRV_LOG_ERROR = 2 } VkvSpirvLogLevel;
+ 
+ typedef void (*VkvSpirvLogFn)(VkvSpirvLogLevel level, const char *msg, void *user);
+@@ -53,6 +60,9 @@ int  vkv_spirv_translate(const uint32_t *words, size_t wordCount, VkvSpirvStage
+ void vkv_spirv_set_storage_array_size(uint32_t elements);
+ void vkv_spirv_set_scissor_variant(int enabled);
+ void vkv_spirv_set_half_fragments(int enabled);   /* 16-bit colour arithmetic in fragment shaders */
++/* splitTo[location]: the free slot that carries the .zw of the varying at `location`, or VKV_SPIRV_NO_SPLIT. Both
++ * stages of a pipeline are translated with the same ones. NULL: none. */
++void vkv_spirv_set_split_varyings(const uint8_t *splitTo);
+ void vkv_spirv_free(VkvSpirvResult *r);
+ 
+ int vkv_spirv_lower_subpass(const uint32_t *words, size_t wordCount, uint32_t **outWords, size_t *outCount);
+diff --git a/src/vkv_spirv_cg.c b/src/vkv_spirv_cg.c
+index 7a5a5be..4ed3c22 100644
+--- a/src/vkv_spirv_cg.c
++++ b/src/vkv_spirv_cg.c
+@@ -199,7 +199,8 @@ typedef struct Tr {
+ 	bool            texInfo;
+ 	bool            needCompare;
+ 	bool            needInverse;
+-	Spec            specs[MAX_SPECS];
++	uint16_t        packedCoords;
++	Spec           specs[MAX_SPECS];
+ 	uint32_t        specCount;
+ 	int32_t         curSpec;
+ 	bool            hitParam;
+@@ -213,6 +214,7 @@ typedef struct Tr {
+ static uint32_t g_nativeArraySize = 64;
+ static int      g_nativeScissor;
+ static int      g_nativeHalf;
++static uint8_t  g_splitTo[VKV_SPIRV_SLOTS] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
+ 
+ static void tr_log(Tr *t, VkvSpirvLogLevel lvl, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+ static void tr_log(Tr *t, VkvSpirvLogLevel lvl, const char *fmt, ...) {
+@@ -1559,6 +1561,72 @@ static ImgOps image_operands(Tr *t, const uint32_t *w, uint32_t at) {
+ 	return o;
+ }
+ 
++/* OpenBA: the input variable and component that component `comp` of `id` is an unchanged copy of. */
++static bool input_component(Tr *t, uint32_t id, uint32_t comp, uint32_t *var, uint32_t *from) {
++	for (int depth = 0; depth < 16; depth++) {
++		const uint32_t *d = def_of(t, id);
++		if (!d) return false;
++		switch (op_of(d)) {
++		case SpvOpCopyObject:
++			id = d[3];
++			break;
++		case SpvOpVectorShuffle: {
++			if (5 + comp >= wc_of(d)) return false;
++			uint32_t pick = d[5 + comp];
++			uint32_t n = vec_size(t, id_at(t, d[3])->type);
++			id = pick < n ? d[3] : d[4];
++			comp = pick < n ? pick : pick - n;
++			break;
++		}
++		case SpvOpCompositeExtract:
++			if (wc_of(d) != 5) return false;
++			id = d[3];
++			comp = d[4];
++			break;
++		case SpvOpCompositeConstruct: {
++			uint32_t at = 0;
++			uint32_t k = 3;
++			for (; k < wc_of(d); k++) {
++				uint32_t n = vec_size(t, id_at(t, d[k])->type);
++				if (comp < at + n) break;
++				at += n;
++			}
++			if (k >= wc_of(d)) return false;
++			id = d[k];
++			comp -= at;
++			break;
++		}
++		case SpvOpLoad: {
++			uint32_t p = d[3];
++			const uint32_t *pd = def_of(t, p);
++			if (pd && op_of(pd) == SpvOpAccessChain) {
++				if (wc_of(pd) != 5 || !const_u32(t, pd[4], &comp)) return false;
++				p = pd[3];
++				pd = def_of(t, p);
++			}
++			if (!pd || op_of(pd) != SpvOpVariable || pd[3] != SpvStorageClassInput) return false;
++			*var = p;
++			*from = comp;
++			return true;
++		}
++		default:
++			return false;
++		}
++	}
++	return false;
++}
++
++/* GXM fetches a texture before the program runs when its coordinate is the first two floats of a slot; one from
++ * the last two is read by the program, which waits for it. The slots read that way are the pipeline's to split. */
++static void note_packed_coord(Tr *t, uint32_t coord) {
++	uint32_t var[2], from[2];
++	for (uint32_t c = 0; c < 2; c++)
++		if (!input_component(t, coord, c, &var[c], &from[c])) return;
++	if (var[0] != var[1] || from[0] != 2 || from[1] != 3) return;
++	int32_t location = id_at(t, var[0])->location;
++	if (location >= 0 && location < VKV_SPIRV_SLOTS) t->packedCoords |= (uint16_t)(1u << location);
++}
++
+ static void emit_image_sample(Tr *t, const uint32_t *w) {
+ 	uint32_t op = op_of(w);
+ 	uint32_t res = w[2], si = w[3], coord = w[4];
+@@ -1575,6 +1643,8 @@ static void emit_image_sample(Tr *t, const uint32_t *w) {
+ 	uint32_t cn = vec_size(t, id_at(t, coord)->type);
+ 	const char *c = val(t, coord);
+ 	char cc[600];
++	if (t->stage == VKV_SPIRV_FRAGMENT && need == 2 && !proj && !o.lod && !o.bias && !o.gx && !o.offset)
++		note_packed_coord(t, coord);
+ 	if (proj) snprintf(cc, sizeof(cc), "(%s.%.*s / %s.%c)", c, (int)need, k_swz, c, k_swz[cn - 1]);
+ 	else if (cn > need) snprintf(cc, sizeof(cc), "%s.%.*s", c, (int)need, k_swz);
+ 	else snprintf(cc, sizeof(cc), "%s", c);
+@@ -2518,6 +2588,30 @@ static const char k_inverse_helpers[] =
+ 	"        m[1][1] * b07 - m[1][0] * b09 - m[1][2] * b06, m[0][0] * b09 - m[0][1] * b07 + m[0][2] * b06,\n"
+ 	"        m[3][1] * b01 - m[3][0] * b03 - m[3][2] * b00, m[2][0] * b03 - m[2][1] * b01 + m[2][2] * b00) / det;\n}\n";
+ 
++/* The texture coordinate slot of a varying, -1 for anything else. */
++static int varying_slot(const Tr *t, const Io *io) {
++	if (io->isOutput != (t->stage == VKV_SPIRV_VERTEX)) return -1;
++	if (strncmp(io->sem, "TEXCOORD", 8)) return -1;
++	int slot = atoi(io->sem + 8);
++	return slot >= 0 && slot < VKV_SPIRV_SLOTS ? slot : -1;
++}
++
++/* The number of floats of a varying. */
++static int varying_width(const Io *io) {
++	if (io->isInt || strncmp(io->type, "float", 5)) return 0;
++	return io->type[5] ? atoi(io->type + 5) : 1;
++}
++
++/* The slot that carries the varying's third and fourth float, or -1. The vertex stage only splits four floats;
++ * a fragment stage may declare fewer of them. */
++static int split_slot(const Tr *t, const Io *io) {
++	int slot = varying_slot(t, io);
++	if (slot < 0 || g_splitTo[slot] == VKV_SPIRV_NO_SPLIT) return -1;
++	int width = varying_width(io);
++	if (t->stage == VKV_SPIRV_VERTEX ? width != 4 : width < 3) return -1;
++	return g_splitTo[slot];
++}
++
+ static void emit_main(Tr *t, Sb *o) {
+ 	bool scissor = g_nativeScissor && t->stage == VKV_SPIRV_FRAGMENT;
+ 	const char *wpos = NULL;
+@@ -2534,6 +2628,15 @@ static void emit_main(Tr *t, Sb *o) {
+ 		for (uint32_t i = 0; i < t->ioCount; i++) {
+ 			const Io *io = &t->io[i];
+ 			if (io->isOutput != (pass == 1)) continue;
++			int split = split_slot(t, io);
++			if (split >= 0) {
++				const char *dir = io->isOutput ? "out " : "";
++				const char *way = io->isOutput ? "output" : "input";
++				sb_printf(o, "%s%sfloat2 stage_%s_%s : %s,\n          %sfloat2 stage_%s_%s_zw : TEXCOORD%d",
++				          first ? "" : ",\n          ", dir, way, io->name, io->sem, dir, way, io->name, split);
++				first = false;
++				continue;
++			}
+ 			sb_printf(o, "%s%s%s stage_%s_%s : %s", first ? "" : ",\n          ", io->isOutput ? "out " : "",
+ 			          io->isInt ? io->floatType : io->type, io->isOutput ? "output" : "input", io->name, io->sem);
+ 			first = false;
+@@ -2553,7 +2656,10 @@ static void emit_main(Tr *t, Sb *o) {
+ 		const Io *io = &t->io[i];
+ 		if (io->isOutput) continue;
+ 		const char *dst = io->elem[0] ? io->elem : io->name;
+-		if (io->frontFacing) sb_printf(o, "    %s = stage_input_%s > 0.0f;\n", dst, io->name);
++		if (split_slot(t, io) >= 0)
++			sb_printf(o, "    %s = %s(stage_input_%s, stage_input_%s_zw%s);\n", dst, io->type, io->name, io->name,
++			          varying_width(io) == 3 ? ".x" : "");
++		else if (io->frontFacing) sb_printf(o, "    %s = stage_input_%s > 0.0f;\n", dst, io->name);
+ 		else if (io->isInt) sb_printf(o, "    %s = %s(floor(stage_input_%s + 0.5f));\n", dst, io->type, io->name);
+ 		else sb_printf(o, "    %s = stage_input_%s;\n", dst, io->name);
+ 	}
+@@ -2562,7 +2668,9 @@ static void emit_main(Tr *t, Sb *o) {
+ 		const Io *io = &t->io[i];
+ 		if (!io->isOutput) continue;
+ 		const char *src = io->elem[0] ? io->elem : io->name;
+-		if (io->isInt) sb_printf(o, "    stage_output_%s = %s(%s);\n", io->name, io->floatType, src);
++		if (split_slot(t, io) >= 0)
++			sb_printf(o, "    stage_output_%s = %s.xy;\n    stage_output_%s_zw = %s.zw;\n", io->name, src, io->name, src);
++		else if (io->isInt) sb_printf(o, "    stage_output_%s = %s(%s);\n", io->name, io->floatType, src);
+ 		else sb_printf(o, "    stage_output_%s = %s;\n", io->name, src);
+ 	}
+ 	sb_puts(o, "}\n");
+@@ -2675,6 +2783,11 @@ void vkv_spirv_native_set_options(uint32_t storageArraySize, int scissorVariant)
+ 
+ void vkv_spirv_set_half_fragments(int enabled) { g_nativeHalf = enabled; }
+ 
++void vkv_spirv_set_split_varyings(const uint8_t *splitTo) {
++	if (splitTo) memcpy(g_splitTo, splitTo, sizeof(g_splitTo));
++	else memset(g_splitTo, VKV_SPIRV_NO_SPLIT, sizeof(g_splitTo));
++}
++
+ int vkv_spirv_translate_native(const uint32_t *words, size_t wordCount, VkvSpirvStage stage, VkvSpirvLogFn log,
+                                void *user, const VkvSpirvStride *strides, uint32_t strideCount, VkvSpirvResult *out) {
+ 	memset(out, 0, sizeof(*out));
+@@ -2731,6 +2844,13 @@ int vkv_spirv_translate_native(const uint32_t *words, size_t wordCount, VkvSpirv
+ 				if (t.status == TR_OK) t.status = TR_FAIL;
+ 			} else {
+ 				out->cg = o.p;
++				for (uint32_t i = 0; i < t.ioCount; i++) {
++					int slot = varying_slot(&t, &t.io[i]);
++					if (slot < 0) continue;
++					out->varyings |= (uint16_t)(1u << slot);
++					if (varying_width(&t.io[i]) == 4) out->wideVaryings |= (uint16_t)(1u << slot);
++				}
++				out->packedCoords = t.packedCoords;
+ 				out->unis = t.unis;
+ 				out->uniCount = t.uniCount;
+ 				t.unis = NULL;

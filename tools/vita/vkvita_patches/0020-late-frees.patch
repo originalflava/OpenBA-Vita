@@ -1,0 +1,164 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index c81c058..4bef533 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -65,6 +65,7 @@ typedef struct VkvConfig {
+ 	uint32_t       shaderFastMath;         /* 1: Cg compiled with fast maths */
+ 	uint32_t       splitCoords;            /* 1: a texture coordinate packed in a varying's .zw gets its own varying */
+ 	uint32_t       drawCache;              /* 1: a draw sets only the state, textures and constants that changed */
++	uint32_t       lateFrees;              /* 1: framebuffers and pipelines the GPU still uses are freed later */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index 8ed6367..e68fb64 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -177,6 +177,7 @@ int vkvLoadConfigFile(const char *path) {
+ 		else if (!strcmp(k, "shader_fast_math")) c.shaderFastMath = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "split_coords"))     c.splitCoords = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "draw_cache"))       c.drawCache = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "late_frees"))       c.lateFrees = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+diff --git a/src/vkv_device.c b/src/vkv_device.c
+index 654e4ed..6e7cf76 100644
+--- a/src/vkv_device.c
++++ b/src/vkv_device.c
+@@ -41,6 +41,7 @@ static bool s_gxmInitialized;
+ 
+ static void vkv_device_teardown(struct VkDevice_T *d) {
+ 	if (d->ctx) sceGxmFinish(d->ctx);
++	vkv_free_dead_framebuffers(d, true);
+ 	if (s_gxmInitialized) sceGxmDisplayQueueFinish();
+ 	vkv_clear_programs_free(d);
+ 	vkv_shark_term(d);
+diff --git a/src/vkv_draw.c b/src/vkv_draw.c
+index e50d9bc..95b3f53 100644
+--- a/src/vkv_draw.c
++++ b/src/vkv_draw.c
+@@ -38,6 +38,7 @@ static void vkv_apply_pipeline(VkvReplay *R, VkvPipeline *p, int variant) {
+ 	}
+ 	if (!R->pipeDirty) return;
+ 	R->pipeDirty = false;
++	p->useSerial = R->dev->sceneSerial + 1;
+ 	g_vkv.cur.pipelineBinds++;
+ 	if (all || st->fp != p->fp) {
+ 		sceGxmSetFragmentProgram(ctx, p->fp);
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index d1b07c9..94ea815 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -255,6 +255,7 @@ struct VkDevice_T {
+ 	bool                  gpuBusy;
+ 	uint32_t              gpuWaits;      /* full waits so far */
+ 	bool                  transferPending;
++	struct VkFramebuffer_T *deadFramebuffers;
+ 	struct VkSwapchainKHR_T *swapchain;
+ 
+ 	VkvGpuBlock           visBuf;
+@@ -561,8 +562,13 @@ typedef struct VkFramebuffer_T {
+ 	VkvImageView       *views[8];
+ 	uint32_t            viewCount;
+ 	SceGxmRenderTarget *rt;
++	uint32_t            useSerial;      /* the last scene drawn into it */
++	struct VkFramebuffer_T *nextDead;   /* destroyed, waiting for that scene (VkDevice_T::deadFramebuffers) */
+ } VkvFramebuffer;
+ 
++/* OpenBA: frees the destroyed framebuffers whose last scene is done; all of them with `idle`. */
++void vkv_free_dead_framebuffers(struct VkDevice_T *dev, bool idle);
++
+ #define VKV_MAX_UNIFORM_MAP 192
+ 
+ typedef struct VkPipeline_T {
+@@ -629,6 +635,7 @@ typedef struct VkPipeline_T {
+ 	VkRect2D                  scissor;
+ 	bool                      hasViewport, hasScissor;
+ 	float                     lineWidth;
++	uint32_t                  useSerial;    /* the last scene that drew with it */
+ } VkvPipeline;
+ 
+ enum {
+diff --git a/src/vkv_pipeline.c b/src/vkv_pipeline.c
+index 5db3775..fc7a7e6 100644
+--- a/src/vkv_pipeline.c
++++ b/src/vkv_pipeline.c
+@@ -469,17 +469,45 @@ VKAPI_ATTR VkResult VKAPI_CALL vkCreateFramebuffer(VkDevice device, const VkFram
+ 	return VK_SUCCESS;
+ }
+ 
++static void vkv_push_dead_framebuffer(struct VkDevice_T *dev, VkvFramebuffer *fb) {
++	fb->nextDead = __atomic_load_n(&dev->deadFramebuffers, __ATOMIC_RELAXED);
++	while (!__atomic_compare_exchange_n(&dev->deadFramebuffers, &fb->nextDead, fb, false, __ATOMIC_RELEASE,
++	                                    __ATOMIC_RELAXED)) {
++	}
++}
++
+ VKAPI_ATTR void VKAPI_CALL vkDestroyFramebuffer(VkDevice device, VkFramebuffer framebuffer,
+                                                 const VkAllocationCallbacks *alloc) {
+ 	(void)alloc;
+ 	VkvFramebuffer *fb = VKV_ND(VkvFramebuffer, framebuffer);
+ 	if (!fb) return;
+-	vkv_device_wait_gpu(device);
+-	sceGxmDestroyRenderTarget(fb->rt);
+ 	fb->obj.magic = VKV_MAGIC_DEAD;
++	if (!g_vkv.cfg.lateFrees) {
++		vkv_device_wait_gpu(device);
++	} else if (fb->useSerial && !vkv_serial_done(device, fb->useSerial)) {
++		vkv_push_dead_framebuffer(device, fb);
++		return;
++	}
++	sceGxmDestroyRenderTarget(fb->rt);
+ 	free(fb);
+ }
+ 
++/* Takes the whole list, frees what it can and puts the rest back: any thread may be adding to it. */
++void vkv_free_dead_framebuffers(struct VkDevice_T *dev, bool idle) {
++	if (!__atomic_load_n(&dev->deadFramebuffers, __ATOMIC_RELAXED)) return;
++	VkvFramebuffer *fb = __atomic_exchange_n(&dev->deadFramebuffers, NULL, __ATOMIC_ACQUIRE);
++	while (fb) {
++		VkvFramebuffer *next = fb->nextDead;
++		if (!idle && !vkv_serial_done(dev, fb->useSerial)) {
++			vkv_push_dead_framebuffer(dev, fb);
++		} else {
++			sceGxmDestroyRenderTarget(fb->rt);
++			free(fb);
++		}
++		fb = next;
++	}
++}
++
+ static SceGxmBlendFactor vkv_blend_factor(VkBlendFactor f) {
+ 	switch (f) {
+ 	case VK_BLEND_FACTOR_ZERO:                     return SCE_GXM_BLEND_FACTOR_ZERO;
+@@ -949,6 +977,8 @@ VKAPI_ATTR void VKAPI_CALL vkDestroyPipeline(VkDevice device, VkPipeline pipelin
+ 	(void)alloc;
+ 	VkvPipeline *p = VKV_ND(VkvPipeline, pipeline);
+ 	if (!p) return;
+-	vkv_device_wait_gpu(device);
++	/* One the GPU has finished with, or never saw, needs no wait. */
++	bool idle = !p->useSerial || !device->gpuBusy || vkv_serial_done(device, p->useSerial);
++	if (!g_vkv.cfg.lateFrees || !idle) vkv_device_wait_gpu(device);
+ 	vkv_destroy_pipeline(device, p);
+ }
+diff --git a/src/vkv_queue.c b/src/vkv_queue.c
+index d0dd998..704d539 100644
+--- a/src/vkv_queue.c
++++ b/src/vkv_queue.c
+@@ -66,6 +66,7 @@ void vkv_begin_scene(VkvReplay *R, bool loadDepth, bool clearDepth, float depth,
+ 		return;
+ 	}
+ 	R->inScene = true;
++	fb->useSerial = R->dev->sceneSerial + 1;
+ 	if (R->colorImg) R->colorImg->writeSerial = R->dev->sceneSerial + 1;
+ 	sceGxmSetViewportEnable(R->ctx, SCE_GXM_VIEWPORT_ENABLED);
+ 	R->state.valid = false;
+@@ -398,6 +399,7 @@ void vkv_replay(VkvReplay *R, struct VkCommandBuffer_T *cb) {
+ VkResult vkv_queue_execute(struct VkDevice_T *dev, uint32_t cbCount, const VkCommandBuffer *cbs, VkvFence *fence) {
+ 	VkvReplay R;
+ 	memset(&R, 0, sizeof(R));
++	vkv_free_dead_framebuffers(dev, !dev->gpuBusy);
+ 	R.dev = dev;
+ 	R.ctx = dev->ctx;
+ 	R.vpVariant = -1;

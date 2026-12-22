@@ -1,0 +1,192 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index 4bef533..626856b 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -66,6 +66,7 @@ typedef struct VkvConfig {
+ 	uint32_t       splitCoords;            /* 1: a texture coordinate packed in a varying's .zw gets its own varying */
+ 	uint32_t       drawCache;              /* 1: a draw sets only the state, textures and constants that changed */
+ 	uint32_t       lateFrees;              /* 1: framebuffers and pipelines the GPU still uses are freed later */
++	uint32_t       spareMemoryKb;          /* offer that much of the contiguous main memory as a third heap; 0: do not */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index e68fb64..dc566c4 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -178,6 +178,7 @@ int vkvLoadConfigFile(const char *path) {
+ 		else if (!strcmp(k, "split_coords"))     c.splitCoords = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "draw_cache"))       c.drawCache = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "late_frees"))       c.lateFrees = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "spare_memory_kb"))  c.spareMemoryKb = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+@@ -320,11 +321,12 @@ void vkv_stats_frame_end(void) {
+ 		if (vkv_dbg(VKV_DEBUG_PROFILE)) {
+ 			vkv_log(VKV_LOG_INFO,
+ 			        "profile f=%u fps=%.1f frame=%.2fms submit=%.2fms gpuwait=%.2fms draws=%u idx=%u scenes=%u "
+-			        "pipe=%u sets=%u clears=%u copies=%u ff=%u cdram=%uKB ram=%uKB verr=%u",
++			        "pipe=%u sets=%u clears=%u copies=%u ff=%u cdram=%uKB ram=%uKB spare=%uKB verr=%u",
+ 			        (unsigned)s->frame, s->fps, s->frameMs, s->submitCpuMs, s->gpuWaitMs, (unsigned)s->drawCalls,
+ 			        (unsigned)s->indices, (unsigned)s->scenes, (unsigned)s->pipelineBinds,
+ 			        (unsigned)s->descriptorBinds, (unsigned)s->clears, (unsigned)s->copies, (unsigned)s->ffDraws,
+ 			        (unsigned)(s->cdramBytes / 1024), (unsigned)(s->ramBytes / 1024),
++			        (unsigned)(g_vkv.spareBytes / 1024),
+ 			        (unsigned)s->validationErrors);
+ 			vkv_wait_sites_log();
+ 			if (g_vkv.drawSamples)
+diff --git a/src/vkv_instance.c b/src/vkv_instance.c
+index a689f9c..4069135 100644
+--- a/src/vkv_instance.c
++++ b/src/vkv_instance.c
+@@ -221,7 +221,15 @@ VKAPI_ATTR void VKAPI_CALL vkGetPhysicalDeviceMemoryProperties(VkPhysicalDevice
+ 	p->memoryHeaps[0].flags = VK_MEMORY_HEAP_DEVICE_LOCAL_BIT;
+ 	p->memoryHeaps[1].size  = 256u * 1024 * 1024;
+ 	p->memoryHeaps[1].flags = 0;
+-	p->memoryTypeCount = VKV_MEMTYPE_COUNT;
++	p->memoryTypeCount = VKV_MEMTYPE_SPARE;
++	if (vkv_spare_type_bit()) {
++		p->memoryHeapCount = 3;
++		p->memoryHeaps[2].size = (VkDeviceSize)g_vkv.cfg.spareMemoryKb * 1024;
++		p->memoryTypeCount = VKV_MEMTYPE_COUNT;
++		p->memoryTypes[VKV_MEMTYPE_SPARE].propertyFlags =
++			VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
++		p->memoryTypes[VKV_MEMTYPE_SPARE].heapIndex = 2;
++	}
+ 	p->memoryTypes[VKV_MEMTYPE_CDRAM].propertyFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
+ 		VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+ 	p->memoryTypes[VKV_MEMTYPE_CDRAM].heapIndex = 0;
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index 94ea815..af583f5 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -48,6 +48,7 @@ void vkv_vfp_sceGxmDepthStencilSurfaceSetBackgroundDepth(SceGxmDepthStencilSurfa
+ #define VKV_VIS_SLOTS       1024
+ #define VKV_CDRAM_ALIGN     (256 * 1024)
+ #define VKV_RAM_ALIGN       4096
++#define VKV_SPARE_ALIGN     (1024 * 1024)
+ 
+ #define VKV_ND(T, h)    ((T *)(uintptr_t)(h))
+ #define VKV_H(T, p)     ((T)(uintptr_t)(p))
+@@ -91,7 +92,8 @@ typedef struct VkvGlobals {
+ 	uint64_t           intervalStartUs;
+ 	uint32_t           intervalFrames;
+ 	uint32_t           validationErrors;
+-	uint32_t           cdramBytes, ramBytes;
++	uint32_t           cdramBytes, ramBytes, spareBytes;
++	uint32_t           spareRefused;    /* the smallest block the contiguous memory refused since its last free */
+ 	bool               validationLayer;
+ } VkvGlobals;
+ 
+@@ -136,7 +138,8 @@ void vkv_unsupported_once(const char *key, const char *what);
+ 
+ #define VKV_OBJ_OK(p, m) ((p) != NULL && (!vkv_validate() || ((const VkvObject *)(p))->magic == (uint32_t)(m)))
+ 
+-typedef enum VkvHeapKind { VKV_HEAP_CDRAM = 0, VKV_HEAP_RAM = 1, VKV_HEAP_COUNT } VkvHeapKind;
++/* OpenBA: SPARE is the main memory the system keeps physically contiguous (26 MB a program may have). */
++typedef enum VkvHeapKind { VKV_HEAP_CDRAM = 0, VKV_HEAP_RAM = 1, VKV_HEAP_SPARE = 2, VKV_HEAP_COUNT } VkvHeapKind;
+ 
+ typedef struct VkvGpuBlock {
+ 	void       *base;
+@@ -840,8 +843,10 @@ VkResult vkv_create_pipeline(struct VkDevice_T *dev, const VkGraphicsPipelineCre
+ void     vkv_destroy_pipeline(struct VkDevice_T *dev, VkvPipeline *p);
+ SceGxmFragmentProgram *vkv_pipeline_scissor_program(struct VkDevice_T *dev, VkvPipeline *p);
+ 
+-enum { VKV_MEMTYPE_CDRAM = 0, VKV_MEMTYPE_RAM = 1, VKV_MEMTYPE_CPU = 2, VKV_MEMTYPE_COUNT = 3 };
++enum { VKV_MEMTYPE_CDRAM = 0, VKV_MEMTYPE_RAM = 1, VKV_MEMTYPE_CPU = 2, VKV_MEMTYPE_SPARE = 3, VKV_MEMTYPE_COUNT = 4 };
+ #define VKV_MEMTYPE_GPU_BITS ((1u << VKV_MEMTYPE_CDRAM) | (1u << VKV_MEMTYPE_RAM))
++/* The SPARE type is there only when the config offers it, and for buffers only. */
++static inline uint32_t vkv_spare_type_bit(void) { return g_vkv.cfg.spareMemoryKb ? 1u << VKV_MEMTYPE_SPARE : 0u; }
+ 
+ PFN_vkVoidFunction vkv_lookup_proc(const char *name);
+ 
+diff --git a/src/vkv_memory.c b/src/vkv_memory.c
+index e9b565b..a614488 100644
+--- a/src/vkv_memory.c
++++ b/src/vkv_memory.c
+@@ -4,10 +4,22 @@
+ 
+ bool vkv_gpu_alloc(VkvHeapKind kind, uint32_t size, SceGxmMemoryAttribFlags attr, VkvGpuBlock *out) {
+ 	memset(out, 0, sizeof(*out));
+-	SceKernelMemBlockType type = kind == VKV_HEAP_CDRAM ? SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW
+-	                                                    : SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE;
+-	uint32_t asz = VKV_ALIGN(size, kind == VKV_HEAP_CDRAM ? VKV_CDRAM_ALIGN : VKV_RAM_ALIGN);
+-	SceUID uid = sceKernelAllocMemBlock(kind == VKV_HEAP_CDRAM ? "vkv_cdram" : "vkv_ram", type, asz, NULL);
++	SceKernelMemBlockType type = kind == VKV_HEAP_CDRAM   ? SCE_KERNEL_MEMBLOCK_TYPE_USER_CDRAM_RW
++	                             : kind == VKV_HEAP_SPARE ? SCE_KERNEL_MEMBLOCK_TYPE_USER_MAIN_PHYCONT_NC_RW
++	                                                      : SCE_KERNEL_MEMBLOCK_TYPE_USER_RW_UNCACHE;
++	uint32_t asz = VKV_ALIGN(size, kind == VKV_HEAP_CDRAM ? VKV_CDRAM_ALIGN : kind == VKV_HEAP_SPARE ? VKV_SPARE_ALIGN
++	                                                                                                 : VKV_RAM_ALIGN);
++	if (kind == VKV_HEAP_SPARE && g_vkv.spareRefused && asz >= g_vkv.spareRefused) return false;
++	SceUID uid = sceKernelAllocMemBlock(kind == VKV_HEAP_CDRAM ? "vkv_cdram" : kind == VKV_HEAP_SPARE ? "vkv_spare"
++	                                                                                                  : "vkv_ram",
++	                                    type, asz, NULL);
++	if (uid < 0 && kind == VKV_HEAP_SPARE) {
++		/* Full is ordinary here: the program asks for another type. */
++		g_vkv.spareRefused = asz;
++		VKV_INFO("contiguous memory: %u KB in use, no %u KB more", (unsigned)(g_vkv.spareBytes / 1024),
++		         (unsigned)(asz / 1024));
++		return false;
++	}
+ 	if (uid < 0 && kind == VKV_HEAP_CDRAM) {
+ 		VKV_INFO("CDRAM exhausted (%u bytes), falling back to main memory", (unsigned)size);
+ 		return vkv_gpu_alloc(VKV_HEAP_RAM, size, attr, out);
+@@ -28,7 +40,9 @@ bool vkv_gpu_alloc(VkvHeapKind kind, uint32_t size, SceGxmMemoryAttribFlags attr
+ 	out->uid = uid;
+ 	out->size = asz;
+ 	out->kind = kind;
+-	if (kind == VKV_HEAP_CDRAM) g_vkv.cdramBytes += asz; else g_vkv.ramBytes += asz;
++	if (kind == VKV_HEAP_CDRAM) g_vkv.cdramBytes += asz;
++	else if (kind == VKV_HEAP_SPARE) g_vkv.spareBytes += asz;
++	else g_vkv.ramBytes += asz;
+ 	return true;
+ }
+ 
+@@ -36,7 +50,14 @@ void vkv_gpu_free(VkvGpuBlock *blk) {
+ 	if (!blk || !blk->base) return;
+ 	sceGxmUnmapMemory(blk->base);
+ 	sceKernelFreeMemBlock(blk->uid);
+-	if (blk->kind == VKV_HEAP_CDRAM) g_vkv.cdramBytes -= blk->size; else g_vkv.ramBytes -= blk->size;
++	if (blk->kind == VKV_HEAP_CDRAM) {
++		g_vkv.cdramBytes -= blk->size;
++	} else if (blk->kind == VKV_HEAP_SPARE) {
++		g_vkv.spareBytes -= blk->size;
++		g_vkv.spareRefused = 0;
++	} else {
++		g_vkv.ramBytes -= blk->size;
++	}
+ 	memset(blk, 0, sizeof(*blk));
+ }
+ 
+@@ -173,7 +194,9 @@ VkResult vkv_memory_alloc(struct VkDevice_T *dev, uint32_t typeIndex, uint32_t s
+ 		if (vkv_dbg(VKV_DEBUG_PROFILE)) vkv_log(VKV_LOG_INFO, "cached CPU memory: %u bytes", size);
+ 		return VK_SUCCESS;
+ 	}
+-	VkvHeapKind kind = typeIndex == VKV_MEMTYPE_CDRAM ? VKV_HEAP_CDRAM : VKV_HEAP_RAM;
++	VkvHeapKind kind = typeIndex == VKV_MEMTYPE_CDRAM   ? VKV_HEAP_CDRAM
++	                   : typeIndex == VKV_MEMTYPE_SPARE ? VKV_HEAP_SPARE
++	                                                    : VKV_HEAP_RAM;
+ 
+ 	if (size <= g_vkv.cfg.poolMaxAllocSize && align <= 4096) {
+ 		for (VkvPoolBlock *b = dev->pool.blocks[kind]; b; b = b->next) {
+@@ -219,6 +242,10 @@ VKAPI_ATTR VkResult VKAPI_CALL vkAllocateMemory(VkDevice device, const VkMemoryA
+ 	VkvMemory *m = malloc(sizeof(*m));
+ 	if (!m) return VK_ERROR_OUT_OF_HOST_MEMORY;
+ 	VkResult r = vkv_memory_alloc(device, ai->memoryTypeIndex, (uint32_t)ai->allocationSize, 4096, m);
++	if (r != VK_SUCCESS && ai->memoryTypeIndex == VKV_MEMTYPE_SPARE) {
++		free(m);
++		return r;
++	}
+ 	if (r != VK_SUCCESS) {
+ 		VKV_ERROR("vkAllocateMemory: %u bytes of type %u failed", (unsigned)ai->allocationSize,
+ 		          (unsigned)ai->memoryTypeIndex);
+@@ -297,7 +324,7 @@ VKAPI_ATTR void VKAPI_CALL vkGetBufferMemoryRequirements(VkDevice device, VkBuff
+ 	req->alignment = 16;
+ 	bool gpu = b->usage & (VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT |
+ 	                       VK_BUFFER_USAGE_UNIFORM_TEXEL_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_TEXEL_BUFFER_BIT);
+-	req->memoryTypeBits = gpu ? VKV_MEMTYPE_GPU_BITS : (1u << VKV_MEMTYPE_COUNT) - 1;
++	req->memoryTypeBits = (gpu ? VKV_MEMTYPE_GPU_BITS : (1u << VKV_MEMTYPE_SPARE) - 1) | vkv_spare_type_bit();
+ }
+ 
+ VKAPI_ATTR VkResult VKAPI_CALL vkBindBufferMemory(VkDevice device, VkBuffer buffer, VkDeviceMemory memory,

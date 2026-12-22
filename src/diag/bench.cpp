@@ -101,8 +101,16 @@ void Finish() {
     g_phase = Phase::Done;
     const int32_t next = Opt().bench + 1;
     if (next > kStartCount) Report("done");
-    if (g_next != nullptr) g_next(next);
-    Ext::Gamepad::Announce("The benchmark is done");
+    g_words.clear();
+    if (g_next == nullptr) {
+        Ext::Gamepad::Announce("The benchmark is done");
+        return;
+    }
+    g_next(next);
+    // Still here: the system would not start the game again, so the player does.
+    g_words = next > kStartCount ? "The benchmark is done. Please close the game and start it again"
+                                 : "Please close the game and start it again for part " + std::to_string(next + 1) +
+                                       " of " + std::to_string(kStartCount + 1);
 }
 
 }  // namespace
@@ -112,7 +120,11 @@ void SetNext(void (*next)(int run)) {
 }
 
 void FrameDrawn() {
-    if (Opt().bench < 0 || g_phase == Phase::Done) return;
+    if (Opt().bench < 0) return;
+    if (g_phase == Phase::Done) {
+        if (!g_words.empty()) Ext::Gamepad::Announce(g_words);
+        return;
+    }
     const double now = Now();
     const double ms = (now - g_last) * 1000.0;
     g_last = now;

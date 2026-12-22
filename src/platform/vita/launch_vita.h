@@ -19,7 +19,9 @@
 //
 // HELD WHILE THE GAME STARTS. L: a safe start, Round 7's rows off until they are turned on again (L + R, or one by
 // one in Options > Extensions). R: the benchmark (src/diag/bench.h), which starts the game again for every run and
-// puts the settings back at the end; if it is stopped, the next ordinary start does.
+// puts the settings back at the end; if it is stopped, the next ordinary start does. Read in the first second;
+// WatchHeldButtons (the power-tick thread, every 100 ms) also takes them held for a second while the game loads, and
+// starts the game again for them.
 // ============================================================================
 
 namespace Platform {
@@ -27,6 +29,7 @@ namespace Vita {
 
 void ApplyLaunchFile();
 void SeedSettings();
+void WatchHeldButtons();
 void LogLaunchNotes();
 
 }  // namespace Vita

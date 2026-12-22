@@ -507,6 +507,10 @@ The pad: `ext.place_snap`, `ext.alert_cycle`, `ext.inspect_badge`, `ext.panel_do
 `ext.auto_builders` (off); Triangle with Square copies the building under the pointer, with Circle opens the
 favourites, with Cross goes to the next alert.
 
+The buttons held at a start are read for its first second, and again while the loading screens show (held for a
+second, the game starts again for them): the first Round 7 build looked only in the first moments and saw nothing.
+When the system refuses to start the game again, the player is asked to, and the benchmark goes on from there.
+
 The benchmark (`src/diag/bench.cpp`): R held while the game starts. It loads the newest save, or starts a small town
 when there is none, measures the live switches in turn and then starts the game again once for each start-time switch.
 `ux0:data/OpenBA/bench.txt` gets a line for each; the player's settings come back at the end, or at the next ordinary

@@ -110,6 +110,7 @@ void PowerTickMain() {
             LogMemory();
             memoryMs = 0;
         }
+        Vita::WatchHeldButtons();
         sceKernelDelayThread(100 * 1000);
         elapsedMs += 100;
         memoryMs += 100;

@@ -13,6 +13,8 @@
 
 #include <psp2/appmgr.h>
 #include <psp2/ctrl.h>
+#include <psp2/kernel/processmgr.h>
+#include <psp2/kernel/threadmgr.h>
 #include <dirent.h>
 #include <sys/stat.h>
 
@@ -297,16 +299,34 @@ void SetLine(std::string& text, const char* key, const std::string& value) {
     text += line + "\n";
 }
 
-// The buttons held while the game starts. The first samples can still be empty.
+constexpr uint32_t kLeft = SCE_CTRL_LTRIGGER | SCE_CTRL_L1;
+constexpr uint32_t kRight = SCE_CTRL_RTRIGGER | SCE_CTRL_R1;
+
+uint32_t ShouldersNow() {
+    SceCtrlData data;
+    std::memset(&data, 0, sizeof(data));
+    if (sceCtrlPeekBufferPositive(0, &data, 1) <= 0) return 0;
+    return data.buttons & (kLeft | kRight);
+}
+
+// L and R held while the game starts. The system can hand the buttons over late (a Round 7 start with R held saw
+// none in its first moments), so it looks for a second, and a little longer for the other one once one is down.
 uint32_t HeldButtons() {
+    constexpr int kStepMs = 16;
     uint32_t held = 0;
-    for (int i = 0; i < 6; ++i) {
-        SceCtrlData data;
-        std::memset(&data, 0, sizeof(data));
-        if (sceCtrlReadBufferPositive(0, &data, 1) > 0) held |= data.buttons;
+    int left = 1000;
+    while (left > 0) {
+        const uint32_t now = ShouldersNow();
+        if (held == 0 && now != 0) left = 200;
+        held |= now;
+        sceKernelDelayThread(kStepMs * 1000);
+        left -= kStepMs;
     }
     return held;
 }
+
+// Whether this start has had its answer from the buttons, so that WatchHeldButtons leaves it alone.
+bool g_startDecided = false;
 
 std::string Trim(const std::string& s) {
     size_t b = 0;
@@ -387,12 +407,18 @@ static std::string ReviseSettings() {
     return "revision " + std::to_string(kSeedRevision) + " set " + done;
 }
 
-// The next run of the benchmark: the app starts itself again.
+// The app starts itself again. When the system refuses, bench_next.txt stays for the player's own next start.
+static void StartAgain() {
+    std::fflush(stderr);
+    const int rc = sceAppMgrLoadExec("app0:eboot.bin", nullptr, nullptr);
+    std::fprintf(stderr, "[Vita] the game cannot start itself again: 0x%08X\n", static_cast<unsigned>(rc));
+    std::fflush(stderr);
+}
+
+// The next run of the benchmark.
 static void StartBenchRun(int run) {
     if (run <= Bench::kStartCount) WriteWholeFile(kBenchNextPath, std::to_string(run) + "\n");
-    const int rc = sceAppMgrLoadExec("app0:eboot.bin", nullptr, nullptr);
-    std::remove(kBenchNextPath);
-    std::fprintf(stderr, "[Vita] the benchmark cannot start the game again: 0x%08X\n", static_cast<unsigned>(rc));
+    StartAgain();
 }
 
 static bool HasSave() {
@@ -441,19 +467,27 @@ static void EndBench() {
     g_heldNote = "the settings from before the benchmark are back. ";
 }
 
-// L: a safe start, Round 7's keys off for good. L + R: on again. R: the benchmark.
+// L: a safe start, Round 7's keys off for good. L + R: on again. R: the benchmark. bench_next.txt answers first:
+// a run's number, or the buttons WatchHeldButtons saw ("L", "LR").
 static void ReadHeldButtons() {
     std::string next;
     const bool ours = ReadWholeFile(kBenchNextPath, &next);
     std::remove(kBenchNextPath);   // a run that dies is not started again
-    if (ours) {
+    g_startDecided = ours;
+    if (ours && next[0] != 'L') {
         PrepareBenchRun(std::atoi(next.c_str()));
         return;
     }
     EndBench();
-    const uint32_t held = HeldButtons();
-    const bool left = (held & (SCE_CTRL_LTRIGGER | SCE_CTRL_L1)) != 0;
-    const bool right = (held & (SCE_CTRL_RTRIGGER | SCE_CTRL_R1)) != 0;
+    uint32_t held = 0;
+    if (ours) {
+        held = next.compare(0, 2, "LR") == 0 ? (kLeft | kRight) : kLeft;
+    } else {
+        held = HeldButtons();
+        g_startDecided = held != 0;
+    }
+    const bool left = (held & kLeft) != 0;
+    const bool right = (held & kRight) != 0;
     if (right && !left) {
         PrepareBenchRun(0);
         return;
@@ -469,6 +503,28 @@ static void ReadHeldButtons() {
     }
     if (WriteWholeFile(kSettingsPath, text))
         g_heldNote += right ? "L and R held: Round 7 is on" : "L held: a safe start, Round 7 is off";
+}
+
+void WatchHeldButtons() {
+    constexpr uint64_t kWatchUs = 25u * 1000u * 1000u;
+    constexpr int kHeldSteps = 10;
+    static int steps = 0;
+    static uint32_t held = 0;
+    if (g_startDecided) return;
+    if (sceKernelGetProcessTimeWide() > kWatchUs) {
+        g_startDecided = true;
+        return;
+    }
+    const uint32_t now = ShouldersNow();
+    steps = now != 0 && now == held ? steps + 1 : 0;
+    held = now;
+    if (steps < kHeldSteps) return;
+    g_startDecided = true;
+    const bool left = (held & kLeft) != 0;
+    const bool right = (held & kRight) != 0;
+    const char* const answer = !left ? "0\n" : right ? "LR\n" : "L\n";
+    std::fprintf(stderr, "[Vita] start: L or R seen late (0x%X), starting again for it\n", static_cast<unsigned>(held));
+    if (WriteWholeFile(kBenchNextPath, answer)) StartAgain();
 }
 
 static void SeedMissing();
@@ -508,7 +564,7 @@ static void SeedMissing() {
 void LogLaunchNotes() {
     std::fprintf(stderr, "[Vita] launch: %s\n", g_launchNote.c_str());
     std::fprintf(stderr, "[Vita] settings: %s\n", g_settingsNote.c_str());
-    if (!g_heldNote.empty()) std::fprintf(stderr, "[Vita] start: %s\n", g_heldNote.c_str());
+    std::fprintf(stderr, "[Vita] start: %s\n", g_heldNote.empty() ? "neither L nor R held" : g_heldNote.c_str());
     if (!g_revisedNote.empty()) std::fprintf(stderr, "[Vita] settings: %s\n", g_revisedNote.c_str());
 }
 

@@ -159,6 +159,21 @@ struct Extensions {
     bool simple_water = false;  // src/ext/simple_water/, water blended in one pass, without the copy of the frame
     bool color_boost = false;    // src/render/common/color_boost/, saturation and contrast where ext.scene_scale stretches the town
     bool terrain_lod = false;    // src/ext/terrain_detail/, flat or far ground drawn with every 2nd or 4th vertex
+    bool grounded_light = false; // class A, live: src/ext/grounded_light/, the ground shaded at the buildings' walls, warm sun, cool sky
+    // Round 7 of the Vita work (docs/VITA_LIMITS.md), class A. These five are read when the game starts
+    // (src/render/vulkan/vk_window_vita.cpp):
+    bool fast_shaders = false;    // the drawing programs compiled at -O3 with fast maths (vkvita_patches/0017)
+    bool direct_textures = false; // no packed texture coordinates (vkvita_patches/0018)
+    bool draw_cache = false;      // only the state that changed is set, freed targets do not stop the GPU (0019, 0020)
+    bool spare_memory = false;    // the still meshes in the contiguous main memory (0021, src/render/vulkan/resources.cpp)
+    bool thread_cores = false;    // the game's own thread alone on a core (0022, src/platform/vita/thread_cores_vita.h)
+    bool scene_msaa = false;      // the 3D view at two samples a pixel, a test (WindowSceneSamples, src/render/vulkan)
+    // and these live, for the pad:
+    bool place_snap = false;      // src/ext/place_snap/, a building steps to the road or wall beside it, its door to the road
+    bool alert_cycle = false;     // src/ext/alert_cycle/, a button takes the camera round the town's troubles
+    bool inspect_badge = false;   // src/ext/inspect_badge/, the name and workers of the building under the pointer
+    bool panel_dock = false;      // src/ext/panel_dock/, a building's panel at the screen's side, not over the building
+    bool auto_builders = false;   // class C: src/ext/auto_builders/, laborers lent to the building sites and given back
     // class C: src/ext/restricted_foods/ (docs/extensions/handins/RESTRICTEDFOODS.md); the foods checked on the
     // Foods page are not eaten
     bool restricted_foods = false;
@@ -271,6 +286,8 @@ struct Values {
     // ext.show_grid_opacity 10..100 (owner show_grid): how strong the grid lines are, in percent; the
     // bold lines are stronger still
     int32_t show_grid_opacity = 75;
+    // ext.show_grid_placing 0..1 (owner show_grid): faint lines round the pointer while something is being placed
+    int32_t show_grid_placing = 0;
     int32_t touch_mode_zoom_min = 10; // ext.touch_mode_zoom_min 6..20 (owner touch_mode): the camera's near zoom limit in distance units while the row is on, retail's 20 otherwise (docs/android/P11D_ZOOM.md)
     int32_t touch_pointer_lift = 160; // ext.touch_pointer_lift 0 | 80 | 120 | 160 | 200 | 240 (owner touch_pointer): the aim point's height above the finger, device pixels (docs/android/P11_TOUCH_POINTER.md)
     int32_t touch_pointer_pick_radius = 50; // ext.touch_pointer_pick_radius 0 | 25 | 50 | 75 | 100 (owner touch_pointer): the pick snap's radius, device pixels
@@ -285,6 +302,7 @@ struct Values {
     int32_t lod_distance_clutter = 0; // ext.lod_distance_clutter 0..400 (owner lod_distance): the ground's herbs are not drawn past this camera distance, 0 = always drawn; the Vita seed sets 80
     int32_t terrain_late_leaves = 0; // ext.terrain_late_leaves 0 | 1 (owner terrain_late): the buildings before the leaves too
     int32_t scene_scale_auto = 0; // ext.scene_scale_auto 0 | 60 | 67 (owner scene_scale): the least percent the size falls to by itself while the GPU is behind, 0 = never
+    int32_t scene_scale_sharpen = 0; // ext.scene_scale_sharpen 0..1 (owner scene_scale): steeper edges where the smaller 3D view is stretched
     int32_t texture_quality_focus_mb = 0; // ext.texture_quality_focus_mb 0..64 (owner texture_quality): MB the ground's and buildings' textures may take to keep one level more than the drop, 0 = none
     int32_t touch_pan_confirm = 0; // ext.touch_pan_confirm 0..1 (owner touch_pan): 1 = a lifted finger pins what is being placed, a tap on it (or Cross) builds
     int32_t gamepad_hints = 1; // ext.gamepad_hints 0..1 (owner gamepad): the line that says what the buttons do

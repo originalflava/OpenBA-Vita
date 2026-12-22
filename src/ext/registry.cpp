@@ -672,8 +672,75 @@ const Entry kEntries[] = {
     // live. Off by default; the Vita's first run turns it on.
     { "terrain_lod", Tier::Extension, Class::A, false,
       "Fewer ground triangles",
-      "Ground whose shape would change by less than a pixel is drawn with fewer triangles. Faster zoomed out.",
+      "Ground far away is drawn with fewer triangles where its shape hardly changes. Faster zoomed out.",
       0, [](State& s) -> bool& { return s.ext.terrain_lod; } },
+    // GROUNDED_LIGHT (src/ext/grounded_light/grounded_light.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing
+    // saved, live. Off by default; the Vita's first run turns it on.
+    { "grounded_light", Tier::Extension, Class::A, false,
+      "Grounded light",
+      "The ground darkens softly at the walls of buildings, the sun is a little warmer and the shade a little "
+      "cooler.",
+      0, [](State& s) -> bool& { return s.ext.grounded_light; } },
+    // FAST_SHADERS, DIRECT_TEXTURES, DRAW_CACHE, SPARE_MEMORY, THREAD_CORES (src/render/vulkan/vk_window_vita.cpp,
+    // tools/vita/vkvita_patches/0017 to 0022, docs/VITA_LIMITS.md). Class A: drawing and threads only, nothing
+    // saved; read when the game starts. Off by default; the Vita's first run turns them on.
+    { "fast_shaders", Tier::Extension, Class::A, false,
+      "Stronger program tuning",
+      "PS Vita: the drawing programs are prepared with the compiler's strongest setting and quicker arithmetic. "
+      "Takes effect at the next start, which prepares them again and is slower.",
+      0, [](State& s) -> bool& { return s.ext.fast_shaders; } },
+    { "direct_textures", Tier::Extension, Class::A, false,
+      "Direct picture reads",
+      "PS Vita: the graphics chip can fetch every picture before a pixel needs it. The picture is the same. "
+      "Takes effect at the next start, which prepares the drawing programs again and is slower.",
+      0, [](State& s) -> bool& { return s.ext.direct_textures; } },
+    { "draw_cache", Tier::Extension, Class::A, false,
+      "Fewer repeated settings",
+      "PS Vita: between two objects only the settings that differ are sent to the graphics chip. The picture is "
+      "the same. Takes effect at the next start.",
+      0, [](State& s) -> bool& { return s.ext.draw_cache; } },
+    { "spare_memory", Tier::Extension, Class::A, false,
+      "Models in spare memory",
+      "PS Vita: still models and the ground are kept in memory no other part of the game uses, which leaves more "
+      "video memory for pictures. Takes effect at the next start.",
+      0, [](State& s) -> bool& { return s.ext.spare_memory; } },
+    { "thread_cores", Tier::Extension, Class::A, false,
+      "One core for the game",
+      "PS Vita: the game's main work has a processor core to itself, the background work shares the others. "
+      "Takes effect at the next start.",
+      0, [](State& s) -> bool& { return s.ext.thread_cores; } },
+    // A test for the benchmark (src/diag/bench.cpp): off until a device run shows what it costs.
+    { "scene_msaa", Tier::Extension, Class::A, false,
+      "Smooth edges (test)",
+      "PS Vita: the edges of buildings are drawn at twice the detail. A test, slower. Takes effect at the next start.",
+      0, [](State& s) -> bool& { return s.ext.scene_msaa; } },
+    // The pad's helpers (docs/VITA_LIMITS.md, Round 7). Class A: they only do what the player could do by hand.
+    { "place_snap", Tier::Extension, Class::A, false,
+      "Snap to roads",
+      "A building being placed steps onto the free place next to a road or another building when it is a tile or two "
+      "away, and turns its door to the road until you turn it yourself.",
+      0, [](State& s) -> bool& { return s.ext.place_snap; } },
+    { "alert_cycle", Tier::Extension, Class::A, false,
+      "Next alert",
+      "A button of the controller takes the camera to the town's troubles one after another: disasters and deaths, "
+      "then homes without food or fuel and workplaces out of materials, full or without workers.",
+      0, [](State& s) -> bool& { return s.ext.alert_cycle; } },
+    { "inspect_badge", Tier::Extension, Class::A, false,
+      "Building sign",
+      "With a controller, the building in the middle of the screen shows its name, its workers and what it lacks. "
+      "The press button opens its panel.",
+      0, [](State& s) -> bool& { return s.ext.inspect_badge; } },
+    { "panel_dock", Tier::Extension, Class::A, false,
+      "Panels at the side",
+      "The panel of a building or person opens at the side of the screen away from it, not over the middle.",
+      0, [](State& s) -> bool& { return s.ext.panel_dock; } },
+    // Class C: the laborers it has lent are the town's own state (src/ext/auto_builders/save_state.cpp), so a
+    // loaded town gives back the right number.
+    { "auto_builders", Tier::Extension, Class::C, false,
+      "Automatic builders",
+      "While something is to be built and there are laborers to spare, some become builders, and they are laborers "
+      "again when it is done. Builders you set yourself are left alone. Play diverges; recorded in the save.",
+      1, [](State& s) -> bool& { return s.ext.auto_builders; } },
     // FAA-SHADOW (docs/extensions/FOLIAGE_AA.md section 7): the sun map at ext.max_shadow_size (4096 or 8192) when the retail
     // Shadow Resolution combo is at High; Medium / Low keep their retail sizes.
     { "max_shadow_res", Tier::Extension, Class::A, true,
@@ -1273,6 +1340,8 @@ const ValueKey kValueKeys[] = {
       [](State& s) -> int32_t& { return s.val.show_grid_saturation; }, nullptr, 0 },
     { "show_grid_opacity", "show_grid", 10, 100, 75,
       [](State& s) -> int32_t& { return s.val.show_grid_opacity; }, nullptr, 0 },
+    { "show_grid_placing", "show_grid", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.show_grid_placing; }, nullptr, 0 },
     { "show_grid_shade", "show_grid", 0, 100, 100,
       [](State& s) -> int32_t& { return s.val.show_grid_shade; }, nullptr, 0 },
     { "show_grid_width", "show_grid", 1, 30, 6,
@@ -1392,6 +1461,8 @@ const ValueKey kValueKeys[] = {
       [](State& s) -> int32_t& { return s.val.terrain_late_leaves; }, nullptr, 0 },
     { "scene_scale_auto", "scene_scale", 0, 67, 0,
       [](State& s) -> int32_t& { return s.val.scene_scale_auto; }, kSceneScaleAuto, 3 },
+    { "scene_scale_sharpen", "scene_scale", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.scene_scale_sharpen; }, nullptr, 0 },
     { "texture_quality_focus_mb", "texture_quality", 0, 64, 0,
       [](State& s) -> int32_t& { return s.val.texture_quality_focus_mb; }, nullptr, 0 },
     { "gamepad_hints", "gamepad", 0, 1, 1,

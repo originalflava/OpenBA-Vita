@@ -166,6 +166,18 @@ SpriteSheet resource
 		{ String _name = "ExtensionsEntry_simple_water";	String _source = "Sprite/Extensions/Entry_simple_water.png"; }
 		{ String _name = "ExtensionsEntry_color_boost";	String _source = "Sprite/Extensions/Entry_color_boost.png"; }
 		{ String _name = "ExtensionsEntry_terrain_lod";	String _source = "Sprite/Extensions/Entry_terrain_lod.png"; }
+		{ String _name = "ExtensionsEntry_grounded_light";	String _source = "Sprite/Extensions/Entry_grounded_light.png"; }
+		{ String _name = "ExtensionsEntry_fast_shaders";	String _source = "Sprite/Extensions/Entry_fast_shaders.png"; }
+		{ String _name = "ExtensionsEntry_direct_textures";	String _source = "Sprite/Extensions/Entry_direct_textures.png"; }
+		{ String _name = "ExtensionsEntry_draw_cache";	String _source = "Sprite/Extensions/Entry_draw_cache.png"; }
+		{ String _name = "ExtensionsEntry_spare_memory";	String _source = "Sprite/Extensions/Entry_spare_memory.png"; }
+		{ String _name = "ExtensionsEntry_thread_cores";	String _source = "Sprite/Extensions/Entry_thread_cores.png"; }
+		{ String _name = "ExtensionsEntry_scene_msaa";	String _source = "Sprite/Extensions/Entry_scene_msaa.png"; }
+		{ String _name = "ExtensionsEntry_place_snap";	String _source = "Sprite/Extensions/Entry_place_snap.png"; }
+		{ String _name = "ExtensionsEntry_alert_cycle";	String _source = "Sprite/Extensions/Entry_alert_cycle.png"; }
+		{ String _name = "ExtensionsEntry_inspect_badge";	String _source = "Sprite/Extensions/Entry_inspect_badge.png"; }
+		{ String _name = "ExtensionsEntry_panel_dock";	String _source = "Sprite/Extensions/Entry_panel_dock.png"; }
+		{ String _name = "ExtensionsEntry_auto_builders";	String _source = "Sprite/Extensions/Entry_auto_builders.png"; }
 		{ String _name = "ExtensionsEntry_custom_maps";	String _source = "Sprite/Extensions/Entry_custom_maps.png"; }
 		{ String _name = "TreeLink1";	String _source = "Sprite/Extensions/TreeLink1.png"; }
 		{ String _name = "TreeLink2";	String _source = "Sprite/Extensions/TreeLink2.png"; }

@@ -132,6 +132,12 @@ struct BackendTable {
     // ---- decal_fog/decal_fog_backend.h ---------------------------------------------------------
     bool (*decalFogSupported)();
 
+    // ---- light_terrain/light_terrain_backend.h -------------------------------------------------
+    void (*lightTerrainSetVariant)(unsigned variant);
+
+    // ---- simple_water/simple_water_backend.h ---------------------------------------------------
+    bool (*simpleWaterBeginWater)(bool on);
+
     // ---- better_trees/foliage_aa_backend.h -----------------------------------------------------
     void (*faaRequest)(int mode, float fillK, float fillFloor, const ::BbsRewrite::Params* dither,
                        bool naturalGrowth);

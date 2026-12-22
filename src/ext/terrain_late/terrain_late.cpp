@@ -98,6 +98,28 @@ bool IsTerrainItem(const RendererDrawItem& item) {
     return item._instance == world->_terrainMaterial && InstanceSafe(item._instance);
 }
 
+// ext.terrain_late_leaves: an item whose program leaves holes in it (the leaves', the pines', the herbs'
+// materials). The GPU learns what such a pixel covers only by running its program, so what hides it comes first.
+bool HasHoles(const Graphics::MaterialInstance* instance) {
+    struct Known {
+        const Graphics::MaterialInstance* instance = nullptr;
+        const Graphics::Material* material = nullptr;
+        bool holes = false;
+    };
+    constexpr size_t kSlots = 64;
+    thread_local Known t_known[kSlots];
+    if (instance == nullptr) return false;
+    const Graphics::Material* const material = instance->_material.Get();
+    if (material == nullptr) return false;
+    Known& slot = t_known[(reinterpret_cast<uintptr_t>(instance) >> 4) % kSlots];
+    if (slot.instance == instance && slot.material == material) return slot.holes;
+    slot.instance = instance;
+    slot.material = material;
+    const System::Filename path = material->GetPath();
+    slot.holes = path._data != nullptr && IsHolesMaterial(path._data) && StateSafe(NormalPassState(instance));
+    return slot.holes;
+}
+
 // The less-test copy of the terrain's state, made once per source state on the drawing thread (as
 // show_grid's GridState) and made again after a video restart (kept_render_state.h).
 const Video::RenderState* LateState(const Video::RenderState* source) {
@@ -120,6 +142,9 @@ void Sync() {
 
 void OrderOpaque(RendererDrawItem* items, int32_t count) {
     if (!Ext().terrain_late) return;
+    if (Val().terrain_late_leaves != 0) {
+        MoveMatchingToBack(items, count, [](const RendererDrawItem& item) { return HasHoles(item._instance); });
+    }
     MoveMatchingToBack(items, count, [](const RendererDrawItem& item) { return IsTerrainItem(item); });
 }
 

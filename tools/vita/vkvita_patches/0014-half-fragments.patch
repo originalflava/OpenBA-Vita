@@ -1,0 +1,313 @@
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -59,6 +59,7 @@
+ 	uint32_t       splash;
+ 	uint32_t       splashColor;
+ 	uint32_t       parameterBufferLpddr;   /* 1: the parameter buffer in main memory, not video memory */
++	uint32_t       halfFragments;          /* 1: fragment shaders do colour arithmetic in 16 bits (SPIR-V modules) */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -169,6 +169,7 @@
+ 		else if (!strcmp(k, "profile_interval")) c.profileInterval = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "parameter_buffer_kb")) c.parameterBufferSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "parameter_buffer_lpddr")) c.parameterBufferLpddr = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "half_fragments"))   c.halfFragments = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -455,6 +455,8 @@
+ void     vkv_shark_term(struct VkDevice_T *dev);
+ SceGxmProgram *vkv_shark_compile(struct VkDevice_T *dev, const char *src, VkvStage stage, const char *name,
+                                  uint32_t hash, uint32_t *outSize);
++SceGxmProgram *vkv_shark_compile_half(struct VkDevice_T *dev, const char *src, VkvStage stage, const char *name,
++                                      uint32_t hash, uint32_t *outSize, bool half);
+ 
+ typedef struct VkvDslBinding {
+ 	uint32_t          binding;
+--- a/src/vkv_shader.c
++++ b/src/vkv_shader.c
+@@ -18,6 +18,7 @@
+ #define VKV_SPIRV_MAGIC 0x07230203u
+ #endif
+ #define VKV_SPIRV_HASH_SEED 0x53965602u
++#define VKV_HALF_HASH_SEED  0x4841F001u   /* the half precision program of a module; changes when its rules do */
+ 
+ static uint32_t vkv_fnv1a(const void *data, uint32_t size, uint32_t seed) {
+ 	const uint8_t *p = data;
+@@ -121,6 +122,11 @@
+ 
+ SceGxmProgram *vkv_shark_compile(struct VkDevice_T *dev, const char *src, VkvStage stage, const char *name,
+                                  uint32_t hash, uint32_t *outSize) {
++	return vkv_shark_compile_half(dev, src, stage, name, hash, outSize, false);
++}
++
++SceGxmProgram *vkv_shark_compile_half(struct VkDevice_T *dev, const char *src, VkvStage stage, const char *name,
++                                      uint32_t hash, uint32_t *outSize, bool half) {
+ 	SceGxmProgram *copy = vkv_load_cached(hash, stage, outSize);
+ 	if (copy) return copy;
+ #if VKV_WITH_SHARK
+@@ -129,9 +135,11 @@
+ 	uint32_t size = (uint32_t)strlen(src);
+ 	s_compilingName = name;
+ 	SceGxmProgram *p = shark_compile_shader_extended(src, &size,
+-		stage == VKV_STAGE_VERTEX ? SHARK_VERTEX_SHADER : SHARK_FRAGMENT_SHADER, SHARK_OPT_DEFAULT, 0, 0, 0);
++		stage == VKV_STAGE_VERTEX ? SHARK_VERTEX_SHADER : SHARK_FRAGMENT_SHADER, SHARK_OPT_DEFAULT, 0,
++		half ? 1 : 0 /* a half with a float literal stays half */, 0);
+ 	if (!p) {
+-		VKV_ERROR("Cg compile of %s shader '%s' failed (see messages above)", k_stageNames[stage], name);
++		if (half) VKV_WARN("Cg compile of %s shader '%s' in half precision failed", k_stageNames[stage], name);
++		else VKV_ERROR("Cg compile of %s shader '%s' failed (see messages above)", k_stageNames[stage], name);
+ 		shark_clear_output();
+ 		return NULL;
+ 	}
+@@ -322,6 +330,8 @@
+ 	uint64_t t0 = vkv_time_us();
+ 	vkv_spirv_set_storage_array_size(g_vkv.cfg.storageArraySize);
+ 	vkv_spirv_set_scissor_variant(scissor);
++	bool half = g_vkv.cfg.halfFragments && stage == VKV_STAGE_FRAGMENT;
++	vkv_spirv_set_half_fragments(half);
+ 	int tr = vkv_spirv_translate((const uint32_t *)m->code, m->codeSize / 4,
+ 	                             stage == VKV_STAGE_VERTEX ? VKV_SPIRV_VERTEX : VKV_SPIRV_FRAGMENT, vkv_spirv_log, m, &r);
+ 	vkv_spirv_set_scissor_variant(0);
+@@ -355,9 +365,22 @@
+ 		if (ok) m->texCount[stage] = r.texCount;
+ 	}
+ 	m->texExplicit[stage] = true;
+-	SceGxmProgram *p = ok ? vkv_shark_compile(dev, r.cg, stage, m->name, scissor ? m->hash ^ 0x5C155012u : m->hash, size)
++	uint32_t hash = scissor ? m->hash ^ 0x5C155012u : m->hash;
++	/* its own place in the shader cache */
++	SceGxmProgram *p = ok ? vkv_shark_compile_half(dev, r.cg, stage, m->name, half ? hash ^ VKV_HALF_HASH_SEED : hash,
++	                                               size, half)
+ 	                      : NULL;
+ 	vkv_spirv_free(&r);
++	if (!p && ok && half) {   /* the same shader in full precision */
++		vkv_spirv_set_half_fragments(0);
++		vkv_spirv_set_scissor_variant(scissor);
++		tr = vkv_spirv_translate((const uint32_t *)m->code, m->codeSize / 4, VKV_SPIRV_FRAGMENT, vkv_spirv_log, m, &r);
++		vkv_spirv_set_scissor_variant(0);
++		if (tr == 0) {
++			p = vkv_shark_compile(dev, r.cg, stage, m->name, hash ^ VKV_HALF_HASH_SEED, size);
++			vkv_spirv_free(&r);
++		}
++	}
+ 	return p;
+ }
+ #endif
+--- a/src/vkv_spirv.h
++++ b/src/vkv_spirv.h
+@@ -52,6 +52,7 @@
+                          VkvSpirvResult *out);
+ void vkv_spirv_set_storage_array_size(uint32_t elements);
+ void vkv_spirv_set_scissor_variant(int enabled);
++void vkv_spirv_set_half_fragments(int enabled);   /* 16-bit colour arithmetic in fragment shaders */
+ void vkv_spirv_free(VkvSpirvResult *r);
+ 
+ int vkv_spirv_lower_subpass(const uint32_t *words, size_t wordCount, uint32_t **outWords, size_t *outCount);
+--- a/src/vkv_spirv_cg.c
++++ b/src/vkv_spirv_cg.c
+@@ -110,6 +110,8 @@
+ 	uint32_t        samplerElem;
+ 	bool            isConstExpr;
+ 	bool            inl;
++	bool            full;   /* half precision on: this value feeds something that needs 32 bits */
++	bool            half;   /* declared and computed as half */
+ 	uint16_t        uses;
+ } Id;
+ 
+@@ -210,6 +212,7 @@
+ 
+ static uint32_t g_nativeArraySize = 64;
+ static int      g_nativeScissor;
++static int      g_nativeHalf;
+ 
+ static void tr_log(Tr *t, VkvSpirvLogLevel lvl, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+ static void tr_log(Tr *t, VkvSpirvLogLevel lvl, const char *fmt, ...) {
+@@ -314,6 +317,15 @@
+ 	}
+ }
+ 
++/* The type a result is declared and built with: half for a value that may be. */
++static void result_type_str(Tr *t, uint32_t type, uint32_t res, char *out, size_t cap) {
++	type_str(t, type, out, cap);
++	if (res >= t->bound || !t->ids[res].half || strncmp(out, "float", 5)) return;
++	char rest[32];
++	snprintf(rest, sizeof(rest), "%s", out + 5);
++	snprintf(out, cap, "half%s", rest);
++}
++
+ static void array_suffix(Tr *t, uint32_t type, char *out, size_t cap) {
+ 	out[0] = 0;
+ 	size_t n = 0;
+@@ -1447,7 +1459,12 @@
+ 	Id *e = id_at(t, res);
+ 	if (e && e->inl) {
+ 		free(e->expr);
+-		e->expr = xprintf("(%s)", rhs);
++		if (e->half) {
++			char ts[32];
++			result_type_str(t, e->type, res, ts, sizeof(ts));
++			e->expr = xprintf("(%s(%s))", ts, rhs);
++		} else
++			e->expr = xprintf("(%s)", rhs);
+ 		free(rhs);
+ 		return;
+ 	}
+@@ -1716,7 +1733,7 @@
+ 		free(b.p);
+ 		b = (Sb){ 0 };
+ 		char rt[32];
+-		type_str(t, w[1], rt, sizeof(rt));
++		result_type_str(t, w[1], res, rt, sizeof(rt));
+ 		for (uint32_t k = 0; k < n; k++) {
+ 			bool scalar = vec_size(t, id_at(t, a[k])->type) == 1 && def_op(t, id_at(t, a[k])->type) != SpvOpTypeVector;
+ 			if (scalar) sb_printf(&b, "%s%s(%s)", k ? ", " : "", rt, val(t, a[k]));
+@@ -1744,7 +1761,7 @@
+ 		for (uint32_t k = 3; k + 1 < wc_of(w); k += 2)
+ 			if (w[k + 1] == from) {
+ 				char ts[32];
+-				type_str(t, w[1], ts, sizeof(ts));
++				result_type_str(t, w[1], w[2], ts, sizeof(ts));
+ 				ind(t);
+ 				sb_printf(t->out, "%s _p%u_%d = %s;\n", ts, w[2], count, val(t, w[k]));
+ 			}
+@@ -2106,7 +2123,7 @@
+ 			return;
+ 		}
+ 		char ts[32];
+-		type_str(t, rt, ts, sizeof(ts));
++		result_type_str(t, rt, res, ts, sizeof(ts));
+ 		Sb b = { 0 };
+ 		for (uint32_t k = 3; k < wc; k++) sb_printf(&b, "%s%s", k > 3 ? ", " : "", val(t, w[k]));
+ 		emit_assign(t, res, "%s(%s)", ts, b.p ? b.p : "");
+@@ -2185,7 +2202,7 @@
+ 			return;
+ 		}
+ 		char ts[32];
+-		type_str(t, rt, ts, sizeof(ts));
++		result_type_str(t, rt, res, ts, sizeof(ts));
+ 		Sb b = { 0 };
+ 		for (uint32_t k = 5; k < wc; k++) {
+ 			uint32_t c = w[k] == 0xFFFFFFFFu ? 0 : w[k];
+@@ -2300,6 +2317,91 @@
+ 	}
+ }
+ 
++/* Half precision (config `half_fragments`): colour, light and fog arithmetic in 16 bits, twice as much a GPU
++ * cycle. A value stays in 32 bits when anything built from it does: a texture coordinate, a depth compare, a
++ * derivative, a dot product, a division, a variable, a call. A shader with a constant past k_halfMax stays
++ * whole (hashes, world positions). */
++static const float k_halfMax = 1024.0f;
++
++static bool half_keeps_out(Tr *t, const uint32_t *w) {
++	switch (op_of(w)) {
++	case SpvOpFAdd: case SpvOpFSub: case SpvOpFMul: case SpvOpVectorTimesScalar: case SpvOpFNegate:
++	case SpvOpSelect: case SpvOpPhi: case SpvOpCompositeExtract: case SpvOpCompositeConstruct:
++	case SpvOpVectorShuffle: case SpvOpCompositeInsert: case SpvOpCopyObject: case SpvOpLoad: case SpvOpAccessChain:
++	case SpvOpInBoundsAccessChain: case SpvOpBranch: case SpvOpBranchConditional: case SpvOpSelectionMerge:
++	case SpvOpLoopMerge: case SpvOpLabel: case SpvOpKill: case SpvOpReturn: case SpvOpVariable:
++	case SpvOpFOrdLessThan: case SpvOpFUnordLessThan: case SpvOpFOrdGreaterThan: case SpvOpFUnordGreaterThan:
++	case SpvOpFOrdLessThanEqual: case SpvOpFUnordLessThanEqual: case SpvOpFOrdGreaterThanEqual:
++	case SpvOpFUnordGreaterThanEqual: case SpvOpFOrdEqual: case SpvOpFOrdNotEqual: case SpvOpFUnordEqual:
++	case SpvOpFUnordNotEqual:
++		return false;
++	case SpvOpStore: {
++		const uint32_t *v = def_of(t, w[1]);
++		while (v && (op_of(v) == SpvOpAccessChain || op_of(v) == SpvOpInBoundsAccessChain)) v = def_of(t, v[3]);
++		if (!v || op_of(v) != SpvOpVariable || v[3] != SpvStorageClassOutput) return true;
++		return id_at(t, v[2])->builtin >= 0;   /* the depth */
++	}
++	case SpvOpExtInst:
++		if (w[3] != t->glsl450) return true;
++		switch (w[4]) {
++		case GLSLstd450FAbs: case GLSLstd450FMin: case GLSLstd450FMax: case GLSLstd450NMin: case GLSLstd450NMax:
++		case GLSLstd450FClamp: case GLSLstd450NClamp: case GLSLstd450FMix: case GLSLstd450Fma: case GLSLstd450Step:
++			return false;
++		default:
++			return true;
++		}
++	default:
++		return true;
++	}
++}
++
++static bool half_fits(Tr *t) {
++	for (const uint32_t *w = t->words + 5; w < t->words + t->count; w += wc_of(w)) {
++		if (op_of(w) == SpvOpFunction) return true;
++		if (op_of(w) != SpvOpConstant || wc_of(w) != 4 || !is_float_type(t, w[1])) continue;
++		float v;
++		memcpy(&v, &w[3], sizeof(v));
++		if (!(v >= -k_halfMax && v <= k_halfMax)) return false;
++	}
++	return true;
++}
++
++static void mark_halves(Tr *t, Func *f) {
++	if (!g_nativeHalf || t->stage != VKV_SPIRV_FRAGMENT || !half_fits(t)) return;
++	for (bool more = true; more;) {
++		more = false;
++		for (uint32_t bi = 0; bi < f->blockCount; bi++) {
++			Block *b = &f->blocks[bi];
++			if (!b->term) continue;
++			for (const uint32_t *w = b->first; w <= b->term; w += wc_of(w)) {
++				uint32_t wc = wc_of(w);
++				bool value = wc > 2 && w[1] < t->bound && w[2] < t->bound && t->ids[w[2]].def == w;
++				if (!half_keeps_out(t, w) && !(value && t->ids[w[2]].full)) continue;
++				/* literals among the words can only keep more values whole */
++				for (uint32_t k = value ? 3 : 1; k < wc; k++)
++					if (w[k] < t->bound && !t->ids[w[k]].full) {
++						t->ids[w[k]].full = true;
++						more = true;
++					}
++			}
++		}
++	}
++	for (uint32_t bi = 0; bi < f->blockCount; bi++) {
++		Block *b = &f->blocks[bi];
++		if (!b->term) continue;
++		for (const uint32_t *w = b->first; w < b->term; w += wc_of(w)) {
++			uint32_t op = op_of(w);
++			if (wc_of(w) < 3 || w[1] >= t->bound || w[2] >= t->bound || t->ids[w[2]].def != w) continue;
++			if (op == SpvOpVariable || op == SpvOpFunctionCall || op == SpvOpAccessChain ||
++			    op == SpvOpInBoundsAccessChain)
++				continue;
++			uint32_t top = def_op(t, w[1]);
++			if ((top == SpvOpTypeFloat || top == SpvOpTypeVector) && is_float_type(t, w[1]) && !t->ids[w[2]].full)
++				t->ids[w[2]].half = true;
++		}
++	}
++}
++
+ static void declare_locals(Tr *t, Func *f) {
+ 	for (uint32_t bi = 0; bi < f->blockCount; bi++) {
+ 		Block *b = &f->blocks[bi];
+@@ -2326,7 +2428,7 @@
+ 			    top == SpvOpTypeImage || top == SpvOpTypeSampler || t->ids[w[2]].inl)
+ 				continue;
+ 			char ts[32], suffix[32];
+-			type_str(t, ty, ts, sizeof(ts));
++			result_type_str(t, ty, w[2], ts, sizeof(ts));
+ 			array_suffix(t, ty, suffix, sizeof(suffix));
+ 			ind(t);
+ 			sb_printf(t->out, "%s %s%s;\n", ts, val(t, w[2]), suffix);
+@@ -2376,6 +2478,7 @@
+ 	sb_puts(&out, ")\n{\n");
+ 	t->indent = 1;
+ 	t->loopDepth = 0;
++	mark_halves(t, f);
+ 	mark_inlines(t, f);
+ 	declare_locals(t, f);
+ 	if (f->blockCount) emit_range(t, f->blocks[0].label, 0, 0, 0);
+@@ -2570,6 +2673,8 @@
+ 	g_nativeScissor = scissorVariant;
+ }
+ 
++void vkv_spirv_set_half_fragments(int enabled) { g_nativeHalf = enabled; }
++
+ int vkv_spirv_translate_native(const uint32_t *words, size_t wordCount, VkvSpirvStage stage, VkvSpirvLogFn log,
+                                void *user, const VkvSpirvStride *strides, uint32_t strideCount, VkvSpirvResult *out) {
+ 	memset(out, 0, sizeof(*out));

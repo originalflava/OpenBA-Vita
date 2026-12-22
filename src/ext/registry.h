@@ -155,9 +155,10 @@ struct Extensions {
     bool once_a_frame = false;   // a drawn frame's catch-up steps are the simulation's alone; seam Engine::MainLoop::_extOnceAFrame
     bool place_marks = false;    // src/ext/place_marks/, borders, corners and a door arrow under what is being placed
     bool light_terrain = false;  // the ground's shader skips the cliff and snow reads a pixel does not need (src/render/vulkan)
-    bool simple_water = false;   // src/ext/simple_water/, water blended in one pass, without the copy of the frame
-    bool color_boost = false;    // src/ext/color_boost/, saturation and contrast where ext.scene_scale stretches the town
-    bool terrain_lod = false;    // src/ext/terrain_lod/, flat or far ground drawn with every 2nd or 4th vertex
+    bool half_shaders = false;   // the Vita's fragment shaders work colours in 16 bits (vk_window_vita.cpp), from the next start
+    bool simple_water = false;  // src/ext/simple_water/, water blended in one pass, without the copy of the frame
+    bool color_boost = false;    // src/render/common/color_boost/, saturation and contrast where ext.scene_scale stretches the town
+    bool terrain_lod = false;    // src/ext/terrain_detail/, flat or far ground drawn with every 2nd or 4th vertex
     // class C: src/ext/restricted_foods/ (docs/extensions/handins/RESTRICTEDFOODS.md); the foods checked on the
     // Foods page are not eaten
     bool restricted_foods = false;
@@ -281,7 +282,8 @@ struct Values {
     int32_t lod_distance_percent = 60; // ext.lod_distance_percent 25..100 (owner lod_distance): the share of retail's detail-level switch distances a mesh uses (100 = retail's); the Vita seed sets 50
     int32_t color_boost_level = 1; // ext.color_boost_level 1..2 (owner color_boost): 1 subtle, 2 strong
     int32_t leaf_lod_proxy = 0; // ext.leaf_lod_proxy 0..400 (owner leaf_lod): the camera distance the trees become a few large cards from, 0 = never; the Vita seed sets 80
-    int32_t lod_distance_clutter = 0; // ext.lod_distance_clutter 0..400 (owner lod_distance): small rocks, ore and herbs are not drawn past this camera distance, 0 = always drawn; the Vita seed sets 80
+    int32_t lod_distance_clutter = 0; // ext.lod_distance_clutter 0..400 (owner lod_distance): the ground's herbs are not drawn past this camera distance, 0 = always drawn; the Vita seed sets 80
+    int32_t terrain_late_leaves = 0; // ext.terrain_late_leaves 0 | 1 (owner terrain_late): the buildings before the leaves too
     int32_t scene_scale_auto = 0; // ext.scene_scale_auto 0 | 60 | 67 (owner scene_scale): the least percent the size falls to by itself while the GPU is behind, 0 = never
     int32_t texture_quality_focus_mb = 0; // ext.texture_quality_focus_mb 0..64 (owner texture_quality): MB the ground's and buildings' textures may take to keep one level more than the drop, 0 = none
     int32_t touch_pan_confirm = 0; // ext.touch_pan_confirm 0..1 (owner touch_pan): 1 = a lifted finger pins what is being placed, a tap on it (or Cross) builds

@@ -125,7 +125,8 @@ UNIT_TEST(ext_registry_table_shape) {
                                   std::strcmp(e.id, "lod_distance") != 0 &&
                                   std::strcmp(e.id, "once_a_frame") != 0 && std::strcmp(e.id, "place_marks") != 0 &&
                                   std::strcmp(e.id, "light_terrain") != 0 && std::strcmp(e.id, "simple_water") != 0 &&
-                                  std::strcmp(e.id, "color_boost") != 0 && std::strcmp(e.id, "terrain_lod") != 0 &&
+                                  std::strcmp(e.id, "half_shaders") != 0 && std::strcmp(e.id, "color_boost") != 0 &&
+                                  std::strcmp(e.id, "terrain_lod") != 0 &&
                                   std::strcmp(e.id, "upload_swap") != 0 && std::strcmp(e.id, "clean_list") != 0 &&
                                   std::strcmp(e.id, "water_cull") != 0 && std::strcmp(e.id, "touch_pan") != 0 &&
                                   std::strcmp(e.id, "scene_scale") != 0 && std::strcmp(e.id, "gamepad") != 0 &&

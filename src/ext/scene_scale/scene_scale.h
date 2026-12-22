@@ -24,6 +24,9 @@ struct Backend {
     bool (*sceneBegins)(int32_t percent);
     // The 3D view is finished: stretch it over the frame; what follows draws at full size.
     void (*interfaceBegins)();
+    // The GPU's newest measured time a frame, for pixels and for triangles; true once per measurement. Null or
+    // always false where the backend cannot tell them apart: ext.scene_scale_auto then does nothing.
+    bool (*gpuTimes)(float* pixelMs, float* triangleMs);
 };
 
 // Null when the device goes. The recording thread is not running.

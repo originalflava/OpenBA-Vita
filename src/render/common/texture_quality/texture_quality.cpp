@@ -7,17 +7,28 @@
 
 #include "texture_quality/texture_quality.h"
 
+#include "object/External.h"   // Object::ExternalFactory::_extLoadingPath
 #include "video/ImageBuffer.h"
 
 #include <atomic>
+#include <cctype>
 #include <cstdio>
 #include <mutex>
+#include <string>
+#include <unordered_set>
 
 namespace TextureQuality {
 
 namespace {
 
 std::atomic<int> g_drop{0};
+
+// ext.texture_quality_focus_mb: the budget (boot), what was given of it and to which resources and images.
+int64_t g_focusBudget = 0;
+std::mutex g_focusMutex;
+int64_t g_focusUsed = 0;
+std::unordered_set<std::string> g_focusPaths;
+std::unordered_set<const Video::ImageBuffer*> g_focusImages;
 
 // Per run; relaxed: a summary, read by the loader bracket's close.
 std::atomic<int64_t> g_dropped{0};
@@ -54,7 +65,34 @@ Verdict ClassifyImage(const Video::ImageBuffer& image, int32_t fileLevels) {
 }
 
 int DropFor(const Video::ImageBuffer& image, int32_t fileLevels) {
-    return ClassifyImage(image, fileLevels) == Verdict::Drop ? Drop() : 0;
+    const int drop = ClassifyImage(image, fileLevels) == Verdict::Drop ? Drop() : 0;
+    if (drop < 2 || g_focusBudget == 0) return drop;
+    std::lock_guard<std::mutex> lock(g_focusMutex);
+    return g_focusImages.count(&image) != 0 ? drop - 1 : drop;
+}
+
+void SetFocusBudget(int64_t bytes) {
+    g_focusBudget = bytes;
+}
+
+int DropToRead(const Video::ImageBuffer& image, int32_t fileLevels) {
+    const int drop = ClassifyImage(image, fileLevels) == Verdict::Drop ? Drop() : 0;
+    if (g_focusBudget == 0) return drop;
+    std::lock_guard<std::mutex> lock(g_focusMutex);
+    g_focusImages.erase(&image);   // another image's, once at this address
+    const char* const path = Object::ExternalFactory::_extLoadingPath;
+    if (drop < 2 || !IsFocusPath(path)) return drop;
+    if (g_focusPaths.count(path) == 0) {
+        const int64_t bytes = LevelBytes(image._format, image._width, image._height, drop - 1);
+        if (g_focusUsed + bytes > g_focusBudget) return drop;
+        g_focusUsed += bytes;
+        g_focusPaths.insert(path);
+        std::fprintf(stderr, "[TextureQuality] sharper: %s, %.1f of %.0f MB\n", path,
+                     static_cast<double>(g_focusUsed) / (1024.0 * 1024.0),
+                     static_cast<double>(g_focusBudget) / (1024.0 * 1024.0));
+    }
+    g_focusImages.insert(&image);
+    return drop - 1;
 }
 
 void NoteImage(const Video::ImageBuffer& image, int32_t fileLevels, Verdict v) {
@@ -63,7 +101,9 @@ void NoteImage(const Video::ImageBuffer& image, int32_t fileLevels, Verdict v) {
     if (i >= kVerdictCount) return;
     if (v != Verdict::Drop) g_kept[i].fetch_add(1, std::memory_order_relaxed);
     if (g_logged[i].fetch_add(1, std::memory_order_relaxed) >= kLogPerVerdict) return;
-    const char* const path = image._path._data != nullptr ? image._path._data : "(no path)";
+    const char* path = image._path._data;
+    if (path == nullptr) path = Object::ExternalFactory::_extLoadingPath;
+    if (path == nullptr) path = "(no path)";
     const bool dropped = v == Verdict::Drop;
     std::fprintf(stderr, "[TextureQuality] %s%s%s: %s %dx%d levels %d/%d format %d flags 0x%x\n",
                  dropped ? "" : "full (", VerdictName(v), dropped ? "" : ")", path, image._width, image._height,

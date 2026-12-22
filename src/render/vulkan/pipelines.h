@@ -106,6 +106,10 @@ struct ShaderEntry {
     // NOT RETAIL (docs/extensions/NATURAL_GROWTH.md): a rewrite stage's natural-growth copy. A pixel one reads
     // an interpolant only a natural-growth vertex copy writes: the draw pairs them (draw.cpp).
     bool naturalGrowth = false;
+    // NOT RETAIL (simple_water.h, the drawing thread's): the water program's blended copy, null for another program
+    // or before it was asked for.
+    mutable bool simpleWaterAsked = false;
+    mutable const ShaderEntry* simpleWater = nullptr;
 };
 // The registry key of a blob: Hash64 of its bytes, mixed with the stage.
 uint64_t ShaderHash(const uint8_t* dxbc, size_t size, Shaders::Stage stage);

@@ -922,6 +922,11 @@ public:
     static ExtLoadBeginFn _extLoadBegin;   // defined in external_load.cpp
     static ExtLoadEndFn   _extLoadEnd;     // defined in external_load.cpp
 
+    // EXT SEAM (NOT RETAIL, src/ext/texture_quality/): the expanded path FindOrLoad is loading on this
+    // thread (the innermost of nested loads), null outside a load. An object gets its `_path` only after
+    // it was read; ext.texture_quality_focus_mb asks by name while the image is read. Changes nothing.
+    static thread_local const char* _extLoadingPath;   // defined in external_load.cpp
+
     // EXT SEAMS (NOT RETAIL, docs/extensions/handins/VISITREPLAY.md): ext.visit_replay and
     // ext.find_fastpath (object/resource_ext.h). Null by default and under the faithful profile;
     // set once at boot. Defined in external_add.cpp.

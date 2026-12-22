@@ -59,7 +59,8 @@
 #include "Game/WorldGeometryElements.h"
 #include "Action/PathAvl.h"
 #include "math/Math.h"
-#include "ext/terrain_batch/terrain_batch.h"   // ext.terrain_batch: the run index buffer (BuildTerrainMesh)
+#include "ext/terrain_detail/terrain_detail.h"   // ext.terrain_lod: RebuildDirtyChunks
+#include "ext/terrain_batch/terrain_batch.h"  // ext.terrain_batch: the run index buffer (BuildTerrainMesh)
 
 namespace {
 
@@ -468,6 +469,8 @@ void WorldGeometry::RebuildDirtyChunks() {
         int byteSize   = vertsPerChunk * 0x10;
         int byteOffset = (row * chunksPerSide + col) * vertsPerChunk * 0x10;
         _vertexBuffer.Set(byteSize, byteOffset, vertScratch);   // +0x100
+        // EXT SEAM (NOT RETAIL, src/ext/terrain_detail/): the chunk's coarser meshes are judged again.
+        if (_extTerrainBatch != nullptr) Ext::TerrainDetail::ChunkChanged(*this, chunkIdx);
 
         // The decals over this chunk (0x1400aae53..0x1400aafbe). The chunk's vertex
         // range is [x0, x1] x [y0, y1]; a decal is skipped when its box lies wholly

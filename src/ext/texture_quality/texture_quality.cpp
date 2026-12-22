@@ -48,7 +48,7 @@ bool ReadLevels(IO::Serializer& ser, Video::ImageBuffer& image, int32_t count, V
     const ::TextureQuality::Verdict v = ::TextureQuality::ClassifyImage(image, count);
     ::TextureQuality::NoteImage(image, count, v);
     if (v != ::TextureQuality::Verdict::Drop) return false;
-    ReadDropped(ser, count, levels, ::TextureQuality::Drop());
+    ReadDropped(ser, count, levels, ::TextureQuality::DropToRead(image, count));
     return true;
 }
 
@@ -60,6 +60,7 @@ void Boot() {
     }
     ::TextureQuality::SetDrop(drop);
     const int active = ::TextureQuality::Drop();
+    if (active >= 2) ::TextureQuality::SetFocusBudget(int64_t{ Val().texture_quality_focus_mb } * 1024 * 1024);
     // ext.create_on_demand's reader, when installed, drops the levels itself.
     const bool ownReader = active > 0 && ::Video::ImageBuffer::_extLevelSource == nullptr;
     if (ownReader) ::Video::ImageBuffer::_extLevelSource = &ReadLevels;

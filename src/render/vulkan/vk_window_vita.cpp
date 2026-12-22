@@ -10,7 +10,11 @@
 
 #include "vk_window.h"
 
+#include "ext/registry.h"   // ext.half_shaders
+
 #include <vkvita/vkvita.h>
+
+#include <cstdio>
 
 // VkVita's entry point: the C symbol, declared here because vk_api.h compiles the Vulkan headers
 // with VK_NO_PROTOTYPES (the backend's own function pointers are VideoVulkan:: variables).
@@ -39,6 +43,10 @@ bool WindowLoadVulkan(PFN_vkGetInstanceProcAddr* gipa, std::string* why) {
     // (docs/VITA_LIMITS.md, round4 run). It is video memory, of which that town left 22 MB: 24 MB here keeps
     // ~14 free. vkvita.txt can try more in main memory: parameter_buffer_kb=32768, parameter_buffer_lpddr=1.
     config.parameterBufferSize = 24u * 1024 * 1024;
+    // ext.half_shaders: colours in 16 bits, texture coordinates in 32 (vkvita_patches/0014). From settings.cfg:
+    // the video starts before Ext::InitFromSettings.
+    config.halfFragments = Ext::ResolveFromSettings().ext.half_shaders ? 1u : 0u;
+    std::fprintf(stderr, "[Vulkan] pixel shaders in %s precision\n", config.halfFragments != 0 ? "half" : "full");
     vkvSetConfig(&config);
     vkvLoadConfigFile("ux0:data/OpenBA/vkvita.txt");
     *gipa = &::vkGetInstanceProcAddr;
@@ -68,6 +76,15 @@ bool WindowShowsCursor() {
 
 bool WindowOffersMultisample() {
     return false;
+}
+
+bool WindowGpuTimes(float* pixelMs, float* triangleMs) {
+    static uint32_t s_seen = 0;   // the drawing thread's
+    uint32_t sample = 0;
+    vkvGetGpuTimes(triangleMs, pixelMs, &sample);
+    if (sample == s_seen) return false;
+    s_seen = sample;
+    return true;
 }
 
 }  // namespace VideoVulkan

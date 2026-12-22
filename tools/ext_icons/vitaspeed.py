@@ -180,6 +180,24 @@ def draw_light_terrain(px):
     ])
 
 
+def draw_half_shaders(px):
+    """A half: one over two."""
+    _paint(px, [
+        "..#.......#.",
+        ".##......#..",
+        "..#.....#...",
+        "..#....#....",
+        "..#...#.....",
+        ".###.#......",
+        "....#.###...",
+        "...#.#...#..",
+        "..#......#..",
+        ".#......#...",
+        "#......#....",
+        "......#####.",
+    ])
+
+
 def draw_simple_water(px):
     """One wave over a shore."""
     _paint(px, [
@@ -238,6 +256,7 @@ ICONS = {
     "once_a_frame": ("A", draw_once_a_frame),
     "place_marks": ("A", draw_place_marks),
     "light_terrain": ("A", draw_light_terrain),
+    "half_shaders": ("A", draw_half_shaders),
     "simple_water": ("A", draw_simple_water),
     "color_boost": ("A", draw_color_boost),
     "terrain_lod": ("A", draw_terrain_lod),

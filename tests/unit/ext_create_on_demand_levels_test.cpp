@@ -20,6 +20,7 @@ void RtVideo_SerializeBlobArray(IO::Serializer&, int, Collection::Array<uint8_t>
 namespace TextureQuality {
 int Drop() { return 0; }
 Verdict ClassifyImage(const Video::ImageBuffer&, int32_t) { return Verdict::Off; }
+int DropToRead(const Video::ImageBuffer&, int32_t) { return 0; }
 void NoteImage(const Video::ImageBuffer&, int32_t, Verdict) {}
 void NoteDropped(bool, int64_t, int64_t, int64_t) {}
 }  // namespace TextureQuality

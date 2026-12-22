@@ -25,7 +25,9 @@
 // first load): the row and its value key take effect at the next start.
 // ============================================================================
 
+#include <cctype>
 #include <cstdint>
+#include <string>
 
 namespace Video {
 class ImageBuffer;
@@ -89,6 +91,32 @@ int DropLeading(T* data, int count, int drop) {
         data[i - drop] = data[i];
     return count - drop;
 }
+
+// ---- ext.texture_quality_focus_mb -----------------------------------------------------------------
+// The ground's and the buildings' textures keep one level more than the drop, first come first served, while
+// what those levels take stays under the budget.
+
+// Whether the resource at this path is one of them (any case, either slash).
+inline bool IsFocusPath(const char* path) {
+    if (path == nullptr) return false;
+    std::string text = path;
+    for (char& c : text) c = c == '/' ? '\\' : static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return text.find("terrain\\") != std::string::npos || text.find("buildings\\") != std::string::npos;
+}
+// The bytes of level `level` of a texture (the engine's formats: 0 is BC1, 1 and 2 are BC3-sized, the rest up
+// to four bytes a pixel).
+inline int64_t LevelBytes(int32_t format, int32_t width, int32_t height, int level) {
+    const int64_t w = width >> level > 0 ? width >> level : 1;
+    const int64_t h = height >> level > 0 ? height >> level : 1;
+    if (format == 0) return ((w + 3) / 4) * ((h + 3) / 4) * 8;
+    if (format < 3) return ((w + 3) / 4) * ((h + 3) / 4) * 16;
+    return w * h * 4;
+}
+// Boot only, beside SetDrop: the budget; 0 = none.
+void SetFocusBudget(int64_t bytes);
+// The level reader's DropFor, once per image it reads: DropFor's answer, or one less when the image is given
+// its place in the budget. DropFor answers the same for that image from then on.
+int DropToRead(const Video::ImageBuffer& image, int32_t fileLevels);
 
 // ---- the run's setting (texture_quality.cpp) ------------------------------------------------------
 // Boot only (Ext::TextureQuality::Boot), before the first load: 0..kMaxDrop, 0 = off (retail).

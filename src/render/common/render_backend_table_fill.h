@@ -30,6 +30,8 @@
 #include "compress_ao/compress_ao_backend.h"
 #include "create_on_demand/create_on_demand_backend.h"
 #include "decal_fog/decal_fog_backend.h"
+#include "light_terrain/light_terrain_backend.h"
+#include "simple_water/simple_water_backend.h"
 #include "draw_batch/instance_bank.h"
 #include "draw_batch/smoke_vs_backend.h"
 #include "share_gpu_data/share_gpu_data_backend.h"
@@ -97,6 +99,10 @@ Render::BackendTable MakeBackendTable(const char* id, bool (*available)()) {
     t.createOnDemandImageMade = &CreateOnDemandBackend::ImageMade;
 
     t.decalFogSupported = &DecalFogBackend::Supported;
+
+    t.lightTerrainSetVariant = &LightTerrainBackend::SetVariant;
+
+    t.simpleWaterBeginWater = &SimpleWaterBackend::BeginWater;
 
     t.faaRequest = &FaaBackend::Request;
     t.faaSetDrawBloom = &FaaBackend::SetDrawBloom;

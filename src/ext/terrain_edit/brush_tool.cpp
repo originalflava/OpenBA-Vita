@@ -48,6 +48,7 @@
 #include "object/TypeInfo.h"
 #include "Object/factory_registration.h"
 
+#include "ext/terrain_detail/terrain_detail.h"   // MeshBuilt: the ground texture changed
 #include "ext/terrain_edit/terrain_edit.h"
 #include "ext/terrain_edit/terrain_edit_math.h"
 #include "ext/terrain_edit/terrain_undo.h"
@@ -761,6 +762,7 @@ void UploadGroundTexture(WorldGeometry* terrain) {
     Video::Device::_singleton->Lock();
     terrain->_heightImage->CopyToTexture(terrain->_heightBytes, dim, dim);
     Video::Device::_singleton->Unlock();
+    Ext::TerrainDetail::MeshBuilt(*terrain);   // ext.light_terrain: which chunks have cliff
 }
 
 void UpdateGroundTexture(WorldGeometry* terrain) {

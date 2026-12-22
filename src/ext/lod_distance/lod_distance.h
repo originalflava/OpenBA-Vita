@@ -11,6 +11,7 @@
 // (src/platform/vita/launch_vita.cpp). Under the faithful profile the row is off: retail's distances.
 
 #include <cstdint>
+#include <cstring>
 
 namespace Ext {
 namespace LodDistance {
@@ -28,6 +29,20 @@ inline float DistanceSqScale(int32_t percent) {
 // row is off). Boot (registry_boot.cpp, after InitFromSettings) and every toggle (SetAndRecord,
 // SetValueAndRecord). Main thread.
 void Sync();
+
+// ext.lod_distance_clutter: the plants lying on the ground are not drawn while the camera is at least that far
+// from the place it looks at. Whether the mesh at this (lower case) path is one of them. Stone and ore stay: the
+// player looks for them from afar. Inline: the unit test checks it.
+inline bool IsClutter(const char* path) {
+    return std::strstr(path, "models\\naturalresource\\herbs\\") != nullptr;
+}
+
+// Once a frame on the main thread, before the frame's gather: sets Graphics::MeshInstance::_extSkipMesh by the
+// camera's distance (it goes back at 95% of the distance it came at).
+void Frame(float cameraDistance);
+
+// The town is gone: the meshes' answers are forgotten. Nothing draws.
+void Forget();
 
 }  // namespace LodDistance
 }  // namespace Ext

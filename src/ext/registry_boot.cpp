@@ -70,6 +70,7 @@
 #include "ext/winter_ice/winter_ice.h"
 #include "ext/better_clouds/better_clouds.h"
 #include "ext/leaf_lod/leaf_lod.h"
+#include "ext/simple_water/simple_water.h"
 #include "ext/kept_render_state.h"   // the derived render states: MainLoop::_extVideoLost drops them
 #include "io/Persistence.h"
 #include "save/SaveLoad.h"      // the pseudo-mod seam Save::SaveLoad::_extExtraMods (DESIGN.md hook rule 5)
@@ -334,6 +335,9 @@ void InitFromSettings() {
     // contact foam is on). Null under the faithful profile: the frame copy pays one null test.
     ::Graphics::FrameCopyImageBuffer::_extAfterCopy =
         CurrentProfile() == Profile::Faithful ? nullptr : &BetterWater::AfterFrameCopy;
+    // ext.simple_water (class A, live): the same Generate's other seam, before the copy. Same rule.
+    ::Graphics::FrameCopyImageBuffer::_extSkipCopy =
+        CurrentProfile() == Profile::Faithful ? nullptr : &SimpleWater::SkipFrameCopy;
     // ext.seamless_loops (class A, next start): the Audio::SoundBuffer::DecodeAtLoad seam, set ONCE
     // here from the boot value (it reads nothing live: a buffer already decoded keeps its PCM, so the
     // dialog's toggle is recorded for the next start). Null under the faithful profile (which turns the

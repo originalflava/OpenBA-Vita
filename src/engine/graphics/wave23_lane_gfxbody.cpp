@@ -569,10 +569,14 @@ bool FrameCopyImageBuffer::Create(ImageType imageType, Usage usage, Format forma
 // four-argument platform slot-3 call (`MOV R9B,0x1`) is unchanged.
 // ---------------------------------------------------------------------------
 FrameCopyImageBuffer::ExtAfterCopy FrameCopyImageBuffer::_extAfterCopy = nullptr;
+FrameCopyImageBuffer::ExtSkipCopy FrameCopyImageBuffer::_extSkipCopy = nullptr;
 
 void FrameCopyImageBuffer::Generate(void* context, int32_t generation) const {
     Attend("FrameCopyImageBuffer::Generate", g_generateCalls);   // B.3.9: from the retired door
     if (_generation == generation) return;              // CMP [RCX+0x68],R8D / JZ
+
+    // EXT SEAM (NOT RETAIL, docs/VITA_LIMITS.md): ext.simple_water blends over the frame instead of reading it.
+    if (_extSkipCopy != nullptr && _extSkipCopy()) return;
 
     Attend("FrameCopyImageBuffer::Generate BLIT", g_generateCopies);
 

@@ -17,6 +17,16 @@
 #include <string>
 #include <vector>
 
+UNIT_TEST(ext_texture_quality_focus_names_and_sizes) {
+    CHECK(TextureQuality::IsFocusPath("Terrain\\GrassTexture.rsc:resource"));
+    CHECK(TextureQuality::IsFocusPath("Models/Buildings/Barn/BarnTexture.rsc:resource"));
+    CHECK(!TextureQuality::IsFocusPath("Models\\NaturalResource\\Tree\\Leaf.rsc:resource"));
+    CHECK(!TextureQuality::IsFocusPath(nullptr));
+    CHECK_EQ(TextureQuality::LevelBytes(0, 1024, 1024, 1), int64_t{ 512 * 512 / 2 });
+    CHECK_EQ(TextureQuality::LevelBytes(1, 1024, 512, 1), int64_t{ 512 * 256 });
+    CHECK_EQ(TextureQuality::LevelBytes(5, 16, 16, 2), int64_t{ 64 });
+}
+
 using TextureQuality::Classify;
 using TextureQuality::DropFor;
 using TextureQuality::DropLeading;

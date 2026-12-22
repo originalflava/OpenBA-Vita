@@ -1,0 +1,42 @@
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -106,6 +106,10 @@
+ 
+ void vkvGetFrameStats(VkvFrameStats *stats);
+ 
++/* The GPU's newest measured time a frame (VKV_DEBUG_PROFILE); *measurement counts them, 0: none yet.
++ * On the thread that presents. */
++void vkvGetGpuTimes(float *vertexMs, float *fragmentMs, uint32_t *measurement);
++
+ VkResult vkvCreateDisplaySurface(VkInstance instance, VkSurfaceKHR *surface);
+ 
+ #define VKV_STRUCTURE_TYPE_SHADER_MODULE_INFO_VITA ((VkStructureType)1450100000)
+--- a/src/vkv_gpu_time.c
++++ b/src/vkv_gpu_time.c
+@@ -161,6 +161,16 @@
+ 	vkv_log(VKV_LOG_INFO, "profile gpu time by scene, ms a frame%s", at ? text : ": none");
+ }
+ 
++/* The newest result, for the program (vkvGetGpuTimes): the presenting thread's. */
++static float    s_vertexMs, s_fragmentMs;
++static uint32_t s_measured;
++
++void vkvGetGpuTimes(float *vertexMs, float *fragmentMs, uint32_t *measurement) {
++	*vertexMs = s_vertexMs;
++	*fragmentMs = s_fragmentMs;
++	*measurement = s_measured;
++}
++
+ void vkv_gpu_time_frame(struct VkDevice_T *dev) {
+ 	for (uint32_t i = 0; i < VKV_GT_SCENES; i++) s_kinds[i].nextNth = 0;
+ 	if (!vkv_dbg(VKV_DEBUG_PROFILE) || dev->vertexSlot < 0 || !vkv_gpu_time_start()) return;
+@@ -179,6 +189,9 @@
+ 		        s_gt.busyUs / n, s_gt.totalUs / n, (unsigned)s_gt.frames, (unsigned)s_gt.samples,
+ 		        s_gt.gapUs / 1000.0f);
+ 		vkv_gpu_time_log_scenes((float)s_gt.frames);
++		s_vertexMs = s_gt.vertexUs / n;
++		s_fragmentMs = s_gt.fragmentUs / n;
++		s_measured++;
+ 		s_gt.done = false;
+ 		s_gt.dev = NULL;
+ 	}

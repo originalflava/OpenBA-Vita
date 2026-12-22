@@ -35,7 +35,7 @@
 class WorldGeometry;
 struct Frustum;
 struct FrustumCullPlanes;
-namespace Graphics { class Renderer; }
+namespace Graphics { class Camera; class Renderer; }
 namespace Math { class Transform3; }
 namespace Video { class Context; }
 
@@ -58,7 +58,9 @@ bool Ready(const WorldGeometry& geo);
 // WorldGeometry::Draw's run arm: the chunk draw for every chunk of the run in `key`, as
 // one DrawIndexed on the run buffer, or (no buffer for this geometry on this device)
 // one retail chunk DrawIndexed per chunk.
-void DrawRun(const WorldGeometry& geo, Video::Context& context, uint32_t key);
+// With ext.terrain_lod or ext.light_terrain on, src/ext/terrain_detail/ draws the run instead, as seen from
+// `camera`.
+void DrawRun(const WorldGeometry& geo, Video::Context& context, const Graphics::Camera& camera, uint32_t key);
 
 // BuildTerrainMesh's seam: retail's chunk index list (`count` 16-bit indices, the bytes it
 // just uploaded) becomes this geometry's run buffer.

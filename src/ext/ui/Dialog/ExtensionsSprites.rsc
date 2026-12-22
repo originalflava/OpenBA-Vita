@@ -162,6 +162,7 @@ SpriteSheet resource
 		{ String _name = "ExtensionsEntry_once_a_frame";	String _source = "Sprite/Extensions/Entry_once_a_frame.png"; }
 		{ String _name = "ExtensionsEntry_place_marks";	String _source = "Sprite/Extensions/Entry_place_marks.png"; }
 		{ String _name = "ExtensionsEntry_light_terrain";	String _source = "Sprite/Extensions/Entry_light_terrain.png"; }
+		{ String _name = "ExtensionsEntry_half_shaders";	String _source = "Sprite/Extensions/Entry_half_shaders.png"; }
 		{ String _name = "ExtensionsEntry_simple_water";	String _source = "Sprite/Extensions/Entry_simple_water.png"; }
 		{ String _name = "ExtensionsEntry_color_boost";	String _source = "Sprite/Extensions/Entry_color_boost.png"; }
 		{ String _name = "ExtensionsEntry_terrain_lod";	String _source = "Sprite/Extensions/Entry_terrain_lod.png"; }

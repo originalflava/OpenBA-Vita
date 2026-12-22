@@ -51,6 +51,13 @@ int32_t Move(std::vector<Item>& v) {
 
 // The list retail's sort makes: the sky first, then the terrain's run, then the objects. The terrain
 // run goes to the end in its own order; the sky and the objects keep theirs.
+UNIT_TEST(ext_terrain_late_leaves_by_their_material) {
+    CHECK(Ext::TerrainLate::IsHolesMaterial("Material\\Billboard\\BillboardMaterial.rsc:resource"));
+    CHECK(Ext::TerrainLate::IsHolesMaterial("material\\foliage\\foliagematerial.rsc:resource"));
+    CHECK(Ext::TerrainLate::IsHolesMaterial("Material\\AlphaTest\\AlphaTestMaterial.rsc:resource"));
+    CHECK(!Ext::TerrainLate::IsHolesMaterial("Material\\OpaqueSnow\\OpaqueSnowMaterial.rsc:resource"));
+}
+
 UNIT_TEST(ext_terrain_late_moves_the_terrain_run_last) {
     std::vector<Item> v = Make("STTTTOOOOO");
     CHECK(Move(v) == 4);

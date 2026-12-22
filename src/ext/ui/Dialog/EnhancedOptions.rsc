@@ -30,7 +30,8 @@ StringTable aoStrings
 		{ String _name = "TextureQuality";	String _text = "Texture quality"; }
 		{ String _name = "RenderScale";		String _text = "Render scale"; }
 		{ String _name = "SceneScale";		String _text = "3D resolution"; }
-		{ String _name = "ToolbarSize";		String _text = "Toolbar size"; }
+		{ String _name = "ColorBoost";		String _text = "Colours"; }
+		{ String _name = "ToolbarSize";	String _text = "Toolbar size"; }
 		{ String _name = "FpsCap";			String _text = "Frame rate cap"; }
 		{ String _name = "TouchMode";		String _text = "Touch controls"; }
 		{ String _name = "TouchPointer";	String _text = "Touch pointer"; }
@@ -192,6 +193,17 @@ StringTable sceneScaleItems
 		{ String _name = "Item1";		String _text = "75 %";		}
 		{ String _name = "Item2";		String _text = "67 %";		}
 		{ String _name = "Item3";		String _text = "50 %";		}
+	]
+}
+
+// Colours: Normal = the row ext.color_boost off, else on with ext.color_boost_level 1 / 2.
+StringTable colorBoostItems
+{
+	Entry _strings
+	[
+		{ String _name = "Item0";		String _text = "Normal";		}
+		{ String _name = "Item1";		String _text = "Subtle boost";	}
+		{ String _name = "Item2";		String _text = "Strong boost";	}
 	]
 }
 
@@ -392,7 +404,7 @@ TableDescription enhancedOptionsTable
 
 	int _width = 2;
 	// One more than the last _y below: a row past it is dropped without a word.
-	int _height = 32;
+	int _height = 33;
 
 	TableItem _items
 	[
@@ -424,9 +436,10 @@ TableDescription enhancedOptionsTable
 		{ int _x = 0; int _y = 25; ElementDescription _element = "textTextureQuality"; }
 		{ int _x = 0; int _y = 26; ElementDescription _element = "textRenderScale"; }
 		{ int _x = 0; int _y = 27; ElementDescription _element = "textSceneScale"; }
-		{ int _x = 0; int _y = 28; ElementDescription _element = "textToolbarSize"; }
-		{ int _x = 0; int _y = 29; ElementDescription _element = "textFpsCap"; }
-		{ int _x = 0; int _y = 30; ElementDescription _element = "textDerivedCache"; }
+		{ int _x = 0; int _y = 28; ElementDescription _element = "textColorBoost"; }
+		{ int _x = 0; int _y = 29; ElementDescription _element = "textToolbarSize"; }
+		{ int _x = 0; int _y = 30; ElementDescription _element = "textFpsCap"; }
+		{ int _x = 0; int _y = 31; ElementDescription _element = "textDerivedCache"; }
 
 		{ int _x = 1; int _y = 1; ElementDescription _element = "comboTouchMode"; }
 		{ int _x = 1; int _y = 2; ElementDescription _element = "comboTouchPad"; }
@@ -454,10 +467,11 @@ TableDescription enhancedOptionsTable
 		{ int _x = 1; int _y = 25; ElementDescription _element = "comboTextureQuality"; }
 		{ int _x = 1; int _y = 26; ElementDescription _element = "comboRenderScale"; }
 		{ int _x = 1; int _y = 27; ElementDescription _element = "comboSceneScale"; }
-		{ int _x = 1; int _y = 28; ElementDescription _element = "comboToolbarSize"; }
-		{ int _x = 1; int _y = 29; ElementDescription _element = "comboFpsCap"; }
-		{ int _x = 1; int _y = 30; ElementDescription _element = "textDerivedCacheSize"; }
-		{ int _x = 1; int _y = 31; ElementDescription _element = "buttonDerivedCacheClear"; }
+		{ int _x = 1; int _y = 28; ElementDescription _element = "comboColorBoost"; }
+		{ int _x = 1; int _y = 29; ElementDescription _element = "comboToolbarSize"; }
+		{ int _x = 1; int _y = 30; ElementDescription _element = "comboFpsCap"; }
+		{ int _x = 1; int _y = 31; ElementDescription _element = "textDerivedCacheSize"; }
+		{ int _x = 1; int _y = 32; ElementDescription _element = "buttonDerivedCacheClear"; }
 	]
 }
 
@@ -489,6 +503,7 @@ TextDescription textSeamlessLoops : "textAoOption" { String _text = "SeamlessLoo
 TextDescription textTextureQuality : "textAoOption" { String _text = "TextureQuality"; }
 TextDescription textRenderScale : "textAoOption" { String _text = "RenderScale"; }
 TextDescription textSceneScale : "textAoOption" { String _text = "SceneScale"; }
+TextDescription textColorBoost : "textAoOption" { String _text = "ColorBoost"; }
 TextDescription textToolbarSize : "textAoOption" { String _text = "ToolbarSize"; }
 TextDescription textFpsCap : "textAoOption" { String _text = "FpsCap"; }
 TextDescription textTouchMode : "textAoOption" { String _text = "TouchMode"; }
@@ -662,6 +677,13 @@ ComboDescription comboSceneScale : "Options.rsc:comboAutosave"
 	int _minWidth = 180;
 	int _bottomPad = 3;
 	StringTable _initialData = "EnhancedOptions.rsc:sceneScaleItems";
+}
+
+ComboDescription comboColorBoost : "Options.rsc:comboAutosave"
+{
+	int _minWidth = 180;
+	int _bottomPad = 3;
+	StringTable _initialData = "EnhancedOptions.rsc:colorBoostItems";
 }
 
 ComboDescription comboToolbarSize : "Options.rsc:comboAutosave"

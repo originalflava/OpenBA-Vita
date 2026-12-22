@@ -19,6 +19,7 @@
 
 #include "ext/terrain_batch/terrain_batch.h"
 #include "ext/reflection_hills/reflection_hills.h"   // fix.reflection_hills: the reflection group's chunk box
+#include "ext/terrain_detail/terrain_detail.h"       // ext.terrain_lod, ext.light_terrain: they draw the run
 #include "ext/registry.h"                            // Ext::Fix().reflection_hills
 
 #include <atomic>
@@ -192,7 +193,7 @@ void AddChunkItems(const WorldGeometry& geo, Graphics::Renderer& renderer,
     }
 }
 
-void DrawRun(const WorldGeometry& geo, Video::Context& context, uint32_t key) {
+void DrawRun(const WorldGeometry& geo, Video::Context& context, const Graphics::Camera& camera, uint32_t key) {
     const int32_t chunkSize     = geo._chunkSize;
     const int32_t scale         = geo._chunkIndexStride;   // +0xD4, vertices per chunk
     const int32_t primCount     = chunkSize * chunkSize * 6;
@@ -209,6 +210,10 @@ void DrawRun(const WorldGeometry& geo, Video::Context& context, uint32_t key) {
     const Slot* s = FindReady(geo);
     const bool useRun = s != nullptr && s->indicesPerChunk == primCount && s->vertsPerChunk == scale &&
                         run.len <= s->copies;
+    if (useRun && TerrainDetail::Enabled() &&
+        TerrainDetail::Draw(geo, context, camera, run.row, run.col, run.len, s->ib)) {
+        return;
+    }
     if (useRun) {
         BindIndexBuffer(context, s->ib);
         context.DrawIndexed(0, start, run.len * scale, 0, run.len * primCount, 1);
@@ -223,6 +228,7 @@ void DrawRun(const WorldGeometry& geo, Video::Context& context, uint32_t key) {
 
 void OnTerrainIndices(const WorldGeometry& geo, const int16_t* indices, int32_t count) {
     if (indices == nullptr || count <= 0) return;
+    TerrainDetail::MeshBuilt(geo);
     const std::lock_guard<std::mutex> lock(g_mutex);
 
     Slot* s = FindLocked(geo);
@@ -280,6 +286,7 @@ void OnTerrainIndices(const WorldGeometry& geo, const int16_t* indices, int32_t 
 }
 
 void OnVideoError(const WorldGeometry& geo) {
+    TerrainDetail::OnVideoError();
     const std::lock_guard<std::mutex> lock(g_mutex);
     Slot* s = FindLocked(geo);
     if (s == nullptr) return;
@@ -288,6 +295,7 @@ void OnVideoError(const WorldGeometry& geo) {
 }
 
 void Forget(const WorldGeometry& geo) {
+    TerrainDetail::Forget(geo);
     const std::lock_guard<std::mutex> lock(g_mutex);
     Slot* s = FindLocked(geo);
     if (s == nullptr) return;

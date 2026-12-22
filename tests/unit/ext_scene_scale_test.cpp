@@ -32,6 +32,26 @@ UNIT_TEST(ext_scene_scale_sizes_on_the_vita) {
     CHECK_EQ(SceneSize(960, 544, 100).height, 544);
 }
 
+UNIT_TEST(ext_scene_scale_auto_follows_the_pixels) {
+    Ext::SceneScale::AutoScale a;
+    CHECK_EQ(a.Percent(75, 60), 75);
+    a.Measured(45.0f, 94.0f, 75, 60);   // the triangles are what is slow: fewer pixels do not help
+    a.Measured(45.0f, 94.0f, 75, 60);
+    CHECK_EQ(a.Percent(75, 60), 75);
+    a.Measured(50.0f, 20.0f, 75, 60);
+    CHECK_EQ(a.Percent(75, 60), 75);    // one measurement is not enough
+    a.Measured(50.0f, 20.0f, 75, 60);
+    CHECK_EQ(a.Percent(75, 60), 60);
+    CHECK_EQ(a.Percent(75, 0), 75);     // off
+    CHECK_EQ(a.Percent(50, 60), 50);    // never larger than what was chosen
+    a.Measured(25.0f, 20.0f, 75, 60);   // 39 ms at 75: stays
+    a.Measured(25.0f, 20.0f, 75, 60);
+    CHECK_EQ(a.Percent(75, 60), 60);
+    a.Measured(15.0f, 20.0f, 75, 60);   // 23 ms at 75
+    a.Measured(15.0f, 20.0f, 75, 60);
+    CHECK_EQ(a.Percent(75, 60), 75);
+}
+
 UNIT_TEST(ext_scene_scale_spans_meet_without_a_gap) {
     // Two rectangles that share an edge still share it when scaled, and the whole stays the whole.
     int32_t a0 = 0;

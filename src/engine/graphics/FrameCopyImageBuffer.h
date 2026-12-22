@@ -166,6 +166,11 @@ public:
     using ExtAfterCopy = void (*)(void* context);
     static ExtAfterCopy _extAfterCopy;
 
+    // EXT SEAM (NOT RETAIL, docs/VITA_LIMITS.md): ext.simple_water. Asked by Generate before the copy; true =
+    // what follows does not read it and it is not made. Null by default and under the faithful profile.
+    using ExtSkipCopy = bool (*)();
+    static ExtSkipCopy _extSkipCopy;
+
 protected:
 
     // RULE B5-15, both COPIED from B35_SLOTS section 3 into the DEFINE_TYPE:

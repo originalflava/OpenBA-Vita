@@ -645,6 +645,14 @@ const Entry kEntries[] = {
       "Flat ground is drawn without the cliff's pictures and, with no snow, without the snow's. Cliffs far away are "
       "plainer. The ground near the camera looks the same. Vulkan only.",
       0, [](State& s) -> bool& { return s.ext.light_terrain; } },
+    // HALF_SHADERS (src/render/vulkan/vk_window_vita.cpp, tools/vita/vkvita_patches/0014, docs/VITA_LIMITS.md).
+    // Class A: drawing only, nothing saved; read when the game starts. Off by default; the Vita's first run turns
+    // it on.
+    { "half_shaders", Tier::Extension, Class::A, false,
+      "Lighter colour arithmetic",
+      "PS Vita: colours, light and fog are worked out in 16 bits, places in pictures still in 32. Faster. "
+      "Takes effect the next time the game starts; that start prepares the drawing programs again and is slower.",
+      0, [](State& s) -> bool& { return s.ext.half_shaders; } },
     // SIMPLE_WATER (src/ext/simple_water/simple_water.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing
     // saved, live. Off by default; the Vita's first run turns it on.
     { "simple_water", Tier::Extension, Class::A, false,
@@ -652,7 +660,7 @@ const Entry kEntries[] = {
       "Water is blended over the ground in one go. It keeps its waves, its reflection and its soft shores; the "
       "river bed no longer bends. Faster. Vulkan only.",
       0, [](State& s) -> bool& { return s.ext.simple_water; } },
-    // COLOR_BOOST (src/ext/color_boost/color_boost.h, docs/VITA_LIMITS.md): ext.color_boost_level's saturation
+    // COLOR_BOOST (src/render/common/color_boost/, docs/VITA_LIMITS.md): ext.color_boost_level's saturation
     // and contrast where the 3D view is stretched, under the windows. Class A: drawing only, nothing saved, live.
     // Off by default; the Vita's first run turns it on.
     { "color_boost", Tier::Extension, Class::A, false,
@@ -660,7 +668,7 @@ const Entry kEntries[] = {
       "Stronger colours and contrast in the town; windows and text keep theirs. Set on the Options' Enhanced tab. "
       "Vulkan only, with Lower 3D resolution on.",
       0, [](State& s) -> bool& { return s.ext.color_boost; } },
-    // TERRAIN_LOD (src/ext/terrain_lod/terrain_lod.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing saved,
+    // TERRAIN_LOD (src/ext/terrain_detail/terrain_detail.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing saved,
     // live. Off by default; the Vita's first run turns it on.
     { "terrain_lod", Tier::Extension, Class::A, false,
       "Fewer ground triangles",
@@ -1380,6 +1388,8 @@ const ValueKey kValueKeys[] = {
       [](State& s) -> int32_t& { return s.val.leaf_lod_proxy; }, nullptr, 0 },
     { "lod_distance_clutter", "lod_distance", 0, 400, 0,
       [](State& s) -> int32_t& { return s.val.lod_distance_clutter; }, nullptr, 0 },
+    { "terrain_late_leaves", "terrain_late", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.terrain_late_leaves; }, nullptr, 0 },
     { "scene_scale_auto", "scene_scale", 0, 67, 0,
       [](State& s) -> int32_t& { return s.val.scene_scale_auto; }, kSceneScaleAuto, 3 },
     { "texture_quality_focus_mb", "texture_quality", 0, 64, 0,

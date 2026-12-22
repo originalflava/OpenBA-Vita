@@ -389,7 +389,7 @@ void WorldGeometry::AddDrawItems(const Graphics::Scene& /*scene*/,
 // where opacity (param5) is the interpolation alpha (Scalar) and a (param6) is the per-item
 // key (the 2nd ushort key passed to AddDrawItem above, packed with extra bits
 // in 0xE000 to choose draw mode).
-void WorldGeometry::Draw(Video::Context& context, const Graphics::Camera& /*camera*/,
+void WorldGeometry::Draw(Video::Context& context, const Graphics::Camera& camera,
                          Graphics::ExternalPtrHandle /*material*/,
                          float param5, int a, int shaderIndex, int /*c*/) const {
     const uint32_t param6 = static_cast<uint32_t>(a);
@@ -520,7 +520,7 @@ void WorldGeometry::Draw(Video::Context& context, const Graphics::Camera& /*came
     // ext.terrain_batch (key bits 0xC000 set, a draw mode retail never emits): the chunk draw
     // below for each chunk of one grid row's run, in one DrawIndexed.
     if (Ext::TerrainBatch::IsRunKey(param6)) {
-        Ext::TerrainBatch::DrawRun(*this, context, param6);
+        Ext::TerrainBatch::DrawRun(*this, context, camera, param6);
         return;
     }
 

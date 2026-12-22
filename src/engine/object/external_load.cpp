@@ -430,6 +430,7 @@ extern "C" ::Object::External* RtObject_External_Load(const System::Filename* pa
 
 // EXT SEAM (NOT RETAIL, docs/extensions/handins/STREAMCACHE.md): ext.stream_cache (External.h).
 Object::ExternalFactory::ExtLoadBeginFn Object::ExternalFactory::_extLoadBegin = nullptr;
+thread_local const char* Object::ExternalFactory::_extLoadingPath = nullptr;
 Object::ExternalFactory::ExtLoadEndFn   Object::ExternalFactory::_extLoadEnd   = nullptr;
 
 namespace RtObject {

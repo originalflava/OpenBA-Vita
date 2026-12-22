@@ -49,4 +49,10 @@ bool WindowOffersMultisample() {
     return true;
 }
 
+bool WindowGpuTimes(float* pixelMs, float* triangleMs) {
+    (void)pixelMs;
+    (void)triangleMs;
+    return false;
+}
+
 }  // namespace VideoVulkan

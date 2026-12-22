@@ -9,9 +9,14 @@
 
 #include "device_objects.h"
 #include "present/present_spirv.h"
+#include "render/common/color_boost/color_boost_strong_ps.h"
+#include "render/common/color_boost/color_boost_subtle_ps.h"
 #include "resources.h"
+#include "shader_convert.h"
 #include "spirv_legalize.h"
 #include "vulkan11.h"
+
+#include "ext/derived_cache/derived_cache.h"
 
 #include <cstdio>
 #include <string>
@@ -88,11 +93,7 @@ VkShaderModule MakeModule(const uint32_t* words, size_t bytes, VkResult* r) {
     return m;
 }
 
-bool MakePipeline(VkFormat format, std::string* why) {
-    if (g_pipeline && g_pipelineFormat == format) return true;
-    if (g_pipeline) vkDestroyPipeline(LiveDevice(), g_pipeline, nullptr);
-    g_pipeline = VK_NULL_HANDLE;
-
+VkResult BuildPipeline(VkShaderModule frag, VkPipelineLayout layout, VkFormat format, VkPipeline* out) {
     VkPipelineShaderStageCreateInfo stages[2];
     stages[0] = Make<VkPipelineShaderStageCreateInfo>(VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO);
     stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
@@ -100,7 +101,7 @@ bool MakePipeline(VkFormat format, std::string* why) {
     stages[0].pName = "main";
     stages[1] = Make<VkPipelineShaderStageCreateInfo>(VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO);
     stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
-    stages[1].module = g_frag;
+    stages[1].module = frag;
     stages[1].pName = "main";
 
     auto vertexInput = Make<VkPipelineVertexInputStateCreateInfo>(
@@ -145,18 +146,122 @@ bool MakePipeline(VkFormat format, std::string* why) {
     ci.pColorBlendState = &blend;
     ci.pDynamicState = &dynamic;
     SetPipelineTargets(&ci, &rendering);
-    ci.layout = g_layout;
-    const VkResult r = vkCreateGraphicsPipelines(LiveDevice(), VK_NULL_HANDLE, 1, &ci, nullptr, &g_pipeline);
-    if (r != VK_SUCCESS) {
-        g_pipeline = VK_NULL_HANDLE;
-        return Fail(why, "vkCreateGraphicsPipelines", r);
-    }
+    ci.layout = layout;
+    const VkResult r = vkCreateGraphicsPipelines(LiveDevice(), VK_NULL_HANDLE, 1, &ci, nullptr, out);
+    if (r != VK_SUCCESS) *out = VK_NULL_HANDLE;
+    return r;
+}
+
+bool MakePipeline(VkFormat format, std::string* why) {
+    if (g_pipeline && g_pipelineFormat == format) return true;
+    if (g_pipeline) vkDestroyPipeline(LiveDevice(), g_pipeline, nullptr);
+    const VkResult r = BuildPipeline(g_frag, g_layout, format, &g_pipeline);
+    if (r != VK_SUCCESS) return Fail(why, "vkCreateGraphicsPipelines", r);
     g_pipelineFormat = format;
     return true;
 }
 
-// A pool with the one set in it. The pool is null when it failed.
-VkResult MakeSet(VkDescriptorPool* pool, VkDescriptorSet* set) {
+// ---- ext.color_boost ----
+// The stretch with stronger colours: present.vert with our own DXBC pixel program (src/render/common/color_boost/),
+// converted like the game's, so its picture is at set 1, texture 0 of the game's layout (shader_convert.h).
+
+constexpr int32_t kBoosts = 2;
+
+struct Boost {
+    VkDescriptorSetLayout sets[2] = { VK_NULL_HANDLE, VK_NULL_HANDLE };   // set 0 is empty
+    VkPipelineLayout layout = VK_NULL_HANDLE;
+    VkShaderModule frag[kBoosts] = {};
+    VkPipeline pipeline[kBoosts] = {};
+    VkFormat format = VK_FORMAT_UNDEFINED;
+    VkDescriptorPool pool = VK_NULL_HANDLE;   // the scene image's set
+    VkDescriptorSet set = VK_NULL_HANDLE;
+    bool refused = false;
+};
+Boost g_boost;
+
+bool BoostRefused(const char* what, const std::string& why) {
+    std::fprintf(stderr, "[ColorBoost] %s: %s (the town keeps its colours)\n", what, why.c_str());
+    g_boost.refused = true;
+    return false;
+}
+
+bool MakeBoostObjects() {
+    if (g_boost.layout) return true;
+    struct Blob {
+        const uint8_t* bytes;
+        size_t size;
+    };
+    const Blob blobs[kBoosts] = {
+        { g_cb_PSSubtle, sizeof(g_cb_PSSubtle) },
+        { g_cb_PSStrong, sizeof(g_cb_PSStrong) },
+    };
+    VkResult r = VK_SUCCESS;
+    for (int32_t i = 0; i < kBoosts; ++i) {
+        std::vector<uint32_t> spirv;
+        Shaders::ShaderReflection reflection;
+        Shaders::ConvertOptions options;
+        options.combineSamplers = true;
+        std::string why;
+        if (!Shaders::LoadOrConvert(Ext::DerivedCache::OpenShared(), blobs[i].bytes, blobs[i].size,
+                                    Shaders::Stage::Pixel, &spirv, &reflection, nullptr, &why, options)) {
+            return BoostRefused("the shader did not convert", why);
+        }
+        g_boost.frag[i] = MakeModule(spirv.data(), spirv.size() * sizeof(uint32_t), &r);
+        if (r != VK_SUCCESS) return BoostRefused("shader module", ResultName(r));
+    }
+    VkDescriptorSetLayoutBinding binding{};
+    binding.binding = Shaders::BindingOfTexture(0);
+    binding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    binding.descriptorCount = 1;
+    binding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
+    binding.pImmutableSamplers = &g_sampler;
+    for (uint32_t i = 0; i < 2; ++i) {
+        auto sl = Make<VkDescriptorSetLayoutCreateInfo>(VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO);
+        sl.bindingCount = i;
+        sl.pBindings = &binding;
+        r = vkCreateDescriptorSetLayout(LiveDevice(), &sl, nullptr, &g_boost.sets[i]);
+        if (r != VK_SUCCESS) return BoostRefused("vkCreateDescriptorSetLayout", ResultName(r));
+    }
+    VkPushConstantRange range{};
+    range.stageFlags = VK_SHADER_STAGE_VERTEX_BIT;
+    range.size = sizeof(Transform);
+    auto pl = Make<VkPipelineLayoutCreateInfo>(VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO);
+    pl.setLayoutCount = 2;
+    pl.pSetLayouts = g_boost.sets;
+    pl.pushConstantRangeCount = 1;
+    pl.pPushConstantRanges = &range;
+    r = vkCreatePipelineLayout(LiveDevice(), &pl, nullptr, &g_boost.layout);
+    if (r != VK_SUCCESS) return BoostRefused("vkCreatePipelineLayout", ResultName(r));
+    return true;
+}
+
+// The pipeline of strength `boost` for the scene pass, made at its first use; null: draw the plain copy.
+VkPipeline BoostPipeline(int32_t boost) {
+    if (boost < 1 || boost > kBoosts || g_boost.refused || !g_boost.set) return VK_NULL_HANDLE;
+    VkPipeline& pipeline = g_boost.pipeline[boost - 1];
+    if (pipeline) return pipeline;
+    const VkResult r = BuildPipeline(g_boost.frag[boost - 1], g_boost.layout, g_boost.format, &pipeline);
+    if (r != VK_SUCCESS) BoostRefused("vkCreateGraphicsPipelines", ResultName(r));
+    return pipeline;
+}
+
+void ReleaseBoost(VkDevice d) {
+    if (d) {
+        for (int32_t i = 0; i < kBoosts; ++i) {
+            if (g_boost.pipeline[i]) vkDestroyPipeline(d, g_boost.pipeline[i], nullptr);
+            if (g_boost.frag[i]) vkDestroyShaderModule(d, g_boost.frag[i], nullptr);
+        }
+        if (g_boost.pool) vkDestroyDescriptorPool(d, g_boost.pool, nullptr);
+        if (g_boost.layout) vkDestroyPipelineLayout(d, g_boost.layout, nullptr);
+        for (VkDescriptorSetLayout s : g_boost.sets) {
+            if (s) vkDestroyDescriptorSetLayout(d, s, nullptr);
+        }
+    }
+    g_boost = Boost{};
+}
+
+// A pool with one set of `layout` in it. The pool is null when it failed.
+VkResult MakeSet(VkDescriptorSetLayout layout, VkDescriptorPool* pool, VkDescriptorSet* set) {
     VkDescriptorPoolSize size{ VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1 };
     auto pc = Make<VkDescriptorPoolCreateInfo>(VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO);
     pc.maxSets = 1;
@@ -170,7 +275,7 @@ VkResult MakeSet(VkDescriptorPool* pool, VkDescriptorSet* set) {
     auto ai = Make<VkDescriptorSetAllocateInfo>(VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO);
     ai.descriptorPool = *pool;
     ai.descriptorSetCount = 1;
-    ai.pSetLayouts = &g_setLayout;
+    ai.pSetLayouts = &layout;
     r = vkAllocateDescriptorSets(LiveDevice(), &ai, set);
     if (r != VK_SUCCESS) {
         vkDestroyDescriptorPool(LiveDevice(), *pool, nullptr);
@@ -179,13 +284,13 @@ VkResult MakeSet(VkDescriptorPool* pool, VkDescriptorSet* set) {
     return r;
 }
 
-void WriteSet(VkDescriptorSet set, VkImageView view) {
+void WriteSet(VkDescriptorSet set, VkImageView view, uint32_t binding = 0) {
     VkDescriptorImageInfo ii{};
     ii.imageView = view;
     ii.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     auto w = Make<VkWriteDescriptorSet>(VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET);
     w.dstSet = set;
-    w.dstBinding = 0;
+    w.dstBinding = binding;
     w.descriptorCount = 1;
     w.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
     w.pImageInfo = &ii;
@@ -193,10 +298,11 @@ void WriteSet(VkDescriptorSet set, VkImageView view) {
 }
 
 // The triangle over all of `extent`, in the pass in progress.
-void RecordTriangle(VkCommandBuffer cb, VkDescriptorSet set, const Transform& t, VkExtent2D extent) {
-    vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_pipeline);
-    vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_layout, 0, 1, &set, 0, nullptr);
-    vkCmdPushConstants(cb, g_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(t), &t);
+void RecordTriangle(VkCommandBuffer cb, VkPipeline pipeline, VkPipelineLayout layout, uint32_t setIndex,
+                    VkDescriptorSet set, const Transform& t, VkExtent2D extent) {
+    vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline);
+    vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, layout, setIndex, 1, &set, 0, nullptr);
+    vkCmdPushConstants(cb, layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(t), &t);
     VkViewport vp{};
     vp.width = static_cast<float>(extent.width);
     vp.height = static_cast<float>(extent.height);
@@ -255,7 +361,7 @@ bool PresentStartup(std::string* why) {
     r = vkCreatePipelineLayout(LiveDevice(), &pl, nullptr, &g_layout);
     if (r != VK_SUCCESS) return Fail(why, "vkCreatePipelineLayout", r);
 
-    r = MakeSet(&g_pool, &g_set);
+    r = MakeSet(g_setLayout, &g_pool, &g_set);
     if (r != VK_SUCCESS) return Fail(why, "descriptor set", r);
     return true;
 }
@@ -263,6 +369,7 @@ bool PresentStartup(std::string* why) {
 void PresentShutdown() {
     VkDevice d = LiveDevice();
     ReleaseSource();
+    ReleaseBoost(d);
     if (d) {
         if (g_pipeline) vkDestroyPipeline(d, g_pipeline, nullptr);
         if (g_pool) vkDestroyDescriptorPool(d, g_pool, nullptr);
@@ -348,31 +455,57 @@ void PresentRecord(VkCommandBuffer cb, VkImage swapImage, VkImageView swapView, 
     ri.colorAttachmentCount = 1;
     ri.pColorAttachments = &color;
     CmdBeginRendering(cb, ri, &g_pipelineFormat, VK_FORMAT_UNDEFINED, VK_SAMPLE_COUNT_1_BIT);
-    RecordTriangle(cb, g_set, InverseOf(g_transform), swapExtent);
+    RecordTriangle(cb, g_pipeline, g_layout, 0, g_set, InverseOf(g_transform), swapExtent);
     CmdEndRendering(cb);
     g_sourceRead = true;
 }
+
+namespace {
+
+void RetirePool(VkDescriptorPool old) {
+    if (!old) return;
+    Retire([old]() {
+        if (LiveDevice()) vkDestroyDescriptorPool(LiveDevice(), old, nullptr);
+    });
+}
+
+void SetBoostScene(VkImageView view, VkFormat format) {
+    if (g_boost.refused || !MakeBoostObjects()) return;
+    VkDescriptorPool pool = VK_NULL_HANDLE;
+    VkDescriptorSet set = VK_NULL_HANDLE;
+    const VkResult r = MakeSet(g_boost.sets[1], &pool, &set);
+    if (r != VK_SUCCESS) {
+        BoostRefused("descriptor set", ResultName(r));
+        return;
+    }
+    RetirePool(g_boost.pool);
+    g_boost.pool = pool;
+    g_boost.set = set;
+    g_boost.format = format;
+    WriteSet(set, view, Shaders::BindingOfTexture(0));
+}
+
+}  // namespace
 
 bool PresentSetScene(VkImageView view, VkFormat format, std::string* why) {
     if (!MakePipeline(format, why)) return false;
     VkDescriptorPool pool = VK_NULL_HANDLE;
     VkDescriptorSet set = VK_NULL_HANDLE;
-    const VkResult r = MakeSet(&pool, &set);
+    const VkResult r = MakeSet(g_setLayout, &pool, &set);
     if (r != VK_SUCCESS) return Fail(why, "scene descriptor set", r);
-    if (g_scenePool) {
-        const VkDescriptorPool old = g_scenePool;
-        Retire([old]() {
-            if (LiveDevice()) vkDestroyDescriptorPool(LiveDevice(), old, nullptr);
-        });
-    }
+    RetirePool(g_scenePool);
     g_scenePool = pool;
     g_sceneSet = set;
     WriteSet(set, view);
+    SetBoostScene(view, format);
     return true;
 }
 
-void PresentRecordScene(VkCommandBuffer cb, VkExtent2D extent) {
-    RecordTriangle(cb, g_sceneSet, InverseOf(VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR), extent);
+void PresentRecordScene(VkCommandBuffer cb, VkExtent2D extent, int32_t boost) {
+    const Transform straight = InverseOf(VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR);
+    const VkPipeline boosted = BoostPipeline(boost);
+    if (boosted) RecordTriangle(cb, boosted, g_boost.layout, Shaders::kSetPixel, g_boost.set, straight, extent);
+    else RecordTriangle(cb, g_pipeline, g_layout, 0, g_sceneSet, straight, extent);
 }
 
 }  // namespace VideoVulkan

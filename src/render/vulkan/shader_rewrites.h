@@ -23,6 +23,11 @@
 // the program's destruction (the companion's `rewritten`), so a reset never frees what a recorded
 // draw still names. Bodies: shader_rewrites.cpp, with the bodies of the three backend interfaces.
 // ============================================================================
+#include "shader_convert.h"   // Shaders::Stage
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace VideoVulkan {
 
@@ -56,6 +61,11 @@ void PixelDestroyed(PixelProgramData* p);
 // DeviceData::Shutdown (device idle, before the pipelines): every copy is released; the next device
 // makes them again.
 void Shutdown();
+
+// The registry entry of a rewritten blob (one reference, the caller's): an equal blob already registered is
+// shared, else it is converted (through the user's derived-data cache: our transform of their own bytecode)
+// and made a module. Null with *why on failure. Also light_terrain.cpp's.
+ShaderEntry* EntryOf(const std::vector<uint8_t>& dxbc, Shaders::Stage stage, std::string* why);
 
 }  // namespace Rewrites
 }  // namespace VideoVulkan

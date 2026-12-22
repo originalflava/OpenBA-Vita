@@ -15,6 +15,9 @@
 #include "present.h"
 #include "pipelines.h"
 #include "resources.h"
+#include "light_terrain.h"     // LightTerrainCopies::Choose (ext.light_terrain)
+#include "simple_water.h"      // SimpleWaterCopies::Choose (ext.simple_water)
+#include "vk_window.h"         // WindowGpuTimes (ext.scene_scale_auto)
 #include "shader_rewrites.h"   // issue #253: Rewrites::DrawBloom (natural growth's copy without the blossom)
 #if BANISHED_TWEAK_OVERLAY
 #include "tweak_overlay_vulkan.h"   // the debug tweak overlay's renderer (debug flavour only)
@@ -22,7 +25,8 @@
 #include "vulkan11.h"
 #include "create_on_demand/lazy_create.h"   // P4: ext.create_on_demand's use gate around a draw
 
-#include "ext/scene_scale/scene_scale.h"        // ext.scene_scale: this backend draws the 3D view smaller
+#include "ext/registry.h"                       // ext.color_boost
+#include "ext/scene_scale/scene_scale.h"      // ext.scene_scale: this backend draws the 3D view smaller
 #include "ext/scene_scale/scene_scale_math.h"   //   its sizes
 
 #include "video/Buffers.h"
@@ -1418,6 +1422,8 @@ void IssueDraw(bool indexed, uint32_t count, uint32_t instances, uint32_t first,
             state = CoverageClone(state);
         }
     }
+    ps = LightTerrainCopies::Choose(ps);   // EXT SEAM (NOT RETAIL): ext.light_terrain, ground without cliff or snow
+    ps = SimpleWaterCopies::Choose(ps, &state);   // EXT SEAM (NOT RETAIL): ext.simple_water, the water blended
     if (!vs) {
         LogOnce(1, "a draw with no vertex program bound is skipped");
         ++g_frame.failedDraws;
@@ -1675,11 +1681,11 @@ void InterfaceBegins() {
     Target t;
     MainColorInto(&t);
     BeginPass(t);
-    PresentRecordScene(g_frame.target.cb, t.extent);
+    PresentRecordScene(g_frame.target.cb, t.extent, Ext::Ext().color_boost ? Ext::Val().color_boost_level : 0);
     ResetCommandState();
 }
 
-constexpr Ext::SceneScale::Backend kSceneScale = { SceneBegins, InterfaceBegins };
+constexpr Ext::SceneScale::Backend kSceneScale = { SceneBegins, InterfaceBegins, WindowGpuTimes };
 
 }  // namespace
 

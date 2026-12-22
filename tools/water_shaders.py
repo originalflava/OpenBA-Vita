@@ -30,6 +30,7 @@ ICE_DIR = os.path.join(REPO, "src", "render", "common", "winter_ice")
 CLOUDS_DIR = os.path.join(REPO, "src", "render", "common", "better_clouds")
 TERRAIN_DIR = os.path.join(REPO, "src", "render", "common", "fancy_terrain")
 DOF_DIR = os.path.join(REPO, "src", "render", "common", "dof")
+COMMON_DIR = os.path.join(REPO, "src", "render", "common")
 EDGE_DIR = os.path.join(REPO, "src", "render", "common", "map_edge")
 
 # (source, entry, profile, variable, header, defines). ps_4_0: the profile retail's own water programs
@@ -58,6 +59,11 @@ SHADERS = [
     ("dof/dof.hlsl", "PSDofComposite", "ps_4_0", "g_dof_PSComposite", "dof/dof_composite_ps.h", []),
     # ext.map_edge_fade's rim fade (docs/extensions/handins/MAPEDGE.md): the full-screen multiply.
     ("map_edge/map_edge.hlsl", "PSMapEdge", "ps_4_0", "g_me_PSMapEdge", "map_edge/map_edge_ps.h", []),
+    # ext.color_boost (src/render/vulkan/present.cpp): the town's picture stretched with stronger colours.
+    ("color_boost/color_boost.hlsl", "PSColorBoost", "ps_4_0", "g_cb_PSSubtle", "color_boost/color_boost_subtle_ps.h",
+     ["SATURATION=0.22", "CONTRAST=1.05"]),
+    ("color_boost/color_boost.hlsl", "PSColorBoost", "ps_4_0", "g_cb_PSStrong", "color_boost/color_boost_strong_ps.h",
+     ["SATURATION=0.5", "CONTRAST=1.12"]),
 ]
 FLAGS = ["/O3", "/WX", "/Ges"]
 
@@ -96,6 +102,8 @@ def source_path(name):
         return os.path.join(DOF_DIR, name[len("dof/"):])
     if name.startswith("map_edge/"):
         return os.path.join(EDGE_DIR, name[len("map_edge/"):])
+    if name.startswith("color_boost/"):
+        return os.path.join(COMMON_DIR, *name.split("/"))
     return os.path.join(WATER_DIR, name)
 
 

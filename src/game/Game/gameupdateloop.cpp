@@ -81,6 +81,7 @@
 // ext.storage_filter (class C), Ext::StorageFilter::BeginFrame
 #include "ext/storage_filter/storage_filter.h"
 #include "ext/leaf_lod/leaf_lod.h"   // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md)
+#include "ext/lod_distance/lod_distance.h"   // EXT SEAM (NOT RETAIL): ext.lod_distance_clutter
 #include "ext/better_trees/better_trees.h"   // EXT SEAM (NOT RETAIL, docs/extensions/NATURAL_GROWTH.md): Ext::BetterTrees::SeasonStamp
 #include "ext/better_trees/falling_leaves.h" // EXT SEAM (NOT RETAIL, docs/extensions/NATURAL_GROWTH.md §7): the falling leaves
 // EXT SEAM (NOT RETAIL, docs/extensions/handins/TOOLNAMES.md):
@@ -1554,6 +1555,8 @@ void GameUpdateLoop::Draw(float alpha) {
         Ext::BetterTrees::LeavesFrame(*this);
         // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md): ext.leaf_lod's level for this frame's zoom.
         Ext::LeafLod::Frame(*this);
+        // EXT SEAM (NOT RETAIL, src/ext/lod_distance/): ext.lod_distance_clutter, by the same zoom.
+        if (m_playerController != nullptr) Ext::LodDistance::Frame(m_playerController->distance);
     }
     TRACE("[GameUpdateLoop::Draw] video context time set\n");
 
@@ -2209,6 +2212,7 @@ void GameUpdateLoop::Shutdown() {
         Ext::BetterTrees::LeavesShutdown(gs);
         // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md): ext.leaf_lod's reduced canopies.
         Ext::LeafLod::Forget();
+        Ext::LodDistance::Forget();
     }
 
     // Delete scenario instance

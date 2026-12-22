@@ -60,6 +60,13 @@ UNIT_TEST(ext_lod_distance_percent_key_range) {
     CHECK(Ext::ClampValue(*k, 150) == 100);
 }
 
+UNIT_TEST(ext_lod_distance_clutter_is_plants_only) {
+    using Ext::LodDistance::IsClutter;
+    CHECK(IsClutter("models\\naturalresource\\herbs\\berrymesh.rsc:resource"));
+    CHECK(!IsClutter("models\\rocks\\rockmesh01.rsc:resource"));
+    CHECK(!IsClutter("models\\naturalresource\\tree\\oaktreemesh.rsc:resource"));
+}
+
 UNIT_TEST(ext_lod_distance_scale_is_retail_at_100) {
     using Ext::LodDistance::DistanceSqScale;
     CHECK(DistanceSqScale(100) == 1.0f);                     // the seam then leaves retail's comparison as is

@@ -36,4 +36,8 @@ bool WindowShowsCursor();
 // shadows, ran the town at 6 fps, and it turns ext.scene_scale off (docs/VITA_LIMITS.md, round2 run).
 bool WindowOffersMultisample();
 
+// The GPU's newest measured time a frame, for pixels and for triangles, once per measurement (false in between).
+// The PS Vita's only (vkvita_patches/0015): false elsewhere.
+bool WindowGpuTimes(float* pixelMs, float* triangleMs);
+
 }  // namespace VideoVulkan

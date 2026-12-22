@@ -91,6 +91,7 @@ const Contribution& SeamlessLoopsEntry();
 const Contribution& TextureQualityEntry();   // src/ext/texture_quality/enhanced_entry.cpp (TEXQUALITY)
 const Contribution& RenderScaleEntry();   // src/ext/enhanced_tab/render_scale_entry.cpp: VideoRenderScale (P8)
 const Contribution& SceneScaleEntry();    // src/ext/scene_scale/enhanced_entry.cpp: ext.scene_scale (docs/VITA_LIMITS.md)
+const Contribution& ColorBoostEntry();    // src/ext/enhanced_tab/color_boost_entry.cpp: ext.color_boost + ext.color_boost_level
 const Contribution& ToolbarSizeEntry();   // src/ext/touch_pan/enhanced_entry.cpp: ext.touch_pan_toolbar_scale
 const Contribution& FpsCapEntry();        // src/ext/fps_cap/enhanced_entry.cpp: ext.fps_cap (P8)
 const Contribution& TouchModeEntry();     // src/ext/touch_mode/enhanced_entry.cpp: ext.touch_mode (TOUCHMODE)

@@ -44,7 +44,7 @@ bool ReadLevels(IO::Serializer& ser, Video::ImageBuffer& image, int32_t count, V
     if (count <= 0 || image._kind != 2 || image.Width() == 0 || image.Height() == 0) return false;
     // ext.texture_quality: 0 unless the run drops levels and this image qualifies.
     const ::TextureQuality::Verdict verdict = ::TextureQuality::ClassifyImage(image, count);
-    const int drop = verdict == ::TextureQuality::Verdict::Drop ? ::TextureQuality::Drop() : 0;
+    const int drop = ::TextureQuality::DropToRead(image, count);
     ::TextureQuality::NoteImage(image, count, verdict);
     IO::Stream* const stream = ser._stream;
     {

@@ -1493,6 +1493,7 @@ void MeshInstance::SetMaterialInstance(int index, Object::ExternalPtr<MaterialIn
 void (*MeshInstance::_extMaterialAssigned)(const MaterialInstance* material) = nullptr;
 void (*MeshInstance::_extLevelGathered)(const MeshInstance& instance, int32_t level) = nullptr;
 float MeshInstance::_extLodDistanceSq = 1.0f;
+bool (*MeshInstance::_extSkipMesh)(const GraphicsMesh* mesh) = nullptr;
 void (*MeshInstance::_extDrawLists)(const MeshInstance& instance, int32_t level, int32_t list,
                                     const Video::VertexBuffer** vertexBuffer,
                                     const Video::IndexBuffer** indexBuffer,
@@ -1642,6 +1643,8 @@ void MeshInstance::AddDrawItems(const Scene& scene, Renderer& renderer) const {
     (void)scene;                      // RDX is overwritten at 0x180100f65
 
     const GraphicsMesh* const mesh = GetMesh().Get();          // 180100f32
+    // EXT SEAM (NOT RETAIL): ext.lod_distance_clutter (Mesh.h has the contract).
+    if (_extSkipMesh != nullptr && _extSkipMesh(mesh)) return;
     const float alpha = renderer._alphaT;                      // Renderer::_alphaT
 
     int32_t level = 0;                                         // r15d

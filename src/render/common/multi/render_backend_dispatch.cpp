@@ -35,6 +35,8 @@
 #include "compress_ao/compress_ao_backend.h"
 #include "create_on_demand/create_on_demand_backend.h"
 #include "decal_fog/decal_fog_backend.h"
+#include "light_terrain/light_terrain_backend.h"
+#include "simple_water/simple_water_backend.h"
 #include "draw_batch/instance_bank.h"
 #include "draw_batch/smoke_vs_backend.h"
 #include "share_gpu_data/share_gpu_data_backend.h"
@@ -496,6 +498,19 @@ bool Supported() {
     return Render::Active().decalFogSupported();
 }
 }  // namespace DecalFogBackend
+
+// Per draw, always set back to 0: nothing to repeat to a new backend.
+namespace LightTerrainBackend {
+void SetVariant(unsigned variant) {
+    Render::Active().lightTerrainSetVariant(variant);
+}
+}  // namespace LightTerrainBackend
+
+namespace SimpleWaterBackend {
+bool BeginWater(bool on) {
+    return Render::Active().simpleWaterBeginWater(on);
+}
+}  // namespace SimpleWaterBackend
 
 namespace FaaBackend {
 void Request(int mode, float fillK, float fillFloor, const BbsRewrite::Params* dither, bool naturalGrowth) {

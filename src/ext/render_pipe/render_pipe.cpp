@@ -72,6 +72,7 @@
 #include "ext/better_trees/better_trees.h"   // NATURAL_GROWTH.md: SeasonStamp
 #include "ext/better_trees/falling_leaves.h"   // NATURAL_GROWTH.md section 7: LeavesFrame
 #include "ext/leaf_lod/leaf_lod.h"   // LEAF_LOD.md: Frame
+#include "ext/lod_distance/lod_distance.h"   // Frame: ext.lod_distance_clutter
 #include "Game/Calendar.h"                     // NATURAL_GROWTH.md: GameUpdateLoop::m_dayCounter's year time
 #include "ext/render_pipe/render_pipe_internal.h"
 #include "ext/render_pipe/packet.h"
@@ -304,6 +305,7 @@ void MainHalf(::Engine::MainLoop& loop, GameUpdateLoop& g, Graphics::Renderer& r
         p.seasonStamp = Ext::BetterTrees::SeasonStamp(g.m_dayCounter->yearTime.AsSeconds());
     Ext::BetterTrees::LeavesFrame(g);   // NATURAL_GROWTH.md §7: the falling leaves (Draw step 2's seam)
     Ext::LeafLod::Frame(g);             // LEAF_LOD.md: the level for this frame's zoom (Draw step 2's seam)
+    if (g.m_playerController != nullptr) Ext::LodDistance::Frame(g.m_playerController->distance);   // the clutter
 
     // Step 3 (PaintTerrain) never reaches here: PlanTail runs that frame unpipelined.
 

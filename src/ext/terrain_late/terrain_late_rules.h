@@ -26,7 +26,9 @@
 #pragma once
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
+#include <string>
 
 namespace Ext {
 namespace TerrainLate {
@@ -46,6 +48,16 @@ struct PassState {
 inline bool LateSafe(const PassState& s) {
     const bool lessTest = s.depthFunc == kFuncLess || s.depthFunc == kFuncLessEqual;
     return s.depthTest && s.depthWrite && !s.blend && lessTest;
+}
+
+// ext.terrain_late_leaves: whether the material at this path draws pictures with holes (leaves, needles, herbs).
+inline bool IsHolesMaterial(const char* path) {
+    std::string text = path;
+    for (char& c : text) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    for (const char* const name : { "billboard", "foliage", "alphatest" }) {
+        if (text.find(name) != std::string::npos) return true;
+    }
+    return false;
 }
 
 // The depth test the moved terrain draws with: less-or-equal becomes less (section 2).

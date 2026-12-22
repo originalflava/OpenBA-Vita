@@ -137,6 +137,7 @@ set(UNIT_TREE_SRCS
   ${CMAKE_SOURCE_DIR}/src/ext/better_trees/leaf_fall.cpp                    # ext_natural_growth_test.cpp (NATURAL_GROWTH.md section 7)
   ${CMAKE_SOURCE_DIR}/src/ext/leaf_lod/leaf_lod_build.cpp                   # ext_leaf_lod_test.cpp (LEAF_LOD.md)
   ${CMAKE_SOURCE_DIR}/src/ext/leaf_lod/needle_build.cpp                     # ext_leaf_lod_test.cpp (the pines)
+  ${CMAKE_SOURCE_DIR}/src/ext/leaf_lod/proxy_build.cpp                      # ext_leaf_lod_proxy_test.cpp
   ${CMAKE_SOURCE_DIR}/src/render/common/better_trees/blossom.cpp            # ext_natural_growth_test.cpp (BLOSSOM.md)
   ${CMAKE_SOURCE_DIR}/src/game/Action/grid_search.cpp
   ${CMAKE_SOURCE_DIR}/src/game/Action/action_pf_region_search.cpp
@@ -150,6 +151,8 @@ set(UNIT_TREE_SRCS
   ${CMAKE_SOURCE_DIR}/src/ext/draw_batch/batch_fill.cpp   # ext_draw_batch_test.cpp (DRAWBATCH)
   ${CMAKE_SOURCE_DIR}/src/render/common/draw_batch/smoke_vs_rewrite.cpp   # ext_draw_batch_test.cpp (DRAWBATCH, Idea B)
   ${CMAKE_SOURCE_DIR}/src/render/common/decal_fog/decal_fog_rewrite.cpp   # ext_decal_fog_test.cpp (fix.decal_fog_order)
+  ${CMAKE_SOURCE_DIR}/src/render/common/light_terrain/light_terrain_rewrite.cpp   # ext_light_terrain_test.cpp
+  ${CMAKE_SOURCE_DIR}/src/render/common/simple_water/simple_water_rewrite.cpp   # ext_simple_water_test.cpp
   ${CMAKE_SOURCE_DIR}/src/ext/gather_threads/gather_threads.cpp
   ${CMAKE_SOURCE_DIR}/src/diag/diag_threads.cpp   # gather_threads.cpp registers its helpers (block LOADSTAMP)
   ${CMAKE_SOURCE_DIR}/src/platform/win/settings_win.cpp

@@ -245,7 +245,11 @@ static const ::Object::External* FindOrLoadBody(ExternalFactory* self, const Sys
         System::Filename compiled;                               // [RBP+0x40]
         BuildCompiledPath(&expanded, &compiled);
 
+        // EXT SEAM (NOT RETAIL, External.h): the name an object being read has no `_path` for yet.
+        const char* const outer = ::Object::ExternalFactory::_extLoadingPath;
+        ::Object::ExternalFactory::_extLoadingPath = expanded._data;
         ::Object::External* loaded = RtObject_External_Load(&compiled, nullptr);
+        ::Object::ExternalFactory::_extLoadingPath = outer;
 
         // EXT SEAM (NOT RETAIL, docs/extensions/KITFREE.md §2): no loose
         // .crs and no package entry -- a registered provider may build the object

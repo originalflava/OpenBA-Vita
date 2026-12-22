@@ -464,6 +464,10 @@ public:
     // so below 1 a mesh takes its lighter levels nearer the camera. Written on the main thread, read by
     // the gather (a plain float: a torn read is impossible and a stale one lasts a frame).
     static float _extLodDistanceSq;
+    // EXT SEAM (NOT RETAIL, src/ext/lod_distance/lod_distance.h): ext.lod_distance_clutter. Asked by
+    // AddDrawItems with the instance's mesh: true = the instance is not drawn. Thread-safe, as
+    // _extLevelGathered. Null (retail) unless the camera is far enough away.
+    static bool (*_extSkipMesh)(const GraphicsMesh* mesh);
     // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md): ext.leaf_lod's reduced canopies. Run by Draw
     // where it binds a rigid list's buffers, with the level and list the draw item carries: the extension
     // may replace the vertex buffer, the index buffer and the list's range (same vertex layout, same node).

@@ -14,11 +14,13 @@
 #include "ext/leaf_lod/leaf_lod_build.h"
 #include "ext/leaf_lod/leaf_lod_params.h"
 #include "ext/leaf_lod/needle_build.h"
+#include "ext/leaf_lod/proxy_build.h"
 #include "ext/registry.h"
 #if BANISHED_TWEAK_OVERLAY
 #include "ext/tweak/ext_tweaks.h"
 #endif
 
+#include "Game/Calendar.h"
 #include "Game/GameUpdateLoop.h"
 #include "Game/PlayerController.h"
 #include "graphics/GraphicsMesh.h"
@@ -55,6 +57,12 @@ constexpr int kSettleFrames = 20;   // frames the overlay's keep / grow must hol
 constexpr const char* kNeedleMaterial = "foliage";
 constexpr int32_t kNeedleTriangles = 100;
 
+// The proxies' level, one past the thinned ones, and a pine's limits there.
+constexpr int kProxyLevel = kLevels + 1;
+constexpr float kProxyPineShare = 0.10f;
+constexpr float kProxyPineError = 1.0f;
+constexpr float kProxyBack = 0.95f;   // the proxies go again at this share of the distance they came at
+
 // The debug overlay's sliders where there are any (they win over the two distance keys), else settings.cfg's.
 Look CurrentLook() {
 #if BANISHED_TWEAK_OVERLAY
@@ -87,6 +95,7 @@ struct Set {
 
 struct Entry {
     Set levels[kLevels];
+    Set proxy;                               // ext.leaf_lod_proxy's; no lists: the last level draws instead
     Video::IndexBuffer* needles = nullptr;   // a pine: every level's indices
 };
 
@@ -102,6 +111,7 @@ std::unordered_map<const Graphics::GraphicsMesh*, Slot> g_meshes;
 std::vector<const Graphics::GraphicsMesh*> g_pending;   // tree meshes waiting for their levels (Frame)
 std::atomic<uint32_t> g_generation{1};                  // bumped whenever g_meshes' entries change
 std::atomic<int> g_level{0};                            // the level in force, 0 = the mesh's own canopy
+std::atomic<bool> g_leafy{false};                       // the broad-leaved trees have their leaves
 
 struct Retired {
     Entry* entry;
@@ -133,6 +143,7 @@ void ReleaseSet(Set& s) {
 void ReleaseEntry(Entry* e) {
     if (e == nullptr) return;
     for (Set& s : e->levels) ReleaseSet(s);
+    ReleaseSet(e->proxy);
     if (e->needles != nullptr) {
         e->needles->PlatformDestruct();
         ::operator delete(e->needles);
@@ -279,7 +290,22 @@ Entry* Build(const Graphics::GraphicsMesh* mesh, const Look& look, bool log) {
             s.use[i] = level._triangleLists._data[i]._node >= 0 ? 1 : 0;
         }
     }
+    const Reduced far = BuildProxy(plan, vertices.data(), vertices.size(), indices.data());
+    if (Upload(e->proxy, far)) {
+        e->proxy.lists = e->levels[0].lists;
+        e->proxy.use = e->levels[0].use;
+        for (size_t i = 0; i < lists.size(); ++i) {
+            e->proxy.lists[i]._baseVertex = far.lists[i].baseVertex;
+            e->proxy.lists[i]._vertexCount = far.lists[i].vertexCount;
+            e->proxy.lists[i]._startIndex = far.lists[i].startIndex;
+            e->proxy.lists[i]._indexCount = far.lists[i].indexCount;
+        }
+    } else {
+        ReleaseSet(e->proxy);
+    }
     if (log) {
+        std::fprintf(stderr, "[LeafLod] %s: far away %d vertices, %d triangles\n", PathOf(mesh).c_str(),
+                     static_cast<int>(far.vertices.size() / kStride), static_cast<int>(far.indices.size() / 3));
         std::fprintf(stderr, "[LeafLod] %s: %d lists, %d leaf cards, %d levels down to %d cards, %d KB\n",
                      PathOf(mesh).c_str(), static_cast<int>(lists.size()), plan.cards, kLevels, last,
                      static_cast<int>(bytes / 1024));
@@ -320,9 +346,24 @@ Entry* BuildPine(const Graphics::GraphicsMesh* mesh, const Look& look, bool log)
             s.use[i] = 1;
         }
         all.insert(all.end(), thin.indices.begin(), thin.indices.end());
+        NeedleLimits farLimits;
+        farLimits.share = kProxyPineShare;
+        farLimits.error = kProxyPineError;
+        const Needles far = ThinNeedles(vertices.data() + static_cast<size_t>(l._baseVertex) * kStride, l._vertexCount,
+                                        indices.data() + l._startIndex, l._indexCount, farLimits, 1);
+        if (!far.levels.empty()) {
+            e->proxy.lists.resize(static_cast<size_t>(listCount));
+            e->proxy.use.resize(static_cast<size_t>(listCount), 0);
+            e->proxy.lists[i] = l;
+            e->proxy.lists[i]._startIndex = static_cast<int32_t>(all.size()) + far.levels[0].startIndex;
+            e->proxy.lists[i]._indexCount = far.levels[0].indexCount;
+            e->proxy.use[i] = 1;
+            all.insert(all.end(), far.indices.begin(), far.indices.end());
+        }
         if (log) {
-            std::fprintf(stderr, "[LeafLod] %s: a pine, list %d from %d triangles down to %d\n", PathOf(mesh).c_str(),
-                         static_cast<int>(i), static_cast<int>(thin.before), static_cast<int>(thin.after));
+            std::fprintf(stderr, "[LeafLod] %s: a pine, list %d from %d triangles down to %d, far away %d\n",
+                         PathOf(mesh).c_str(), static_cast<int>(i), static_cast<int>(thin.before),
+                         static_cast<int>(thin.after), static_cast<int>(far.after));
         }
     }
     if (!all.empty()) {
@@ -373,7 +414,10 @@ void DrawLists(const Graphics::MeshInstance& instance, int32_t level, int32_t li
     }
     const int force = g_level.load(std::memory_order_relaxed);
     if (lastEntry == nullptr || force <= 0) return;
-    const Set& s = lastEntry->levels[std::min(force, kLevels) - 1];
+    const bool pine = lastEntry->needles != nullptr;
+    const bool far = force >= kProxyLevel && !lastEntry->proxy.use.empty() &&
+                     (pine || g_leafy.load(std::memory_order_relaxed));
+    const Set& s = far ? lastEntry->proxy : lastEntry->levels[std::min(force, kLevels) - 1];
     if (list < 0 || static_cast<size_t>(list) >= s.use.size() || s.use[list] == 0) return;
     if (s.vb != nullptr) *vertexBuffer = s.vb;
     *indexBuffer = s.ib != nullptr ? s.ib : lastEntry->needles;
@@ -418,9 +462,17 @@ void Frame(GameUpdateLoop& game) {
     }
     ++g_frame;
     const Look look = CurrentLook();
-    const int level = look.force >= 0 ? std::min(look.force, kLevels)
-                                      : LevelAt(game.m_playerController->distance, look.start, look.end, kLevels);
+    const float distance = game.m_playerController->distance;
+    int level = look.force >= 0 ? std::min(look.force, kLevels) : LevelAt(distance, look.start, look.end, kLevels);
+    const float proxyAt = static_cast<float>(Val().leaf_lod_proxy);
+    const bool wasProxy = g_level.load(std::memory_order_relaxed) == kProxyLevel;
+    if (look.force < 0 && proxyAt > 0.0f && distance >= (wasProxy ? proxyAt * kProxyBack : proxyAt)) {
+        level = kProxyLevel;
+    }
     g_level.store(level, std::memory_order_relaxed);
+    if (game.m_dayCounter != nullptr) {
+        g_leafy.store(InLeaf(game.m_dayCounter->yearTime.AsSeconds() / kMonthSeconds), std::memory_order_relaxed);
+    }
 
     // retired levels no draw can still hold
     size_t alive = 0;

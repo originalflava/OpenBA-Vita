@@ -149,9 +149,8 @@ bool Grow(const uint8_t* blob, size_t size, std::vector<uint8_t>* out, const cha
     return true;
 }
 
-// The registry entry of a rewritten blob (one reference): an equal blob already registered is shared,
-// else it is converted (through the user's derived-data cache: our transform of their own bytecode)
-// and made a module. Null with *why on failure.
+}  // namespace
+
 ShaderEntry* EntryOf(const std::vector<uint8_t>& dxbc, Shaders::Stage stage, std::string* why) {
     const uint64_t hash = ShaderHash(dxbc.data(), dxbc.size(), stage);
     if (ShaderEntry* e = AcquireShader(hash)) return e;
@@ -169,6 +168,8 @@ ShaderEntry* EntryOf(const std::vector<uint8_t>& dxbc, Shaders::Stage stage, std
     if (!module) return nullptr;
     return AddShader(hash, stage, module, refl, dxbc.data(), dxbc.size());
 }
+
+namespace {
 
 bool Matches(const Copies& c, ShaderEntry* const shaders[kPermutationCount], int permutation) {
     return c.retail[permutation] == shaders[permutation];

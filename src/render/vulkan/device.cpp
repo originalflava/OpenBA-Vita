@@ -52,6 +52,8 @@
 #include "create_on_demand/lazy_create.h"          // P4: ext.create_on_demand
 #include "share_gpu_data/share_create.h"           // P4: ext.share_gpu_data
 #include "shader_rewrites.h"                       // P4: the DXBC rewrite stages
+#include "light_terrain.h"                         // ext.light_terrain's copies of the ground program
+#include "simple_water.h"                          // ext.simple_water's copies of the water program
 
 #include "compress_ao/bc4_chain.h"                 // P4: ext.compress_ao (the load's summary)
 #include "etc2/etc2_chain.h"                       // P13: BC1 / BC3 to ETC2 (the load's summary)
@@ -1367,6 +1369,8 @@ void DeviceData::Shutdown() {
             MapEdge::Shutdown();        // ext.map_edge_fade: its pass objects
             DepthCopy::Shutdown();   // after its six readers: the shared depth copy
             Rewrites::Shutdown();
+            LightTerrainCopies::Shutdown();   // ext.light_terrain's copies of the ground program
+            SimpleWaterCopies::Shutdown();    // ext.simple_water's copies of the water program
             ShareGpuData::Clear();
             PresentShutdown();
 #if BANISHED_TWEAK_OVERLAY

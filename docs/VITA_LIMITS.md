@@ -469,7 +469,49 @@ Settings revision 10 turns these on once; each has its own key.
 - `ext.color_boost`: saturation and contrast in the pass that stretches the 3D view, so no extra pass.
 - `ext.once_a_frame`: windows, camera and buttons once a drawn frame, not once an update.
 - Left out: coordinates packed two to an interpolator (`.zw` reads). VkVita builds the vertex and the pixel program
-  apart, and every pair would have to change together.
+  apart, and every pair would have to change together. (Round 7 does it.)
+
+### round6 run [M]
+
+- 27 to 30 fps at camera distance 20 to 27, 23 to 28 at 30 to 40, 17 to 20 at 54 to 69.
+- 60 to 94 draws a frame. A draw costs 14.5 to 16 us of state and 17 to 25 us of uniforms.
+- CDRAM: textures 35 MB, still geometry 24.5 MB, the parameter buffer 24 MB, of 112 MB.
+- `ext.scene_scale_auto` stayed at 60 %: it judged by the whole frame's fragment time, the interface and the
+  reflection included.
+
+### Round 7 (round7 VPK): what it changes
+
+Settings revision 11. Each has its own key; L held while the game starts turns them all off, L and R on again. None of
+it is measured yet: the benchmark below is there for that.
+
+VkVita (tools/vita/vkvita_patches/README.md, 0016 to 0023), read when the game starts:
+
+- `ext.fast_shaders`: `-O3` and fast maths. `ext.direct_textures`: a texture coordinate packed in an interpolator's
+  `.zw` gets one of its own, in the vertex and the pixel program together, so the GPU can fetch before the pixel runs.
+- `ext.draw_cache`: a draw sets only the state, textures and constants that changed.
+- `ext.spare_memory`: still geometry in the contiguous main memory (up to 26 MB) nothing else uses. This leaves video
+  memory for `ext.texture_quality_focus_mb` 24.
+- `ext.thread_cores`: the game's own thread has a core, the display queue and the loaders share the others.
+- `ext.scene_msaa`: the 3D view at two samples. Off; only the benchmark turns it on.
+
+The picture:
+
+- The ground decals' depth bias is no longer rounded to nothing (0016): the dashes at the buildings' feet.
+- `ext.terrain_lod` errors are judged at the 3D view's real size, so more chunks get coarser.
+- `ext.leaf_lod_proxy` from 60, only while the trees have leaves.
+- `ext.scene_scale_auto` steps 75, 67, 60 % and judges by the 3D view alone. `ext.scene_scale_sharpen` sharpens in the
+  pass that stretches the view.
+- `ext.grounded_light`: softer dark ground at the walls, a warmer sun and a cooler shade. No drawing time.
+
+The pad: `ext.place_snap`, `ext.alert_cycle`, `ext.inspect_badge`, `ext.panel_dock`, `ext.show_grid_placing`,
+`ext.auto_builders` (off); Triangle with Square copies the building under the pointer, with Circle opens the
+favourites, with Cross goes to the next alert.
+
+The benchmark (`src/diag/bench.cpp`): R held while the game starts. It loads the newest save, or starts a small town
+when there is none, measures the live switches in turn and then starts the game again once for each start-time switch.
+`ux0:data/OpenBA/bench.txt` gets a line for each; the player's settings come back at the end, or at the next ordinary
+start when it was stopped. The game's clock runs on meanwhile: compare a switch with the "everything on" line before
+and after it.
 
 ### Main RAM [M]
 

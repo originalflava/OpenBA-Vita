@@ -817,6 +817,22 @@ UNIT_TEST(ext_render_pipe_governor_on_when_the_wait_pays_and_holds) {
     CHECK(!g.On());
 }
 
+// ext.render_pipe_steady: at a 30 fps cap the switch-off limit is a quarter of that frame.
+UNIT_TEST(ext_render_pipe_governor_limit_follows_the_cap) {
+    CHECK(OverlapGovernor::IdleOffFor(0.0) == OverlapGovernor::kIdleOffUs);
+    CHECK(OverlapGovernor::IdleOffFor(120.0) == OverlapGovernor::kIdleOffUs);
+    CHECK(OverlapGovernor::IdleOffFor(30.0) > 8300.0 && OverlapGovernor::IdleOffFor(30.0) < 8400.0);
+    for (const bool steady : { false, true }) {
+        OverlapGovernor g;
+        if (steady) g.SetIdleOff(OverlapGovernor::IdleOffFor(30.0));
+        CHECK(Feed(g, 1000, 4200, 0) == 1);
+        g.Copy(1600);
+        // The PS Vita's town at 30 fps: idles about 7 ms with the copies, 4.4 without them.
+        CHECK(Feed(g, 1000, 4200, 7000) == (steady ? 0 : 1));
+        CHECK(g.On() == steady);
+    }
+}
+
 UNIT_TEST(ext_render_pipe_governor_never_buys_a_wait_with_a_dearer_copy) {
     OverlapGovernor g;
     g.Copy(3000);                          // the copy costs 3 ms

@@ -9,6 +9,8 @@
 // ============================================================================
 #include "unit.h"
 #include "ext/leaf_lod/leaf_lod_build.h"
+#include "ext/leaf_lod/leaf_lod_params.h"
+#include "ext/leaf_lod/needle_build.h"
 
 #include <cmath>
 #include <cstdint>
@@ -243,6 +245,99 @@ UNIT_TEST(ext_leaf_lod_other_lists_are_copied_or_emptied) {
     for (int i = 0; i < 12; ++i) CHECK_EQ(r.indices[static_cast<size_t>(7 * 6 + i)], m.indices[static_cast<size_t>(6 + i)]);
     CHECK_EQ(r.lists[2].indexCount, 0);
     CHECK_EQ(static_cast<int>(r.indices.size()), 7 * 6 + 12);
+}
+
+// A flat sheet of kSide x kSide squares, its middle vertex raised by `bump` mesh units.
+namespace {
+
+constexpr int kSide = 8;
+constexpr int kMiddle = (kSide / 2) * (kSide + 1) + kSide / 2;
+
+Mesh Sheet(float bump) {
+    Mesh m;
+    for (int y = 0; y <= kSide; ++y) {
+        for (int x = 0; x <= kSide; ++x) {
+            const bool middle = y * (kSide + 1) + x == kMiddle;
+            AddVertex(m, static_cast<float>(x), static_cast<float>(y), middle ? bump : 0.0f, 0, 0);
+        }
+    }
+    for (int y = 0; y < kSide; ++y) {
+        for (int x = 0; x < kSide; ++x) {
+            const uint16_t a = static_cast<uint16_t>(y * (kSide + 1) + x);
+            const uint16_t b = static_cast<uint16_t>(a + kSide + 1);
+            for (const int v : {a + 0, a + 1, b + 1, a + 0, b + 1, b + 0}) {
+                m.indices.push_back(static_cast<uint16_t>(v));
+            }
+        }
+    }
+    return m;
+}
+
+LL::Needles Thin(const Mesh& m, float share, float error) {
+    LL::NeedleLimits limits;
+    limits.share = share;
+    limits.error = error;
+    return LL::ThinNeedles(m.vertices.data(), static_cast<int32_t>(m.vertices.size() / LL::kStride), m.indices.data(),
+                           static_cast<int32_t>(m.indices.size()), limits, LL::kLevels);
+}
+
+float SheetArea(const Mesh& m, const LL::Needles& n, const LL::NeedleLevel& level) {
+    float area = 0.0f;
+    for (int32_t i = level.startIndex; i < level.startIndex + level.indexCount; i += 3) {
+        float p[3][2];
+        for (int k = 0; k < 3; ++k) {
+            int16_t v[2];
+            std::memcpy(v, m.vertices.data() + static_cast<size_t>(n.indices[static_cast<size_t>(i + k)]) * LL::kStride,
+                        sizeof(v));
+            p[k][0] = static_cast<float>(v[0]) / 512.0f;
+            p[k][1] = static_cast<float>(v[1]) / 512.0f;
+        }
+        area += 0.5f * ((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0]));
+    }
+    return area;
+}
+
+}  // namespace
+
+UNIT_TEST(ext_leaf_lod_pine_levels_thin_a_sheet_and_keep_its_shape) {
+    const Mesh m = Sheet(0.0f);
+    const LL::Needles n = Thin(m, 0.25f, 0.01f);
+    CHECK_EQ(n.before, kSide * kSide * 2);
+    CHECK_EQ(static_cast<int>(n.levels.size()), LL::kLevels);
+    CHECK(n.after <= n.before / 4);
+    int32_t last = n.before * 3;
+    for (const LL::NeedleLevel& level : n.levels) {
+        CHECK(level.indexCount <= last);
+        CHECK(level.indexCount % 3 == 0);
+        CHECK(level.startIndex + level.indexCount <= static_cast<int32_t>(n.indices.size()));
+        last = level.indexCount;
+        // no hole and no triangle turned over: the area stays the sheet's
+        CHECK(std::fabs(SheetArea(m, n, level) - static_cast<float>(kSide * kSide)) < 0.01f);
+    }
+    CHECK_EQ(last, n.after * 3);
+}
+
+UNIT_TEST(ext_leaf_lod_pine_cap_keeps_what_would_show) {
+    const Mesh m = Sheet(1.0f);
+    const LL::Needles n = Thin(m, 0.01f, 0.1f);
+    CHECK(n.after > 0);
+    CHECK(n.after < n.before);
+    bool kept = false;
+    const LL::NeedleLevel& level = n.levels.back();
+    for (int32_t i = 0; i < level.indexCount; ++i) {
+        kept = kept || n.indices[static_cast<size_t>(level.startIndex + i)] == kMiddle;
+    }
+    CHECK(kept);
+    CHECK_EQ(Thin(m, 1.0f, 0.1f).after, n.before);   // the whole share: nothing goes
+}
+
+UNIT_TEST(ext_leaf_lod_pine_refuses_a_list_out_of_range) {
+    Mesh m = Sheet(0.0f);
+    m.indices[4] = 5000;
+    CHECK(Thin(m, 0.5f, 0.1f).levels.empty());
+    m.indices[4] = 0;
+    m.indices.pop_back();
+    CHECK(Thin(m, 0.5f, 0.1f).levels.empty());
 }
 
 UNIT_TEST(ext_leaf_lod_level_at) {

@@ -148,6 +148,8 @@ struct Extensions {
     bool leaf_lod = false; // class A, live: src/ext/leaf_lod/, fewer, larger leaf cards when zoomed out at MeshInstance::_extDrawLists (docs/extensions/LEAF_LOD.md)
     bool lod_distance = false; // class A, live: src/ext/lod_distance/, every mesh's detail-level switch distances scaled by ext.lod_distance_percent at MeshInstance::_extLodDistanceSq (docs/VITA_LIMITS.md)
     bool scene_scale = false; // class A, live: src/ext/scene_scale/, the town's 3D view at ext.scene_scale_percent of the frame under a full-size interface (docs/VITA_LIMITS.md)
+    bool upload_swap = false; // class A, live: src/render/vulkan/companions.cpp SwapForUpload, a picture rewritten whole goes to a second image instead of waiting for the GPU (Vulkan 1.0 path; docs/VITA_LIMITS.md)
+    bool clean_list = false; // class A, live: src/ext/draw_gather/clean_list.h, Scene::Clean visits the changed nodes only; needs draw_gather; seam Geometry::MarkDirty (docs/VITA_LIMITS.md)
     bool water_cull = false; // class A, live: src/ext/water_cull/, a river or lake out of view is not queued at WorldGeometry::AddDrawItems (docs/VITA_LIMITS.md)
     // class C: src/ext/restricted_foods/ (docs/extensions/handins/RESTRICTEDFOODS.md); the foods checked on the
     // Foods page are not eaten
@@ -270,7 +272,12 @@ struct Values {
     int32_t phone_menu_safe_margin = 3375; // ext.phone_menu_safe_margin 0 | 2000 | 3375 | 4500 | 6000 (owner phone_menu): the safe-area inset in thousandths of a percent of the screen height (3375 = 3.375 %, the margin it always had: phone_math.h kSafeMarginFraction), 0 = none (a tablet without cut-outs; issue #96, handins/PHONEMENU.md)
     int32_t staggered_passes_shadow = 2; // ext.staggered_passes_shadow 1 | 2 | 3 | 4 (owner staggered_passes): the sun's shadow map renders at least every N frames on a near-still view (1 = every frame, as retail); 2 is the ruled default (issue #253)
     int32_t lod_distance_percent = 60; // ext.lod_distance_percent 25..100 (owner lod_distance): the share of retail's detail-level switch distances a mesh uses (100 = retail's); the Vita seed sets 50
-    int32_t scene_scale_percent = 75; // ext.scene_scale_percent 67 | 75 (owner scene_scale): the 3D view's size along each axis, in percent of the frame (67 = two thirds)
+    int32_t leaf_lod_start = 60; // ext.leaf_lod_start 10..200 (owner leaf_lod): the camera distance the trees start to thin at; the Vita seed sets 12
+    int32_t leaf_lod_end = 150; // ext.leaf_lod_end 20..400 (owner leaf_lod): the camera distance they are thinnest from; the Vita seed sets 45
+    int32_t leaf_lod_pine_percent = 100; // ext.leaf_lod_pine_percent 30..100 (owner leaf_lod): the share of a pine's triangles its last level keeps, 100 = pines are left alone; the Vita seed sets 45
+    int32_t staggered_passes_sky = 0; // ext.staggered_passes_sky 0..1 (owner staggered_passes): 1 = a reflection of the sky alone (Reflection detail at its lowest) is held while the view moves too
+    int32_t render_pipe_steady = 0; // ext.render_pipe_steady 0..1 (owner render_pipe): 1 = the overlap's switch-off limit follows the frame rate cap (overlap_governor.h)
+    int32_t scene_scale_percent = 75; // ext.scene_scale_percent 50 | 67 | 75 (owner scene_scale): the 3D view's size along each axis, in percent of the frame (67 = two thirds)
     int32_t touch_pan_toolbar_scale = 150; // ext.touch_pan_toolbar_scale 100 | 125 | 150 | 175 | 200 (owner touch_pan): the in-game toolbar's own scale in percent, shrunk to fit (src/ext/touch_mode/touch_mode.cpp PanToolbar)
     int32_t staggered_passes_reflection = 2; // ext.staggered_passes_reflection 1 | 2 | 4 | 8 (owner staggered_passes): the water's reflection image renders at least every N frames on a near-still view (1 = every frame); 2 is the ruled default (issue #253)
     int32_t sharp_ui_icons = 0; // ext.sharp_ui_icons 0..1 (owner sharp_ui): 1 = the dialog and Extensions sheets drawn from their magnified copies with our art (SHARP_SPRITES.md); 0 = the text only (the default, the user 2026-11-04)

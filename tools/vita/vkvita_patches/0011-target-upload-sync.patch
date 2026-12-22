@@ -1,0 +1,71 @@
+--- a/src/vkv_clear.c
++++ b/src/vkv_clear.c
+@@ -76,6 +76,7 @@
+ 		int r = sceGxmTransferFill(value, SCE_GXM_TRANSFER_FORMAT_U8U8U8U8_ABGR, base, x, y, w, h, (int32_t)pitch,
+ 		                           img->sync, SCE_GXM_TRANSFER_FRAGMENT_SYNC, NULL);
+ 		if (r >= 0) {
++			img->transferWait = R->dev->gpuWaits + 1;
+ 			R->dev->usedTransfer = true;
+ 			R->dev->transferPending = true;
+ 			R->transferTail = true;
+--- a/src/vkv_device.c
++++ b/src/vkv_device.c
+@@ -222,6 +222,7 @@
+ 	uint64_t t0 = vkv_time_us();
+ 	sceGxmFinish(dev->ctx);
+ 	dev->gpuBusy = false;
++	dev->gpuWaits++;
+ 	if (dev->usedTransfer) {
+ 		sceGxmTransferFinish();
+ 		dev->usedTransfer = false;
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -253,6 +253,7 @@
+ 	bool                  sharkTried;
+ 	bool                  usedTransfer;
+ 	bool                  gpuBusy;
++	uint32_t              gpuWaits;      /* full waits so far */
+ 	bool                  transferPending;
+ 	struct VkSwapchainKHR_T *swapchain;
+ 
+@@ -346,6 +347,7 @@
+ 	bool                  pendingDepthClear;
+ 	uint32_t              readSerial;
+ 	uint32_t              writeSerial;
++	uint32_t              transferWait;  /* the full wait (VkDevice_T::gpuWaits) its last GPU copy or fill is over by */
+ 	float                 clearDepth;
+ 	uint32_t              clearStencil;
+ } VkvImage;
+--- a/src/vkv_transfer.c
++++ b/src/vkv_transfer.c
+@@ -8,14 +8,15 @@
+ 	if (dst->useSerial && !vkv_serial_done(R->dev, dst->useSerial)) vkv_device_wait_gpu(R->dev);
+ }
+ 
+-/* Render targets are written by scenes and by the transfer unit: those wait for everything, as before. */
++/* A render target is also written by scenes and by the transfer unit: one that no unfinished scene reads or
++ * writes, and no transfer since the last full wait touched, is as free as a plain texture. */
+ static void vkv_image_write_sync(VkvReplay *R, const VkvImage *dst) {
+-	if (!R->dev->gpuBusy || vkv_compat(VKV_COMPAT_FAST_TRANSFERS)) return;
+-	if (dst->sync || dst->fi->isDepth) {
++	const struct VkDevice_T *dev = R->dev;
++	if (!dev->gpuBusy || vkv_compat(VKV_COMPAT_FAST_TRANSFERS)) return;
++	if (dst->fi->isDepth || dst->swapchain || dst->transferWait == dev->gpuWaits + 1 ||
++	    (dst->writeSerial && !vkv_serial_done(dev, dst->writeSerial)) ||
++	    (dst->readSerial && !vkv_serial_done(dev, dst->readSerial)))
+ 		vkv_device_wait_gpu(R->dev);
+-		return;
+-	}
+-	if (dst->readSerial && !vkv_serial_done(R->dev, dst->readSerial)) vkv_device_wait_gpu(R->dev);
+ }
+ 
+ void vkv_exec_copy_buf_img(VkvReplay *R, const VkvCmdCopyBufImg *c, bool toImage) {
+@@ -138,6 +139,8 @@
+ 		s_told = true;
+ 		VKV_INFO("image copies run on the transfer unit");
+ 	}
++	src->transferWait = R->dev->gpuWaits + 1;
++	dst->transferWait = R->dev->gpuWaits + 1;
+ 	R->dev->usedTransfer = true;
+ 	R->dev->transferPending = true;
+ 	R->dev->gpuBusy = true;

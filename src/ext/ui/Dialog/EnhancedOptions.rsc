@@ -183,7 +183,7 @@ StringTable renderScaleItems
 	]
 }
 
-// 3D resolution (docs/VITA_LIMITS.md): Full = the row ext.scene_scale off, else on with ext.scene_scale_percent 75 / 67.
+// 3D resolution (docs/VITA_LIMITS.md): Full = the row ext.scene_scale off, else on with ext.scene_scale_percent 75 / 67 / 50.
 StringTable sceneScaleItems
 {
 	Entry _strings
@@ -191,6 +191,7 @@ StringTable sceneScaleItems
 		{ String _name = "Item0";		String _text = "Full";		}
 		{ String _name = "Item1";		String _text = "75 %";		}
 		{ String _name = "Item2";		String _text = "67 %";		}
+		{ String _name = "Item3";		String _text = "50 %";		}
 	]
 }
 

@@ -18,6 +18,7 @@ void Sync() {
     const bool on = Ext().staggered_passes;
     ::Graphics::SunLight::_extStaggerEvery = on ? &Val().staggered_passes_shadow : nullptr;
     ::Graphics::ReflectionImageBuffer::_extStaggerEvery = on ? &Val().staggered_passes_reflection : nullptr;
+    ::Graphics::ReflectionImageBuffer::_extHoldSky = on ? &Val().staggered_passes_sky : nullptr;
     ::Graphics::StaggerHold::Invalidate();
 }
 

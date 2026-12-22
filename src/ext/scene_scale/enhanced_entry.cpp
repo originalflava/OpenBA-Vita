@@ -1,7 +1,7 @@
 // src/ext/scene_scale/enhanced_entry.cpp -- ext.scene_scale's row of the Enhanced tab
 //
-// NOT RETAIL. The combo "3D resolution": Full = the row off, 75 % and 67 % = the row on with
-// ext.scene_scale_percent 75 / 67. Live: the next frame's scene has the new size.
+// NOT RETAIL. The combo "3D resolution": Full = the row off, 75 %, 67 % and 50 % = the row on with
+// ext.scene_scale_percent 75 / 67 / 50. Live: the next frame's scene has the new size.
 
 #include "ext/enhanced_tab/enhanced_tab.h"
 #include "ext/registry.h"
@@ -17,13 +17,16 @@ namespace {
 
 UI::ComboElement* g_combo = nullptr;
 
-constexpr int32_t kPercents[] = { 100, 75, 67 };
+constexpr int32_t kPercents[] = { 100, 75, 67, 50 };
 constexpr int kItemCount = static_cast<int>(sizeof(kPercents) / sizeof(kPercents[0]));
 
 int CurrentItem() {
     const Entry* row = FindEntry("scene_scale");
     if (row == nullptr || !Requested(*row)) return 0;
-    return Val().scene_scale_percent == 67 ? 2 : 1;
+    for (int item = 1; item < kItemCount; ++item) {
+        if (Val().scene_scale_percent == kPercents[item]) return item;
+    }
+    return 1;
 }
 
 void Open(UI::Element* page) {

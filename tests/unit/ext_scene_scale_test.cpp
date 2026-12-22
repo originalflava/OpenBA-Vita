@@ -18,7 +18,7 @@ UNIT_TEST(ext_scene_scale_registry_row) {
     CHECK(k != nullptr);
     if (k == nullptr) return;
     CHECK_EQ(k->defaultValue, 75);
-    CHECK_EQ(k->choiceCount, 2);
+    CHECK_EQ(k->choiceCount, 3);   // 50, 67, 75
 }
 
 UNIT_TEST(ext_scene_scale_sizes_on_the_vita) {
@@ -26,6 +26,8 @@ UNIT_TEST(ext_scene_scale_sizes_on_the_vita) {
     CHECK_EQ(SceneSize(960, 544, 75).height, 408);
     CHECK_EQ(SceneSize(960, 544, 67).width, 640);
     CHECK_EQ(SceneSize(960, 544, 67).height, 363);
+    CHECK_EQ(SceneSize(960, 544, 50).width, 480);
+    CHECK_EQ(SceneSize(960, 544, 50).height, 272);
     CHECK_EQ(SceneSize(960, 544, 100).width, 960);
     CHECK_EQ(SceneSize(960, 544, 100).height, 544);
 }

@@ -258,6 +258,7 @@ public:
             const int64_t waitUs = FenceReleased(host);
             _idleUs += Span(openUs, Earlier(_handoff->BegunUs(), openUs + waitUs));
         }
+        _governor.SetIdleOff(OverlapGovernor::IdleOffFor(in.steadyCapFps));
         if (_handoff != nullptr && _governor.Frame(_stepped ? _removableUs : 0, _idleUs))
             host.OverlapSwitch(_governor);
         _removableUs = 0;

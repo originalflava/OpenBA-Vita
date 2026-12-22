@@ -34,6 +34,11 @@ bool WindowLoadVulkan(PFN_vkGetInstanceProcAddr* gipa, std::string* why) {
     config.compatFlags |= VKV_COMPAT_SHADER_CACHE;
     config.logPath = "ux0:data/OpenBA/vkvita.log";
     config.shaderDir = "ux0:data/OpenBA/gxp";
+    // GXM keeps a frame's transformed geometry in this buffer, and draws the frame in several slower parts
+    // when it fills. The default is 16 MB; a view of 428k vertices went from ~20 to 66-83 ms of vertex time
+    // (docs/VITA_LIMITS.md, round4 run). It is video memory, of which that town left 22 MB: 24 MB here keeps
+    // ~14 free. vkvita.txt can try more in main memory: parameter_buffer_kb=32768, parameter_buffer_lpddr=1.
+    config.parameterBufferSize = 24u * 1024 * 1024;
     vkvSetConfig(&config);
     vkvLoadConfigFile("ux0:data/OpenBA/vkvita.txt");
     *gipa = &::vkGetInstanceProcAddr;

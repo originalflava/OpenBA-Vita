@@ -86,6 +86,8 @@ SpriteSheet resource
 		{ String _name = "ExtensionsEntry_leaf_lod";	String _source = "Sprite/Extensions/Entry_leaf_lod.png"; }
 		{ String _name = "ExtensionsEntry_lod_distance";	String _source = "Sprite/Extensions/Entry_lod_distance.png"; }
 		{ String _name = "ExtensionsEntry_water_cull";	String _source = "Sprite/Extensions/Entry_water_cull.png"; }
+		{ String _name = "ExtensionsEntry_upload_swap";	String _source = "Sprite/Extensions/Entry_upload_swap.png"; }
+		{ String _name = "ExtensionsEntry_clean_list";	String _source = "Sprite/Extensions/Entry_clean_list.png"; }
 		{ String _name = "ExtensionsEntry_boat_lane";	String _source = "Sprite/Extensions/Entry_boat_lane.png"; }
 		{ String _name = "ExtensionsEntry_max_shadow_res";	String _source = "Sprite/Extensions/Entry_max_shadow_res.png"; }
 		{ String _name = "ExtensionsEntry_seamless_loops";	String _source = "Sprite/Extensions/Entry_seamless_loops.png"; }

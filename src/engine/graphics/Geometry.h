@@ -416,6 +416,18 @@ public:
     void     SetDetailId(int id);                        // 0x180015880  not ported
     int      GetDetailId() const;                        // 0x180015890  not ported
 
+    // Retail's `_dirtyFlags |= bits`, spelled once: every raise of an input bit outside the constructors goes
+    // through here.
+    // EXT SEAM (NOT RETAIL, ext.clean_list, src/ext/draw_gather/clean_list.h): a geometry that had nothing to
+    // clean until now is reported, after its bits are set, with the node id that extension keeps in the
+    // unused +0xbc word. Null (the row off, the faithful profile): the raise alone.
+    void MarkDirty(uint32_t bits) {
+        const bool wasClean = _dirtyFlags == 0;
+        _dirtyFlags |= bits;
+        if (wasClean && _extMarked != nullptr) _extMarked(this, _padBC);
+    }
+    static void (*_extMarked)(const Geometry* geometry, uint32_t node);
+
 protected:
     // `??0Geometry@Graphics@@QEAA@XZ` @ 0x1800a4270 — the REAL constructor
     // (scene.cpp): the vptr store is the compiler's, the 46 field stores are
@@ -446,7 +458,7 @@ public:
     // inline at +0x84..+0xb8; trivially destructible, as retail's dtor
     // (0x1800a41c0) has no store there.
     InterpolatedState<Math::Transform> _transform;   // +0x84 (0x38)
-    uint32_t                     _padBC;             // +0xbc  uninitialised, unused
+    uint32_t                     _padBC;             // +0xbc  uninitialised, unused by retail (ext.clean_list's node id)
 };
 
 RT_PIN_SIZE(sizeof(Geometry), 0xC0, "Graphics::Geometry is 0xC0 bytes (MOV EDX,0xc0 in its own slot-0 "

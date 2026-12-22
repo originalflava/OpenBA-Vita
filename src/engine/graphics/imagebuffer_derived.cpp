@@ -599,6 +599,7 @@ namespace Graphics {
 
 // NOT RETAIL (ext.staggered_passes, graphics/stagger_hold.h): null = retail.
 const int32_t* ReflectionImageBuffer::_extStaggerEvery = nullptr;
+const int32_t* ReflectionImageBuffer::_extHoldSky = nullptr;
 
 namespace {
 
@@ -639,9 +640,11 @@ void ReflectionImageBuffer::Render(Renderer& rend, const Scene& scene,
         // ext.eye_camera's draw (its shadow-fit view is set for that one Draw) always renders,
         // and the next game frame renders again.
         const bool eyeDraw = SunLight::_extShadowFitView != nullptr;
+        // ext.staggered_passes_sky: at the lowest detail only the sky is in the image (detail id 0).
+        const bool skyHeld = _extHoldSky != nullptr && *_extHoldSky != 0 && key.c == 0;
         if (!eyeDraw && StaggerHold::ShouldHold(g_reflectionHold, *_extStaggerEvery,
                                                 StaggerHold::kReflectionPhase, generation, key, now,
-                                                height * kReflectionMoveFraction)) {
+                                                height * kReflectionMoveFraction, skyHeld)) {
             p->_generation = generation;
             ++StaggerHold::g_counters.reflectionHeld;
             return;

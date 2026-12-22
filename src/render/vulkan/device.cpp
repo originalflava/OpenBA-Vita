@@ -56,7 +56,8 @@
 #include "compress_ao/bc4_chain.h"                 // P4: ext.compress_ao (the load's summary)
 #include "etc2/etc2_chain.h"                       // P13: BC1 / BC3 to ETC2 (the load's summary)
 #include "texture_quality/texture_quality.h"       // P4: ext.texture_quality (the load's summary)
-#include "device_lost_drive.h"                     // BANISHED_FORCE_DEVICE_LOST=bgsave (src/diag)
+#include "diag/frame_log.h"                        // BANISHED_FRAME_LOG (diagnostic)
+#include "device_lost_drive.h"                    // BANISHED_FORCE_DEVICE_LOST=bgsave (src/diag)
 
 #include "app/options.h"
 #include "app/clamped_atoi.h"     // review F-087: atoi on BANISHED_* text
@@ -1704,6 +1705,7 @@ int32_t PresentFrame(::Video::Context& ctx) NO_THREAD_SAFETY_ANALYSIS {
     vkEndCommandBuffer(f.commands);
     const bool logFrame = frameCount == 0 || (frameCount + 1) % 300 == 0;
     if (logFrame) DrawLogFrame(frameCount + 1, &ctx);
+    if (Diag::FrameLog::g_every > 0) Diag::FrameLog::CountView(ctx._trianglesSubmitted, ctx._verticesSubmitted);
 
     // The DX11 order: the device lock goes before the present, so a loader thread linking a new
     // resource never waits out the presentation.

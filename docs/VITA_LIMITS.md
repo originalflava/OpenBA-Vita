@@ -401,6 +401,35 @@ mouse button, which the Vita has no way to send).
 - **The settings seed ran again from revision 0**: `settings_seed_rev.txt` was not on the Vita at boot. The player
   sends it with the logs, so moving the folder's files off takes the marker along and the next boot resets the
   video settings. The marker belongs elsewhere.
+- `vkv_transfer.c:15`, up to 7 stops and 102 ms in 300 frames: the minimap's 256x256 picture (256 KB). It was once
+  a render target, and VkVita waited for the whole GPU before every CPU copy into such an image.
+- "passes=4" and "other targets 1 (480x272, 160 triangles)": at Reflection detail 0 the reflection still draws the
+  sky dome, and any camera move ended its hold. "depth 1/2 discarded" is right: the main scene is two passes, split
+  by the water's frame copy, and the first one's depth is needed. "mispredicted" counts since the start.
+- The overlap's switch-off limit was a fixed 4 ms of idle time, a quarter of a 60 Hz frame. At the 30 fps cap the
+  frame idles about 4.4 ms without the copies, so they went off and on.
+- `ext.lod_distance_percent` below 50 gains nothing [M, Linux]: trees and buildings have one detail level, only
+  rocks and ore have two.
+
+### Round 5 (round5 VPK): what it changes
+
+Every new behaviour has its own settings.cfg key; settings revision 9 turns them on once.
+
+- Parameter buffer 24 MB (was 16). It lies in video memory by default (`SCE_GXM_INITIALIZE_FLAG_PB_LPDDR` was not
+  set), so 32 MB there would leave about 6 MB in town. `ux0:data/OpenBA/vkvita.txt`: `parameter_buffer_kb=32768`
+  with `parameter_buffer_lpddr=1` tries 32 MB in main memory.
+- `ext.upload_swap`: a picture of up to 256x256 rewritten whole goes to a second image; VkVita patch 0011 drops the
+  wait where nothing in flight uses the image.
+- `ext.leaf_lod_start` / `_end` 12 / 45 and `ext.leaf_lod_pine_percent` 45 (LEAF_LOD.md). Linux, the seed town:
+  273k triangles to 183k at camera distance 30.
+- `ext.staggered_passes_sky`: the sky-only reflection is held while the camera moves (one frame in 8 renders it).
+- `ext.clean_list`: `Scene::Clean` visits the marked nodes. Linux: 28,000 nodes to about 70 a frame, 0.6 ms to
+  under 0.05; every node is still checked once in 64 frames, and none was found changed without a mark.
+- `ext.render_pipe_steady`: the overlap's limit is a quarter of the capped frame (8.3 ms at 30 fps).
+- `ext.scene_scale_percent` also takes 50 (480x272); the default stays 75.
+- `ext.map_edge_fade` is off in the Vita's settings: it needs a depth copy this path does not have.
+- The settings marker is in `ux0:data/OpenBA/Documents/Banished/`, away from the logs. `[FrameLog]` comes every 100
+  frames, with the camera distance and the triangles.
 
 ### Main RAM [M]
 

@@ -126,6 +126,9 @@ public:
     // blit is per pixel on the CPU). Its images are remade; the copy that follows writes them whole. The
     // engine's object keeps its own size: shaders sample it by 0..1 coordinates. False: it stays as it is.
     bool ResizeCopyTarget(uint32_t width, uint32_t height);
+    // ext.upload_swap: an Update that rewrites the whole picture goes to the second image, which no frame
+    // in flight samples, instead of making the CPU wait until the GPU is done with the first.
+    void SwapForUpload(uint32_t width, uint32_t height);
     GpuImage altImage;
     VkImageView altAttachmentView = VK_NULL_HANDLE;
     ImageState altState;

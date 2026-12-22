@@ -18,6 +18,7 @@ struct Look {
     float grow  = 0.10f;    // how much the kept cards grow: 1 keeps the crown's total card area, 0 no growth
     float outline = 0.025f; // a tree stops losing cards where its outline would move in by more than this
                             // share of its crown's size (leaf_lod_build.h THE CAP)
+    float pines = 1.0f;     // the share of a pine's triangles the last level keeps (needle_build.h); 1 = as they are
     int   force = -1;       // debug: -1 by the camera's distance, 0..kLevels that level everywhere
 };
 

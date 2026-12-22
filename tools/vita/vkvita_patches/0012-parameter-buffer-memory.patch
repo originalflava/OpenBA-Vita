@@ -1,0 +1,43 @@
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -58,6 +58,7 @@
+ 	const char    *shaderPackDir;
+ 	uint32_t       splash;
+ 	uint32_t       splashColor;
++	uint32_t       parameterBufferLpddr;   /* 1: the parameter buffer in main memory, not video memory */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -168,6 +168,7 @@
+ 		else if (!strcmp(k, "shader_pack_dir"))  vkv_copy_str(pack, sizeof(pack), v);
+ 		else if (!strcmp(k, "profile_interval")) c.profileInterval = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "parameter_buffer_kb")) c.parameterBufferSize = strtoul(v, NULL, 0) * 1024;
++		else if (!strcmp(k, "parameter_buffer_lpddr")) c.parameterBufferLpddr = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+--- a/src/vkv_device.c
++++ b/src/vkv_device.c
+@@ -95,7 +95,7 @@
+ 
+ 	SceGxmInitializeParams ip;
+ 	memset(&ip, 0, sizeof(ip));
+-	ip.flags                        = 0;
++	ip.flags                        = g_vkv.cfg.parameterBufferLpddr ? SCE_GXM_INITIALIZE_FLAG_PB_LPDDR : 0;
+ 	ip.displayQueueMaxPendingCount  = g_vkv.cfg.displayQueueDepth;
+ 	ip.displayQueueCallback         = vkv_display_callback;
+ 	ip.displayQueueCallbackDataSize = sizeof(VkvDisplayData);
+@@ -200,8 +200,9 @@
+ 		}
+ 	}
+ 
+-	VKV_INFO("device ready: GXM initialized, parameter buffer %u KB, display queue depth %u",
+-	         (unsigned)(g_vkv.cfg.parameterBufferSize / 1024), (unsigned)g_vkv.cfg.displayQueueDepth);
++	VKV_INFO("device ready: GXM initialized, parameter buffer %u KB in %s memory, display queue depth %u",
++	         (unsigned)(g_vkv.cfg.parameterBufferSize / 1024), g_vkv.cfg.parameterBufferLpddr ? "main" : "video",
++	         (unsigned)g_vkv.cfg.displayQueueDepth);
+ 	*pDevice = d;
+ 	return VK_SUCCESS;
+ }

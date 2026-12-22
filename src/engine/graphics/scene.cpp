@@ -532,7 +532,7 @@ void Geometry::SetTransform(const Math::Transform& xf) {
     if (TransformDiffers(&_transform._current, &xf)) {
         _transform._previous = _transform._current;
         _transform._current     = xf;
-        _dirtyFlags   |= RtGraphics::kDirtyTransform | RtGraphics::kDirtyBounds;
+        MarkDirty(RtGraphics::kDirtyTransform | RtGraphics::kDirtyBounds);
         tailCall = _attached.GetSize() > 0;
     }
 
@@ -596,7 +596,7 @@ void Geometry::UpdateAttached() {
             if (TransformDiffers(&child->_transform._current, p)) {
                 child->_transform._previous = child->_transform._current;
                 child->_transform._current     = *p;
-                child->_dirtyFlags   |= RtGraphics::kDirtyTransform | RtGraphics::kDirtyBounds;
+                child->MarkDirty(RtGraphics::kDirtyTransform | RtGraphics::kDirtyBounds);
                 if (child->_attached.GetSize() > 0)
                     child->UpdateAttached();                                  // slot 4
             }
@@ -698,7 +698,7 @@ void Geometry::SetBounds(const ::Box& box) {
         _localBounds.max.y != box.max.y ||
         _localBounds.max.z != box.max.z) {
         _localBounds = box;
-        _dirtyFlags |= RtGraphics::kDirtyBounds;
+        MarkDirty(RtGraphics::kDirtyBounds);
     }
 }
 
@@ -935,6 +935,7 @@ void Scene::Clean() {
 Scene::ExtCleanFn        Scene::_extClean        = nullptr;
 Scene::ExtCulledGatherFn Scene::_extCulledGather = nullptr;
 SceneAddLog*             Scene::_extAddLog       = nullptr;
+void (*Geometry::_extMarked)(const Geometry* geometry, uint32_t node) = nullptr;   // ext.clean_list (Geometry.h)
 Scene::ExtDrawPass1EndFn Scene::_extDrawPass1End = nullptr;   // CULLPAR: ext.gather_threads
 
 void Scene::AddDrawItems(Renderer& renderer) const {

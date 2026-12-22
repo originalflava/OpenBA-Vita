@@ -70,13 +70,23 @@ public:
             want = _idleUs < kIdleOnUs && _removableUs > kOnMinUs && _removableUs > _copyUs;
         } else {
             const double idleWithout = IdleWithoutUs();
-            want = !(idleWithout > kIdleOffUs || _removableUs < kOffMinUs || _removableUs < _copyUs * 0.5);
+            want = !(idleWithout > _idleOffUs || _removableUs < kOffMinUs || _removableUs < _copyUs * 0.5);
         }
         if (want == _on) return false;
         _on   = want;
         _held = 0;
         return true;
     }
+
+    // ext.render_pipe_steady: the switch-off limit for a loop paced to `capFps` (0: not paced), a quarter of its
+    // frame and never under kIdleOffUs. At 30 fps the fixed 4 ms was an eighth of the frame: the PS Vita idles
+    // about 4.4 ms without the copies, so they went off, the frame lost its idle time, and they came on again,
+    // every few seconds (docs/VITA_LIMITS.md, round4 run).
+    static double IdleOffFor(double capFps) {
+        const double quarterUs = capFps > 0.0 ? 1.0e6 / capFps / 4.0 : 0.0;
+        return quarterUs > kIdleOffUs ? quarterUs : kIdleOffUs;
+    }
+    void SetIdleOff(double us) { _idleOffUs = us; }
 
     // The main-thread time of one snapshot built.
     void Copy(int64_t us) {
@@ -101,6 +111,7 @@ private:
     double   _idleUs      = 0.0;   // smoothed other waits per Frame
     double   _copyUs      = 0.0;   // smoothed copy time per snapshot (0: none built yet)
     uint64_t _copies      = 0;
+    double   _idleOffUs   = kIdleOffUs;   // SetIdleOff
 };
 
 }  // namespace RenderPipe

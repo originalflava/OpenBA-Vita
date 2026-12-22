@@ -25,6 +25,7 @@
 #include "create_on_demand/lazy_create.h"        // P4: ext.create_on_demand
 #include "shader_rewrites.h"                     // P4: the DXBC rewrite stages (better_trees, draw_batch)
 
+#include "ext/registry.h"                      // ext.upload_swap
 #include "ext/derived_cache/derived_cache.h"   // the SPIR-V cache's store (OpenShared)
 #include "texture_quality/texture_quality.h"   // P4: ext.texture_quality's DropFor
 #include "depth_bias.h"                        // src/render/common: the RenderState depth bias in D24 units
@@ -433,6 +434,30 @@ bool ImageBufferData::FlipCopyTarget(uint64_t frame) {
     return true;
 }
 
+void ImageBufferData::SwapForUpload(uint32_t width, uint32_t height) {
+    const bool whole = width == image.width && height == image.height && image.layers == 1 && image.mips == 1;
+    // Format 3 has a view swizzle the second image would lack; an image a frame is drawing into or copying
+    // from (its layout says so) keeps its place in that frame's barriers.
+    const bool plain = !cube && static_cast<int>(_owner->_format) != 3 && mainTarget == MainTarget::None &&
+                       state.layout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL && flipFrame == UINT64_MAX;
+    // The minimap's pictures; the 512 and 768 ones a new game writes a few times are not worth their memory twice.
+    const bool small = width * height <= 256 * 256;
+    if (!whole || !plain || !small) return;
+    if (!altImage.image) {
+        if (!MakeAltImage(this, image.width, image.height)) return;   // one image: the upload waits, as before
+        static int s_logged = 0;
+        if (s_logged < 8) {
+            ++s_logged;
+            std::fprintf(stderr, "[Vulkan] picture %ux%u double-buffered (ext.upload_swap: no GPU wait before its update)\n",
+                         image.width, image.height);
+        }
+    }
+    std::swap(image, altImage);
+    std::swap(attachmentView, altAttachmentView);
+    std::swap(state, altState);
+    state.layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;   // as the upload that follows leaves it
+}
+
 ImageBufferData::~ImageBufferData() {
     AsyncCreate::Await(this);       // NOT RETAIL (ext.async_gpu_create): never free under a running create
     CreateOnDemand::Forget(this);   // NOT RETAIL (ext.create_on_demand): nor under a materialization
@@ -614,6 +639,15 @@ bool ImageBufferData::Update(void* data, int width, int height) {
     ImageRegion r;
     r.width = w;
     r.height = h;
+    if (LiveCaps().vulkan10 && Ext::Ext().upload_swap) {
+        // The device lock, as Read: the thread recording a frame reads `image`, which the swap changes.
+        Video::Device* const dev = Video::Device::_singleton;
+        dev->Lock();
+        SwapForUpload(w, h);
+        UploadImage(image, &r, 1, rows.data(), rows.size());
+        dev->Unlock();
+        return true;
+    }
     UploadImage(image, &r, 1, rows.data(), rows.size());
     return true;
 }

@@ -36,6 +36,7 @@ struct TailInputs {
     bool screenshot      = false;   // m_quickSavePressed / m_quickLoadPressed (TakeScreenshot clears them)
     bool diagnostic      = false;   // a diagnostic that brackets the sequential frame
     bool replay          = false;   // SMOOTHREPLAY: the replayed frames are asked for (render_pipe_replay)
+    double steadyCapFps  = 0.0;     // ext.render_pipe_steady: the rate the game is paced to (0: the row's key off, or not paced)
 };
 
 struct TailPlan {

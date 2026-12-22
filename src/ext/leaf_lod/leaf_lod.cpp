@@ -13,6 +13,7 @@
 #include "ext/leaf_lod/leaf_lod.h"
 #include "ext/leaf_lod/leaf_lod_build.h"
 #include "ext/leaf_lod/leaf_lod_params.h"
+#include "ext/leaf_lod/needle_build.h"
 #include "ext/registry.h"
 #if BANISHED_TWEAK_OVERLAY
 #include "ext/tweak/ext_tweaks.h"
@@ -50,12 +51,21 @@ namespace {
 constexpr int kRetireFrames = 60;   // frames a replaced Entry outlives its last possible draw
 constexpr int kSettleFrames = 20;   // frames the overlay's keep / grow must hold still before a rebuild
 
+// The pines: meshes drawn with a foliage material that is no billboard's, of at least this many triangles.
+constexpr const char* kNeedleMaterial = "foliage";
+constexpr int32_t kNeedleTriangles = 100;
+
+// The debug overlay's sliders where there are any (they win over the two distance keys), else settings.cfg's.
 Look CurrentLook() {
 #if BANISHED_TWEAK_OVERLAY
-    return Tweak::LeafLodValues();
+    Look look = Tweak::LeafLodValues();
 #else
-    return Look{};
+    Look look;
+    look.start = static_cast<float>(Val().leaf_lod_start);
+    look.end = static_cast<float>(Val().leaf_lod_end);
 #endif
+    look.pines = static_cast<float>(Val().leaf_lod_pine_percent) / 100.0f;
+    return look;
 }
 
 std::string PathOf(const Object::External* object) {
@@ -69,24 +79,27 @@ std::string PathOf(const Object::External* object) {
 // ---- a mesh's levels ----------------------------------------------------------------------------
 
 struct Set {
-    Video::VertexBuffer* vb = nullptr;
-    Video::IndexBuffer*  ib = nullptr;
+    Video::VertexBuffer* vb = nullptr;   // null: the mesh's own (a pine's set)
+    Video::IndexBuffer*  ib = nullptr;   // null: Entry::needles
     std::vector<Graphics::GraphicsMesh::TriangleList> lists;   // by the level's list index
     std::vector<uint8_t> use;                                  // 1: the list draws from this set
 };
 
 struct Entry {
     Set levels[kLevels];
+    Video::IndexBuffer* needles = nullptr;   // a pine: every level's indices
 };
 
+enum class Kind : uint8_t { Other, Canopy, Pine };
+
 struct Slot {
-    Entry* entry = nullptr;   // null: not a canopy mesh, or not built yet
-    bool canopy = false;
+    Entry* entry = nullptr;   // null: neither a canopy nor a pine, or not built yet
+    Kind kind = Kind::Other;
 };
 
 std::shared_mutex g_mutex;
 std::unordered_map<const Graphics::GraphicsMesh*, Slot> g_meshes;
-std::vector<const Graphics::GraphicsMesh*> g_pending;   // canopy meshes waiting for their levels (Frame)
+std::vector<const Graphics::GraphicsMesh*> g_pending;   // tree meshes waiting for their levels (Frame)
 std::atomic<uint32_t> g_generation{1};                  // bumped whenever g_meshes' entries change
 std::atomic<int> g_level{0};                            // the level in force, 0 = the mesh's own canopy
 
@@ -120,6 +133,10 @@ void ReleaseSet(Set& s) {
 void ReleaseEntry(Entry* e) {
     if (e == nullptr) return;
     for (Set& s : e->levels) ReleaseSet(s);
+    if (e->needles != nullptr) {
+        e->needles->PlatformDestruct();
+        ::operator delete(e->needles);
+    }
     delete e;
 }
 
@@ -152,24 +169,37 @@ std::vector<uint8_t> ReadBack(Data* data, int32_t size) {
     return out;
 }
 
-bool IsBillboard(const Graphics::GraphicsMesh* mesh, int32_t materialIndex) {
-    if (mesh->_skinMaterials._size < 1) return false;
+// The lower-case path of a list's material, empty when it has none.
+std::string MaterialPath(const Graphics::GraphicsMesh* mesh, int32_t materialIndex) {
+    if (mesh->_skinMaterials._size < 1) return std::string();
     const auto& skin = mesh->_skinMaterials._data[0];
-    if (materialIndex < 0 || materialIndex >= skin._size) return false;
+    if (materialIndex < 0 || materialIndex >= skin._size) return std::string();
     const Graphics::MaterialInstance* mi = skin._data[materialIndex].Get();
-    const Graphics::Material* m = mi != nullptr ? mi->_material.Get() : nullptr;
-    return m != nullptr && PathOf(m).find("billboard") != std::string::npos;
+    return PathOf(mi != nullptr ? mi->_material.Get() : nullptr);
 }
 
-// Does the mesh's first level draw a rigid list with a billboard material?
-bool IsCanopyMesh(const Graphics::GraphicsMesh* mesh) {
-    if (mesh->_detailLevels._size < 1) return false;
+bool IsBillboard(const Graphics::GraphicsMesh* mesh, int32_t materialIndex) {
+    return MaterialPath(mesh, materialIndex).find("billboard") != std::string::npos;
+}
+
+bool IsNeedles(const Graphics::GraphicsMesh* mesh, const Graphics::GraphicsMesh::TriangleList& l) {
+    if (l._node < 0 || l._indexCount < kNeedleTriangles * 3) return false;
+    const std::string path = MaterialPath(mesh, l._materialIndex);
+    return path.find(kNeedleMaterial) != std::string::npos && path.find("billboard") == std::string::npos;
+}
+
+// Canopy: the mesh's first level draws a rigid list with a billboard material. Pine: it draws one IsNeedles
+// answers for.
+Kind KindOf(const Graphics::GraphicsMesh* mesh) {
+    if (mesh->_detailLevels._size < 1) return Kind::Other;
     const Graphics::GraphicsMesh::DetailLevel& level = mesh->_detailLevels._data[0];
+    Kind kind = Kind::Other;
     for (int32_t i = 0; i < level._triangleLists._size; ++i) {
         const Graphics::GraphicsMesh::TriangleList& l = level._triangleLists._data[i];
-        if (l._node >= 0 && IsBillboard(mesh, l._materialIndex)) return true;
+        if (l._node >= 0 && IsBillboard(mesh, l._materialIndex)) return Kind::Canopy;
+        if (IsNeedles(mesh, l)) kind = Kind::Pine;
     }
-    return false;
+    return kind;
 }
 
 bool Upload(Set& s, const Reduced& r) {
@@ -257,6 +287,57 @@ Entry* Build(const Graphics::GraphicsMesh* mesh, const Look& look, bool log) {
     return e;
 }
 
+// A pine's levels (needle_build.h), or null: index sets over the mesh's own vertices, in one buffer.
+Entry* BuildPine(const Graphics::GraphicsMesh* mesh, const Look& look, bool log) {
+    const Graphics::GraphicsMesh::DetailLevel& level = mesh->_detailLevels._data[0];
+    const std::vector<uint8_t> vertices = ReadBack(level._vertexBuffer.platformData, level._vertexBuffer.size);
+    const std::vector<uint8_t> indexBytes = ReadBack(level._indexBuffer.platformData, level._indexBuffer.size);
+    std::vector<uint16_t> indices(indexBytes.size() / sizeof(uint16_t));
+    if (!indices.empty()) std::memcpy(indices.data(), indexBytes.data(), indices.size() * sizeof(uint16_t));
+
+    NeedleLimits limits;
+    limits.share = look.pines;
+    std::vector<uint16_t> all;
+    Entry* e = new Entry();
+    const int32_t listCount = level._triangleLists._size;
+    for (int32_t i = 0; i < listCount; ++i) {
+        const Graphics::GraphicsMesh::TriangleList& l = level._triangleLists._data[i];
+        if (!IsNeedles(mesh, l) || l._baseVertex < 0 || l._startIndex < 0) continue;
+        const int64_t vertexEnd = static_cast<int64_t>(l._baseVertex) + l._vertexCount;
+        const int64_t indexEnd = static_cast<int64_t>(l._startIndex) + l._indexCount;
+        if (vertexEnd * kStride > static_cast<int64_t>(vertices.size())) continue;
+        if (indexEnd > static_cast<int64_t>(indices.size())) continue;
+        const Needles thin = ThinNeedles(vertices.data() + static_cast<size_t>(l._baseVertex) * kStride, l._vertexCount,
+                                         indices.data() + l._startIndex, l._indexCount, limits, kLevels);
+        if (thin.levels.empty() || thin.after == thin.before) continue;
+        for (int n = 0; n < kLevels; ++n) {
+            Set& s = e->levels[n];
+            s.lists.resize(static_cast<size_t>(listCount));
+            s.use.resize(static_cast<size_t>(listCount), 0);
+            s.lists[i] = l;
+            s.lists[i]._startIndex = static_cast<int32_t>(all.size()) + thin.levels[n].startIndex;
+            s.lists[i]._indexCount = thin.levels[n].indexCount;
+            s.use[i] = 1;
+        }
+        all.insert(all.end(), thin.indices.begin(), thin.indices.end());
+        if (log) {
+            std::fprintf(stderr, "[LeafLod] %s: a pine, list %d from %d triangles down to %d\n", PathOf(mesh).c_str(),
+                         static_cast<int>(i), static_cast<int>(thin.before), static_cast<int>(thin.after));
+        }
+    }
+    if (!all.empty()) {
+        e->needles = new (::operator new(sizeof(Video::IndexBuffer))) Video::IndexBuffer;
+        Video_IndexBuffer_Ctor(e->needles);
+        if (e->needles->platformData != nullptr &&
+            e->needles->Create(static_cast<int>(all.size() * sizeof(uint16_t)), false, all.data())) {
+            return e;
+        }
+    }
+    if (log) std::fprintf(stderr, "[LeafLod] %s: a pine, left as it is\n", PathOf(mesh).c_str());
+    ReleaseEntry(e);
+    return nullptr;
+}
+
 // ---- the hook (the drawing thread) --------------------------------------------------------------
 
 Entry* EntryOf(const Graphics::GraphicsMesh* mesh) {
@@ -265,14 +346,14 @@ Entry* EntryOf(const Graphics::GraphicsMesh* mesh) {
         auto it = g_meshes.find(mesh);
         if (it != g_meshes.end()) return it->second.entry;
     }
-    const bool canopy = IsCanopyMesh(mesh);
+    const Kind kind = KindOf(mesh);
     std::unique_lock<std::shared_mutex> lock(g_mutex);
     auto it = g_meshes.find(mesh);
     if (it != g_meshes.end()) return it->second.entry;
     Slot slot;
-    slot.canopy = canopy;
+    slot.kind = kind;
     g_meshes.emplace(mesh, slot);
-    if (canopy) g_pending.push_back(mesh);
+    if (kind != Kind::Other) g_pending.push_back(mesh);
     return nullptr;
 }
 
@@ -294,8 +375,8 @@ void DrawLists(const Graphics::MeshInstance& instance, int32_t level, int32_t li
     if (lastEntry == nullptr || force <= 0) return;
     const Set& s = lastEntry->levels[std::min(force, kLevels) - 1];
     if (list < 0 || static_cast<size_t>(list) >= s.use.size() || s.use[list] == 0) return;
-    *vertexBuffer = s.vb;
-    *indexBuffer = s.ib;
+    if (s.vb != nullptr) *vertexBuffer = s.vb;
+    *indexBuffer = s.ib != nullptr ? s.ib : lastEntry->needles;
     *range = &s.lists[list];
 }
 
@@ -390,7 +471,13 @@ void Frame(GameUpdateLoop& game) {
         g_pending.clear();
     }
     for (const Graphics::GraphicsMesh* mesh : build) {
-        Entry* e = Build(mesh, built, log);
+        Kind kind = Kind::Other;
+        {
+            std::shared_lock<std::shared_mutex> lock(g_mutex);
+            auto it = g_meshes.find(mesh);
+            if (it != g_meshes.end()) kind = it->second.kind;
+        }
+        Entry* e = kind == Kind::Pine ? BuildPine(mesh, built, log) : Build(mesh, built, log);
         if (e != nullptr) Publish(mesh, e);
     }
     Graphics::MeshInstance::_extDrawLists = &DrawLists;

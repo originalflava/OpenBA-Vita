@@ -923,6 +923,7 @@ TailInputs Inputs(::Engine::MainLoop& loop, GameUpdateLoop* g) {
     const char* cap = Opt().captureIngame;   // BANISHED_CAPTURE_INGAME counts sequential frames
     in.diagnostic = cap != nullptr && cap[0] != '\0';
     in.replay = Ext::Ext().render_pipe_replay;   // SMOOTHREPLAY: the row's replayed frames
+    in.steadyCapFps = Ext::Val().render_pipe_steady != 0 ? FrameLimiter::GetCapFps() : 0.0;
     return in;
 }
 

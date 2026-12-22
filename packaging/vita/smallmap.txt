@@ -10,7 +10,7 @@ BANISHED_SEED=31337
 BANISHED_MAP_SIZE=small
 BANISHED_DIFFICULTY=easy
 BANISHED_CLIMATE=fair
-# Where the main thread's time goes, one line per 300 frames (src/diag/frame_log.h).
-BANISHED_FRAME_LOG=300
-# The simulation's share by phase, over the same 300 frames (GameUpdateLoop::Update's [SIMPROF] lines).
+# Where the main thread's time goes, the zoom and the triangles, one line per 100 frames (src/diag/frame_log.h).
+BANISHED_FRAME_LOG=100
+# The simulation's share by phase, over 300 frames (GameUpdateLoop::Update's [SIMPROF] lines).
 BANISHED_SIMPROF=300

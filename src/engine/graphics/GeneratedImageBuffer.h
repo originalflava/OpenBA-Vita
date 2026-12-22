@@ -262,6 +262,9 @@ public:
     // image the last real render left. A data pointer; the hold state lives in
     // imagebuffer_derived.cpp, outside the pinned layout. Main thread.
     static const int32_t* _extStaggerEvery;
+    // The same row's ext.staggered_passes_sky (0 or 1): with only the sky in the image, a moving view keeps
+    // the hold. Null by default and while the row is off.
+    static const int32_t* _extHoldSky;
 
 public:
     // TypeId, the factory pair and the two literals: DECLARE_TYPE / DEFINE_TYPE's.

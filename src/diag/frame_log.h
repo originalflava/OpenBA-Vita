@@ -33,6 +33,9 @@ void Add(Slot slot, int64_t since);
 // Graphics::Scene::Clean of the town: the nodes it walked and how many of them had changed. Main thread.
 void CountNodes(int32_t walked, int32_t dirty);
 
+// One frame's triangles and vertices, from the thread that draws it.
+void CountView(int32_t triangles, int32_t vertices);
+
 // The first probe of a process reads the option.
 void Arm();
 

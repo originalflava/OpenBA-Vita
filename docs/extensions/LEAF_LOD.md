@@ -15,7 +15,7 @@ tree showed as a line across the forest.
 ## 1. What is built
 
 For every mesh whose first detail level draws a rigid triangle list with a billboard material (the birches,
-the oak, the fruit and nut trees, the blueberry bush; pines are alpha-test meshes and are left alone),
+the oak, the fruit and nut trees, the blueberry bush; pines are alpha-test meshes, section 2a),
 `kLevels` (64) reduced copies of that level's geometry are made the first time the mesh draws:
 
 - The mesh's vertex and index bytes are read back from its own buffers through the buffers' save arm
@@ -47,6 +47,17 @@ crowns and the oak's sit on a dome, so they tolerate different shares; the cap i
 Two orders were tried first and rejected on screen: an even spread (farthest point first) cut holes in the
 oak's dome, and the area of the outline's convex hull let the top of a crown flatten, because a round
 outline loses little area for each card.
+
+## 2a. The pines (`ext.leaf_lod_pine_percent`, 100 = left alone, the default)
+
+A pine has no cards to take away: it is one alpha-tested list of 238 triangles with a foliage material. Under
+100 its triangles are thinned by edge collapse (`needle_build.cpp`, pure, unit-tested): a vertex moves onto a
+neighbour and the triangles between the two are gone, always the move that shifts the surface least, measured in
+position and texture coordinate together; none that turns a triangle over, and none past 0.16 mesh units (a
+grown pine is about 8 high). At 45 the last level has 107 triangles.
+
+Only indices change. The mesh keeps its own vertex buffer and one index buffer per mesh holds all 64 levels. A
+list qualifies by its material's path (`foliage`, no `billboard`) and at least 100 triangles.
 
 ## 3. The levels
 
@@ -80,6 +91,9 @@ frames later.
 Alt+F10, "Lighter far trees" (debug build): the two zoom distances, the share kept at the last level, the
 growth, the outline tolerance, and a forced level (0..64) to compare at any zoom. The defaults are in
 `src/ext/leaf_lod/leaf_lod_params.h`.
+
+settings.cfg: `ext.leaf_lod_start` and `ext.leaf_lod_end` are the two zoom distances (60 and 150; 12 and 45 on the
+PS Vita, whose player stays between 20 and 60). A debug build takes them from the overlay instead.
 
 ## 6. Open
 

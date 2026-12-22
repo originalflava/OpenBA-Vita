@@ -104,9 +104,10 @@ inline bool ViewMoved(const View& was, const View& now, float moveLimit) {
 }
 
 // The decision for `frame`: true = keep last frame's target (skip the pass), false = render it.
-// `every` <= 1 is retail (render every frame).
+// `every` <= 1 is retail (render every frame). `anyView`: a moving view does not end the hold
+// (ext.staggered_passes_sky: a reflection that holds only the sky); a new projection still does.
 inline bool ShouldHold(const State& s, int32_t every, int32_t phase, int32_t frame, const Key& key,
-                       const View& now, float moveLimit) {
+                       const View& now, float moveLimit, bool anyView = false) {
     if (every <= 1) return false;
     if (!s.valid) return false;
     if (!SameKey(s.key, key)) return false;
@@ -116,6 +117,7 @@ inline bool ShouldHold(const State& s, int32_t every, int32_t phase, int32_t fra
     // This pass's scheduled frame renders (the two passes are a frame apart).
     const uint32_t slot = static_cast<uint32_t>(frame) + static_cast<uint32_t>(phase);
     if (slot % static_cast<uint32_t>(every) == 0u) return false;
+    if (anyView) return std::memcmp(s.view.proj, now.proj, sizeof(now.proj)) == 0;
     return !ViewMoved(s.view, now, moveLimit);
 }
 

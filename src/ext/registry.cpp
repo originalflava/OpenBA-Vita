@@ -601,6 +601,21 @@ const Entry kEntries[] = {
       "The town is drawn smaller and stretched; dialogs and text stay sharp. Faster, softer. The size is set on the "
       "Options' Enhanced tab.",
       0, [](State& s) -> bool& { return s.ext.scene_scale; } },
+    // UPLOAD_SWAP (src/render/vulkan/companions.cpp SwapForUpload, docs/VITA_LIMITS.md): a picture the game
+    // rewrites whole (the minimap) goes to a second image, so the update never waits for the GPU. Class A:
+    // drawing only, nothing saved, live. Off by default; the Vita's first run turns it on.
+    { "upload_swap", Tier::Extension, Class::A, false,
+      "Smooth map picture updates",
+      "The small map's picture is updated without stopping the graphics chip. The picture is the same. PS Vita only.",
+      0, [](State& s) -> bool& { return s.ext.upload_swap; } },
+    // CLEAN_LIST (src/ext/draw_gather/clean_list.h, docs/VITA_LIMITS.md): Scene::Clean visits the nodes that changed
+    // instead of every node of the town. Needs draw_gather. Class A: drawing only, nothing saved, live. Off by
+    // default; the Vita's first run turns it on.
+    { "clean_list", Tier::Extension, Class::A, false,
+      "Changed objects only",
+      "Each frame only the objects that moved or changed are refreshed, not the whole town. The picture is the "
+      "same. Needs Faster scene gathering.",
+      0, [](State& s) -> bool& { return s.ext.clean_list; } },
     // WATER_CULL (src/ext/water_cull/water_cull.h, docs/VITA_LIMITS.md): a river or lake with no part in view is not
     // queued, so a view with no water skips the frame copy its refraction needs. Class A: drawing only, nothing
     // saved, live. Off by default; the Vita's first run turns it on.
@@ -1127,7 +1142,7 @@ int s_retiredCount = kRetiredCount;
 // the owner row's bool; opacity 0..30 percent, default 20: the user's look of 2026-10-14 put
 // the usable maximum at 20 and anything past 30 "iffy").
 constexpr int32_t kMaxShadowSizes[] = { 4096, 8192 };
-constexpr int32_t kSceneScalePercents[] = { 67, 75 };
+constexpr int32_t kSceneScalePercents[] = { 50, 67, 75 };
 constexpr int32_t kFpsCapRates[] = { 30, 60, 90, 120 };
 constexpr int32_t kTouchToolbarScales[] = { 100, 125, 150, 175, 200 };
 constexpr int32_t kPanToolbarScales[] = { 100, 125, 150, 175, 200 };
@@ -1290,8 +1305,24 @@ const ValueKey kValueKeys[] = {
       [](State& s) -> int32_t& { return s.val.lod_distance_percent; }, nullptr, 0 },
     // ext.scene_scale: the 3D view's size along each axis in percent of the frame (the Enhanced tab's "3D
     // resolution"; Full is the row off). Any other number reads as 75.
-    { "scene_scale_percent", "scene_scale", 67, 75, 75,
-      [](State& s) -> int32_t& { return s.val.scene_scale_percent; }, kSceneScalePercents, 2 },
+    { "scene_scale_percent", "scene_scale", 50, 75, 75,
+      [](State& s) -> int32_t& { return s.val.scene_scale_percent; }, kSceneScalePercents, 3 },
+    // ext.leaf_lod: the camera distances the trees thin between, and the pines' share (100: pines are left alone,
+    // as before the key); settings.cfg only. The defaults are leaf_lod_params.h's.
+    { "leaf_lod_start", "leaf_lod", 10, 200, 60,
+      [](State& s) -> int32_t& { return s.val.leaf_lod_start; }, nullptr, 0 },
+    { "leaf_lod_end", "leaf_lod", 20, 400, 150,
+      [](State& s) -> int32_t& { return s.val.leaf_lod_end; }, nullptr, 0 },
+    { "leaf_lod_pine_percent", "leaf_lod", 30, 100, 100,
+      [](State& s) -> int32_t& { return s.val.leaf_lod_pine_percent; }, nullptr, 0 },
+    // ext.staggered_passes: 1 = with Reflection detail at its lowest (the image holds the sky and nothing else) a
+    // moving view does not end the reflection's hold. settings.cfg only.
+    { "staggered_passes_sky", "staggered_passes", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.staggered_passes_sky; }, nullptr, 0 },
+    // ext.render_pipe: 1 = the overlap is switched off past a quarter of the capped frame's time idle, not past a
+    // fixed 4 ms (a quarter of a 60 Hz frame; the switch flapped at 30). settings.cfg only.
+    { "render_pipe_steady", "render_pipe", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.render_pipe_steady; }, nullptr, 0 },
     // ext.touch_pan: the in-game toolbar's own scale in percent (the Enhanced tab's "Toolbar size"), shrunk to
     // fit the screen; while ext.touch_mode or ext.touch_pointer is on, that row's sizes hold instead.
     { "touch_pan_toolbar_scale", "touch_pan", 100, 200, 150,

@@ -69,6 +69,15 @@ const char kVitaSettings[] =
     "ext.scene_scale=1\n"
     "ext.scene_scale_percent=75\n"
     "ext.winter_ice=0\n"
+    "ext.map_edge_fade=0\n"
+    "ext.upload_swap=1\n"
+    "ext.clean_list=1\n"
+    "ext.render_pipe_steady=1\n"
+    "ext.staggered_passes_sky=1\n"
+    "ext.leaf_lod=1\n"
+    "ext.leaf_lod_start=12\n"
+    "ext.leaf_lod_end=45\n"
+    "ext.leaf_lod_pine_percent=45\n"
     "ext.phone_menu=1\n"
     "ext.phone_menu_safe_margin=0\n"
     "ext.update_check=0\n";
@@ -88,9 +97,16 @@ const char kVitaSettings[] =
 // ice picture off (ext.winter_ice draws every river twice; people still walk on ice) and the buttons work
 // (ext.gamepad). Revision 8: the video settings back to the fast ones once (the round2 run's player had tried 4x
 // multisampling with full-size shadows: 6 fps, docs/VITA_LIMITS.md) and the windows' controls the size of a finger
-// (ext.phone_menu, without its inset: the Vita's screen has square corners).
-const int  kSeedRevision = 8;
-const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
+// (ext.phone_menu, without its inset: the Vita's screen has square corners). Revision 9 (the round4 run,
+// docs/VITA_LIMITS.md): the map's rim fade off (this path does not draw it), the minimap's pictures sent without a
+// GPU wait (ext.upload_swap), only the changed objects cleaned (ext.clean_list), the overlap's steadier switch, a
+// sky-only reflection held while the view moves, and lighter trees from the zoom the game is played at, pines too.
+// The marker is beside settings.cfg: at its old place, between the logs, it was taken off the card with them and
+// every revision ran again over the player's own choices.
+const int  kSeedRevision = 9;
+const char kSeedRevisionPath[] = "ux0:data/OpenBA/Documents/Banished/settings_seed_rev.txt";
+const char kOldSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
+const char kRevision8Key[] = "ext.phone_menu_safe_margin=";   // a settings.cfg with it has had revision 8
 struct RevisedKey {
     int         revision;
     const char* key;
@@ -118,6 +134,14 @@ const RevisedKey kRevisedKeys[] = {
     { 8, "VideoVSync",               "true" },
     { 8, "ext.phone_menu",           "1" },
     { 8, "ext.phone_menu_safe_margin", "0" },
+    { 9, "ext.map_edge_fade",        "0" },
+    { 9, "ext.upload_swap",          "1" },
+    { 9, "ext.clean_list",           "1" },
+    { 9, "ext.render_pipe_steady",   "1" },
+    { 9, "ext.staggered_passes_sky", "1" },
+    { 9, "ext.leaf_lod_start",       "12" },
+    { 9, "ext.leaf_lod_end",         "45" },
+    { 9, "ext.leaf_lod_pine_percent", "45" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.
@@ -191,11 +215,16 @@ void ApplyLaunchFile() {
 
 // The kRevisedKeys lines of an existing settings.cfg set to their new values, once per revision.
 static std::string ReviseSettings() {
-    std::string mark;
-    const int had = ReadWholeFile(kSeedRevisionPath, &mark) ? std::atoi(mark.c_str()) : 0;
-    if (had >= kSeedRevision) return "";
     std::string text;
     if (!ReadWholeFile(kSettingsPath, &text)) text.clear();
+    std::string mark;
+    int had = 0;
+    if (ReadWholeFile(kSeedRevisionPath, &mark) || ReadWholeFile(kOldSeedRevisionPath, &mark)) {
+        had = std::atoi(mark.c_str());
+    } else if (text.find(kRevision8Key) != std::string::npos) {
+        had = 8;   // the old marker went out with the logs; this file has had revision 8's rows
+    }
+    if (had >= kSeedRevision) return "";
     std::string done;
     for (const RevisedKey& kv : kRevisedKeys) {
         if (kv.revision <= had) continue;

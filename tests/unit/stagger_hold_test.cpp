@@ -56,6 +56,27 @@ UNIT_TEST(stagger_hold_every_one_is_retail) {
     }
 }
 
+// ext.staggered_passes_sky: the view may turn, the projection and the schedule still count.
+UNIT_TEST(stagger_hold_any_view_ignores_the_camera_only) {
+    State s;
+    const View v = StillView();
+    const Key k = SomeKey();
+    SH::Latch(s, 11, k, v);   // the reflection's scheduled frame of every four; 15 is the next
+    View turned = v;
+    turned.xf[0] = 0.0f;
+    turned.xf[1] = 1.0f;
+    turned.xf[9] += 500.0f;
+    int held = 0;
+    for (int32_t f = 12; f < 16; ++f) {
+        CHECK(!SH::ShouldHold(s, 4, SH::kReflectionPhase, f, k, turned, 1.0f));
+        held += SH::ShouldHold(s, 4, SH::kReflectionPhase, f, k, turned, 1.0f, true) ? 1 : 0;
+    }
+    CHECK_EQ(held, 3);
+    View wider = v;
+    wider.proj[0] += 0.5f;
+    for (int32_t f = 12; f < 16; ++f) CHECK(!SH::ShouldHold(s, 4, SH::kReflectionPhase, f, k, wider, 1.0f, true));
+}
+
 UNIT_TEST(stagger_hold_nothing_rendered_yet_renders) {
     State s;
     CHECK(!SH::ShouldHold(s, 2, SH::kShadowPhase, 1, SomeKey(), StillView(), 1.0f));

@@ -33,6 +33,7 @@
 // different class), nothing is serialized.
 // ============================================================================
 #include "ext/draw_gather/draw_gather.h"
+#include "ext/draw_gather/clean_list.h"     // ext.clean_list: the changed nodes only
 #include "ext/draw_gather/gather_walk.h"
 #include "ext/draw_gather/dispatch_par.h"   // DISPATCHPAR: the two dispatches' order-keeping half
 
@@ -115,6 +116,16 @@ bool                  g_installed = false;
 uint64_t              g_cleanGen = 0;
 uint64_t              g_logGen   = 0;
 
+// ext.clean_list (clean_list.h): the nodes the next Clean of `g_listScene` has to look at. One scene has a
+// list, the one cleaned last; a Clean of another walks every node, which makes it that one's. The marks come
+// from any thread; the rest is the main thread's.
+Ext::CleanList::MarkLog           g_marks;   // static storage, as g_addLog
+Ext::CleanList::DueList           g_due;
+std::vector<Ext::CleanList::Mark> g_taken;
+const Scene*                      g_listScene = nullptr;   // null: no list, the next Clean walks every node
+int32_t                           g_checkAt = 0;           // CheckSlice's next node
+constexpr int32_t                 kCheckParts = 64;        // Cleans one round of CheckSlice takes
+
 // Every id AddObject logged: that node's record is not to be trusted. An
 // overflow forgets every record of every scene.
 void DrainLog() {
@@ -124,9 +135,11 @@ void DrainLog() {
             ++g_counters.logged;
             ++g_logGen;
             if (SideArray* s = g_sides.Find(e.scene)) s->Invalidate(static_cast<int32_t>(e.id));
+            if (e.scene == g_listScene) g_due.Add(static_cast<int32_t>(e.id));
         },
         [&overflow](bool o) { overflow = o; });
     if (overflow) {
+        g_listScene = nullptr;   // ext.clean_list: the next Clean walks every node
         g_sides.ForgetAll();
         ++g_counters.rebuilds;
         ++g_logGen;
@@ -140,16 +153,104 @@ void StoreFull(SideArray& side, int32_t id, const Geometry* geo) {
     ++g_counters.refreshes;
 }
 
+void OnMarked(const Geometry* geometry, uint32_t node) {
+    g_marks.Note(geometry, static_cast<int32_t>(node));
+}
+
+// The node's live geometry, or null: a free node, or no such node.
+Geometry* LiveNode(const Scene& scene, int32_t id) {
+    if (id < 0 || id >= scene._grid._nodes.GetSize() || scene._grid._nodes[id]._cell < 0) return nullptr;
+    return scene._grid._nodes[id]._object;
+}
+
+// The marks so far, each one's node handed to `add` when the node still holds the marked geometry (compared,
+// never dereferenced: it may be gone). False: some were lost, the list is no longer whole.
+template <class Add>
+bool TakeMarks(const Scene& scene, Add&& add) {
+    g_taken.clear();
+    const bool lost = g_marks.Drain(g_taken);
+    for (const Ext::CleanList::Mark& m : g_taken) {
+        if (m.object != nullptr && LiveNode(scene, m.id) == m.object) add(m.id);
+    }
+    return !lost;
+}
+
+// Every node once in kCheckParts Cleans: one that has something to clean and is on no list was changed by code
+// that does not mark. It is cleaned now, and counted.
+void CheckSlice(const Scene& scene) {
+    const int32_t count = scene._grid._nodes.GetSize();
+    if (g_checkAt >= count) g_checkAt = 0;
+    const int32_t end = std::min(count, g_checkAt + count / kCheckParts + 1);
+    for (; g_checkAt < end; ++g_checkAt) {
+        const Geometry* geo = LiveNode(scene, g_checkAt);
+        if (geo == nullptr || geo->_dirtyFlags == 0 || g_due.Has(g_checkAt)) continue;
+        g_due.Insert(g_checkAt);
+        static int s_logged = 0;
+        if (s_logged < 8) {
+            ++s_logged;
+            std::fprintf(stderr, "[CleanList] node %d changed (flags %#x) without a mark\n", static_cast<int>(g_checkAt),
+                         static_cast<unsigned>(geo->_dirtyFlags));
+        }
+    }
+}
+
+void CleanGlobals(Scene& scene) {
+    using List = Collection::LinkedList<Geometry*>;
+    for (List::Iterator it = scene._globals.GetFirst(); it != scene._globals.GetEnd(); ++it) {
+        Geometry* geo = *it;
+        if (geo->_dirtyFlags != 0)
+            geo->Clean();                                       // VIRTUAL, slot 8
+    }
+}
+
+// ext.clean_list: the nodes with something to clean, in the walk's order. False: no list for this scene.
+bool CleanListed(Scene& scene, SideArray& side) {
+    if (g_listScene != &scene) return false;
+    if (!TakeMarks(scene, [](int32_t id) { g_due.Add(id); })) return false;
+    g_due.Begin();
+    CheckSlice(scene);
+    int32_t visited = 0;   // [diag] BANISHED_FRAME_LOG
+    int32_t dirty = 0;
+    bool whole = true;
+    g_due.Pass(
+        [&](int32_t id) {
+            Geometry* geo = LiveNode(scene, id);
+            if (geo == nullptr) return false;
+            ++visited;
+            geo->_padBC = static_cast<uint32_t>(id);   // a node added since the last Clean: its marks find it now
+            if (geo->_dirtyFlags == 0) return false;
+            ++dirty;
+            if (geo->Clean()) {                                 // VIRTUAL, slot 8 (retail's test)
+                rtgfxgrid::GridReindex(&scene, id);             // = RtSceneGridReindex
+                StoreFull(side, id, geo);
+            }
+            return geo->_dirtyFlags != 0;
+        },
+        [&](auto&& add) {
+            if (g_marks.Pending() && !TakeMarks(scene, add)) whole = false;
+        });
+    if (!whole) g_listScene = nullptr;
+    Diag::FrameLog::CountNodes(visited, dirty);
+    CleanGlobals(scene);
+    return true;
+}
+
 // ===========================================================================
 // Clean -- retail's Scene::Clean (scene.cpp) plus the side upkeep.
 // ===========================================================================
 void ExtClean(Scene& scene) {
-    using List = Collection::LinkedList<Geometry*>;
-
     DrainLog();
     SideArray& side = g_sides.Acquire(&scene);
     ++g_counters.cleans;
     ++g_cleanGen;   // FUSED: no list walked before this Clean is served after it
+
+    const bool listed = Ext::Ext().clean_list;
+    if (listed && CleanListed(scene, side)) return;
+    // The walk below sees every change made before it; a mark made meanwhile stays for the next Clean.
+    g_taken.clear();
+    g_marks.Drain(g_taken);
+    g_due.Clear();
+    g_listScene = listed ? &scene : nullptr;
 
     int32_t count = scene._grid._nodes.GetSize();
     int32_t i = 0;
@@ -195,6 +296,10 @@ void ExtClean(Scene& scene) {
                                  [geo](float* b) { std::memcpy(b, &geo->_worldBounds, sizeof(float) * 6); },
                                  geo->_materialTypeFlags, geo->_detailId))
                 ++g_counters.refreshes;
+            if (listed) {
+                geo->_padBC = static_cast<uint32_t>(i);
+                if (geo->_dirtyFlags != 0) g_due.Add(i);
+            }
 
             count = scene._grid._nodes.GetSize();
             ++i;
@@ -203,12 +308,7 @@ void ExtClean(Scene& scene) {
         } while (i < count);
     }
     Diag::FrameLog::CountNodes(walked, dirty);
-
-    for (List::Iterator it = scene._globals.GetFirst(); it != scene._globals.GetEnd(); ++it) {
-        Geometry* geo = *it;
-        if (geo->_dirtyFlags != 0)
-            geo->Clean();                                       // VIRTUAL, slot 8
-    }
+    CleanGlobals(scene);
 }
 
 // The walk (cull.cpp's CullStack and helpers, copied record for record), Frame,
@@ -990,6 +1090,11 @@ void SyncSeams(bool want) {
 void Sync() {
     const bool want = Ext::Ext().draw_gather;
     if (want != g_installed) SyncSeams(want);
+    const bool listed = want && Ext::Ext().clean_list;
+    if (listed != (Geometry::_extMarked != nullptr)) {
+        g_listScene = nullptr;                     // changes went unmarked: the next Clean walks every node
+        Geometry::_extMarked = listed ? &OnMarked : nullptr;
+    }
     SyncThreads();   // CULLPAR: ext.gather_threads follows both rows
     // The pass-1 end parks the helpers and drops an untaken fused list (FUSED): installed
     // whenever the extension is (Sync runs outside any Renderer::Draw).

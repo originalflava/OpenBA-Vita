@@ -1,4 +1,4 @@
-"""tools/ext_icons/vitaspeed.py -- the white pictograms of ext.water_cull, ext.touch_pan, ext.scene_scale and ext.gamepad (programmer art, our own).
+"""tools/ext_icons/vitaspeed.py -- the white pictograms of ext.water_cull, ext.upload_swap, ext.clean_list, ext.touch_pan, ext.scene_scale and ext.gamepad (programmer art, our own).
 
 Same conventions as water.py: draw(px) paints the 12 x 12 interior (x, y in [2, 13]) of a 16 x 16 tile.
 '#' = white, 'k' = the dark accent, '.' = leave the tier colour showing.
@@ -90,7 +90,45 @@ def draw_gamepad(px):
     ])
 
 
+def draw_upload_swap(px):
+    """Two pictures changing places."""
+    _paint(px, [
+        "......#.....",
+        "......##....",
+        "...######...",
+        "...#..##....",
+        "......#.....",
+        "#####..#####",
+        "#kkk#..#...#",
+        "#kkk#..#...#",
+        "#####..#####",
+        "...#........",
+        "..#######...",
+        "...#........",
+    ])
+
+
+def draw_clean_list(px):
+    """A list with one line ticked."""
+    _paint(px, [
+        "............",
+        "##.########.",
+        "............",
+        "##.########.",
+        "............",
+        "##.#####...#",
+        "..........##",
+        "##.###...##.",
+        ".....#..##..",
+        "##.#.####...",
+        "......##....",
+        "............",
+    ])
+
+
 ICONS = {
+    "upload_swap": ("A", draw_upload_swap),
+    "clean_list": ("A", draw_clean_list),
     "scene_scale": ("A", draw_scene_scale),
     "gamepad": ("A", draw_gamepad),
     "water_cull": ("A", draw_water_cull),

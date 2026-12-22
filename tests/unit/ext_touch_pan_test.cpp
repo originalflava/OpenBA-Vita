@@ -87,7 +87,7 @@ UNIT_TEST(ext_touch_pan_building_follows_the_finger_and_stays) {
     CHECK(r.act == Act::Aim);
     CHECK(r.x == 140.0f);
     CHECK(f.Move(1, 150.0f, 120.0f, kEdge).y == 120.0f);
-    CHECK(f.Up(1, 150.0f, 120.0f, false).act == Act::None);
+    CHECK(f.Up(1, 150.0f, 120.0f, false).act == Act::Aim);   // stays where the finger left it
     f.Down(1, 200.0f, 210.0f, Under::Ghost, false, 150.0f, 120.0f);
     const Result tap = f.Up(1, 201.0f, 210.0f, false);
     CHECK(tap.act == Act::Aim);
@@ -106,10 +106,61 @@ UNIT_TEST(ext_touch_pan_tap_on_the_ghost_builds_where_it_stands) {
     const Result drag = f.Move(1, 190.0f, 130.0f, kEdge);
     CHECK(drag.act == Act::Aim);
     CHECK(drag.x == 180.0f);
-    CHECK(f.Up(1, 190.0f, 130.0f, false).act == Act::None);
+    CHECK(f.Up(1, 190.0f, 130.0f, false).x == 180.0f);
     // Taken away by the system: not built.
     f.Down(1, 160.0f, 130.0f, Under::Ghost, true, 150.0f, 120.0f);
     CHECK(f.Up(1, 160.0f, 130.0f, true).act == Act::None);
+}
+
+UNIT_TEST(ext_touch_pan_line_is_pinned_until_it_is_tapped) {
+    Finger f;
+    CHECK(f.Down(1, 100.0f, 100.0f, Under::Line).act == Act::Press);
+    CHECK(f.Move(1, 300.0f, 200.0f, kEdge).act == Act::Drag);
+    CHECK(f.Up(1, 300.0f, 200.0f, false).act == Act::Hold);   // the button stays down
+    Ext::TouchPan::Pin pin;
+    pin.on = true;
+    pin.startX = 100.0f;
+    pin.startY = 100.0f;
+    pin.endX = 300.0f;
+    pin.endY = 200.0f;
+    // A tap on it builds, a tap elsewhere begins again there.
+    CHECK(f.DownOnPin(1, 200.0f, 150.0f, pin, kEdge).act == Act::None);
+    CHECK(f.Up(1, 202.0f, 150.0f, false).act == Act::Commit);
+    f.DownOnPin(1, 600.0f, 400.0f, pin, kEdge);
+    const Result other = f.Up(1, 600.0f, 400.0f, false);
+    CHECK(other.act == Act::Restart);
+    CHECK(other.x == 600.0f);
+    // Dragged by its end it follows without a jump; dragged from elsewhere a new line begins.
+    f.DownOnPin(1, 310.0f, 205.0f, pin, kEdge);
+    const Result end = f.Move(1, 350.0f, 205.0f, kEdge);
+    CHECK(end.act == Act::Drag);
+    CHECK(end.x == 340.0f);
+    CHECK(end.y == 200.0f);
+    CHECK(f.Up(1, 350.0f, 205.0f, false).x == 340.0f);
+    f.DownOnPin(1, 120.0f, 110.0f, pin, kEdge);
+    CHECK(f.Move(1, 160.0f, 110.0f, kEdge).act == Act::Restart);
+    CHECK(f.Move(1, 170.0f, 110.0f, kEdge).act == Act::Drag);
+    CHECK(f.Up(1, 170.0f, 110.0f, false).act == Act::Hold);
+    // Taken away by the system: still pinned, not built.
+    f.DownOnPin(1, 200.0f, 150.0f, pin, kEdge);
+    CHECK(f.Up(1, 200.0f, 150.0f, true).act == Act::None);
+}
+
+UNIT_TEST(ext_touch_pan_lift_does_not_drift) {
+    Ext::TouchPan::LiftPoint lift;
+    lift.Add(1.00, 200.0f, 100.0f);
+    lift.Add(1.10, 200.0f, 100.0f);
+    lift.Add(1.15, 206.0f, 104.0f);
+    float x = 209.0f;
+    float y = 107.0f;
+    lift.At(1.20, kEdge, x, y);
+    CHECK(x == 200.0f);
+    CHECK(y == 100.0f);
+    // Still moving fast: where it lifts.
+    x = 300.0f;
+    y = 100.0f;
+    lift.At(1.20, kEdge, x, y);
+    CHECK(x == 300.0f);
 }
 
 UNIT_TEST(ext_touch_pan_ghost_reach) {

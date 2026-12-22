@@ -54,6 +54,8 @@
 #include "Component/CreatePlacedDescription.h"
 #include "Game/Map.h"
 #include "Game/WorldGeometry.h"
+#include "ext/place_marks/place_marks.h"
+#include "ext/registry.h"
 
 namespace {
 
@@ -283,6 +285,9 @@ extern "C" void PlayerTileRender_DrawOverlay_08c0(const void* /*param_1*/, Video
     }
 
     ctx->EndVertices(0);
+
+    // EXT SEAM (NOT RETAIL, src/ext/place_marks/place_marks.h): borders, a door arrow and corner brackets.
+    if (Ext::Ext().place_marks && count3 > 0 && count4 == 0) Ext::PlaceMarks::Draw(*ctx, param_3->_data, count3);
 }
 
 // ============================================================

@@ -4,6 +4,7 @@
 
 #include "ext/enhanced_tab/enhanced_tab.h"
 
+#include "ext/gamepad/buttons_tab.h"
 #include "ext/registry.h"
 
 #include "ui/ComboElement.h"
@@ -116,6 +117,7 @@ bool Open(const void* dialog, UI::TabElement* tabs) {
     const Contribution* const* list = Contributions(&n);
     for (int i = 0; i < n; ++i) list[i]->open(root);
     HideTouchGroupUnlessOn(root);
+    Gamepad::OpenButtonsTab(tabs);   // ext.gamepad's own tab, after this one
     std::fprintf(stderr, "[EnhancedTab] Enhanced tab added: tabs=%d entries=%d\n", tabs->_tabCount, n);
     return true;
 }
@@ -125,6 +127,7 @@ void Apply(const void* dialog) {
     int n = 0;
     const Contribution* const* list = Contributions(&n);
     for (int i = 0; i < n; ++i) list[i]->apply();
+    Gamepad::ApplyButtonsTab();
 }
 
 bool OnButton(const void* dialog, int32_t elementId) {
@@ -134,7 +137,7 @@ bool OnButton(const void* dialog, int32_t elementId) {
     for (int i = 0; i < n; ++i) {
         if (list[i]->button != nullptr && list[i]->button(elementId)) return true;
     }
-    return false;
+    return Gamepad::ButtonsTabClick(elementId);
 }
 
 void Close(const void* dialog) {
@@ -143,6 +146,7 @@ void Close(const void* dialog) {
     int n = 0;
     const Contribution* const* list = Contributions(&n);
     for (int i = 0; i < n; ++i) list[i]->close();
+    Gamepad::CloseButtonsTab();
 }
 
 }  // namespace EnhancedTab

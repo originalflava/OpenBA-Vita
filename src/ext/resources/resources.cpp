@@ -246,6 +246,7 @@ void InitText() {
     }
     Register("Dialog/Extensions", &ProvideText, nullptr);
     Register("Dialog/EnhancedOptions", &ProvideText, nullptr);
+    Register("Dialog/GamepadOptions", &ProvideText, nullptr);
     Register("Dialog/ExtensionsWindow", &ProvideText, nullptr);
     Register("Dialog/RestrictedFoodsPage", &ProvideText, nullptr);
     Register("Dialog/ItemPriorityPage", &ProvideText, nullptr);

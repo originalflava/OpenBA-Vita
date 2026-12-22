@@ -6,16 +6,22 @@
 // the pointer over it. So the pad moves the game's pointer: the D-pad puts it on the next control of the open
 // windows (a frame is drawn around that control), Cross is the left mouse button.
 //
+// Every button is the player's to choose (bindings.h; the Options' tab "Vita buttons", buttons_tab.h). The defaults:
+//
 //                 windows and toolbar                         the map
-//   D-pad         the next control; left/right on a slider    moves the pointer (the ghost of a building)
+//   D-pad         the next control; left/right on a slider    moves the pointer; a building in hand, tile by tile
 //   Cross         the left button                             the left button
 //   Circle        the window's own Cancel / Close             puts the tool down, else closes a panel
-//   L / R         the previous / next tab                     turns the building in hand
-//   Square        -                                           the building's other model
+//   L / R         the previous / next tab                     turns the building in hand; none: zooms out / in
+//   Square        -                                           the building's other model; none: the last tool again
+//   Triangle      pause (in the town)                         pause; held, L / R change the speed
 //   left stick    the pointer, freely                         the map
 //   right stick   scrolls                                     turns and zooms
 //   Start         the Escape key's own button                 the pause menu
 //   Select        back to the map                             the toolbar
+//
+// The pointer comes back to where it was on the map and on the toolbar. Select + Start held for three seconds put
+// the defaults back, whatever the player chose.
 //
 // A panel the player opens in the town (a click on a building, a toolbar button, a finger's tap) takes the D-pad at
 // once; Circle closes it and the D-pad is back where it was, on the map or on the toolbar (gamepad_math.h PanelWatch).
@@ -40,8 +46,20 @@ namespace Platform { namespace Gamepad { struct State; } }
 namespace Ext {
 namespace Gamepad {
 
-// Boot only (registry_boot.cpp): installs the two interface seams (null under the faithful profile).
+struct Bindings;
+struct Chord;
+
+// Boot only (registry_boot.cpp): installs the two interface seams (null under the faithful profile) and reads the
+// player's buttons.
 void Sync();
+
+// The player's buttons; SetBindings puts them into the settings too (the caller flushes).
+const Bindings& CurrentBindings();
+void SetBindings(const Bindings& bindings);
+
+// The next chord pressed goes to `done` instead of the game; null after a few seconds without one. Null `done`:
+// no more waiting.
+void CatchChord(void (*done)(const Chord* chord));
 
 // After every input poll: reads the pad and, while it has the pointer, writes the mouse's state.
 void AfterUpdate(::Input::Device& device);

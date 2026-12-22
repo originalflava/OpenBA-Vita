@@ -387,6 +387,21 @@ mouse button, which the Vita has no way to send).
   and no tool shows it and does not click. The framed control's tooltip stands beside it. It never came up after a
   finger had been used: the platform still said "touch", and `FingerUpHidesToolTip` closed it.
 
+### round4 run (268 s, clean exit)
+
+- No crash log, no core dump among the files sent. 19-30 fps in town, then 12.5 fps in the last 10 s measured.
+  Main thread 24-31 ms (update 18-23, of it `Scene::Clean` 5.5-6.8; draw 6-8).
+- GPU busy 29-47 ms in the usual views (vertex 12-24, fragment 25-43): the limit most of the time.
+- **The slow end is vertex time**: 66 and 83 ms, with fragment at 32 and 41. Frame 5100 drew 355k triangles and
+  428k vertices (1,549 objects, 166k triangles of them trees) against ~150k and ~165k in the frames before. Frame
+  2400 had 255k and 285k, and vertex time was 23-24 ms there: 1.5x the vertices, about 3x the time.
+- Suspect [H]: the 16 MB parameter buffer is full, so vertex work waits while tiles are drawn to free it. 428k
+  vertices leave it 39 bytes each. `parameter_buffer_kb` in `ux0:data/OpenBA/vkvita.txt` tests it without a
+  build; 94 MB of user memory were free.
+- **The settings seed ran again from revision 0**: `settings_seed_rev.txt` was not on the Vita at boot. The player
+  sends it with the logs, so moving the folder's files off takes the marker along and the next boot resets the
+  video settings. The marker belongs elsewhere.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

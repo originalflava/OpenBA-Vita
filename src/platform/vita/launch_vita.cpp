@@ -8,6 +8,12 @@
 #include "launch_vita.h"
 #include "platform/android/phone_seed.h"   // MissingSeedLines: the phone's rule, header-only and pure
 
+#include "bench.h"        // src/diag: the benchmark's next run
+#include "bench_runs.h"
+
+#include <psp2/appmgr.h>
+#include <psp2/ctrl.h>
+#include <dirent.h>
 #include <sys/stat.h>
 
 #include <cstdio>
@@ -78,7 +84,7 @@ const char kVitaSettings[] =
     "ext.leaf_lod_start=12\n"
     "ext.leaf_lod_end=45\n"
     "ext.leaf_lod_pine_percent=45\n"
-    "ext.leaf_lod_proxy=80\n"
+    "ext.leaf_lod_proxy=60\n"
     "ext.lod_distance_clutter=80\n"
     "ext.once_a_frame=1\n"
     "ext.place_marks=1\n"
@@ -89,9 +95,25 @@ const char kVitaSettings[] =
     "ext.terrain_late_leaves=1\n"
     "ext.simple_water=1\n"
     "ext.scene_scale_auto=60\n"
-    "ext.texture_quality_focus_mb=8\n"
+    "ext.texture_quality_focus_mb=24\n"
     "ext.color_boost=1\n"
     "ext.color_boost_level=1\n"
+    "ext.fast_shaders=1\n"
+    "ext.direct_textures=1\n"
+    "ext.draw_cache=1\n"
+    "ext.spare_memory=1\n"
+    "ext.thread_cores=1\n"
+    "ext.grounded_light=1\n"
+    "ext.scene_scale_sharpen=1\n"
+    "ext.place_snap=1\n"
+    "ext.alert_cycle=1\n"
+    "ext.inspect_badge=1\n"
+    "ext.panel_dock=1\n"
+    "ext.show_grid=1\n"
+    "ext.show_grid_placing=1\n"
+    "ext.dynamic_professions=1\n"
+    "ext.building_finder=1\n"
+    "ext.item_limits=1\n"
     "ext.phone_menu=1\n"
     "ext.phone_menu_safe_margin=0\n"
     "ext.update_check=0\n";
@@ -116,9 +138,11 @@ const char kVitaSettings[] =
 // GPU wait (ext.upload_swap), only the changed objects cleaned (ext.clean_list), the overlap's steadier switch, a
 // sky-only reflection held while the view moves, and lighter trees from the zoom the game is played at, pines too.
 // Revision 10 (docs/VITA_LIMITS.md, Round 6): the round's shader, water, far detail, texture and touch rows.
+// Revision 11 (Round 7): the renderer's own savings, the light at the walls, the pad's helpers, and four windows
+// that were waiting in the Extensions list. L held while the game starts puts its keys back (kRound7Off).
 // The marker is beside settings.cfg: at its old place, between the logs, it was taken off the card with them and
 // every revision ran again over the player's own choices.
-const int  kSeedRevision = 10;
+const int  kSeedRevision = 11;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/Documents/Banished/settings_seed_rev.txt";
 const char kOldSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
 const char kRevision8Key[] = "ext.phone_menu_safe_margin=";   // a settings.cfg with it has had revision 8
@@ -171,12 +195,66 @@ const RevisedKey kRevisedKeys[] = {
     { 10, "ext.texture_quality_focus_mb", "8" },
     { 10, "ext.color_boost",         "1" },
     { 10, "ext.color_boost_level",   "1" },
+    { 11, "ext.leaf_lod_proxy",      "60" },
+    { 11, "ext.texture_quality_focus_mb", "24" },
+    { 11, "ext.fast_shaders",        "1" },
+    { 11, "ext.direct_textures",     "1" },
+    { 11, "ext.draw_cache",          "1" },
+    { 11, "ext.spare_memory",        "1" },
+    { 11, "ext.thread_cores",        "1" },
+    { 11, "ext.grounded_light",      "1" },
+    { 11, "ext.scene_scale_sharpen", "1" },
+    { 11, "ext.place_snap",          "1" },
+    { 11, "ext.alert_cycle",         "1" },
+    { 11, "ext.inspect_badge",       "1" },
+    { 11, "ext.panel_dock",          "1" },
+    { 11, "ext.show_grid",           "1" },
+    { 11, "ext.show_grid_placing",   "1" },
+    { 11, "ext.dynamic_professions", "1" },
+    { 11, "ext.building_finder",     "1" },
+    { 11, "ext.item_limits",         "1" },
 };
+const int kRound7 = 11;
+
+// The safe start: revision 11's keys as they were before it, and the two of the round that ship off.
+struct OldValue {
+    const char* key;
+    const char* value;
+};
+const OldValue kRound7Off[] = {
+    { "ext.leaf_lod_proxy",      "80" },
+    { "ext.texture_quality_focus_mb", "8" },
+    { "ext.fast_shaders",        "0" },
+    { "ext.direct_textures",     "0" },
+    { "ext.draw_cache",          "0" },
+    { "ext.spare_memory",        "0" },
+    { "ext.thread_cores",        "0" },
+    { "ext.grounded_light",      "0" },
+    { "ext.scene_scale_sharpen", "0" },
+    { "ext.place_snap",          "0" },
+    { "ext.alert_cycle",         "0" },
+    { "ext.inspect_badge",       "0" },
+    { "ext.panel_dock",          "0" },
+    { "ext.show_grid",           "0" },
+    { "ext.show_grid_placing",   "0" },
+    { "ext.dynamic_professions", "0" },
+    { "ext.building_finder",     "0" },
+    { "ext.item_limits",         "0" },
+    { "ext.scene_msaa",          "0" },
+    { "ext.auto_builders",       "0" },
+};
+
+// The benchmark (src/diag/bench.h): the number of the run to come, there only between two launches of ours, and the
+// player's settings while it lasts.
+const char kBenchNextPath[] = "ux0:data/OpenBA/bench_next.txt";
+const char kBenchKeptPath[] = "ux0:data/OpenBA/Documents/Banished/settings_before_bench.cfg";
+const char kBenchResults[] = "ux0:data/OpenBA/bench.txt";
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.
 std::string g_launchNote;
 std::string g_settingsNote;
 std::string g_revisedNote;
+std::string g_heldNote;
 
 bool ReadWholeFile(const char* path, std::string* out) {
     FILE* f = std::fopen(path, "rb");
@@ -188,6 +266,46 @@ bool ReadWholeFile(const char* path, std::string* out) {
     }
     std::fclose(f);
     return true;
+}
+
+bool WriteWholeFile(const char* path, const std::string& text) {
+    FILE* f = std::fopen(path, "wb");
+    if (f == nullptr) return false;
+    const bool whole = std::fwrite(text.data(), 1, text.size(), f) == text.size();
+    return std::fclose(f) == 0 && whole;
+}
+
+// Every `key=` line of a settings.cfg gets the value; one is added when it has none.
+void SetLine(std::string& text, const char* key, const std::string& value) {
+    const std::string prefix = std::string(key) + "=";
+    const std::string line = prefix + value;
+    size_t at = 0;
+    bool found = false;
+    while ((at = text.find(prefix, at)) != std::string::npos) {
+        if (at != 0 && text[at - 1] != '\n') {
+            at += prefix.size();
+            continue;
+        }
+        size_t end = text.find('\n', at);
+        if (end == std::string::npos) end = text.size();
+        text.replace(at, end - at, line);
+        found = true;
+        at += line.size();
+    }
+    if (found) return;
+    if (!text.empty() && text.back() != '\n') text += '\n';
+    text += line + "\n";
+}
+
+// The buttons held while the game starts. The first samples can still be empty.
+uint32_t HeldButtons() {
+    uint32_t held = 0;
+    for (int i = 0; i < 6; ++i) {
+        SceCtrlData data;
+        std::memset(&data, 0, sizeof(data));
+        if (sceCtrlReadBufferPositive(0, &data, 1) > 0) held |= data.buttons;
+    }
+    return held;
 }
 
 std::string Trim(const std::string& s) {
@@ -257,31 +375,10 @@ static std::string ReviseSettings() {
     std::string done;
     for (const RevisedKey& kv : kRevisedKeys) {
         if (kv.revision <= had) continue;
-        const std::string prefix = std::string(kv.key) + "=";
-        const std::string line = prefix + kv.value;
-        size_t at = 0;
-        bool found = false;
-        while ((at = text.find(prefix, at)) != std::string::npos) {
-            if (at != 0 && text[at - 1] != '\n') {
-                at += prefix.size();
-                continue;
-            }
-            size_t end = text.find('\n', at);
-            if (end == std::string::npos) end = text.size();
-            text.replace(at, end - at, line);
-            found = true;
-            at += line.size();
-        }
-        if (!found) {
-            if (!text.empty() && text.back() != '\n') text += '\n';
-            text += line + "\n";
-        }
-        done += (done.empty() ? "" : " ") + line;
+        SetLine(text, kv.key, kv.value);
+        done += (done.empty() ? "" : " ") + std::string(kv.key) + "=" + kv.value;
     }
-    FILE* out = std::fopen(kSettingsPath, "wb");
-    if (out == nullptr) return std::string("cannot rewrite ") + kSettingsPath;
-    std::fwrite(text.data(), 1, text.size(), out);
-    std::fclose(out);
+    if (!WriteWholeFile(kSettingsPath, text)) return std::string("cannot rewrite ") + kSettingsPath;
     FILE* m = std::fopen(kSeedRevisionPath, "wb");
     if (m != nullptr) {
         std::fprintf(m, "%d\n", kSeedRevision);
@@ -290,10 +387,101 @@ static std::string ReviseSettings() {
     return "revision " + std::to_string(kSeedRevision) + " set " + done;
 }
 
+// The next run of the benchmark: the app starts itself again.
+static void StartBenchRun(int run) {
+    if (run <= Bench::kStartCount) WriteWholeFile(kBenchNextPath, std::to_string(run) + "\n");
+    const int rc = sceAppMgrLoadExec("app0:eboot.bin", nullptr, nullptr);
+    std::remove(kBenchNextPath);
+    std::fprintf(stderr, "[Vita] the benchmark cannot start the game again: 0x%08X\n", static_cast<unsigned>(rc));
+}
+
+static bool HasSave() {
+    DIR* dir = opendir("ux0:data/OpenBA/Documents/Banished/Save");
+    if (dir == nullptr) return false;
+    bool found = false;
+    while (const dirent* e = readdir(dir)) {
+        const size_t length = std::strlen(e->d_name);
+        if (length > 4 && std::strcmp(e->d_name + length - 4, ".sav") == 0) found = true;
+    }
+    closedir(dir);
+    return found;
+}
+
+// settings.cfg for one run, from the player's own.
+static void PrepareBenchRun(int run) {
+    std::string text;
+    if (!ReadWholeFile(kBenchKeptPath, &text)) {
+        if (!ReadWholeFile(kSettingsPath, &text) || !WriteWholeFile(kBenchKeptPath, text)) return;
+    }
+    for (const Bench::Fixed& f : Bench::kFixed) SetLine(text, f.key, f.value);
+    if (run >= 1 && run <= Bench::kStartCount) {
+        const Bench::Change& c = Bench::kStart[run - 1];
+        SetLine(text, (std::string("ext.") + c.key).c_str(), std::to_string(c.value));
+    }
+    if (!WriteWholeFile(kSettingsPath, text)) return;
+    setenv("BANISHED_BENCH", std::to_string(run).c_str(), 1);
+    setenv("BANISHED_BENCH_FILE", kBenchResults, 1);
+    if (HasSave()) {
+        setenv("BANISHED_AUTOLOAD", "newest", 1);   // a name no save has: the first of the list, which is the newest
+    } else {
+        setenv("BANISHED_AUTOSTART", "1", 1);
+        setenv("BANISHED_SEED", "31337", 1);
+        setenv("BANISHED_CAMERA_PIN", "town,45", 1);
+    }
+    setenv("BANISHED_FORCE_SPEED", "1", 1);
+    Bench::SetNext(StartBenchRun);
+    g_heldNote = "benchmark, run " + std::to_string(run) + " of " + std::to_string(Bench::kStartCount);
+}
+
+// The player's settings back after a benchmark, whether it came to its end or not.
+static void EndBench() {
+    std::string text;
+    if (!ReadWholeFile(kBenchKeptPath, &text)) return;
+    if (WriteWholeFile(kSettingsPath, text)) std::remove(kBenchKeptPath);
+    g_heldNote = "the settings from before the benchmark are back. ";
+}
+
+// L: a safe start, Round 7's keys off for good. L + R: on again. R: the benchmark.
+static void ReadHeldButtons() {
+    std::string next;
+    const bool ours = ReadWholeFile(kBenchNextPath, &next);
+    std::remove(kBenchNextPath);   // a run that dies is not started again
+    if (ours) {
+        PrepareBenchRun(std::atoi(next.c_str()));
+        return;
+    }
+    EndBench();
+    const uint32_t held = HeldButtons();
+    const bool left = (held & (SCE_CTRL_LTRIGGER | SCE_CTRL_L1)) != 0;
+    const bool right = (held & (SCE_CTRL_RTRIGGER | SCE_CTRL_R1)) != 0;
+    if (right && !left) {
+        PrepareBenchRun(0);
+        return;
+    }
+    std::string text;
+    if (!left || !ReadWholeFile(kSettingsPath, &text)) return;
+    if (right) {
+        for (const RevisedKey& kv : kRevisedKeys) {
+            if (kv.revision == kRound7) SetLine(text, kv.key, kv.value);
+        }
+    } else {
+        for (const OldValue& kv : kRound7Off) SetLine(text, kv.key, kv.value);
+    }
+    if (WriteWholeFile(kSettingsPath, text))
+        g_heldNote += right ? "L and R held: Round 7 is on" : "L held: a safe start, Round 7 is off";
+}
+
+static void SeedMissing();
+
 void SeedSettings() {
     mkdir("ux0:data/OpenBA/Documents", 0777);
     mkdir(kSettingsDir, 0777);
     g_revisedNote = ReviseSettings();
+    SeedMissing();
+    ReadHeldButtons();
+}
+
+static void SeedMissing() {
     std::string existing;
     const bool exists = ReadWholeFile(kSettingsPath, &existing);
     const std::string missing = Android::MissingSeedLines(existing, kVitaSettings);
@@ -320,6 +508,7 @@ void SeedSettings() {
 void LogLaunchNotes() {
     std::fprintf(stderr, "[Vita] launch: %s\n", g_launchNote.c_str());
     std::fprintf(stderr, "[Vita] settings: %s\n", g_settingsNote.c_str());
+    if (!g_heldNote.empty()) std::fprintf(stderr, "[Vita] start: %s\n", g_heldNote.c_str());
     if (!g_revisedNote.empty()) std::fprintf(stderr, "[Vita] settings: %s\n", g_revisedNote.c_str());
 }
 

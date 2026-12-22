@@ -73,6 +73,8 @@ struct Options {
     int         autoquitFrames       = 0;      //   value > 1 overrides the settle frames
     bool        autoload             = false;  // tools/resave_gate/resave_gate.sh (BANISHED_AUTOLOAD=Gate)
     const char* autoloadName         = nullptr;//   save name; null when the value was "1" (= the autosave "Auto")
+    int         bench                = -1;     // BANISHED_BENCH=<run>: src/diag/bench.cpp; src/platform/vita/launch_vita.cpp sets it
+    const char* benchFile            = nullptr;// BANISHED_BENCH_FILE: where its results are added; null = bench.txt
     bool        autotutorial         = false;  // CLAUDE.md unattended-boot list
     int         autotutorialIndex    = 0;      //   scenario entry index; 0 when the value was "1"
     int         automenuButton       = 0;      // CLAUDE.md / STATUS.md front-end button routes (Mods=7, Load=2, …)

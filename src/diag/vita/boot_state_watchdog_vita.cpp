@@ -152,7 +152,7 @@ void WatchdogMain() {
                                      : " Attended run: NOT terminating.");
             std::fflush(stderr);
             WriteHangLog(phase, uptimeSec, frame, staleSec, budget);
-            if (Opt().unattendedBoot) {
+            if (Opt().unattendedBoot && Opt().bench < 0) {   // the benchmark loads a player's town, however long
                 std::fflush(stdout);
                 std::fflush(stderr);
                 __builtin_trap();   // the core dump (banner); never returns

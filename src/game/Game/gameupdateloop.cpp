@@ -60,6 +60,7 @@
 #include "system/Filename.h"
 #include "showroom.h"         // BANISHED_SHOWROOM shot sequence (src/diag/)
 #include "stress_harness.h"   // BANISHED_STRESS Update/Draw brackets (src/diag/)
+#include "bench.h"            // BANISHED_BENCH (src/diag/)
 #include "frame_limiter.h"    // NOT RETAIL: the in-game frame cap (src/app/)
 #include "ext/render_culling/render_culling.h" // EXT SEAM (NOT RETAIL, docs/extensions/handins/PERFXEXT.md): ext.render_culling / ext.anim_batch (PerfX)
 #include "ext/walk_batch/walk_batch.h" // EXT SEAM (NOT RETAIL, docs/extensions/handins/WALKBATCH.md, WALKGRID.md): ext.walk_batch (A) / ext.walk_batch_grid (B)
@@ -80,7 +81,9 @@
 #include "ext/item_limits/item_limits.h"
 // ext.storage_filter (class C), Ext::StorageFilter::BeginFrame
 #include "ext/storage_filter/storage_filter.h"
+#include "ext/auto_builders/auto_builders.h"   // EXT SEAM (NOT RETAIL): ext.auto_builders (class C), Tick
 #include "ext/leaf_lod/leaf_lod.h"   // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md)
+#include "ext/grounded_light/grounded_light.h"   // EXT SEAM (NOT RETAIL): Frame, Forget
 #include "ext/lod_distance/lod_distance.h"   // EXT SEAM (NOT RETAIL): ext.lod_distance_clutter
 #include "ext/better_trees/better_trees.h"   // EXT SEAM (NOT RETAIL, docs/extensions/NATURAL_GROWTH.md): Ext::BetterTrees::SeasonStamp
 #include "ext/better_trees/falling_leaves.h" // EXT SEAM (NOT RETAIL, docs/extensions/NATURAL_GROWTH.md §7): the falling leaves
@@ -986,6 +989,9 @@ bool GameUpdateLoop::Update(const System::Time& timeRef) {
                 m_citizenList->Update(time);   // 0x14008c2b0 (the slot's const Time*)
                 }
                 TRACE("[GameUpdateLoop::Update] CitizenList::Update done\n");
+                // EXT SEAM (NOT RETAIL, src/ext/auto_builders/auto_builders.h): ext.auto_builders lends the
+                // building sites a laborer or takes one back
+                if (Ext::Ext().auto_builders) Ext::AutoBuilders::Tick(time->AsSeconds());
 
                 // 3g. Tutorial frame/time increment
                 {
@@ -1500,6 +1506,7 @@ void GameUpdateLoop::Draw(float alpha) {
         Diag::FrameLog::Scope frameLogCap(Diag::FrameLog::kCap);
         FrameLimiter::TickInGame();
     }
+    Bench::FrameDrawn();   // NOT RETAIL (src/diag/bench.h): BANISHED_BENCH
 
     StressHarness_DrawBegin();   // [STRESS] render-frame period + Draw bracket
 
@@ -1555,6 +1562,8 @@ void GameUpdateLoop::Draw(float alpha) {
         Ext::BetterTrees::LeavesFrame(*this);
         // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md): ext.leaf_lod's level for this frame's zoom.
         Ext::LeafLod::Frame(*this);
+        // EXT SEAM (NOT RETAIL, src/ext/grounded_light/): the ground's shade around the buildings.
+        Ext::GroundedLight::Frame(*this);
         // EXT SEAM (NOT RETAIL, src/ext/lod_distance/): ext.lod_distance_clutter, by the same zoom.
         if (m_playerController != nullptr) Ext::LodDistance::Frame(m_playerController->distance);
     }
@@ -2212,6 +2221,7 @@ void GameUpdateLoop::Shutdown() {
         Ext::BetterTrees::LeavesShutdown(gs);
         // EXT SEAM (NOT RETAIL, docs/extensions/LEAF_LOD.md): ext.leaf_lod's reduced canopies.
         Ext::LeafLod::Forget();
+        Ext::GroundedLight::Forget();
         Ext::LodDistance::Forget();
     }
 

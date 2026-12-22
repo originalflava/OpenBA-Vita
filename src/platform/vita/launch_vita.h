@@ -16,6 +16,10 @@
 // THE SETTINGS DEFAULTS. The Vita's settings.cfg (ux0:data/OpenBA/Documents/Banished) gets the lines
 // of the Vita defaults whose key it does not have, as a phone's does (app_android.cpp, phone_seed.h):
 // a key the file has is never touched, so the player's choices in Options stay theirs.
+//
+// HELD WHILE THE GAME STARTS. L: a safe start, Round 7's rows off until they are turned on again (L + R, or one by
+// one in Options > Extensions). R: the benchmark (src/diag/bench.h), which starts the game again for every run and
+// puts the settings back at the end; if it is stopped, the next ordinary start does.
 // ============================================================================
 
 namespace Platform {

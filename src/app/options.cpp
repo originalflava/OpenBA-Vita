@@ -115,6 +115,8 @@ void OptionsInit() {
         const char* v = Raw("BANISHED_AUTOLOAD");
         if (std::strcmp(v, "1") != 0) o.autoloadName = v;   // "1" = the autosave "Auto"
     }
+    o.bench           = Int("BANISHED_BENCH", -1);
+    o.benchFile       = Raw("BANISHED_BENCH_FILE");
     o.autotutorial    = On("BANISHED_AUTOTUTORIAL");
     if (o.autotutorial) {
         const char* v = Raw("BANISHED_AUTOTUTORIAL");

@@ -43,5 +43,13 @@ bool HoverWhileFingerDown(const UI::DialogInstance* dialog);
 bool PlaceHeldToolTip(int32_t point, const UI::DialogInstance* dialog, int32_t width, int32_t height,
                       int32_t* rect);
 
+// Tooltip `dialog`'s padded size in global layout units (it follows its owner's fitted scale, touch_fit.h (c)).
+void ToolTipSize(const UI::DialogInstance* dialog, int32_t& w, int32_t& h);
+
+// The layout rectangle (kExtPlaceLayout's `rect`) that puts tooltip `dialog`'s upper-left at (x, y), global layout
+// units, wherever SetUpperLeft stored it. ext.gamepad's tooltips are laid out with it too.
+void LayToolTipAt(const UI::DialogInstance* dialog, int32_t x, int32_t y, int32_t width, int32_t height,
+                  int32_t* rect);
+
 }  // namespace PhoneMenu
 }  // namespace Ext

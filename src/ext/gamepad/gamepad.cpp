@@ -6,6 +6,7 @@
 #include "ext/gamepad/gamepad_math.h"
 #include "ext/gamepad/targets.h"
 
+#include "ext/phone_menu/touch_hold.h"   // ToolTipSize, LayToolTipAt
 #include "ext/registry.h"
 #include "ext/touch_mode/touch_math.h"   // the camera controls' rates
 #include "ext/touch_pan/touch_pan.h"
@@ -30,6 +31,7 @@
 #include "ui/DialogInstance.h"
 #include "ui/ScrollElement.h"
 #include "ui/TabElement.h"
+#include "ui/ToolTipDialog.h"
 #include "ui/UserInterface.h"
 #include "video/Device.h"
 
@@ -64,7 +66,8 @@ constexpr float kMapHoldDelay = 0.25f;     // seconds from the press to the stea
 constexpr float kScrollEvery = 0.12f;      // seconds between two wheel steps
 constexpr float kScrollTilt = 0.5f;
 constexpr int32_t kRowMargin = 6;          // kept free above and below a row scrolled into view, layout units
-constexpr double kEdgeLife = 0.5;          // a press no window took in this time (a loading screen) is dropped
+constexpr int32_t kLabelGap = 8;           // between a control and its tooltip, the frame's 3 included, layout units
+constexpr double kEdgeLife = 0.5;         // a press no window took in this time (a loading screen) is dropped
 constexpr double kPanelSettles = 1.0;      // a panel's first layouts
 constexpr double kOpensWithin = 1.5;      // a window that comes this soon after a click is the one it opened
 
@@ -99,6 +102,8 @@ bool g_toolbar = false;       // the player asked for the toolbar and panels (Se
 bool g_toolBefore = false;
 bool g_onSlider = false;
 bool g_snapped = false;       // the pointer was put on a control: the frame shows it, the cursor is hidden
+CursorTimer g_cursor;         // the cursor off a control: hidden a little after its last move
+bool g_crossShows = false;    // Cross went down with no cursor on the map: no click until it is let go
 float g_scrollWait = 0.0f;
 float g_mapHeld = 0.0f;
 Repeat g_repeat;
@@ -538,6 +543,7 @@ void AfterLayout(UI::UserInterface* ui) {
         g_toolbar = false;
         g_entered.clear();
         PointerToMiddle();
+        g_cursor.Show(now);
     }
     if (inGame) g_toolBefore = tool;
 
@@ -615,7 +621,7 @@ void AfterLayout(UI::UserInterface* ui) {
 // UI::UserInterface::_extFocusFrame.
 bool FocusFrame(const UI::UserInterface* ui, int32_t* rect, bool* cursor) {
     if (!Ext().gamepad || !g_active || g_frame.ui != ui) return false;
-    *cursor = !(g_frame.on && g_snapped);
+    *cursor = !(g_frame.on && g_snapped) && g_cursor.Shown(Now());
     if (!g_frame.on) return false;
     rect[0] = g_frame.rect.left;
     rect[1] = g_frame.rect.top;
@@ -640,6 +646,8 @@ void TakePointer(const Device& dev) {
     for (int32_t i = 0; i < Device::kMouseInputCount; ++i) g_prev[i] = dev._mouse[i].value;
     g_steps.clear();
     g_snapped = false;
+    g_cursor.Hide();
+    g_crossShows = false;
     g_toolbar = false;
     g_windows = true;   // the map, when there is one, puts the pointer in the middle
     g_scope = nullptr;
@@ -712,6 +720,7 @@ void AfterUpdate(Device& dev) {
             const float speed = kStickPointer * ShortEdge() * dt;
             MovePointer(g_x + lx * speed, g_y + ly * speed);
             g_snapped = false;
+            g_cursor.Show(now);
         }
         g_scrollWait -= dt;
         if (std::abs(ry) < kScrollTilt * kScrollTilt) {
@@ -738,13 +747,18 @@ void AfterUpdate(Device& dev) {
         if (move > 0.0f) {
             const float by = move * ShortEdge();
             MoveOnMap(axis(Pad::kLeft, Pad::kRight, buttons) * by, axis(Pad::kUp, Pad::kDown, buttons) * by);
+            g_cursor.Show(now);
         }
     }
 
     // Cross is the left button for as long as it is held; a press that already ended gets its two polls.
     bool left = (pad.down & Pad::kSouth) != 0;
-    if (g_onSlider) left = false;
-    if (!left && !g_onSlider && (pad.pressed & Pad::kSouth) != 0) {
+    const bool crossPressed = (pad.pressed & Pad::kSouth) != 0;
+    if (crossPressed) g_crossShows = !g_windows && !g_cursor.Shown(now) && BuildTool() == nullptr;
+    if ((left || crossPressed) && !g_windows) g_cursor.Show(now);
+    const bool noClick = g_onSlider || g_crossShows;
+    if (noClick) left = false;
+    if (!left && !noClick && crossPressed) {
         g_steps.push_back({ g_x, g_y, true });
         g_steps.push_back({ g_x, g_y, false });
     }
@@ -767,6 +781,28 @@ void AfterUpdate(Device& dev) {
         if (i == kMouseWheel) v = wheel;
         SetInput(dev._mouse[i], v, g_prev[i]);
     }
+}
+
+bool HasPointer() {
+    return g_active;
+}
+
+bool PlaceToolTip(int32_t point, const UI::DialogInstance* dialog, int32_t width, int32_t height, int32_t* rect) {
+    if (point != UI::UserInterface::kExtPlaceLayout && point != UI::UserInterface::kExtPlaceUpperLeft) return false;
+    if (!Ext().gamepad || !g_active || !g_snapped || !g_frame.on || dialog == nullptr) return false;
+    const UI::UserInterface* ui = dialog->_ui;
+    if (ui == nullptr || ui != g_frame.ui || dialog != ui->_toolTipDialog) return false;
+    // SetUpperLeft runs every frame with the pointer's place: retail's clamp, and no move of the laid-out tooltip.
+    if (point == UI::UserInterface::kExtPlaceUpperLeft) return true;
+    int32_t w = 0;
+    int32_t h = 0;
+    PhoneMenu::ToolTipSize(dialog, w, h);
+    Rect screen;
+    screen.right = width;
+    screen.bottom = height;
+    const Point at = PlaceLabel(g_frame.rect, w, h, kLabelGap, screen);
+    PhoneMenu::LayToolTipAt(dialog, at.x, at.y, width, height, rect);
+    return true;
 }
 
 void CameraInput(float dt, float& yaw, float& panX, float& panY, float& panGain, float& heldZoom) {

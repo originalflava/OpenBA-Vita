@@ -2,6 +2,7 @@
 
 #include "ext/phone_menu/touch_hold.h"
 
+#include "ext/gamepad/gamepad.h"        // Gamepad::HasPointer
 #include "ext/phone_menu/hold_math.h"   // PlaceHoldTip (P11c)
 #include "ext/phone_menu/phone_math.h"  // InsetLayout: the safe area
 #include "ext/registry.h"
@@ -18,9 +19,42 @@
 namespace Ext {
 namespace PhoneMenu {
 
+namespace {
+
+float ScaleOf(const UI::DialogInstance* dialog) {
+    return UI::UserInterface::_extDialogScale != nullptr ? UI::UserInterface::_extDialogScale(dialog) : 1.0f;
+}
+
+}  // namespace
+
+void ToolTipSize(const UI::DialogInstance* dialog, int32_t& w, int32_t& h) {
+    UI::Element* root = const_cast<UI::Element*>(dialog->_root.Get());
+    const float k = ScaleOf(dialog);
+    root->ComputeSize();
+    // The padded size in its own units, then in global layout units.
+    w = root->_layoutWidth + root->_leftPad + root->_rightPad;
+    h = root->_layoutHeight + root->_topPad + root->_bottomPad;
+    if (w < root->_minWidth) w = root->_minWidth;
+    if (h < root->_minHeight) h = root->_minHeight;
+    w = static_cast<int32_t>(static_cast<float>(w) * k + 0.5f);
+    h = static_cast<int32_t>(static_cast<float>(h) * k + 0.5f);
+}
+
+void LayToolTipAt(const UI::DialogInstance* dialog, int32_t x, int32_t y, int32_t width, int32_t height,
+                  int32_t* rect) {
+    // ComputeLayout puts the dialog at _upperLeft + (rect[0], rect[1]) in its own units, the engine
+    // having divided the rectangle by k: the offset from the upper-left retail stored (the pointer,
+    // in whichever units the owner hit-tested it) to the one wanted. The far edges stay the screen's.
+    const float k = ScaleOf(dialog);
+    rect[0] = x - static_cast<int32_t>(static_cast<float>(dialog->_upperLeftX) * k);
+    rect[1] = y - static_cast<int32_t>(static_cast<float>(dialog->_upperLeftY) * k);
+    rect[2] = width;
+    rect[3] = height;
+}
+
 bool HoverWhileFingerDown(const UI::DialogInstance* /*dialog*/) {
     if (!Ext().phone_menu) return false;
-    if (!::Platform::Input::PointerIsTouch()) return false;
+    if (!::Platform::Input::PointerIsTouch() || Gamepad::HasPointer()) return false;
     const ::Input::Device* in = ::Input::Device::_singleton;
     if (in == nullptr) return false;
     if (in->_mouse[ToUnderlying(::Input::Device::MouseInput::Right)].value > 0 ||
@@ -37,7 +71,7 @@ bool PlaceHeldToolTip(int32_t point, const UI::DialogInstance* dialog, int32_t w
     const UI::UserInterface* ui = dialog->_ui;
     if (ui == nullptr || ui->_toolTipDialog == nullptr) return false;
     if (dialog != ui->_toolTipDialog) return false;
-    if (!::Platform::Input::PointerIsTouch()) return false;
+    if (!::Platform::Input::PointerIsTouch() || Gamepad::HasPointer()) return false;
     // SetUpperLeft (BeginToolTip, then the MOVE arm every frame): retail's clamp, and the upper-left
     // stays the pointer's. phone_menu.cpp's own kExtPlaceUpperLeft arm would store the laid-out
     // upper-left instead (P11b), and the next SetUpperLeft(x, y - h) would then move the laid-out
@@ -55,28 +89,15 @@ bool PlaceHeldToolTip(int32_t point, const UI::DialogInstance* dialog, int32_t w
     const int32_t fy = static_cast<int32_t>(
         static_cast<float>(in->_mouse[ToUnderlying(::Input::Device::MouseInput::Y)].value) * scale);
 
-    // The tooltip's padded size in its own units (a tooltip follows its owner's fitted scale k,
-    // touch_fit.h (c)), then in global layout units.
-    const float k = UI::UserInterface::_extDialogScale != nullptr ? UI::UserInterface::_extDialogScale(dialog) : 1.0f;
-    root->ComputeSize();
-    int32_t w = root->_layoutWidth + root->_leftPad + root->_rightPad;
-    int32_t h = root->_layoutHeight + root->_topPad + root->_bottomPad;
-    if (w < root->_minWidth) w = root->_minWidth;
-    if (h < root->_minHeight) h = root->_minHeight;
-    const int32_t wl = static_cast<int32_t>(static_cast<float>(w) * k + 0.5f);
-    const int32_t hl = static_cast<int32_t>(static_cast<float>(h) * k + 0.5f);
+    int32_t wl = 0;
+    int32_t hl = 0;
+    ToolTipSize(dialog, wl, hl);
 
     const int32_t liftPx = HoldTipLiftDevicePx(Ext().touch_pointer, Val().touch_pointer_lift);
     const int32_t lift = DeviceToLayout(liftPx, ::Platform::Touch::EnginePixelsPerDevicePixel(), scale);
     const HoldTip tip = PlaceHoldTip(fx, fy, wl, hl, lift, InsetLayout(width, height), width, height);
 
-    // ComputeLayout puts the dialog at _upperLeft + (rect[0], rect[1]) in its own units, the engine
-    // having divided the rectangle by k: the offset from the upper-left retail stored (the pointer,
-    // in whichever units the owner hit-tested it) to the one wanted. The far edges stay the screen's.
-    rect[0] = tip.x - static_cast<int32_t>(static_cast<float>(dialog->_upperLeftX) * k);
-    rect[1] = tip.y - static_cast<int32_t>(static_cast<float>(dialog->_upperLeftY) * k);
-    rect[2] = width;
-    rect[3] = height;
+    LayToolTipAt(dialog, tip.x, tip.y, width, height, rect);
     return true;
 }
 

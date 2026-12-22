@@ -21,6 +21,7 @@
 // ============================================================================
 
 #include "ext/phone_menu/phone_menu.h"
+#include "ext/gamepad/gamepad.h"             // Gamepad::PlaceToolTip
 #include "ext/phone_menu/phone_math.h"
 #include "ext/phone_menu/dialog_records.h"   // the menus' records (review F-257)
 #include "ext/phone_menu/loading_screen.h"   // PlaceLoading (P9)
@@ -513,8 +514,10 @@ void Place(int32_t point, const UI::DialogInstance* dialog, int32_t width, int32
     const bool fresh = update && point != UI::UserInterface::kExtPlaceAfterLayout && !TouchKnown(dialog);
     const bool touchOwned = TouchMode::Place(point, dialog, width, height, rect);   // ext.touch_mode first
     if (update) TouchSeen(dialog, touchOwned);   // P11: the touch size walk (touch_size.h)
-    // P11c: a finger's tooltip floats above the finger, whoever placed it (touch_hold.h PlaceHeldToolTip).
-    const bool heldTip = PlaceHeldToolTip(point, dialog, width, height, rect);
+    // P11c: a finger's tooltip floats above the finger, whoever placed it (touch_hold.h PlaceHeldToolTip); the
+    // pad's stands beside its control (gamepad.h PlaceToolTip).
+    const bool heldTip = Gamepad::PlaceToolTip(point, dialog, width, height, rect) ||
+                         PlaceHeldToolTip(point, dialog, width, height, rect);
     if (touchOwned) return;   // placed by ext.touch_mode (TOUCH_MODE.md)
     // P9: scroll bars, close buttons and a dialog larger than the safe area (touch_fit.h).
     TouchFrame(point, dialog);

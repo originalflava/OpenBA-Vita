@@ -20,7 +20,11 @@
 // A panel the player opens in the town (a click on a building, a toolbar button, a finger's tap) takes the D-pad at
 // once; Circle closes it and the D-pad is back where it was, on the map or on the toolbar (gamepad_math.h PanelWatch).
 //
-// The pad has the pointer from its first input until a finger or a mouse is used.
+// The pad has the pointer from its first input until a finger or a mouse is used. Its cursor is drawn only while the
+// pad moves it and for two seconds after (gamepad_math.h CursorTimer), never on a framed control. With no tool in
+// hand and no cursor on the map, Cross only shows where it is: it does not click a place the player cannot see.
+//
+// The framed control's own tooltip stands beside it (PlaceToolTip).
 //
 // Seams: Input::Device::_extAfterUpdate (after ext.touch_pointer's and ext.touch_pan's writers),
 // UI::UserInterface::_extAfterLayout, UI::UserInterface::_extFocusFrame and PlayerToolManager::UpdateCamera.
@@ -30,6 +34,7 @@
 #include <cstdint>
 
 namespace Input { class Device; }
+namespace UI { class DialogInstance; }
 namespace Platform { namespace Gamepad { struct State; } }
 
 namespace Ext {
@@ -44,6 +49,14 @@ void AfterUpdate(::Input::Device& device);
 // UpdateCamera, once a frame with the row on: the sticks on the map. `panX` / `panY` a direction, `panGain` its
 // share of the keys' speed, `heldZoom` in steps of retail's zoom (+ in).
 void CameraInput(float dt, float& yaw, float& panX, float& panY, float& panGain, float& heldZoom);
+
+// The pad was used last, not a finger or a mouse.
+bool HasPointer();
+
+// UI::UserInterface::_extDialogPlace's tooltip arm (ext.phone_menu's Place calls it): true when `dialog` is the
+// tooltip of the control the pad is on. At kExtPlaceLayout `rect` is written: the tooltip beside that control,
+// where retail puts it over the control's middle. kExtPlaceUpperLeft keeps retail's bounds.
+bool PlaceToolTip(int32_t point, const UI::DialogInstance* dialog, int32_t width, int32_t height, int32_t* rect);
 
 // Harness (src/diag/pad_script.cpp): reads this instead of the platform's pad. Null = the platform's.
 void SetSource(bool (*read)(Platform::Gamepad::State* out));

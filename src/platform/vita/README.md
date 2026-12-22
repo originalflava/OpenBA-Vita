@@ -24,6 +24,7 @@ Vita needs is a `Platform::` hook, as for every platform (AGENTS.md §4).
 | `sync_vita.cpp` | `sync_posix.cpp` | Event waits re-read their events every 100 ms: pthread-embedded lost a wakeup (a quit hang) |
 | `thread_stack_vita.cpp` | (none) | `--wrap=pthread_create`: a thread made without attributes (every `std::thread`) gets 512 KB, not pthread-embedded's 32 KB (VkVita's Cg translator overflowed it) |
 | `cond_wait_vita.cpp` | (none) | `--wrap=pthread_cond_wait`: every untimed condition wait returns after at most 100 ms (a spurious wakeup), for every `std::condition_variable` |
+| `exit_vita.cpp` | (none) | `--wrap=_exit`: newlib freed its heap while worker threads still ran, and a clean quit left a core dump; the kernel ends the process instead |
 | `thread_vita.cpp` | `thread_posix.cpp` | No signals, so no alternate stack; a 1 MB stack floor instead of 2 MB |
 | `time_vita.cpp` | `time_posix.cpp` | The process clock; no `clock_nanosleep` |
 | `os_vita.cpp` | `os_posix.cpp` | No `/proc`, no dynamic loader |

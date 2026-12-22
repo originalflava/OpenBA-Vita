@@ -741,11 +741,12 @@ if(RENDER_BACKEND_READY)
     # --wrap: newlib's printf cores, for the z / t / j length modifiers its build lacks
     # (src/platform/vita/printf_vita.cpp); pthread_cond_wait, bounded against pthread-embedded's lost
     # wakeups (src/platform/vita/cond_wait_vita.cpp); pthread_create, a 512 KB stack for a thread
-    # made without attributes, every std::thread (src/platform/vita/thread_stack_vita.cpp).
+    # made without attributes, every std::thread (src/platform/vita/thread_stack_vita.cpp); _exit,
+    # which freed the heap under the threads still running (src/platform/vita/exit_vita.cpp).
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -Wl,--defsym=__sce_headroom=0x10000
                         -Wl,--wrap=_vfprintf_r -Wl,--wrap=_svfprintf_r -Wl,--wrap=_vfiprintf_r
                         -Wl,--wrap=_svfiprintf_r -Wl,--wrap=vfprintf -Wl,--wrap=vfiprintf
-                        -Wl,--wrap=pthread_cond_wait -Wl,--wrap=pthread_create)
+                        -Wl,--wrap=pthread_cond_wait -Wl,--wrap=pthread_create -Wl,--wrap=_exit)
   else()
     target_link_options(OpenBA PRIVATE ${FLAVOUR_FLAGS} -rdynamic)
   endif()

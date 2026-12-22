@@ -176,6 +176,50 @@ inline int32_t ScrollToShow(const Rect& row, const Rect& window, int32_t margin)
     return 0;
 }
 
+struct Point {
+    int32_t x = 0;
+    int32_t y = 0;
+};
+
+// The upper-left of a `w` x `h` label for `control`, kept on `screen` and off the control: centred above it, else
+// below, else to its right, else to its left. A label with room on no side goes to the top of the screen.
+inline Point PlaceLabel(const Rect& control, int32_t w, int32_t h, int32_t gap, const Rect& screen) {
+    const auto keep = [](int32_t v, int32_t size, int32_t lo, int32_t hi) {
+        if (v + size > hi) v = hi - size;
+        return v < lo ? lo : v;
+    };
+    Point p;
+    p.x = keep(control.CentreX() - w / 2, w, screen.left, screen.right);
+    p.y = control.top - gap - h;
+    if (p.y >= screen.top) return p;
+    p.y = control.bottom + gap;
+    if (p.y + h <= screen.bottom) return p;
+    p.y = keep(control.CentreY() - h / 2, h, screen.top, screen.bottom);
+    if (control.right + gap + w <= screen.right) {
+        p.x = control.right + gap;
+        return p;
+    }
+    if (control.left - gap - w >= screen.left) {
+        p.x = control.left - gap - w;
+        return p;
+    }
+    p.y = screen.top;
+    return p;
+}
+
+// The cursor shows while the pad moves it and for kCursorStays seconds after.
+constexpr double kCursorStays = 2.0;
+
+class CursorTimer {
+public:
+    void Show(double now) { _until = now + kCursorStays; }
+    void Hide() { _until = 0.0; }
+    bool Shown(double now) const { return now < _until; }
+
+private:
+    double _until = 0.0;
+};
+
 // A held direction: once at the press, again after kRepeatDelay, then every kRepeatEvery seconds.
 constexpr float kRepeatDelay = 0.40f;
 constexpr float kRepeatEvery = 0.14f;

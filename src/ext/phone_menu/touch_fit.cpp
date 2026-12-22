@@ -28,6 +28,7 @@
 // ============================================================================
 
 #include "ext/phone_menu/touch_fit.h"
+#include "ext/gamepad/gamepad.h"   // Gamepad::HasPointer
 #include "ext/phone_menu/touch_math.h"
 #include "ext/phone_menu/touch_size.h"
 #include "ext/registry.h"
@@ -429,7 +430,8 @@ int32_t ReleaseHeld(const UI::UserInterface* ui, bool on) {
 // one). The element keeps its "tooltip begun" flag, so it does not reopen until the pointer leaves
 // it. A real mouse (on the phone too) is untouched. Main thread, before the dialogs are pumped.
 void FingerUpHidesToolTip(UI::UserInterface* ui) {
-    if (!::Platform::Input::PointerIsTouch()) return;
+    // The pad used after the finger: its control's tooltip stays (the platform still says touch).
+    if (!::Platform::Input::PointerIsTouch() || Gamepad::HasPointer()) return;
     const ::Input::Device* in = ::Input::Device::_singleton;
     // A finger down: retail's hover rule.
     if (in == nullptr || in->_mouse[ToUnderlying(::Input::Device::MouseInput::Left)].value > 0) return;

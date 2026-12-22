@@ -363,6 +363,30 @@ mouse button, which the Vita has no way to send).
 - `Scene::Clean` asks for the right cache lines early (32 bytes on the Cortex-A9; it had been written for 64) [H].
 - `[FrameLog]` counts the nodes walked and changed; `[SIMPROF]` splits the update by phase.
 
+### round3 run (350 s, clean exit)
+
+- **22-28 fps** (round2 18-24). `Scene::Clean` 5.3-6.3 ms (was 10-13.5), update 16-22 ms, draw 6-8 ms. 23-28
+  thousand nodes walked a frame, 22-98 changed.
+- GPU busy 29-35 ms (vertex 12.5-15.6, fragment 24-30). The cursor read-back stalls are gone. CDRAM: 22 MB free in
+  town.
+- The core dump is an exit fault: a thread idle in `WaitAnyVita` (sync_vita.cpp) wakes for its re-read and locks
+  `g_eventLock` after the exiting process has freed the heap that holds the mutex. It is harmless to the game, but
+  leaves a dump at every such quit.
+- **Broken textures on buildings and trees: VkVita stores compressed blocks in the wrong order.** GXM's swizzled
+  layout has y in the lowest bit (vitaGL `dxt_compress`, Vita3K `encode_morton`); `vkv_morton` (`vkv_image.c`) puts
+  x there, so every BC texture (and cube map) has its blocks mirrored across the diagonal. Reproduced on lavapipe
+  by applying that swap at upload: the player's screenshot, black barn front and all. VkVita's own BC sample uses
+  solid blocks and cannot show it. Texture quality and the AO maps are not the cause.
+
+### Round 4 (round4 VPK): what it changes
+
+- VkVita patch 0010: y in the low bit. Checked against Vita3K's order for every block of every power-of-two size up
+  to 256x256 blocks; not yet seen on a Vita.
+- `--wrap=_exit` (`exit_vita.cpp`): the process ends without newlib freeing the heap under the running threads.
+- `ext.gamepad`: the cursor is drawn only while the pad moves it on the map and for 2 s after; Cross with no cursor
+  and no tool shows it and does not click. The framed control's tooltip stands beside it. It never came up after a
+  finger had been used: the platform still said "touch", and `FingerUpHidesToolTip` closed it.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

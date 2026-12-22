@@ -104,6 +104,41 @@ UNIT_TEST(ext_gamepad_scroll_to_show) {
     CHECK_EQ(ScrollToShow(At(0, 80, 300, 40).rect, window, 5), -25);
 }
 
+UNIT_TEST(ext_gamepad_label_stays_off_its_control) {
+    Rect screen;
+    screen.right = 960;
+    screen.bottom = 544;
+    Point p = PlaceLabel(At(400, 480, 60, 60).rect, 200, 40, 8, screen);   // the toolbar: above, centred
+    CHECK_EQ(p.x, 330);
+    CHECK_EQ(p.y, 432);
+    p = PlaceLabel(At(900, 480, 60, 60).rect, 200, 40, 8, screen);         // kept on the screen
+    CHECK_EQ(p.x, 760);
+    CHECK_EQ(p.y, 432);
+    p = PlaceLabel(At(0, 10, 60, 30).rect, 200, 40, 8, screen);            // no room above
+    CHECK_EQ(p.x, 0);
+    CHECK_EQ(p.y, 48);
+    p = PlaceLabel(At(100, 20, 100, 500).rect, 200, 40, 8, screen);        // a tall one: beside it
+    CHECK_EQ(p.x, 208);
+    CHECK_EQ(p.y, 250);
+    p = PlaceLabel(At(800, 20, 100, 500).rect, 200, 40, 8, screen);
+    CHECK_EQ(p.x, 592);
+    p = PlaceLabel(At(0, 0, 960, 544).rect, 200, 40, 8, screen);           // no room anywhere
+    CHECK_EQ(p.y, 0);
+}
+
+UNIT_TEST(ext_gamepad_cursor_goes_after_its_last_move) {
+    CursorTimer c;
+    CHECK(!c.Shown(0.0));
+    c.Show(10.0);
+    CHECK(c.Shown(10.0 + kCursorStays - 0.1));
+    c.Show(11.0);
+    CHECK(c.Shown(10.0 + kCursorStays + 0.1));
+    CHECK(!c.Shown(11.0 + kCursorStays));
+    c.Show(20.0);
+    c.Hide();
+    CHECK(!c.Shown(20.0));
+}
+
 UNIT_TEST(ext_gamepad_repeat) {
     Repeat r;
     CHECK(r.Step(Dir::Down, Dir::Down, 0.05f) == Dir::Down);

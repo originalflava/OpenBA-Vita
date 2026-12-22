@@ -332,6 +332,7 @@ set(EXT_RSC_SOURCES
   ${CMAKE_SOURCE_DIR}/src/ext/ui/Dialog/Extensions.rsc
   ${CMAKE_SOURCE_DIR}/src/ext/ui/Dialog/EnhancedOptions.rsc
   ${CMAKE_SOURCE_DIR}/src/ext/ui/Dialog/GamepadOptions.rsc
+  ${CMAKE_SOURCE_DIR}/src/ext/ui/Dialog/InspectBadge.rsc
   ${CMAKE_SOURCE_DIR}/src/ext/ui/Dialog/ExtensionsStringTable.rsc
   ${CMAKE_SOURCE_DIR}/src/ext/ui/Dialog/ExtensionsWindow.rsc
   ${CMAKE_SOURCE_DIR}/src/ext/ui/Dialog/RestrictedFoodsPage.rsc
@@ -770,7 +771,7 @@ if(RENDER_BACKEND_READY)
     # memblocks, the process clock and exit, threads and affinity, clocks and the power tick, sceIo.
     target_link_libraries(OpenBA PRIVATE SDL3::SDL3-static wmadec freetype_min Threads::Threads
                           SceSysmem_stub SceLibKernel_stub SceKernelThreadMgr_stub ScePower_stub
-                          SceIofilemgr_stub SceProcessmgr_stub)
+                          SceIofilemgr_stub SceProcessmgr_stub SceCtrl_stub SceAppMgr_stub)
   else()
     target_link_libraries(OpenBA PRIVATE SDL3::SDL3-shared wmadec freetype_min Threads::Threads ${CMAKE_DL_LIBS})
   endif()

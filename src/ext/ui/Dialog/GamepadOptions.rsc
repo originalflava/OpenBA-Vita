@@ -2,7 +2,7 @@
 // this port, src/ext).
 //
 // The tab is added after the Enhanced tab (src/ext/enhanced_tab/enhanced_tab.cpp) while the row is on. Controller:
-// src/ext/gamepad/buttons_tab.cpp. The rows 1 to 21 of tablePadOptions are the actions of
+// src/ext/gamepad/buttons_tab.cpp. The rows 1 to 24 of tablePadOptions are the actions of
 // src/ext/gamepad/bindings.h, in the order of its enum: the controller fills the label of cell (0, y) and the button
 // of cell (1, y) by their place. The look is the Options tabs' own (Options.rsc, SharedElements.rsc), as in
 // Dialog/EnhancedOptions.rsc.
@@ -92,7 +92,7 @@ TableDescription tablePadOptions
 
 	int _width = 2;
 	// One more than the last _y below: a row past it is dropped without a word.
-	int _height = 29;
+	int _height = 32;
 
 	TableItem _items
 	[
@@ -118,13 +118,16 @@ TableDescription tablePadOptions
 		{ int _x = 0; int _y = 19; ElementDescription _element = "textPadAction"; }
 		{ int _x = 0; int _y = 20; ElementDescription _element = "textPadAction"; }
 		{ int _x = 0; int _y = 21; ElementDescription _element = "textPadAction"; }
-		{ int _x = 0; int _y = 22; ElementDescription _element = "textPadPointerSpeed"; }
-		{ int _x = 0; int _y = 23; ElementDescription _element = "textPadCameraSpeed"; }
-		{ int _x = 0; int _y = 24; ElementDescription _element = "textPadSwapSticks"; }
-		{ int _x = 0; int _y = 25; ElementDescription _element = "textPadInvert"; }
-		{ int _x = 0; int _y = 26; ElementDescription _element = "textPadHints"; }
-		{ int _x = 0; int _y = 27; ElementDescription _element = "textPadTouchBuild"; }
-		{ int _x = 0; int _y = 28; ElementDescription _element = "textPadReset"; }
+		{ int _x = 0; int _y = 22; ElementDescription _element = "textPadAction"; }
+		{ int _x = 0; int _y = 23; ElementDescription _element = "textPadAction"; }
+		{ int _x = 0; int _y = 24; ElementDescription _element = "textPadAction"; }
+		{ int _x = 0; int _y = 25; ElementDescription _element = "textPadPointerSpeed"; }
+		{ int _x = 0; int _y = 26; ElementDescription _element = "textPadCameraSpeed"; }
+		{ int _x = 0; int _y = 27; ElementDescription _element = "textPadSwapSticks"; }
+		{ int _x = 0; int _y = 28; ElementDescription _element = "textPadInvert"; }
+		{ int _x = 0; int _y = 29; ElementDescription _element = "textPadHints"; }
+		{ int _x = 0; int _y = 30; ElementDescription _element = "textPadTouchBuild"; }
+		{ int _x = 0; int _y = 31; ElementDescription _element = "textPadReset"; }
 
 		{ int _x = 1; int _y = 0; ElementDescription _element = "textPadButtons"; }
 		{ int _x = 1; int _y = 1; ElementDescription _element = "buttonPad"; }
@@ -148,13 +151,16 @@ TableDescription tablePadOptions
 		{ int _x = 1; int _y = 19; ElementDescription _element = "buttonPad"; }
 		{ int _x = 1; int _y = 20; ElementDescription _element = "buttonPad"; }
 		{ int _x = 1; int _y = 21; ElementDescription _element = "buttonPad"; }
-		{ int _x = 1; int _y = 22; ElementDescription _element = "sliderPadPointer"; }
-		{ int _x = 1; int _y = 23; ElementDescription _element = "sliderPadCamera"; }
-		{ int _x = 1; int _y = 24; ElementDescription _element = "comboPadSwapSticks"; }
-		{ int _x = 1; int _y = 25; ElementDescription _element = "comboPadInvert"; }
-		{ int _x = 1; int _y = 26; ElementDescription _element = "comboPadHints"; }
-		{ int _x = 1; int _y = 27; ElementDescription _element = "comboPadTouchBuild"; }
-		{ int _x = 1; int _y = 28; ElementDescription _element = "buttonPadReset"; }
+		{ int _x = 1; int _y = 22; ElementDescription _element = "buttonPad"; }
+		{ int _x = 1; int _y = 23; ElementDescription _element = "buttonPad"; }
+		{ int _x = 1; int _y = 24; ElementDescription _element = "buttonPad"; }
+		{ int _x = 1; int _y = 25; ElementDescription _element = "sliderPadPointer"; }
+		{ int _x = 1; int _y = 26; ElementDescription _element = "sliderPadCamera"; }
+		{ int _x = 1; int _y = 27; ElementDescription _element = "comboPadSwapSticks"; }
+		{ int _x = 1; int _y = 28; ElementDescription _element = "comboPadInvert"; }
+		{ int _x = 1; int _y = 29; ElementDescription _element = "comboPadHints"; }
+		{ int _x = 1; int _y = 30; ElementDescription _element = "comboPadTouchBuild"; }
+		{ int _x = 1; int _y = 31; ElementDescription _element = "buttonPadReset"; }
 	]
 }
 

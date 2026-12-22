@@ -10,6 +10,11 @@
 #include "ext/gamepad/hints.h"
 #include "ext/gamepad/targets.h"
 
+#include "ext/alert_cycle/alert_cycle.h"
+#include "ext/alert_cycle/building_words.h"
+#include "ext/building_finder/building_finder.h"
+#include "ext/building_finder/finder_core.h"
+#include "ext/inspect_badge/inspect_badge.h"
 #include "ext/phone_menu/touch_hold.h"   // ToolTipSize, LayToolTipAt
 #include "ext/registry.h"
 #include "ext/touch_mode/touch_math.h"   // the camera controls' rates
@@ -17,15 +22,18 @@
 
 #include "platform_gamepad.h"
 
+#include "Component/ModelComponent.h"
 #include "Dialog/ToolbarDialog.h"
 #include "Entity/ComponentEntity.h"   // the tools' InternalPtr<ComponentEntity>
 #include "Game/GameUpdateLoop.h"
+#include "Game/Map.h"
 #include "Game/PlayerController.h"
 #include "Game/PlayerToolManager.h"
 #include "Game/inputbindings.h"
 #include "Player/EditTool.h"
 #include "Player/PathTool.h"
 #include "Player/PlacementTool.h"
+#include "Player/RotationSetting.h"
 #include "Player/Tool.h"
 #include "input/Device.h"
 #include "input/Input.h"
@@ -635,6 +643,68 @@ void TownButtons(const Scan& scan, uint32_t pressed) {
     if ((pressed & Bit(Act::Faster)) != 0) bar->ChangeSpeed(1);
 }
 
+void Say(const std::string& what, double now) {
+    g_message = what;
+    g_messageUntil = now + kMessageShows;
+}
+
+// Another building like the one under the pointer, turned as it is.
+std::string CopyBuilding() {
+    Math::Vector3 at(0.0f, 0.0f, 0.0f);
+    PlayerToolManager* manager = ToolManager();
+    if (manager == nullptr || manager->tutorialRestricted != 0 || !GroundAt(g_x, g_y, &at)) return std::string();
+    const int32_t size = GameUpdateLoop::_singleton->m_game->size;
+    const int32_t col = static_cast<int32_t>(at.x + static_cast<float>(size >> 1));
+    const int32_t row = static_cast<int32_t>(at.y + static_cast<float>(size >> 1));
+    const ComponentEntity* building =
+        col >= 0 && row >= 0 && col < size && row < size ? AlertCycle::BuildingAt(size * row + col) : nullptr;
+    if (building == nullptr) return "No building here to copy";
+    const ModelComponent* model = building->FindComponent<ModelComponent>();
+    const float yaw = model != nullptr ? model->yaw : 0.0f;
+    std::string said = AlertCycle::NameOf(*building) + " cannot be copied";
+    BuildingFinder::AcquireItems();
+    for (const BuildingFinder::Item& item : BuildingFinder::Items()) {
+        if (item.tmpl != building->_description) continue;
+        said = BuildingFinder::StartPlacing(item);
+        break;
+    }
+    BuildingFinder::ReleaseItems();
+    Tool* tool = manager->currentTool.Get();
+    if (tool != nullptr && tool->IsA(PlacementTool::TypeId()) && manager->activeToolGroup == building->_description) {
+        RotationSetting* setting = static_cast<PlacementTool*>(tool)->rotationIBP;
+        if (setting != nullptr) setting->rotation = static_cast<int32_t>(std::lround(yaw / 90.0f)) & 3;
+    }
+    return said;
+}
+
+// The quick ways to a building or a trouble, on the map.
+void QuickButtons(UI::UserInterface* ui, uint32_t pressed, double now) {
+    if ((pressed & Bit(Act::CopyBuilding)) != 0) {
+        Say(CopyBuilding(), now);
+        g_cursor.Show(now);
+    }
+    if ((pressed & Bit(Act::Favorites)) != 0) {
+        if (Ext().building_finder) {
+            BuildingFinder::OpenFavoritesWindow(ui);
+            g_clickAt = now;   // the D-pad goes into it, as into a window a click opened
+        } else {
+            Say("Turn on Find Buildings in the Extensions first", now);
+        }
+    }
+    if ((pressed & Bit(Act::NextAlert)) != 0) {
+        if (!Ext().alert_cycle) {
+            Say("Turn on Next alert in the Extensions first", now);
+            return;
+        }
+        Say(AlertCycle::Next(), now);
+        float w = 0.0f;
+        float h = 0.0f;
+        ScreenSize(w, h);
+        MovePointer(0.5f * w, 0.5f * h);
+        g_cursor.Show(now);
+    }
+}
+
 // UI::UserInterface::_extAfterLayout: the windows are laid out and the mouse is about to be read.
 void AfterLayout(UI::UserInterface* ui) {
     g_frame = Frame();
@@ -727,6 +797,7 @@ void AfterLayout(UI::UserInterface* ui) {
         PlayerToolManager* manager = ToolManager();
         if (manager->tutorialRestricted == 0) manager->SelectTool(g_lastTool);
     }
+    if (!g_windows) QuickButtons(ui, pressed, now);
 
     const int32_t at = g_windows ? SpotUnderPointer(scan, uiScale) : -1;
     if (inGame && at >= 0 && ::Object::IsDerivedFromNullSafe(scan.targets[static_cast<size_t>(at)].dialog,
@@ -839,8 +910,7 @@ void BackToDefaults(double now) {
     for (const char* id : { "gamepad_invert_y", "gamepad_swap_sticks" }) SetValueAndRecord(*FindValueKey(id), 0);
     PersistSettings();
     ShowDefaultsInTab();
-    g_message = "The buttons are back to their defaults";
-    g_messageUntil = now + kMessageShows;
+    Say("The buttons are back to their defaults", now);
     std::fprintf(stderr, "[Gamepad] Select + Start: default buttons\n");
 }
 
@@ -992,6 +1062,13 @@ void AfterUpdate(Device& dev) {
             wheel = ry < 0.0f ? 1 : -1;
         }
     } else {
+        // The map moves under a cursor nobody sees: ext.inspect_badge looks at the middle of the screen then.
+        if (Ext().inspect_badge && (lx != 0.0f || ly != 0.0f) && !g_cursor.Shown(now) && BuildTool() == nullptr) {
+            float w = 0.0f;
+            float h = 0.0f;
+            ScreenSize(w, h);
+            MovePointer(0.5f * w, 0.5f * h);
+        }
         DPadOnMap(acts.pressed, dt, now);
         ZoomButtons(acts.pressed, dt);
         g_mapAt = { static_cast<int32_t>(g_x), static_cast<int32_t>(g_y) };
@@ -1001,7 +1078,9 @@ void AfterUpdate(Device& dev) {
     // Cross is the left button for as long as it is held; a press that already ended gets its two polls.
     bool left = (g_down & Bit(Act::Press)) != 0;
     const bool crossPressed = (acts.pressed & Bit(Act::Press)) != 0;
-    if (crossPressed) g_crossShows = !g_windows && !g_cursor.Shown(now) && BuildTool() == nullptr;
+    // Over a building ext.inspect_badge names, the player can see what Cross will open.
+    if (crossPressed)
+        g_crossShows = !g_windows && !g_cursor.Shown(now) && BuildTool() == nullptr && !InspectBadge::Showing();
     if ((left || crossPressed) && !g_windows) g_cursor.Show(now);
     const bool noClick = g_onSlider || g_crossShows;
     if (noClick) left = false;
@@ -1052,8 +1131,13 @@ bool PlaceToolTip(int32_t point, const UI::DialogInstance* dialog, int32_t width
     return true;
 }
 
+void Announce(const std::string& what) {
+    Say(what, Now());
+}
+
 void CameraInput(float dt, float& yaw, float& panX, float& panY, float& panGain, float& heldZoom) {
     const double now = Now();
+    InspectBadge::Frame(Ext().inspect_badge && g_active && !g_windows && BuildTool() == nullptr, g_x, g_y);
     if (now < g_messageUntil) {
         ShowHint(g_message);
     } else if (TouchPan::LinePinned()) {
@@ -1065,7 +1149,8 @@ void CameraInput(float dt, float& yaw, float& panX, float& panY, float& panGain,
     } else {
         uint32_t place = kInWindow;
         if (!g_windows) place = BuildTool() != nullptr ? kInHand : kOnMap;
-        ShowHint(HintLine(g_bindings, place, g_toolbar));
+        const std::string lead = LeadLine(g_bindings, g_pad.down, place);
+        ShowHint(lead.empty() ? HintLine(g_bindings, place, g_toolbar) : lead);
     }
     if (!TouchPan::LinePinned() && (!g_active || g_windows)) return;
     float x = 0.0f;

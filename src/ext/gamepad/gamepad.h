@@ -38,6 +38,7 @@
 // (src/platform/vita/launch_vita.cpp). Main thread.
 
 #include <cstdint>
+#include <string>
 
 namespace Input { class Device; }
 namespace UI { class DialogInstance; }
@@ -75,6 +76,9 @@ bool HasPointer();
 // tooltip of the control the pad is on. At kExtPlaceLayout `rect` is written: the tooltip beside that control,
 // where retail puts it over the control's middle. kExtPlaceUpperLeft keeps retail's bounds.
 bool PlaceToolTip(int32_t point, const UI::DialogInstance* dialog, int32_t width, int32_t height, int32_t* rect);
+
+// That line in the place of the hints for a few seconds (src/diag/bench.cpp).
+void Announce(const std::string& what);
 
 // Harness (src/diag/pad_script.cpp): reads this instead of the platform's pad. Null = the platform's.
 void SetSource(bool (*read)(Platform::Gamepad::State* out));

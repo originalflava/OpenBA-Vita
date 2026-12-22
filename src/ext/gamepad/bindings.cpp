@@ -37,6 +37,10 @@ constexpr ActInfo kInfo[] = {
     { "zoom_in", "Zoom in", kOnMap, { Pad::kRightShoulder } },
     { "view_left", "Turn view left", kInHand | kOnMap, {} },
     { "view_right", "Turn view right", kInHand | kOnMap, {} },
+    // Triangle leads these too: it waits for L and R already, and L and R themselves act at once.
+    { "copy_building", "Copy building", kInHand | kOnMap, { Pad::kWest, Pad::kNorth } },
+    { "favorites", "Favorite buildings", kInHand | kOnMap, { Pad::kEast, Pad::kNorth } },
+    { "next_alert", "Next alert", kInHand | kOnMap, { Pad::kSouth, Pad::kNorth } },
 };
 static_assert(sizeof(kInfo) / sizeof(kInfo[0]) == static_cast<size_t>(kActCount), "one row an action");
 
@@ -173,6 +177,27 @@ std::string ChordLabel(const Chord& chord) {
     const Name* with = NameOf(chord.with);
     if (with != nullptr) return std::string(with->label) + " + " + button->label;
     return std::string(button->label) + (chord.hold ? " (hold)" : "");
+}
+
+std::string LeadLine(const Bindings& b, uint32_t down, uint32_t place) {
+    // The acts whose first button is held now, with what the second one does.
+    struct Told {
+        Act act;
+        const char* what;
+    };
+    constexpr Told kTold[] = {
+        { Act::Slower, "Slower" },         { Act::Faster, "Faster" },   { Act::CopyBuilding, "Copy building" },
+        { Act::Favorites, "Favorites" },   { Act::NextAlert, "Next alert" },
+    };
+    std::string line;
+    for (const Told& t : kTold) {
+        const Chord& c = b[t.act];
+        if (c.with == 0 || c.with != down || (Info(t.act).places & place) == 0) continue;
+        Chord second;
+        second.button = c.button;
+        line += (line.empty() ? "" : "    ") + ChordLabel(second) + ": " + t.what;
+    }
+    return line;
 }
 
 std::string HintLine(const Bindings& b, uint32_t place, bool toolbar) {

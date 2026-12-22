@@ -64,6 +64,18 @@ inline Box BoxOf(const int* cols, const int* rows, int n, int mapSize) {
     return b;
 }
 
+// The tiles round (col, row), for ext.show_grid_placing, inside the map.
+constexpr int kPlacingReach = 10;
+inline Box BoxRound(int col, int row, int mapSize) {
+    Box b;
+    if (col < 0 || row < 0 || col >= mapSize || row >= mapSize) return b;
+    b.col0 = std::max(0, col - kPlacingReach);
+    b.row0 = std::max(0, row - kPlacingReach);
+    b.col1 = std::min(mapSize - 1, col + kPlacingReach);
+    b.row1 = std::min(mapSize - 1, row + kPlacingReach);
+    return b;
+}
+
 inline bool SameBox(const Box& a, const Box& b) {
     return a.col0 == b.col0 && a.row0 == b.row0 && a.col1 == b.col1 && a.row1 == b.row1;
 }

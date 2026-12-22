@@ -24,6 +24,12 @@ void Draw(Video::Context* context, const Graphics::Camera& camera);
 bool Shown();
 void SetShown(bool shown);
 
+// ext.show_grid_placing: while a tool that places something is in hand, faint lines on the tiles round the pointer
+// alone (the whole view's would be built again every frame the camera moves). Aim: main thread, once a frame before
+// the ground draw is armed; Aimed: any thread.
+void Aim();
+bool Aimed();
+
 // A new game or a load starts with the grid hidden, whatever the last game left and whether or not the row
 // was on at the start. The look settings (opacity, hue, ...) are kept.
 void OnGameStart();

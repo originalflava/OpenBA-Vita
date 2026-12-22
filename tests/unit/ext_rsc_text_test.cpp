@@ -41,7 +41,8 @@ bool ParseEmbedded(const char* path, File& f) {
 }  // namespace
 
 UNIT_TEST(ext_rsc_text_embedded_files) {
-    CHECK(kEmbeddedCount == 28);
+    CHECK(kEmbeddedCount == 29);
+    CHECK(Embedded("Dialog/InspectBadge.rsc") != nullptr);
     CHECK(Embedded("Dialog/GamepadOptions.rsc") != nullptr);
     CHECK(Embedded("Dialog/Extensions.rsc") != nullptr);
     CHECK(Embedded("Dialog/EnhancedOptions.rsc") != nullptr);

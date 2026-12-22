@@ -27,6 +27,16 @@
 #include "Game/GameUpdateLoop.h"
 #include "Game/Map.h"
 #include "Game/WorldGeometry.h"
+#include "Entity/ComponentEntity.h"   // the tools' InternalPtr<ComponentEntity>
+#include "Game/PlayerToolManager.h"
+#include "Player/BridgeTool.h"
+#include "Player/DragPlacementTool.h"
+#include "Player/FencedTool.h"
+#include "Player/PathTool.h"
+#include "Player/PlacementTool.h"
+#include "Player/RoadTool.h"
+#include "Player/Tool.h"
+#include "Player/exe_bodies.h"        // PlayerRay_ScreenToCell_101270
 
 #include <algorithm>
 #include <atomic>
@@ -179,13 +189,38 @@ namespace {
 // Runtime only: no value key, nothing in settings.cfg or a save. Atomic: the page writes it on the main thread
 // and ext.render_pipe's pass 2 reads it on the render thread (the ground draw).
 std::atomic<bool> g_shown{false};
+// ext.show_grid_placing: the tile under the pointer, -1 with nothing to place.
+std::atomic<int32_t> g_aim{-1};
+constexpr int kPlacingOpacity = 45;   // percent of the player's own
+
+// A tool that puts something on the map: not the hand, not the ones that remove.
+bool Places(const Tool* tool) {
+    return tool != nullptr && (tool->IsA(PlacementTool::TypeId()) || tool->IsA(DragPlacementTool::TypeId()) ||
+                               tool->IsA(FencedTool::TypeId()) || tool->IsA(PathTool::TypeId()) ||
+                               tool->IsA(RoadTool::TypeId()) || tool->IsA(BridgeTool::TypeId()));
+}
 }
 
 bool Shown() { return g_shown.load(std::memory_order_relaxed); }
 
 void SetShown(bool shown) { g_shown.store(shown, std::memory_order_relaxed); }
 
-void OnGameStart() { g_shown.store(false, std::memory_order_relaxed); }
+void Aim() {
+    int32_t cell = -1;
+    const GameUpdateLoop* game = GameUpdateLoop::_singleton;
+    if (Ext::Ext().show_grid && Ext::Val().show_grid_placing != 0 && game != nullptr &&
+        game->m_toolManager != nullptr && Places(game->m_toolManager->currentTool.Get())) {
+        cell = PlayerRay_ScreenToCell_101270(nullptr);
+    }
+    g_aim.store(cell, std::memory_order_relaxed);
+}
+
+bool Aimed() { return g_aim.load(std::memory_order_relaxed) >= 0; }
+
+void OnGameStart() {
+    g_shown.store(false, std::memory_order_relaxed);
+    g_aim.store(-1, std::memory_order_relaxed);
+}
 
 void Draw(Video::Context* context, const Graphics::Camera& camera) {
     GameUpdateLoop* game = GameUpdateLoop::_singleton;
@@ -195,6 +230,8 @@ void Draw(Video::Context* context, const Graphics::Camera& camera) {
     const WorldGeometry* terrain = game->m_worldGeometry;
     if (terrain->_heights.data == nullptr || terrain->_heightRowStride <= 0) return;
 
+    const bool whole = Shown();
+    const int32_t aim = g_aim.load(std::memory_order_relaxed);
     static const float kPoints[][2] = {
         {0.001f, 0.001f}, {0.999f, 0.001f}, {0.001f, 0.999f}, {0.999f, 0.999f}, {0.5f, 0.001f},
         {0.5f, 0.999f},   {0.001f, 0.5f},   {0.999f, 0.5f},   {0.5f, 0.5f},
@@ -203,18 +240,20 @@ void Draw(Video::Context* context, const Graphics::Camera& camera) {
     int cols[kCount];
     int rows[kCount];
     int n = 0;
-    for (int i = 0; i < kCount; ++i) {
+    for (int i = 0; whole && i < kCount; ++i) {
         const int cell = CellAt(camera, game->m_worldGeometry, mapSize, kPoints[i][0], kPoints[i][1]);
         if (cell < 0) continue;
         cols[n] = cell % mapSize;
         rows[n] = cell / mapSize;
         ++n;
     }
-    const Box box = BoxOf(cols, rows, n, mapSize);
+    const Box box = whole ? BoxOf(cols, rows, n, mapSize) : BoxRound(aim % mapSize, aim / mapSize, mapSize);
+    if (aim < 0 && !whole) return;
     if (!box.Valid()) return;
 
     LineStyle style;
     style.opacity = Ext::Val().show_grid_opacity;
+    if (!whole) style.opacity = style.opacity * kPlacingOpacity / 100;
     style.shade = Ext::Val().show_grid_shade;
     style.width = Ext::Val().show_grid_width;
     style.hue = Ext::Val().show_grid_hue;

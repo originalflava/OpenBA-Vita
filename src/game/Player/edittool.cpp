@@ -46,6 +46,7 @@
 #include "Entity/ComponentEntity.h"
 #include "Game/WorldGeometry.h"
 #include "ext/registry.h"                 // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md): Ext::Ext()
+#include "ext/panel_dock/panel_dock.h"    // EXT SEAM (NOT RETAIL): Place
 #include "ext/eye_camera/eye_camera.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md): ext.eye_camera's followed entity
 #include "ext/radius_all/radius_all.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/RADIUSALL.md): ext.radius_all's Shift+click
 #include "Game/Map.h"
@@ -406,6 +407,8 @@ void EditTool::Update(const System::Time*, char) {
     // handling is SetUpperLeft's own (review F-191).
     int scaledX = (int)((float)posX / uiScale);
     int scaledY = (int)((float)posY / uiScale);
+    // EXT SEAM (NOT RETAIL, src/ext/panel_dock/panel_dock.h): ext.panel_dock puts the panel at the screen's side.
+    if (Ext::Ext().panel_dock) Ext::PanelDock::Place(*dialog, midX, dialogHeight, &scaledX, &scaledY);
 
     REPO_DIAG("[Repos] SETPOS midX=%.1f rectTop=%.1f dlgW=%d dlgH=%d uiScale=%.3f "
               "-> scaled=(%d,%d)\n", midX, rectTop, dialogWidth,

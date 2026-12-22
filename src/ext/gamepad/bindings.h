@@ -39,6 +39,9 @@ enum class Act : int32_t {
     ZoomIn,
     ViewLeft,     // the camera
     ViewRight,
+    CopyBuilding, // the building under the pointer, another one of it in hand
+    Favorites,    // ext.building_finder's window with the player's own buildings
+    NextAlert,    // ext.alert_cycle
     Count,
 };
 constexpr int32_t kActCount = static_cast<int32_t>(Act::Count);
@@ -88,6 +91,9 @@ std::string ChordLabel(const Chord& chord);                // "Triangle + L", "S
 
 // What the buttons do in a place, one line for the bottom of the screen. `toolbar`: over the game's toolbar.
 std::string HintLine(const Bindings& bindings, uint32_t place, bool toolbar);
+
+// While one button alone is held (`down`) that leads to combinations: what the second one does. "" for none.
+std::string LeadLine(const Bindings& bindings, uint32_t down, uint32_t place);
 
 // The buttons of one read turned into actions.
 class Resolver {

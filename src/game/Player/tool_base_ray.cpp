@@ -33,6 +33,7 @@
 #include "Game/WorldGeometry.h"
 #include "Game/PlayerController.h"
 #include "ext/registry.h"                     // Ext::Ext().touch_pointer (GetMouseRay's seam)
+#include "ext/place_snap/place_snap.h"         // EXT SEAM (NOT RETAIL): Snap (GetPlacement)
 #include "ext/touch_pointer/touch_pointer.h"   // EXT SEAM (NOT RETAIL, docs/android/P11B_POINTER.md): ToolCursor
 
 // ============================================================
@@ -333,6 +334,15 @@ uint8_t PlacementTool::GetPlacement(int* param_2, int* param_3, int* param_4,
     int width = grid->size;
     int row = cellIdx / width;
     int col = cellIdx % width;
+
+    // EXT SEAM (NOT RETAIL, src/ext/place_snap/place_snap.h): ext.place_snap centres the footprint on a tile near
+    // the cursor's and may turn it.
+    if (Ext::Ext().place_snap) {
+        Ext::PlaceSnap::Snap(*this, col, row);
+        const bool aside = rotationIBP->rotation == 1 || rotationIBP->rotation == 3;
+        dimX = aside ? footH : footW;
+        dimY = aside ? footW : footH;
+    }
 
     // Centre the footprint over (col,row).
     if ((dimX & 1) == 0) {

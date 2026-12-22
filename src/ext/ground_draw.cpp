@@ -19,7 +19,7 @@ namespace Ext {
 namespace {
 
 bool GridShown() {
-    return ::Ext::Ext().show_grid && ShowGrid::Shown();
+    return ::Ext::Ext().show_grid && (ShowGrid::Shown() || ShowGrid::Aimed());
 }
 
 // The clouds' shadows armed for this frame (main thread, GroundDraw; read by Draw on the drawing thread
@@ -45,6 +45,7 @@ void Draw(Video::Context& context, const Graphics::Camera& camera) {
 }  // namespace
 
 GroundDrawFn GroundDraw() {
+    ShowGrid::Aim();
     const BetterClouds::GroundFn shadows = BetterClouds::ShadowDraw();
     g_shadows.store(shadows, std::memory_order_release);
     const FancyTerrain::GroundFn terrain = FancyTerrain::TerrainDraw();

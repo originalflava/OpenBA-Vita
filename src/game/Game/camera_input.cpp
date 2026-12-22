@@ -50,6 +50,7 @@
 #include "video/Device.h"   // ENDGAME B.3.9 SS2: Video::Device::_singleton
 #include "Entity/ComponentEntity.h"   // B4 S4 RT2: InternalPtr<ComponentEntity>::Get() needs the class complete
 #include "Player/Tool.h"            // UpdateHotkeys: the current tool's OnKey / OnCancel
+#include "engine/MainLoop.h"          // EXT SEAM (NOT RETAIL, ext.once_a_frame): MainLoop::_extSteps
 #include "ext/registry.h"             // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md, BETTERCAM.md): Ext::Ext()
 #include "ext/edge_scroll_focus/edge_scroll_focus.h"   // EXT SEAM (NOT RETAIL, docs/retail_bugs.md §37): fix.edge_scroll_focus
 #include "ext/eye_camera/eye_camera.h"   // EXT SEAM (NOT RETAIL, docs/extensions/handins/EYECAM.md): ext.eye_camera's zoom
@@ -272,8 +273,13 @@ void PlayerToolManager::UpdateCamera(int inputFlag, int64_t timeTicks) {
 
     // commit yaw; smooth pitch and distance toward their targets
     pc->yaw = yaw;
-    pc->pitch = newPitchTarget * kSmoothNew + pc->pitch * kSmoothOld;
-    pc->distance = pc->distance * kSmoothOld + zoomTarget * kSmoothNew;
+    // EXT SEAM (NOT RETAIL, ext.once_a_frame): retail eases once a step; a call that stands for several eases as
+    // often. Row off: one.
+    const int32_t easeSteps = Engine::MainLoop::_extSteps;
+    for (int32_t i = 0; i < easeSteps; ++i) {
+        pc->pitch = newPitchTarget * kSmoothNew + pc->pitch * kSmoothOld;
+        pc->distance = pc->distance * kSmoothOld + zoomTarget * kSmoothNew;
+    }
 
     // ── pan: move focus along the camera's ground-plane basis ──
     // Original reads the camera right-vector from PlayerController+0x98; that field is
@@ -331,9 +337,11 @@ void PlayerToolManager::UpdateCamera(int inputFlag, int64_t timeTicks) {
             float* fx = &pc->target.x;
             float* fy = &pc->target.y;
             float* fz = &pc->target.z;
-            *fx = midX * kFollowLerp + *fx * kFollowKeep;
-            *fy = midY * kFollowLerp + *fy * kFollowKeep;
-            *fz = 0.0f * kFollowLerp + *fz * kFollowKeep;
+            for (int32_t i = 0; i < easeSteps; ++i) {
+                *fx = midX * kFollowLerp + *fx * kFollowKeep;
+                *fy = midY * kFollowLerp + *fy * kFollowKeep;
+                *fz = 0.0f * kFollowLerp + *fz * kFollowKeep;
+            }
             float dx = *fx - midX, dy = *fy - midY, dz = *fz;
             if (std::sqrt(dx*dx + dy*dy + dz*dz) < kFollowSnap)
                 cameraMoveActive = false;

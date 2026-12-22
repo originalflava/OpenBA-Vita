@@ -131,7 +131,8 @@ SpriteSheet resource
 		{ String _name = "ExtensionsGlyph_professions_two_columns";	String _source = "Sprite/Extensions/Glyph_professions_two_columns.png"; }
 		{ String _name = "ExtensionsGlyph_terrain_plant";	String _source = "Sprite/Extensions/Glyph_terrain_plant.png"; }
 		{ String _name = "ExtensionsGlyph_pointer_shift";	String _source = "Sprite/Extensions/Glyph_pointer_shift.png"; }	// ext.touch_pointer's Shift toggle (TouchPointer.rsc)
-		{ String _name = "ToolbarExtensions";	String _source = "Sprite/Extensions/Toolbar_extensions.png"; }	// the toolbar's one extension button (ExtensionsWindow.rsc, src/ext/toolbar)
+		{ String _name = "ExtensionsGlyph_pad_tab";	String _source = "Sprite/Extensions/Glyph_pad_tab.png"; }	// ext.gamepad's Options tab (GamepadOptions.rsc)
+		{ String _name = "ToolbarExtensions";String _source = "Sprite/Extensions/Toolbar_extensions.png"; }	// the toolbar's one extension button (ExtensionsWindow.rsc, src/ext/toolbar)
 		{ String _name = "ToolbarRoadUpgrade";	String _source = "Sprite/Extensions/Toolbar_road_upgrade.png"; }	// ext.road_upgrade's tool button in the roads group (src/ext/road_upgrade)
 		{ String _name = "ExtensionsEntry_road_upgrade";	String _source = "Sprite/Extensions/Entry_road_upgrade.png"; }
 		{ String _name = "ExtensionsEntry_radius_all";	String _source = "Sprite/Extensions/Entry_radius_all.png"; }
@@ -158,6 +159,12 @@ SpriteSheet resource
 		{ String _name = "ExtensionsEntry_touch_pan";	String _source = "Sprite/Extensions/Entry_touch_pan.png"; }
 		{ String _name = "ExtensionsEntry_gamepad";	String _source = "Sprite/Extensions/Entry_gamepad.png"; }
 		{ String _name = "ExtensionsEntry_scene_scale";	String _source = "Sprite/Extensions/Entry_scene_scale.png"; }
+		{ String _name = "ExtensionsEntry_once_a_frame";	String _source = "Sprite/Extensions/Entry_once_a_frame.png"; }
+		{ String _name = "ExtensionsEntry_place_marks";	String _source = "Sprite/Extensions/Entry_place_marks.png"; }
+		{ String _name = "ExtensionsEntry_light_terrain";	String _source = "Sprite/Extensions/Entry_light_terrain.png"; }
+		{ String _name = "ExtensionsEntry_simple_water";	String _source = "Sprite/Extensions/Entry_simple_water.png"; }
+		{ String _name = "ExtensionsEntry_color_boost";	String _source = "Sprite/Extensions/Entry_color_boost.png"; }
+		{ String _name = "ExtensionsEntry_terrain_lod";	String _source = "Sprite/Extensions/Entry_terrain_lod.png"; }
 		{ String _name = "ExtensionsEntry_custom_maps";	String _source = "Sprite/Extensions/Entry_custom_maps.png"; }
 		{ String _name = "TreeLink1";	String _source = "Sprite/Extensions/TreeLink1.png"; }
 		{ String _name = "TreeLink2";	String _source = "Sprite/Extensions/TreeLink2.png"; }

@@ -117,11 +117,15 @@ UNIT_TEST(ext_registry_table_shape) {
         // render_backend was OFF in the table until 1.0.3; ON since (maintainer ruling 2026-11-08).
         // lod_distance is class A but draws plainer far models than retail: OFF; the Vita's first run turns it on.
         // water_cull, upload_swap, clean_list, scene_scale, touch_pan and gamepad are class A but made for the Vita,
-        // whose first run turns them on: OFF.
+        // whose first run turns them on: OFF. So are once_a_frame, place_marks, light_terrain, simple_water, color_boost
+        // and terrain_lod.
         if (e.tier == Ext::Tier::Extension && std::strncmp(e.id, "unit_", 5) != 0)
             CHECK(e.defaultOn == (e.cls == Ext::Class::A ? (std::strcmp(e.id, "eye_camera") != 0 &&                                  std::strcmp(e.id, "show_grid") != 0 &&
                                   std::strcmp(e.id, "fps_counter") != 0 &&
                                   std::strcmp(e.id, "lod_distance") != 0 &&
+                                  std::strcmp(e.id, "once_a_frame") != 0 && std::strcmp(e.id, "place_marks") != 0 &&
+                                  std::strcmp(e.id, "light_terrain") != 0 && std::strcmp(e.id, "simple_water") != 0 &&
+                                  std::strcmp(e.id, "color_boost") != 0 && std::strcmp(e.id, "terrain_lod") != 0 &&
                                   std::strcmp(e.id, "upload_swap") != 0 && std::strcmp(e.id, "clean_list") != 0 &&
                                   std::strcmp(e.id, "water_cull") != 0 && std::strcmp(e.id, "touch_pan") != 0 &&
                                   std::strcmp(e.id, "scene_scale") != 0 && std::strcmp(e.id, "gamepad") != 0 &&

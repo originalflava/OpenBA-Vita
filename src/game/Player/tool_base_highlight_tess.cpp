@@ -30,6 +30,8 @@
 #include <cstring>   // std::memcpy (the 8 + 8 + 4 vertex copy)
 #include <cstdio>
 #include <cstdlib>
+#include <algorithm>
+#include "Player/decal_vertex_table.h"
 #include "Player/exe_bodies.h"
 #include "Game/WorldGeometry.h"           // TradeWork_impl_ace40 reads WorldGeometry::_decals
 #include "Game/WorldGeometryElements.h"   // GeometryBatch / GeometryBatchVertex (0x14001fa80 / 0x14001ee40)
@@ -95,30 +97,18 @@ inline void AppendIndex(GeometryBatch* batch, uint16_t idx) {
 
 // EmitVertex — resolve ONE corner descriptor to a vertex index (find/insert/append),
 // then append that index to the index buffer.
-inline void EmitVertex(GeometryBatch* batch, AvlTreeHead<DecalVertexNode>* set,
-                       RawArray<GeometryBatchVertex>* pool,
-                       const GeometryBatchVertex* desc, DecalVertexNode** outNode) {
+// NOT RETAIL'S CONTAINER (decal_vertex_table.h): a hash table in place of the tree (0x14001fc00 / 0x14001f6b0),
+// the same vertices and indices in the same order.
+inline void EmitVertex(GeometryBatch* batch, DecalVertexTable<GeometryBatchVertex>* set,
+                       RawArray<GeometryBatchVertex>* pool, const GeometryBatchVertex* desc) {
     // The set is searched with the corner record itself (its 0x14 bytes are the key).
-    DecalVertexNode* node = DecalVertexSetFind(set, desc);   // 0x14001fc00
-    uint16_t idx;
-    if (node == nullptr) {
-        int curCount = pool->size;
-        DecalVertexKey rec;
-        rec.vertex = *desc;
-        rec.index  = curCount;                // CONCAT44((int)local_2c8, local_268)
-        idx = (uint16_t)curCount;
-        // CRITICAL argument split (matches ace40 disasm exactly): the BST insert stores
-        // `rec` — the 6-int key whose +0x14 slot is the vertex INDEX — so that a later
-        // dedup HIT reads back the correct index via node+0x14. The vertex POOL stores the
-        // raw `desc` (position + UVs). Passing these swapped makes node+0x14 hold garbage
-        // descriptor bytes; every shared-corner dedup hit then returns a wild index and the
-        // triangle stretches off toward the bogus vertex (the "sliver to map center" bug).
-        DecalVertexSetInsert(set, outNode, &rec);               // 0x14001f6b0 (key = rec)
-        RawArraySetSize(*pool, curCount + 1, *desc);            // 0x14001f8d0 (vertex = desc)
-    } else {
-        idx = (uint16_t)node->key.index;   // the low word (retail reads a word at node+0x14)
+    int32_t index = set->Find(*desc, pool->data);
+    if (index < 0) {
+        index = pool->size;
+        RawArraySetSize(*pool, index + 1, *desc);            // 0x14001f8d0 (vertex = desc)
+        set->Add(index, pool->data);
     }
-    AppendIndex(batch, idx);
+    AppendIndex(batch, static_cast<uint16_t>(index));        // the low word (retail reads a word at node+0x14)
 }
 
 } // namespace
@@ -235,7 +225,7 @@ void WorldGeometry::TessellateDecal(int param_2, char param_3,
 
     // dedup pool + BST.
     RawArray<GeometryBatchVertex> pool = {nullptr, 0, 0};
-    AvlTreeHead<DecalVertexNode> bst = {nullptr, 0, {}};
+    DecalVertexTable<GeometryBatchVertex> bst(static_cast<size_t>(std::max(iVar24, 0)) * std::max(iVar28, 0));
 
     int iVar13 = (int)kDAT_1401c23cf;
     fVar33 = (float)((batch->maxX + batch->minX) >> 1);
@@ -253,8 +243,6 @@ void WorldGeometry::TessellateDecal(int param_2, char param_3,
     uint16_t* ppvVar9 = batch->indices._data;
     batch->vertices.DestroyAndFree();
     batch->indices.DestroyAndFree();
-
-    DecalVertexNode* outNode;
 
     // main tile loop (y = minY..maxY, x = minX..maxX).
     int iVar18 = batch->minY;
@@ -322,7 +310,7 @@ void WorldGeometry::TessellateDecal(int param_2, char param_3,
                         const GeometryBatchVertex* c3 = &descBlock.corner[3];   // +0x3c
 
                         auto emit = [&](const GeometryBatchVertex* desc) {
-                            EmitVertex(batch, &bst, &pool, desc, &outNode);
+                            EmitVertex(batch, &bst, &pool, desc);
                         };
 
                         if (((iVar22 + iVar18) & 1U) == 0) {
@@ -359,14 +347,7 @@ void WorldGeometry::TessellateDecal(int param_2, char param_3,
         std::memcpy(vb[i].normal, src[i].normal, sizeof vb[i].normal);         // +0x10, 4 bytes
     }
 
-    // free the BST + vertex pool.
-    if (bst.root != nullptr) {
-        Avl38FreeSubtree(&bst.root, bst.root->left);    // 0x140014b00
-        Avl38FreeSubtree(&bst.root, bst.root->right);   // 0x140014b00
-        System::MemoryAllocator::MemFree(bst.root);   // bst.root != 0 here
-    }
-    bst.root  = nullptr;
-    bst.count = 0;
+    // free the vertex pool (the table frees itself).
     if (pool.data) System::MemoryAllocator::MemFree(pool.data);
 
     (void)corner;

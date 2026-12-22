@@ -1,0 +1,81 @@
+--- a/src/vkv_gpu_time.c
++++ b/src/vkv_gpu_time.c
+@@ -11,19 +11,23 @@
+  * fragment work while the second trails the first. A thread reads the three every VKV_GT_STEP_US for
+  * VKV_GT_FRAMES presents, three times a profile interval, and adds up the time each was the case; the
+  * thread that presents prints the result. Copies on the transfer unit are not counted on their own.
+- * The same samples are also split by the scene's place in its frame (the GPU works on the scene after the
+- * last one finished): the reflection, the frame up to the water's copy, the frame after it, the interface. */
++ * The same samples are also split by the kind of scene (the GPU works on the scene after the last one
++ * finished): its size, and which one of that size it is in its frame. Not its place in the frame: a frame
++ * without a reflection would count the town as the reflection. */
+ #define VKV_GT_FRAMES  8
+ #define VKV_GT_STEP_US 250
+ #define VKV_GT_MAX_US  4000000
+-#define VKV_GT_SCENES  6     /* places in a frame told apart; the rest count with the last */
++#define VKV_GT_SCENES  8     /* kinds of scene told apart; the rest count with the last */
+ #define VKV_GT_RING    64    /* serials remembered: far more than are in flight */
+ 
+ typedef struct VkvGtScene {
+ 	uint32_t serial, place, width, height, draws;
+ } VkvGtScene;
+ static VkvGtScene s_scenes[VKV_GT_RING];   /* written before the scene is handed over */
+-static uint32_t   s_place;                 /* the next scene's place in the frame being submitted */
++typedef struct VkvGtKind {
++	uint32_t width, height, nth, nextNth;   /* the nth of its size in the frame; nextNth: used on nth 0 only */
++} VkvGtKind;
++static VkvGtKind  s_kinds[VKV_GT_SCENES];  /* in the order they were first met; the submitting thread's */
+ static uint64_t   s_sceneVertexUs[VKV_GT_SCENES], s_sceneFragmentUs[VKV_GT_SCENES];
+ static VkvGtScene s_sceneSeen[VKV_GT_SCENES];
+ 
+@@ -107,17 +111,39 @@
+ 	return true;
+ }
+ 
++static uint32_t vkv_gpu_time_kind(uint32_t width, uint32_t height) {
++	uint32_t nth = 0;
++	for (uint32_t i = 0; i < VKV_GT_SCENES; i++) {
++		VkvGtKind *k = &s_kinds[i];
++		if (k->width == width && k->height == height && k->nth == 0) {
++			nth = k->nextNth++;
++			break;
++		}
++	}
++	for (uint32_t i = 0; i < VKV_GT_SCENES; i++) {
++		VkvGtKind *k = &s_kinds[i];
++		if (!k->width) {
++			k->width = width;
++			k->height = height;
++			k->nth = nth;
++			k->nextNth = 1;
++			return i;
++		}
++		if (k->width == width && k->height == height && k->nth == nth) return i;
++	}
++	return VKV_GT_SCENES - 1u;
++}
++
+ void vkv_gpu_time_scene(uint32_t serial, uint32_t width, uint32_t height, uint32_t draws) {
+ 	VkvGtScene *s = &s_scenes[serial % VKV_GT_RING];
+ 	s->serial = serial - 1;   /* not the sampler's until it is whole */
+ 	__sync_synchronize();
+-	s->place = VKV_MIN(s_place, VKV_GT_SCENES - 1u);
++	s->place = vkv_gpu_time_kind(width, height);
+ 	s->width = width;
+ 	s->height = height;
+ 	s->draws = draws;
+ 	__sync_synchronize();
+ 	s->serial = serial;
+-	s_place++;
+ }
+ 
+ static void vkv_gpu_time_log_scenes(float frames) {
+@@ -136,7 +162,7 @@
+ }
+ 
+ void vkv_gpu_time_frame(struct VkDevice_T *dev) {
+-	s_place = 0;
++	for (uint32_t i = 0; i < VKV_GT_SCENES; i++) s_kinds[i].nextNth = 0;
+ 	if (!vkv_dbg(VKV_DEBUG_PROFILE) || dev->vertexSlot < 0 || !vkv_gpu_time_start()) return;
+ 	s_gt.frame++;
+ 	if (s_gt.run) {

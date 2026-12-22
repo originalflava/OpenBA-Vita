@@ -19,5 +19,9 @@ namespace MapOverlays {
 // its first cell, and a controller of ours that the dialog owns and deletes. Any other window is left as it is.
 void AddMapWindowTabs(UI::DialogInstance* dialog, Object::Base* dataSource);
 
+// While a game loads: the tabs' resources are loaded and kept, so the map window's first opening in play does
+// not stop the game for them (41 objects from the memory card on the PS Vita). Drops the last game's.
+void PrepareMapWindow(bool on);
+
 }  // namespace MapOverlays
 }  // namespace Ext

@@ -254,7 +254,6 @@ ComponentDescription** PastureUI::GetResource(ComponentDescription** param2) {
 // [9] 0x1400b4e20
 void PastureUI::OnElementEvent(Object::InternalPtr<UI::Element>* /*element*/, UI::EventId param3, int32_t param4,
                                int32_t /*c*/, int32_t /*d*/, int32_t /*e*/, void* /*userData*/) {
-    pastureui_sa::Trace("Slot9(event)", this);
     if (Ext::ItemLimits::PastureEvent(this, param3, param4)) return;   // EXT SEAM (NOT RETAIL, ITEMLIMITS.md)
 
     if (param3 == UI::EventId::SelectionChanged && param4 == 500) {

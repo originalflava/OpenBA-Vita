@@ -979,6 +979,11 @@ void MoveMapIntoRow(UI::Element* content, UI::Element* row) {
 
 }  // namespace
 
+void PrepareMapWindow(bool on) {
+    static Object::ExternalPtr<UI::ElementDescription> kept;
+    kept = Object::ExternalPtr<UI::ElementDescription>(on ? LoadDescription(kColumnRsc) : nullptr);
+}
+
 void AddMapWindowTabs(UI::DialogInstance* dialog, Object::Base* dataSource) {
     if (dialog == nullptr) {
         return;

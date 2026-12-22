@@ -264,6 +264,13 @@ public:
     static constexpr int32_t kExtBeforeActivate   = 3;
     using ExtFrameFn = void (*)(MainLoop& loop, int32_t point, float alpha, float time);
     static ExtFrameFn _extFrame;   // defined in mainloop_frame.cpp
+    // EXT SEAM (NOT RETAIL, ext.once_a_frame, docs/VITA_LIMITS.md): a Frame that owes several fixed steps polls
+    // the input and works the windows in the last one only. The loop named here asks for it; null (retail): every
+    // step is whole. `_extEarlyStep` is true during a step another one follows, and `_extSteps` is, in the last
+    // step, how many steps the Frame ran (1 without the row).
+    static const UpdateLoop* _extOnceAFrame;  // defined in mainloop_frame.cpp, with the two below
+    static bool _extEarlyStep;
+    static int32_t _extSteps;
     // EXT SEAM (NOT RETAIL, docs/extensions/handins/HITCH_SAVESNAP.md, HITCH_BGSAVE.md): ext.background_save's video-error barrier.
     // Null by default; while the class A extension is installed, OnVideoError calls it first:
     // it returns once no save worker is reading the world (the route below destroys the video

@@ -623,6 +623,49 @@ const Entry kEntries[] = {
       "Skip unseen water",
       "Rivers and lakes out of view are not drawn. The picture is the same. Faster where no water is in view.",
       0, [](State& s) -> bool& { return s.ext.water_cull; } },
+    // ONCE_A_FRAME (src/engine/engine/MainLoop.h _extOnceAFrame, docs/VITA_LIMITS.md): a drawn frame that owes
+    // several fixed steps runs the simulation in each and the windows, tools, camera and sound once. Class A: the
+    // simulation's steps are the same, nothing saved, live. Off by default; the Vita's first run turns it on.
+    { "once_a_frame", Tier::Extension, Class::A, false,
+      "Windows once a picture",
+      "When the game draws fewer than 60 pictures a second, the windows, the camera and the buttons are worked once "
+      "for each picture. The town runs as before. Faster.",
+      0, [](State& s) -> bool& { return s.ext.once_a_frame; } },
+    // PLACE_MARKS (src/ext/place_marks/place_marks.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing saved,
+    // live. Off by default; the Vita's first run turns it on.
+    { "place_marks", Tier::Extension, Class::A, false,
+      "Clear placement marks",
+      "While you place a building or a road, every tile gets a border (green: free, red: blocked), the door an arrow "
+      "and the outside corners brackets that stay visible around a finger.",
+      0, [](State& s) -> bool& { return s.ext.place_marks; } },
+    // LIGHT_TERRAIN (src/render/vulkan/light_terrain.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing
+    // saved, live. Off by default; the Vita's first run turns it on.
+    { "light_terrain", Tier::Extension, Class::A, false,
+      "Lighter ground drawing",
+      "Flat ground is drawn without the cliff's pictures and, with no snow, without the snow's. Cliffs far away are "
+      "plainer. The ground near the camera looks the same. Vulkan only.",
+      0, [](State& s) -> bool& { return s.ext.light_terrain; } },
+    // SIMPLE_WATER (src/ext/simple_water/simple_water.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing
+    // saved, live. Off by default; the Vita's first run turns it on.
+    { "simple_water", Tier::Extension, Class::A, false,
+      "Simple water",
+      "Water is blended over the ground in one go. It keeps its waves, its reflection and its soft shores; the "
+      "river bed no longer bends. Faster. Vulkan only.",
+      0, [](State& s) -> bool& { return s.ext.simple_water; } },
+    // COLOR_BOOST (src/ext/color_boost/color_boost.h, docs/VITA_LIMITS.md): ext.color_boost_level's saturation
+    // and contrast where the 3D view is stretched, under the windows. Class A: drawing only, nothing saved, live.
+    // Off by default; the Vita's first run turns it on.
+    { "color_boost", Tier::Extension, Class::A, false,
+      "Colour boost",
+      "Stronger colours and contrast in the town; windows and text keep theirs. Set on the Options' Enhanced tab. "
+      "Vulkan only, with Lower 3D resolution on.",
+      0, [](State& s) -> bool& { return s.ext.color_boost; } },
+    // TERRAIN_LOD (src/ext/terrain_lod/terrain_lod.h, docs/VITA_LIMITS.md). Class A: drawing only, nothing saved,
+    // live. Off by default; the Vita's first run turns it on.
+    { "terrain_lod", Tier::Extension, Class::A, false,
+      "Fewer ground triangles",
+      "Ground whose shape would change by less than a pixel is drawn with fewer triangles. Faster zoomed out.",
+      0, [](State& s) -> bool& { return s.ext.terrain_lod; } },
     // FAA-SHADOW (docs/extensions/FOLIAGE_AA.md section 7): the sun map at ext.max_shadow_size (4096 or 8192) when the retail
     // Shadow Resolution combo is at High; Medium / Low keep their retail sizes.
     { "max_shadow_res", Tier::Extension, Class::A, true,
@@ -1143,6 +1186,7 @@ int s_retiredCount = kRetiredCount;
 // the usable maximum at 20 and anything past 30 "iffy").
 constexpr int32_t kMaxShadowSizes[] = { 4096, 8192 };
 constexpr int32_t kSceneScalePercents[] = { 50, 67, 75 };
+constexpr int32_t kSceneScaleAuto[] = { 0, 60, 67 };
 constexpr int32_t kFpsCapRates[] = { 30, 60, 90, 120 };
 constexpr int32_t kTouchToolbarScales[] = { 100, 125, 150, 175, 200 };
 constexpr int32_t kPanToolbarScales[] = { 100, 125, 150, 175, 200 };
@@ -1327,6 +1371,29 @@ const ValueKey kValueKeys[] = {
     // fit the screen; while ext.touch_mode or ext.touch_pointer is on, that row's sizes hold instead.
     { "touch_pan_toolbar_scale", "touch_pan", 100, 200, 150,
       [](State& s) -> int32_t& { return s.val.touch_pan_toolbar_scale; }, kPanToolbarScales, 5 },
+    // Round 6 of the Vita work (docs/VITA_LIMITS.md); registry.h Values says what each number means.
+    { "touch_pan_confirm", "touch_pan", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.touch_pan_confirm; }, nullptr, 0 },
+    { "color_boost_level", "color_boost", 1, 2, 1,
+      [](State& s) -> int32_t& { return s.val.color_boost_level; }, nullptr, 0 },
+    { "leaf_lod_proxy", "leaf_lod", 0, 400, 0,
+      [](State& s) -> int32_t& { return s.val.leaf_lod_proxy; }, nullptr, 0 },
+    { "lod_distance_clutter", "lod_distance", 0, 400, 0,
+      [](State& s) -> int32_t& { return s.val.lod_distance_clutter; }, nullptr, 0 },
+    { "scene_scale_auto", "scene_scale", 0, 67, 0,
+      [](State& s) -> int32_t& { return s.val.scene_scale_auto; }, kSceneScaleAuto, 3 },
+    { "texture_quality_focus_mb", "texture_quality", 0, 64, 0,
+      [](State& s) -> int32_t& { return s.val.texture_quality_focus_mb; }, nullptr, 0 },
+    { "gamepad_hints", "gamepad", 0, 1, 1,
+      [](State& s) -> int32_t& { return s.val.gamepad_hints; }, nullptr, 0 },
+    { "gamepad_pointer_speed", "gamepad", 25, 300, 100,
+      [](State& s) -> int32_t& { return s.val.gamepad_pointer_speed; }, nullptr, 0 },
+    { "gamepad_camera_speed", "gamepad", 25, 300, 100,
+      [](State& s) -> int32_t& { return s.val.gamepad_camera_speed; }, nullptr, 0 },
+    { "gamepad_invert_y", "gamepad", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.gamepad_invert_y; }, nullptr, 0 },
+    { "gamepad_swap_sticks", "gamepad", 0, 1, 0,
+      [](State& s) -> int32_t& { return s.val.gamepad_swap_sticks; }, nullptr, 0 },
 };
 
 constexpr int kValueKeyCount = static_cast<int>(sizeof(kValueKeys) / sizeof(kValueKeys[0]));

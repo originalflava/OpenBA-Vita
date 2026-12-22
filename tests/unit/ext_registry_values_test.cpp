@@ -52,7 +52,7 @@ UNIT_TEST(ext_values_table_shape) {
     // (ext_fps_cap_test.cpp), touch_mode_toolbar_scale / _zoom_min (ext_touch_mode_test.cpp),
     // touch_pointer_lift / _pick_radius / _tap_twice (ext_touch_pointer_test.cpp), fog_distance (ext_no_fog_test.cpp), camera_tilt (ext_camera_angle_test.cpp)
     // + leaf_lod_start, leaf_lod_end, leaf_lod_pine_percent, staggered_passes_sky, render_pipe_steady
-    CHECK_EQ(Ext::ValueKeyCount(), 43);   // + lod_distance_percent (ext_lod_distance_test.cpp)
+    CHECK_EQ(Ext::ValueKeyCount(), 54);  // + lod_distance_percent (ext_lod_distance_test.cpp)
                                           // + scene_scale_percent (ext_scene_scale_test.cpp), touch_pan_toolbar_scale
                                           // + sharp_ui_icons (SHARP_SPRITES: 0..1, default 0, checked below)
                                           // + max_shadow_zoom (SHADOWZOOM: 0..1, default 1, checked below)

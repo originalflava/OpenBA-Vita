@@ -97,6 +97,7 @@
 #include <cstdint>
 #include <cmath>
 #include <cstdlib>
+#include <algorithm>
 #include <atomic>
 #include <new>
 #include "object/Internal.h"   // ENDGAME B.3.3 step 6B
@@ -563,21 +564,28 @@ void SimProfReport(int speedMultiplier, int32_t entCount) {
     if (++g_profFrames < g_simProfOn) return;
     double total = g_phSec[kPhWholeUpdate];
     double msPerFrame = total * 1000.0 / g_profFrames;
-    std::fprintf(stderr,
+    // One write for the whole report: stderr is unbuffered, and on the Vita each write goes to the memory card.
+    char text[4096];
+    size_t at = 0;
+    const auto put = [&text, &at](int written) {
+        if (written > 0) at = std::min(at + static_cast<size_t>(written), sizeof(text) - 1);
+    };
+    put(std::snprintf(text, sizeof(text),
         "[SIMPROF] speed=%d frames=%d  %.2f ms/frame (%.1f fps equivalent)  "
         "simIters/frame=%.2f entities~=%d\n",
         speedMultiplier, g_profFrames, msPerFrame,
         msPerFrame > 0 ? 1000.0 / msPerFrame : 0.0,
-        (double)g_profSimIters / (double)g_profFrames, entCount);
+        (double)g_profSimIters / (double)g_profFrames, entCount));
     for (int i = 0; i < kPhCount; i++) {
         if (!g_phCalls[i]) continue;
         double ms = g_phSec[i] * 1000.0 / g_profFrames;
-        std::fprintf(stderr,
+        put(std::snprintf(text + at, sizeof(text) - at,
             "[SIMPROF]   %-22s %8.3f ms/frame  %6.2f%%  calls/frame=%.2f  %.4f ms/call\n",
             kPhaseName[i], ms, total > 0 ? g_phSec[i] * 100.0 / total : 0.0,
             (double)g_phCalls[i] / (double)g_profFrames,
-            g_phSec[i] * 1000.0 / (double)g_phCalls[i]);
+            g_phSec[i] * 1000.0 / (double)g_phCalls[i]));
     }
+    std::fwrite(text, 1, at, stderr);
     std::fflush(stderr);
     for (int i = 0; i < kPhCount; i++) { g_phSec[i] = 0; g_phCalls[i] = 0; }
     g_profFrames = 0;
@@ -640,7 +648,10 @@ bool GameUpdateLoop::Update(const System::Time& timeRef) {
     // the sim is frozen and this Update is the camera and the save poll only
     // (src/ext/background_save, docs/extensions/handins/HITCH_SAVESNAP.md).
     if (Ext::BackgroundSave::Busy()) {
-        Ext::BackgroundSave::FrozenUpdate(*this, *time);
+        if (Engine::MainLoop::_extEarlyStep) return true;   // ext.once_a_frame: the camera moves in the last step
+        System::Time frozenTime;
+        frozenTime._ticks = time->_ticks * Engine::MainLoop::_extSteps;
+        Ext::BackgroundSave::FrozenUpdate(*this, frozenTime);
         return true;
     }
 
@@ -1153,6 +1164,18 @@ bool GameUpdateLoop::Update(const System::Time& timeRef) {
     }
 
 post_simulation:
+    // EXT SEAM (NOT RETAIL, ext.once_a_frame, docs/VITA_LIMITS.md): a step that another one of this frame follows
+    // ends here. The last step does the rest once, over the time of all of them.
+    Engine::MainLoop::_extOnceAFrame = Ext::Ext().once_a_frame ? this : nullptr;
+    if (Engine::MainLoop::_extEarlyStep) {
+        if (simProf && g_qpcFreq) g_phSec[kPhWholeUpdate] += (double)(QpcNow() - frameT0) / (double)g_qpcFreq;
+        StressHarness_UpdateEnd(this, s_frameNum);
+        return true;
+    }
+    System::Time wholeTime;
+    wholeTime._ticks = time->_ticks * Engine::MainLoop::_extSteps;
+    time = &wholeTime;
+
     // [SIMPROF] everything from here to EXIT is the once-per-render-frame work
     // (ambient/terrain/UI/tools/camera/audio) — NOT multiplied by game speed.
     { PhaseTimer ptPost(kPhPostSim);
@@ -2081,6 +2104,7 @@ void GameUpdateLoop::Shutdown() {
     // destructor, and the teardown below frees the world a save worker may still be reading (a
     // window close pumped during the frozen frames). Wait for it and finish that save first.
     Ext::BackgroundSave::Join(true);
+    Engine::MainLoop::_extOnceAFrame = nullptr;   // ext.once_a_frame: the next loop's steps are whole
     Ext::RenderCulling::Reset();   // [PerfX] drop cached model pointers before the world is freed
     TerrainSidecar::Report();       // [terrain sidecar] the COMPPROF=4 shadow's totals
     AmbientEnvironmentComponent::ReportMemo();   // [AMBMEMO] hit / miss / shadow totals

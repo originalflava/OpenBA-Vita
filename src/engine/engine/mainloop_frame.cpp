@@ -274,6 +274,9 @@ RT_PIN_LAYOUT(offsetof(Application::Application, _quitRequested) == 0x28, "Frame
 // EXT SEAM (NOT RETAIL, docs/extensions/handins/RENDERPIPE0.md): ext.render_pipe -- the null-by-default pointer MainLoop.h
 // declares. Frame tests it once before the step loop and once at the tail.
 Engine::MainLoop::ExtFrameFn Engine::MainLoop::_extFrame = nullptr;
+const Engine::UpdateLoop* Engine::MainLoop::_extOnceAFrame = nullptr;
+bool Engine::MainLoop::_extEarlyStep = false;
+int32_t Engine::MainLoop::_extSteps = 1;
 
 // ?Frame@MainLoop@Engine@@QEAA_N_N@Z   retail 0x1800dd100  ord 2377
 //
@@ -322,8 +325,28 @@ bool Engine::MainLoop::Frame(bool skipUpdate) {
     // at the BOTTOM (0x1800dd2f0 `JGE` back), so this is a `while`, not a
     // `do/while`: a frame whose accumulator has not reached one step does no
     // updates at all and falls straight through to the tail.
+    int32_t extSteps = 0;   // EXT SEAM (NOT RETAIL, ext.once_a_frame): the steps this Frame ran
     while (_accumulator >= _deltaTime._ticks) {
         ::Engine::Engine* engine = _engine;
+
+        // EXT SEAM (NOT RETAIL, ext.once_a_frame, MainLoop.h): a step that another one follows is the simulation's
+        // alone. The input keeps its presses for the last step, which polls it once.
+        ++extSteps;
+        _extSteps = 1;
+        _extEarlyStep = false;
+        if (_extOnceAFrame != nullptr && _extOnceAFrame == _currentLoop) {
+            _extEarlyStep = _accumulator - _deltaTime._ticks >= _deltaTime._ticks;
+            if (!_extEarlyStep) _extSteps = extSteps;
+        }
+        if (_extEarlyStep) {
+            if (!skipUpdate && !Update(_deltaTime)) _quit = 1;
+            for (int32_t i = 0; i < _postUpdate._size; ++i) {
+                _postUpdate._data[i]._func(_deltaTime, _postDraw._data[i]._context);
+            }
+            _accumulator -= _deltaTime._ticks;
+            _totalTime += _deltaTime._ticks;
+            continue;
+        }
 
         // Input::Device::Update — ENDGAME B.3.7 callers (K5): a member of the
         // real class (was the name door). The argument is retail's

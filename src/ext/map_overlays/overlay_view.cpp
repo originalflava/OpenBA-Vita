@@ -15,10 +15,14 @@
 #include "ext/map_overlays/overlay_render.h"   // OnGameStartRender
 #include "ext/map_overlays/overlay_views_internal.h"
 
+#include "ext/map_overlays/map_window.h"        // PrepareMapWindow
+#include "platform_time.h"                     // Platform::PerfCounter: what a rebuild took
+
+#include <algorithm>
 #include <cstring>
 #include <vector>
 
-#include "Game/GameUpdateLoop.h"   // GameUpdateLoop_CurrentFrame
+#include "Game/GameUpdateLoop.h"  // GameUpdateLoop_CurrentFrame
 #include "Game/Map.h"
 
 namespace Ext {
@@ -83,6 +87,15 @@ bool BuildGrid(const Selection& s, int& size, std::vector<float>& grid) {
     return BuildInstantTiles(s, size, grid);
 }
 
+int s_wait = kRebuildFrames;   // steps until the next rebuild
+
+// A rebuild that took `ms` is not made again before 50 times that has gone by: 2 % of a slow processor's time
+// (the PS Vita's took 60 to 90 ms), and kRebuildFrames as before on a fast one. A step is 1/60 s.
+int WaitAfter(double ms) {
+    const int steps = static_cast<int>(ms * 50.0 * 60.0 / 1000.0);
+    return std::clamp(steps, kRebuildFrames, 10 * kRebuildFrames);
+}
+
 void Rebuild() {
     int size = 0;
     const bool ok = BuildGrid(s_selection, size, s_grid);
@@ -134,10 +147,18 @@ const std::vector<uint32_t>& Image(int& size, uint32_t& version) {
     }
     const int frame = GameUpdateLoop_CurrentFrame();
     // A frame clock that went back is a new loop: rebuild then too.
-    if (s_stale || frame - s_lastFrame >= kRebuildFrames || frame < s_lastFrame) {
+    if (s_stale || frame - s_lastFrame >= s_wait || frame < s_lastFrame) {
         s_stale = false;
         s_lastFrame = frame;
+        int64_t frequency = 0;
+        int64_t begun = 0;
+        int64_t ended = 0;
+        Platform::PerfFrequency(&frequency);
+        Platform::PerfCounter(&begun);
         Rebuild();
+        Platform::PerfCounter(&ended);
+        s_wait = WaitAfter(frequency > 0 ? 1000.0 * static_cast<double>(ended - begun) / static_cast<double>(frequency)
+                                         : 0.0);
     }
     size = s_size;
     version = s_version;
@@ -165,6 +186,7 @@ void OnGameStart() {
     s_legend = 0.0f;
     ++s_version;   // the renderers drop what they uploaded for the last town
     ForgetMaterials();
+    PrepareMapWindow(g_on);
     OnGameStartRender();   // the renderers' objects over the last game's Externals
 }
 

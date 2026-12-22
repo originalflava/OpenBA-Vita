@@ -1,0 +1,124 @@
+diff --git a/include/vkvita/vkvita.h b/include/vkvita/vkvita.h
+index 3d6039b..ea2d6c0 100644
+--- a/include/vkvita/vkvita.h
++++ b/include/vkvita/vkvita.h
+@@ -60,6 +60,7 @@ typedef struct VkvConfig {
+ 	uint32_t       splashColor;
+ 	uint32_t       parameterBufferLpddr;   /* 1: the parameter buffer in main memory, not video memory */
+ 	uint32_t       halfFragments;          /* 1: fragment shaders do colour arithmetic in 16 bits (SPIR-V modules) */
++	uint32_t       depthBiasSteps;         /* 24-bit depth steps added to a depth bias whose slope is not a whole number */
+ } VkvConfig;
+ 
+ void     vkvGetDefaultConfig(VkvConfig *config);
+diff --git a/src/vkv_config.c b/src/vkv_config.c
+index 757ab84..3f3971e 100644
+--- a/src/vkv_config.c
++++ b/src/vkv_config.c
+@@ -34,6 +34,7 @@ void vkvGetDefaultConfig(VkvConfig *c) {
+ 	c->profileInterval    = 120;
+ 	c->parameterBufferSize= SCE_GXM_DEFAULT_PARAMETER_BUFFER_SIZE;
+ 	c->displayQueueDepth  = 2;
++	c->depthBiasSteps     = 64;
+ 	c->poolBlockSize      = 4u * 1024 * 1024;
+ 	c->poolMaxAllocSize   = 512u * 1024;
+ 	c->scenesPerFrame     = 4;
+@@ -58,6 +59,7 @@ static void vkv_apply_config(const VkvConfig *c) {
+ 	if (!g_vkv.cfg.profileInterval) g_vkv.cfg.profileInterval = 120;
+ 	if (g_vkv.cfg.parameterBufferSize < 0x40000) g_vkv.cfg.parameterBufferSize = SCE_GXM_DEFAULT_PARAMETER_BUFFER_SIZE;
+ 	if (!g_vkv.cfg.displayQueueDepth) g_vkv.cfg.displayQueueDepth = 2;
++	if (g_vkv.cfg.depthBiasSteps > 65536) g_vkv.cfg.depthBiasSteps = 65536;
+ 	if (g_vkv.cfg.poolBlockSize < 256 * 1024) g_vkv.cfg.poolBlockSize = 256 * 1024;
+ 	if (g_vkv.cfg.poolMaxAllocSize > g_vkv.cfg.poolBlockSize / 2) g_vkv.cfg.poolMaxAllocSize = g_vkv.cfg.poolBlockSize / 2;
+ 	if (!g_vkv.cfg.scenesPerFrame) g_vkv.cfg.scenesPerFrame = 4;
+@@ -170,6 +172,7 @@ int vkvLoadConfigFile(const char *path) {
+ 		else if (!strcmp(k, "parameter_buffer_kb")) c.parameterBufferSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "parameter_buffer_lpddr")) c.parameterBufferLpddr = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "half_fragments"))   c.halfFragments = strtoul(v, NULL, 0);
++		else if (!strcmp(k, "depth_bias_steps")) c.depthBiasSteps = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "display_queue_depth")) c.displayQueueDepth = strtoul(v, NULL, 0);
+ 		else if (!strcmp(k, "pool_block_kb"))    c.poolBlockSize = strtoul(v, NULL, 0) * 1024;
+ 		else if (!strcmp(k, "pool_max_alloc_kb"))c.poolMaxAllocSize = strtoul(v, NULL, 0) * 1024;
+diff --git a/src/vkv_draw.c b/src/vkv_draw.c
+index 8f9b3b6..60e2439 100644
+--- a/src/vkv_draw.c
++++ b/src/vkv_draw.c
+@@ -9,6 +9,18 @@ static SceGxmCullMode vkv_cull(const VkvPipeline *p) {
+ 	return cullCW ? SCE_GXM_CULL_CW : SCE_GXM_CULL_CCW;
+ }
+ 
++// OpenBA: GXM's slope factor is an int. A Vulkan slope of -0.04 cast to it is 0, and a ground decal lying on
++// the terrain keeps one depth step of offset, less than the two meshes' interpolation differs by. A slope with
++// a fraction rounds away from zero, and moves the depth by `depth_bias_steps` steps of a 24-bit buffer in the
++// same direction (*depth, added to the viewport's depth offset, which takes a float).
++static int vkv_bias_factor(float slope, float *depth) {
++	float whole = truncf(slope);
++	if (slope == whole) return (int)whole;
++	float sign = slope < 0.0f ? -1.0f : 1.0f;
++	*depth = sign * (float)g_vkv.cfg.depthBiasSteps / 16777216.0f;
++	return (int)(whole + sign);
++}
++
+ static void vkv_apply_pipeline(VkvReplay *R, VkvPipeline *p, int variant) {
+ 	SceGxmContext *ctx = R->ctx;
+ 	SceGxmVertexProgram *vp = vkv_pipeline_vertex_program(p, variant == 1);
+@@ -46,10 +58,11 @@ static void vkv_apply_pipeline(VkvReplay *R, VkvPipeline *p, int variant) {
+ 	sceGxmSetBackStencilRef(ctx, ref[1]);
+ 
+ 	int factor = 0, units = 0;
++	R->biasDepth = 0.0f;
+ 	if (p->depthBiasEnable) {
+ 		bool dyn = (p->dynamicMask & VKV_DYN_DEPTH_BIAS) && (R->dynSet & VKV_DYN_DEPTH_BIAS);
+-		factor = dyn ? (int)R->biasSlope : p->depthBiasFactor;
+ 		units = dyn ? (int)R->biasConst : p->depthBiasUnits;
++		factor = vkv_bias_factor(dyn ? R->biasSlope : p->depthBiasSlope, &R->biasDepth);
+ 	}
+ 	sceGxmSetFrontDepthBias(ctx, factor, units);
+ 	sceGxmSetBackDepthBias(ctx, factor, units);
+@@ -81,7 +94,7 @@ static void vkv_apply_viewport(VkvReplay *R, const VkvPipeline *p) {
+ 			zs = (v.maxDepth - v.minDepth) * 0.5f;
+ 			zo = (v.maxDepth + v.minDepth) * 0.5f;
+ 		}
+-		sceGxmSetViewport(R->ctx, xo, xs, yo, ys, zo, zs);
++		sceGxmSetViewport(R->ctx, xo, xs, yo, ys, zo + R->biasDepth, zs);
+ 	}
+ 	if (R->scissorDirty) {
+ 		R->scissorDirty = false;
+diff --git a/src/vkv_internal.h b/src/vkv_internal.h
+index 88882a1..8487958 100644
+--- a/src/vkv_internal.h
++++ b/src/vkv_internal.h
+@@ -610,7 +610,8 @@ typedef struct VkPipeline_T {
+ 	uint8_t                   sCompare[2], sWrite[2];
+ 	uint32_t                  sRef[2];
+ 	bool                      depthBiasEnable;
+-	int                       depthBiasFactor, depthBiasUnits;
++	float                     depthBiasSlope;
++	int                       depthBiasUnits;
+ 	uint32_t                  dynamicMask;
+ 	VkViewport                viewport;
+ 	VkRect2D                  scissor;
+diff --git a/src/vkv_pipeline.c b/src/vkv_pipeline.c
+index 3d6d221..31d7bc8 100644
+--- a/src/vkv_pipeline.c
++++ b/src/vkv_pipeline.c
+@@ -856,7 +856,7 @@ VkResult vkv_create_pipeline(struct VkDevice_T *dev, const VkGraphicsPipelineCre
+ 	p->lineWidth = rs ? rs->lineWidth : 1.0f;
+ 	p->depthBiasEnable = rs && rs->depthBiasEnable;
+ 	if (p->depthBiasEnable) {
+-		p->depthBiasFactor = (int)rs->depthBiasSlopeFactor;
++		p->depthBiasSlope = rs->depthBiasSlopeFactor;
+ 		p->depthBiasUnits = (int)rs->depthBiasConstantFactor;
+ 	}
+ 
+diff --git a/src/vkv_replay.h b/src/vkv_replay.h
+index 2b7573b..c7f0d79 100644
+--- a/src/vkv_replay.h
++++ b/src/vkv_replay.h
+@@ -59,6 +59,7 @@ typedef struct VkvReplay {
+ 	uint32_t                  sCmp[2], sWr[2], sRef[2];
+ 	uint32_t                  dynSet;
+ 	float                     biasConst, biasSlope;
++	float                     biasDepth;	/* the bound pipeline's part of the bias the viewport applies */
+ 	float                     lineWidth;
+ 
+ 	uint8_t                   uniShadow[2][VKV_UNI_SHADOW] __attribute__((aligned(16)));

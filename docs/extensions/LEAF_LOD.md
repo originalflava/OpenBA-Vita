@@ -72,6 +72,17 @@ zooms, so there is no line across a forest. A dithered cross-fade between levels
 built: it draws both canopies during the fade (twice the leaf cost where the row is meant to cut it) and
 shows its pattern without temporal anti-aliasing.
 
+### Far away: `ext.leaf_lod_proxy`
+
+From this camera distance (0 = never; 80 on the PS Vita) a broad-leaved tree is at most six large cards and a
+three-sided trunk, 18 triangles (`proxy_build.cpp`, pure, unit-tested): its cards are put in six groups, and the
+card nearest each group's middle is moved there and grown over the group. A pine is its own mesh thinned further,
+to about 36 triangles. It goes back at 95 % of the distance it came at.
+
+The broad-leaved proxies draw only while the trees have their leaves (months 2 to 6 of the year, 0 = early
+spring): the proxy has no branches, and a bare forest would be a field of poles. The rest of the year the last
+thinned level draws.
+
 ## 4. The seams
 
 - `Graphics::MeshInstance::_extDrawLists` (`meshinstance_draw.cpp`): where `Draw` binds a rigid list's

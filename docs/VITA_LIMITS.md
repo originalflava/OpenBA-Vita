@@ -431,6 +431,46 @@ Every new behaviour has its own settings.cfg key; settings revision 9 turns them
 - The settings marker is in `ux0:data/OpenBA/Documents/Banished/`, away from the logs. `[FrameLog]` comes every 100
   frames, with the camera distance and the triangles.
 
+### round5 run [M]
+
+- Camera 20 to 45: 34 to 57 ms a frame, 100k to 175k triangles. Vertex time 8 to 22 ms, fragment time 22 to 44 ms:
+  at that zoom the pixels are the GPU's limit. Camera 104 to 130: 98 ms, 523k triangles, vertex 94 and fragment
+  45 ms: there the triangles are.
+- `update` 10 to 28 ms, of which the open windows up to 16.
+- CDRAM stays at 75008 KB and main memory goes from 46 to 50 MB while the world loads: one 4 MB block fell to main
+  memory before the first town frame, and none after. It was left there: nothing says it is a texture that is read
+  often.
+
+### Round 6 (round6 VPK): what it changes
+
+Settings revision 10 turns these on once; each has its own key.
+
+- `ext.half_shaders` (VkVita patch 0014): colour, light and fog in `half`; a value stays in `float` when a texture
+  coordinate, a depth, a derivative, a dot product or a division is made from it. All 465 of the game's programs
+  translate, 226 of the 250 pixel programs contain `half`. Read from settings.cfg before the device starts, as the
+  registry is filled later. Not measured: no Cg compiler on the PC.
+- `ext.light_terrain`: copies of the ground's pixel program without the snow's read (no snow lying), without the
+  cliff's three reads (chunks with no cliff to see) or with one of the three (chunks past 70 units). The blend map's
+  cliff byte is the slope, and up to 3 % counts as none; still only 1 chunk of 256 or 576 of a generated map is
+  free of it, so the snow and the distance are what pays.
+- `ext.terrain_lod`: a ground chunk takes every 2nd or 4th vertex when its shape changes by under a pixel; edges to
+  a finer neighbour are stitched, and chunks under roads and decals keep full detail.
+- `ext.terrain_late_leaves`: buildings and people draw before the pictures with holes (leaves, herbs), and those
+  before the ground: the GPU drops covered pixels only behind surfaces without holes.
+- `ext.simple_water`: the water's program without the frame copy, blended over the ground. One scene and one copy
+  less in a view with water. Off by itself with `ext.better_water` or `ext.winter_ice`.
+- `ext.leaf_lod_proxy` 80 (LEAF_LOD.md) and `ext.lod_distance_clutter` 80: herbs only. Stone and ore were tried and
+  put back: the player looks for them from afar.
+- `ext.scene_scale_auto` 60: the 3D size goes from 75 to 60 % when the fragment time is over 38 ms twice in a row and
+  longer than the vertex time, and back when it would be under 28 ms at the larger size (VkVita patch 0015; it needs VkVita's `profile` flag, which the
+  build sets).
+- `ext.texture_quality_focus_mb` 8: with `ext.texture_quality_drop` 2, the ground's and buildings' textures keep one
+  level more until 8 MB are given.
+- `ext.color_boost`: saturation and contrast in the pass that stretches the 3D view, so no extra pass.
+- `ext.once_a_frame`: windows, camera and buttons once a drawn frame, not once an update.
+- Left out: coordinates packed two to an interpolator (`.zw` reads). VkVita builds the vertex and the pixel program
+  apart, and every pair would have to change together.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

@@ -78,6 +78,20 @@ const char kVitaSettings[] =
     "ext.leaf_lod_start=12\n"
     "ext.leaf_lod_end=45\n"
     "ext.leaf_lod_pine_percent=45\n"
+    "ext.leaf_lod_proxy=80\n"
+    "ext.lod_distance_clutter=80\n"
+    "ext.once_a_frame=1\n"
+    "ext.place_marks=1\n"
+    "ext.touch_pan_confirm=1\n"
+    "ext.half_shaders=1\n"
+    "ext.light_terrain=1\n"
+    "ext.terrain_lod=1\n"
+    "ext.terrain_late_leaves=1\n"
+    "ext.simple_water=1\n"
+    "ext.scene_scale_auto=60\n"
+    "ext.texture_quality_focus_mb=8\n"
+    "ext.color_boost=1\n"
+    "ext.color_boost_level=1\n"
     "ext.phone_menu=1\n"
     "ext.phone_menu_safe_margin=0\n"
     "ext.update_check=0\n";
@@ -101,9 +115,10 @@ const char kVitaSettings[] =
 // docs/VITA_LIMITS.md): the map's rim fade off (this path does not draw it), the minimap's pictures sent without a
 // GPU wait (ext.upload_swap), only the changed objects cleaned (ext.clean_list), the overlap's steadier switch, a
 // sky-only reflection held while the view moves, and lighter trees from the zoom the game is played at, pines too.
+// Revision 10 (docs/VITA_LIMITS.md, Round 6): the round's shader, water, far detail, texture and touch rows.
 // The marker is beside settings.cfg: at its old place, between the logs, it was taken off the card with them and
 // every revision ran again over the player's own choices.
-const int  kSeedRevision = 9;
+const int  kSeedRevision = 10;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/Documents/Banished/settings_seed_rev.txt";
 const char kOldSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
 const char kRevision8Key[] = "ext.phone_menu_safe_margin=";   // a settings.cfg with it has had revision 8
@@ -142,6 +157,20 @@ const RevisedKey kRevisedKeys[] = {
     { 9, "ext.leaf_lod_start",       "12" },
     { 9, "ext.leaf_lod_end",         "45" },
     { 9, "ext.leaf_lod_pine_percent", "45" },
+    { 10, "ext.once_a_frame",        "1" },
+    { 10, "ext.place_marks",         "1" },
+    { 10, "ext.touch_pan_confirm",   "1" },
+    { 10, "ext.half_shaders",        "1" },
+    { 10, "ext.light_terrain",       "1" },
+    { 10, "ext.terrain_lod",         "1" },
+    { 10, "ext.terrain_late_leaves", "1" },
+    { 10, "ext.simple_water",        "1" },
+    { 10, "ext.leaf_lod_proxy",      "80" },
+    { 10, "ext.lod_distance_clutter", "80" },
+    { 10, "ext.scene_scale_auto",    "60" },
+    { 10, "ext.texture_quality_focus_mb", "8" },
+    { 10, "ext.color_boost",         "1" },
+    { 10, "ext.color_boost_level",   "1" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.

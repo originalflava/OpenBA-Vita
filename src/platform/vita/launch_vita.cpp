@@ -69,6 +69,8 @@ const char kVitaSettings[] =
     "ext.scene_scale=1\n"
     "ext.scene_scale_percent=75\n"
     "ext.winter_ice=0\n"
+    "ext.phone_menu=1\n"
+    "ext.phone_menu_safe_margin=0\n"
     "ext.update_check=0\n";
 
 // A default changed after players had the older one: rewritten once (the marker file records the
@@ -84,8 +86,10 @@ const char kVitaSettings[] =
 // off the screen) and a finger dragged over the map moves it (ext.touch_pan). Revision 7: the town is drawn at
 // 720x408 under a full-size interface (ext.scene_scale: the round1 run's pixel half took 40 to 185 ms a frame), the
 // ice picture off (ext.winter_ice draws every river twice; people still walk on ice) and the buttons work
-// (ext.gamepad).
-const int  kSeedRevision = 7;
+// (ext.gamepad). Revision 8: the video settings back to the fast ones once (the round2 run's player had tried 4x
+// multisampling with full-size shadows: 6 fps, docs/VITA_LIMITS.md) and the windows' controls the size of a finger
+// (ext.phone_menu, without its inset: the Vita's screen has square corners).
+const int  kSeedRevision = 8;
 const char kSeedRevisionPath[] = "ux0:data/OpenBA/settings_seed_rev.txt";
 struct RevisedKey {
     int         revision;
@@ -106,6 +110,14 @@ const RevisedKey kRevisedKeys[] = {
     { 7, "ext.scene_scale_percent",  "75" },
     { 7, "ext.winter_ice",           "0" },
     { 7, "ext.gamepad",              "1" },
+    { 8, "VideoMultisample",         "0" },
+    { 8, "VideoTextureFilter",       "0" },
+    { 8, "VideoShadowScalar",        "2" },
+    { 8, "VideoShaderDetail",        "0" },
+    { 8, "VideoReflectionDetail",    "0" },
+    { 8, "VideoVSync",               "true" },
+    { 8, "ext.phone_menu",           "1" },
+    { 8, "ext.phone_menu_safe_margin", "0" },
 };
 
 // What was done, for LogLaunchNotes: EnterRunDirectory runs before the log files are open.

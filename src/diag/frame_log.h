@@ -30,6 +30,9 @@ extern int32_t g_every;   // 0 = off
 int64_t Ticks();
 void Add(Slot slot, int64_t since);
 
+// Graphics::Scene::Clean of the town: the nodes it walked and how many of them had changed. Main thread.
+void CountNodes(int32_t walked, int32_t dirty);
+
 // The first probe of a process reads the option.
 void Arm();
 

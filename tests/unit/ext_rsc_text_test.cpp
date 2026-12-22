@@ -13,6 +13,8 @@
 #include "ext/resources/text_enums.h"
 #include "ext_rsc_text.h"
 
+#include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <initializer_list>
 #include <string>
@@ -191,6 +193,17 @@ UNIT_TEST(ext_rsc_text_parse_enhanced_and_strings) {
           page->body.Find("_content")->tokens[0].text == "enhancedOptionsTable");
     const Object* table = e.Find("enhancedOptionsTable");
     CHECK(table && table->body.Find("_items") && table->body.Find("_items")->blocks.size() == 61);   // thirty labels, twenty-nine controls (3D resolution and toolbar size: VITA_LIMITS.md; DOF.md: depth blur; FANCYTERRAIN: fancy terrain; BETTERCAM: wider zoom; CAMERAANGLE: camera angle; NOFOG: fog distance; SHADOWZOOM: adaptive shadow map; BETTERWATER: better water; WINTERICE: better ice; BETTERCLOUDS: better clouds; SHARP_SPRITES: Sharp UI; NATURAL_GROWTH.md: natural tree growth; COMPRESSAO: the cache size and, under it, its button; TEXQUALITY: texture quality; P8: render scale, frame rate cap; TOUCHMODE: touch controls; P11b: touch pointer; issue #96: the "Touch screen" and "General" headers, camera pad, placement bar, screen edge margin; the reporter's follow-up: corner camera buttons)
+    // A row at or past the table's _height is dropped without a word (3D resolution to Clear cache were, once).
+    const Field* height = table ? table->body.Find("_height") : nullptr;
+    int32_t lastRow = 0;
+    if (table && table->body.Find("_items")) {
+        for (const auto& item : table->body.Find("_items")->blocks) {
+            const Field* row = item.Find("_y");
+            CHECK(row != nullptr);
+            if (row) lastRow = std::max(lastRow, std::atoi(row->tokens[0].text.c_str()));
+        }
+    }
+    CHECK(height && std::atoi(height->tokens[0].text.c_str()) == lastRow + 1);
     // Issue #96: one combo item per choice of its value key (registry.cpp), in the key's order.
     const char* const keyCombos[][2] = {{"touchPadItems", "touch_mode_pad_scale"},
                                         {"touchCameraButtonItems", "touch_mode_camera_buttons"},

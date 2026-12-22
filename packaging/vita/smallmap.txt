@@ -12,3 +12,5 @@ BANISHED_DIFFICULTY=easy
 BANISHED_CLIMATE=fair
 # Where the main thread's time goes, one line per 300 frames (src/diag/frame_log.h).
 BANISHED_FRAME_LOG=300
+# The simulation's share by phase, over the same 300 frames (GameUpdateLoop::Update's [SIMPROF] lines).
+BANISHED_SIMPROF=300

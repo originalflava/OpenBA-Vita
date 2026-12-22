@@ -122,6 +122,53 @@ inline int32_t First(const std::vector<Spot>& spots) {
     return best;
 }
 
+// Which of the open windows the player has just opened: the D-pad goes into such a one by itself. A window is known
+// by its address, compared, never read. The first call after Clear settles everything it is given (the windows a
+// loaded town comes with), and a window that comes without a click (the game's own notices) is settled at once.
+class PanelWatch {
+public:
+    void Clear() {
+        _known.clear();
+        _started = false;
+    }
+
+    void Seen(const std::vector<const void*>& open, bool clicked) {
+        std::vector<Known> now;
+        now.reserve(open.size());
+        for (const void* window : open) {
+            const Known* old = Find(window);
+            now.push_back(old != nullptr ? *old : Known{ window, _started && clicked });
+        }
+        _known.swap(now);
+        _started = true;
+    }
+
+    bool Fresh(const void* window) const {
+        const Known* k = Find(window);
+        return k != nullptr && k->fresh;
+    }
+
+    void SettleAll() {
+        for (Known& k : _known) k.fresh = false;
+    }
+
+private:
+    struct Known {
+        const void* window;
+        bool fresh;
+    };
+
+    const Known* Find(const void* window) const {
+        for (const Known& k : _known) {
+            if (k.window == window) return &k;
+        }
+        return nullptr;
+    }
+
+    std::vector<Known> _known;
+    bool _started = false;
+};
+
 // How far a list moves (+ = its content goes up) to show `row` whole inside `window`, with a margin.
 inline int32_t ScrollToShow(const Rect& row, const Rect& window, int32_t margin) {
     if (row.top - margin < window.top) return row.top - margin - window.top;

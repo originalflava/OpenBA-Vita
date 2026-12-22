@@ -41,4 +41,12 @@ bool WindowCreateSurface(SDL_Window* window, VkInstance instance, VkSurfaceKHR* 
     return true;
 }
 
+bool WindowShowsCursor() {
+    return true;
+}
+
+bool WindowOffersMultisample() {
+    return true;
+}
+
 }  // namespace VideoVulkan

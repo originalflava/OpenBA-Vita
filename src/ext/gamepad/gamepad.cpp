@@ -65,6 +65,8 @@ constexpr float kScrollEvery = 0.12f;      // seconds between two wheel steps
 constexpr float kScrollTilt = 0.5f;
 constexpr int32_t kRowMargin = 6;          // kept free above and below a row scrolled into view, layout units
 constexpr double kEdgeLife = 0.5;          // a press no window took in this time (a loading screen) is dropped
+constexpr double kPanelSettles = 1.0;      // a panel's first layouts
+constexpr double kOpensWithin = 1.5;      // a window that comes this soon after a click is the one it opened
 
 struct Step {
     float x;
@@ -102,6 +104,13 @@ float g_mapHeld = 0.0f;
 Repeat g_repeat;
 const void* g_scope = nullptr;   // the window the D-pad works in, compared, never read
 std::vector<Remembered> g_remembered;
+PanelWatch g_watch;                   // the town's windows
+const UI::UserInterface* g_watched = nullptr;
+std::vector<const void*> g_open;      // this frame's, for g_watch
+std::vector<const void*> g_entered;   // the panels the D-pad went into by itself, the last one last; compared only
+bool g_fromToolbar = false;           // ... from the toolbar: closing the last goes back there, not to the map
+double g_enteredAt = -10.0;           // when the last one was entered, while it settles
+double g_clickAt = -10.0;            // the last left press, a finger's or the pad's
 
 struct Frame {
     const UI::UserInterface* ui = nullptr;
@@ -308,6 +317,33 @@ int32_t FirstOf(const Scan& scan, const UI::DialogInstance* dialog) {
     return first >= 0 ? index[static_cast<size_t>(first)] : -1;
 }
 
+// Where the D-pad stands when a panel opens: its first control below the title bar, or the title bar's own.
+int32_t FirstInPanel(const Scan& scan, const UI::DialogInstance* panel) {
+    std::vector<Spot> own;
+    std::vector<int32_t> index;
+    for (size_t i = 0; i < scan.spots.size(); ++i) {
+        if (scan.targets[i].dialog != panel || scan.targets[i].title) continue;
+        own.push_back(scan.spots[i]);
+        index.push_back(static_cast<int32_t>(i));
+    }
+    const int32_t first = First(own);
+    return first >= 0 ? index[static_cast<size_t>(first)] : FirstOf(scan, panel);
+}
+
+// In a panel the D-pad entered, that panel's own controls come before anything beside it.
+int32_t NextSpot(const Scan& scan, int32_t at, Dir dir) {
+    if (!g_entered.empty()) {
+        std::vector<Spot> own = scan.spots;
+        const UI::DialogInstance* here = scan.targets[static_cast<size_t>(at)].dialog;
+        for (size_t i = 0; i < own.size(); ++i) {
+            if (scan.targets[i].dialog != here) own[i].visible = false;
+        }
+        const int32_t next = Next(own, at, dir);
+        if (next >= 0) return next;
+    }
+    return Next(scan.spots, at, dir);
+}
+
 bool CloseToolbarMenu(const Scan& scan) {
     ToolbarDialog* bar = Toolbar(scan);
     if (bar == nullptr || bar->subDialog.Get() == nullptr) return false;
@@ -315,8 +351,12 @@ bool CloseToolbarMenu(const Scan& scan) {
     return true;
 }
 
+// The panel the D-pad stands in, else the frontmost.
 bool ClosePanel(const Scan& scan, float uiScale) {
-    for (UI::DialogInstance* d : scan.dialogs) {
+    std::vector<UI::DialogInstance*> order = scan.dialogs;
+    const int32_t under = g_windows ? SpotUnderPointer(scan, uiScale) : -1;
+    if (under >= 0) order.insert(order.begin(), scan.targets[static_cast<size_t>(under)].dialog);
+    for (UI::DialogInstance* d : order) {
         if (::Object::IsDerivedFromNullSafe(d, ToolbarDialog::TypeId())) continue;
         const UI::ButtonElement* back = BackButton(scan, d);
         if (back == nullptr) continue;
@@ -412,10 +452,71 @@ void EnterScope(Scan& scan, const void* scope, float uiScale) {
     if (SpotUnderPointer(scan, uiScale) < 0) PointAt(scan, First(scan.spots), uiScale);
 }
 
+// The town's windows are watched whoever has the pointer: a panel a finger opened is the D-pad's too.
+void Watch(const UI::UserInterface* ui, double now) {
+    const Device* dev = Device::_singleton;
+    if (dev != nullptr && dev->_mouse[kMouseLeft].value != 0) g_clickAt = now;
+    const GameUpdateLoop* game = GameUpdateLoop::_singleton;
+    if (game == nullptr || game->m_userInterface != ui) {
+        g_watched = nullptr;
+        g_entered.clear();
+        return;
+    }
+    if (g_watched != ui) {
+        g_watch.Clear();
+        g_entered.clear();
+    }
+    g_watched = ui;
+    g_open.clear();
+    for (auto* node = ui->_dialogs._tail; node != nullptr; node = node->prev) {
+        if (node->element != nullptr) g_open.push_back(node->element);
+    }
+    g_watch.Seen(g_open, now - g_clickAt < kOpensWithin);
+}
+
+UI::DialogInstance* InScan(const Scan& scan, const void* window) {
+    for (UI::DialogInstance* d : scan.dialogs) {
+        if (d == window) return d;
+    }
+    return nullptr;
+}
+
+// The town, no window in the way: into a panel that was just opened, and out of the ones that closed. Returns the
+// window to put the pointer in, or null.
+const UI::DialogInstance* FollowPanels(const Scan& scan, bool tool, double now) {
+    const UI::DialogInstance* go = nullptr;
+    const size_t before = g_entered.size();
+    g_entered.erase(std::remove_if(g_entered.begin(), g_entered.end(),
+                                   [&scan](const void* w) { return InScan(scan, w) == nullptr; }),
+                    g_entered.end());
+    if (g_entered.size() != before && g_toolbar) {
+        if (!g_entered.empty()) {
+            go = InScan(scan, g_entered.back());
+        } else if (g_fromToolbar) {
+            go = Toolbar(scan);
+        } else {
+            g_toolbar = false;
+        }
+    }
+    for (UI::DialogInstance* d : scan.dialogs) {
+        if (tool || !g_watch.Fresh(d) || ::Object::IsDerivedFromNullSafe(d, ToolbarDialog::TypeId())) continue;
+        if (BackButton(scan, d) == nullptr) continue;
+        if (g_entered.empty()) g_fromToolbar = g_toolbar;
+        g_entered.push_back(d);
+        g_toolbar = true;
+        g_watch.SettleAll();
+        go = d;
+        break;
+    }
+    if (now - g_clickAt > kOpensWithin) g_watch.SettleAll();
+    return go;
+}
+
 // UI::UserInterface::_extAfterLayout: the windows are laid out and the mouse is about to be read.
 void AfterLayout(UI::UserInterface* ui) {
     g_frame = Frame();
     const double now = Now();
+    if (Ext().gamepad) Watch(ui, now);
     const float dt = static_cast<float>(std::min(now - g_lastLayout, 0.25));
     g_lastLayout = now;
     if (!Ext().gamepad || !g_active) return;
@@ -427,18 +528,24 @@ void AfterLayout(UI::UserInterface* ui) {
     g_pressed = 0;
 
     const GameUpdateLoop* game = GameUpdateLoop::_singleton;
-    const bool inGame = game != nullptr && game->m_userInterface == ui && scan.modal == nullptr;
-    if (!inGame) g_toolbar = false;
+    const bool town = game != nullptr && game->m_userInterface == ui;
+    const bool inGame = town && scan.modal == nullptr;
+    // A list or a question over a panel comes back to that panel.
+    if (!town || (!inGame && g_entered.empty())) g_toolbar = false;
     const bool tool = inGame && BuildTool() != nullptr;
     if (tool && !g_toolBefore) {
         // A tool was just chosen: on to the map with it.
         g_toolbar = false;
+        g_entered.clear();
         PointerToMiddle();
     }
-    g_toolBefore = tool;
+    if (inGame) g_toolBefore = tool;
 
+    const UI::DialogInstance* panel = inGame ? FollowPanels(scan, tool, now) : nullptr;
     if (inGame && (pressed & Pad::kSelect) != 0) {
         g_toolbar = !g_toolbar;
+        g_entered.clear();
+        panel = nullptr;
         if (g_toolbar) PointAt(scan, FirstOf(scan, Toolbar(scan)), uiScale);
         else PointerToMiddle();
     }
@@ -449,6 +556,15 @@ void AfterLayout(UI::UserInterface* ui) {
                                               : (inGame ? nullptr : static_cast<const void*>(scan.dialogs.front()));
     if (g_windows) EnterScope(scan, scope, uiScale);
     else g_scope = scope;
+    // A panel's first layouts still move it and turn its buttons on and off: until the player does something the
+    // pointer is put on its first control again whenever nothing is left under it.
+    if (panel != nullptr) g_enteredAt = now;
+    if (pressed != 0 || now - g_enteredAt > kPanelSettles || !g_windows) g_enteredAt = -10.0;
+    if (panel == nullptr && g_enteredAt > 0.0 && !g_entered.empty() && g_steps.empty() &&
+        SpotUnderPointer(scan, uiScale) < 0) {
+        panel = InScan(scan, g_entered.back());
+    }
+    if (panel != nullptr) PointAt(scan, FirstInPanel(scan, panel), uiScale);
 
     if ((pressed & Pad::kStart) != 0) {
         const UI::ButtonElement* back = inGame ? nullptr : BackButton(scan, scan.dialogs.front());
@@ -464,7 +580,8 @@ void AfterLayout(UI::UserInterface* ui) {
     if (g_windows) {
         if ((pressed & Pad::kLeftShoulder) != 0) NextTab(scan, -1, uiScale);
         if ((pressed & Pad::kRightShoulder) != 0) NextTab(scan, 1, uiScale);
-        if (dir != Dir::None && g_steps.empty()) {
+        // The press that brought the pad back to a panel a finger opened only shows where it is.
+        if (dir != Dir::None && g_steps.empty() && panel == nullptr) {
             const int32_t at = SpotUnderPointer(scan, uiScale);
             const bool sideways = dir == Dir::Left || dir == Dir::Right;
             if (at < 0) {
@@ -473,7 +590,7 @@ void AfterLayout(UI::UserInterface* ui) {
             } else if (sideways && scan.targets[static_cast<size_t>(at)].kind == Kind::Slider) {
                 NudgeSlider(scan.spots[static_cast<size_t>(at)].rect, dir == Dir::Right, uiScale);
             } else {
-                PointAt(scan, Next(scan.spots, at, dir), uiScale);
+                PointAt(scan, NextSpot(scan, at, dir), uiScale);
             }
         }
     } else if (tool && BuildTool() != nullptr) {
@@ -513,6 +630,7 @@ void LetGo() {
     g_steps.clear();
     g_pressed = 0;
     g_toolbar = false;
+    g_entered.clear();
 }
 
 void TakePointer(const Device& dev) {
@@ -577,7 +695,11 @@ void AfterUpdate(Device& dev) {
         LetGo();
         return;
     }
-    if (used && !g_active) TakePointer(dev);
+    if (used && !g_active) {
+        TakePointer(dev);
+        // The D-pad goes on in the panel a finger opened; the sticks and the other buttons are for the map.
+        if (DirOf(pad.pressed) == Dir::None) g_watch.SettleAll();
+    }
     if (!g_active) return;
     if (pad.pressed != 0) {
         g_pressed |= pad.pressed;

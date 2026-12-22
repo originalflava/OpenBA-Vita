@@ -71,6 +71,29 @@ UNIT_TEST(ext_gamepad_first_and_nearest) {
     CHECK_EQ(First({}), -1);
 }
 
+UNIT_TEST(ext_gamepad_panel_watch) {
+    const int32_t w[4] = {};
+    PanelWatch watch;
+    watch.Seen({ &w[0], &w[1] }, true);   // the town comes with these, whatever was clicked to load it
+    CHECK(!watch.Fresh(&w[0]));
+    CHECK(!watch.Fresh(&w[1]));
+    watch.Seen({ &w[0], &w[1], &w[2] }, true);
+    CHECK(watch.Fresh(&w[2]));
+    CHECK(!watch.Fresh(&w[1]));
+    watch.Seen({ &w[0], &w[1], &w[2], &w[3] }, false);   // a notice nobody clicked for
+    CHECK(watch.Fresh(&w[2]));
+    CHECK(!watch.Fresh(&w[3]));
+    watch.SettleAll();
+    CHECK(!watch.Fresh(&w[2]));
+    watch.Seen({ &w[0] }, false);
+    watch.Seen({ &w[0], &w[2] }, true);   // closed and opened again
+    CHECK(watch.Fresh(&w[2]));
+    watch.Clear();
+    CHECK(!watch.Fresh(&w[2]));
+    watch.Seen({ &w[2] }, true);
+    CHECK(!watch.Fresh(&w[2]));
+}
+
 UNIT_TEST(ext_gamepad_scroll_to_show) {
     Rect window;
     window.right = 300;

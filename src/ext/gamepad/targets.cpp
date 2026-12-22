@@ -36,8 +36,13 @@ struct Around {
     float scale = 1.0f;
     UI::ContainerElement* list = nullptr;
     int32_t listId = -1;
+    bool title = false;
     Rect window;
 };
+
+bool Named(const UI::Element* e, const char* name) {
+    return e->_name != nullptr && std::strcmp(e->_name, name) == 0;
+}
 
 template <typename T>
 T* As(UI::Element* e) {
@@ -83,6 +88,12 @@ public:
             }
         }
         if (IsRow(e)) Add(Kind::Row, HitRect(e, a.scale), nullptr, a);
+        if (Named(e, "titleBar")) {
+            Around title = a;
+            title.title = true;
+            Children(e, title);
+            return;
+        }
         Children(e, a);
     }
 
@@ -149,6 +160,7 @@ private:
         t.dialog = a.dialog;
         t.button = button;
         t.list = a.list;
+        t.title = a.title;
         t.window = a.window;
         t.scale = a.scale;
         _out.spots.push_back(s);
@@ -176,10 +188,6 @@ private:
     Scan& _out;
     int32_t _lists = 0;
 };
-
-bool Named(const UI::Element* e, const char* name) {
-    return e->_name != nullptr && std::strcmp(e->_name, name) == 0;
-}
 
 }  // namespace
 

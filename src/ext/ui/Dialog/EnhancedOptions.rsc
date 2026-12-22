@@ -374,7 +374,7 @@ ContainerDescription enhancedOptions : "Options.rsc:gameOptions"
 	ElementDescription _content = "enhancedOptionsTable";
 }
 
-// The rows: Options.rsc:gameOptionsTable's shape, twenty-eight rows. First the "Touch screen" group (issue #96: its header,
+// The rows: Options.rsc:gameOptionsTable's shape. First the "Touch screen" group (issue #96: its header,
 // Touch controls, Camera pad, Placement bar, Touch pointer, Screen edge margin), at the top so a phone shows it without
 // scrolling the page; then the "General" header over the rest: AO combo, AO slider, Better trees, natural tree growth,
 // Better water, Better ice (WINTERICE), Better clouds (BETTERCLOUDS), Sharp UI, Wider zoom (BETTERCAM), Camera angle (CAMERAANGLE), Fog distance (NOFOG), shadow resolution, adaptive shadow map (SHADOWZOOM), loops, texture quality (TEXQUALITY), render scale and frame rate cap (P8), the derived-data cache's
@@ -390,7 +390,8 @@ TableDescription enhancedOptionsTable
 	Alignment _alignment = TopLeft;
 
 	int _width = 2;
-	int _height = 27;
+	// One more than the last _y below: a row past it is dropped without a word.
+	int _height = 32;
 
 	TableItem _items
 	[

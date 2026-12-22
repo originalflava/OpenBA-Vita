@@ -17,6 +17,9 @@
 //   Start         the Escape key's own button                 the pause menu
 //   Select        back to the map                             the toolbar
 //
+// A panel the player opens in the town (a click on a building, a toolbar button, a finger's tap) takes the D-pad at
+// once; Circle closes it and the D-pad is back where it was, on the map or on the toolbar (gamepad_math.h PanelWatch).
+//
 // The pad has the pointer from its first input until a finger or a mouse is used.
 //
 // Seams: Input::Device::_extAfterUpdate (after ext.touch_pointer's and ext.touch_pan's writers),

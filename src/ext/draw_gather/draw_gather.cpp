@@ -58,6 +58,7 @@
 #include "object/class_vptr.h"   // P13: Object::ClassVptr (the vptr picks the stage)
 #include "platform/common/cpu/roster.h"      // CULLPAR: Cpu::CullHelpers
 #include "platform/common/cpu/topology.h"    // CULLPAR: Cpu::Get().physical
+#include "diag/frame_log.h"        // [diag] BANISHED_FRAME_LOG: the nodes Clean walked
 #include "stress_harness.h"        // g_verifyOn / StressHarness_Verify (COMPPROF=4 shadows)
 #include "system/MemoryAllocator.h"   // DISPATCHPAR: the pass lists' buffers (DrawItemArrayResize's allocator)
 
@@ -152,6 +153,8 @@ void ExtClean(Scene& scene) {
 
     int32_t count = scene._grid._nodes.GetSize();
     int32_t i = 0;
+    int32_t walked = 0;   // [diag] BANISHED_FRAME_LOG
+    int32_t dirty = 0;
     if (count > 0) {
         while (i < count && scene._grid._nodes[i]._cell < 0) ++i;
     }
@@ -161,12 +164,26 @@ void ExtClean(Scene& scene) {
             if (i + kCleanAhead < count) {
                 const Geometry* ahead = scene._grid._nodes[i + kCleanAhead]._object;
                 if (ahead != nullptr) {
+#if defined(__arm__)
+                    // 32-byte lines (the Vita's Cortex-A9): the flags are not in the object's first line, and a
+                    // box is read only for the few nodes that changed (docs/VITA_LIMITS.md, round2 run).
+                    __builtin_prefetch(&ahead->_dirtyFlags);
+                    __builtin_prefetch(&ahead->_materialTypeFlags);
+#else
                     __builtin_prefetch(ahead);                  // vptr, _detailId, _dirtyFlags
                     __builtin_prefetch(&ahead->_worldBounds);   // a box refresh, and the next line
+#endif
                 }
+#if defined(__arm__)
+                side.PrefetchHints(i + kCleanAhead);   // written below for every node, one line each
+                if (i + 2 * kCleanAhead < count)
+                    __builtin_prefetch(&scene._grid._nodes[i + 2 * kCleanAhead]);
+#endif
             }
 
             Geometry* geo = scene._grid._nodes[i]._object;
+            ++walked;
+            if (geo->_dirtyFlags != 0) ++dirty;
             bool changed = false;
             if (geo->_dirtyFlags != 0 && geo->Clean()) {        // VIRTUAL, slot 8 (retail's test)
                 rtgfxgrid::GridReindex(&scene, i);              // = RtSceneGridReindex
@@ -185,6 +202,7 @@ void ExtClean(Scene& scene) {
             while (i < count && scene._grid._nodes[i]._cell < 0) ++i;
         } while (i < count);
     }
+    Diag::FrameLog::CountNodes(walked, dirty);
 
     for (List::Iterator it = scene._globals.GetFirst(); it != scene._globals.GetEnd(); ++it) {
         Geometry* geo = *it;

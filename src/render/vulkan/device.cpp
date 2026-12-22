@@ -982,6 +982,7 @@ bool Enumerate(Video::Device* dev, const char* name) {
         const VkSampleCountFlags samples =
             props.limits.framebufferColorSampleCounts & props.limits.framebufferDepthSampleCounts;
         for (unsigned s : { 2u, 4u, 8u }) {
+            if (!WindowOffersMultisample()) break;
             if (samples & static_cast<VkSampleCountFlags>(s)) a.multisampleData[s - 1] = 1;
         }
         for (int m = 0; m < modeCount; ++m) {
@@ -1445,6 +1446,7 @@ bool DeviceData::Slot7() {
 // SetFromTexels, the Metal backend's route).
 void DeviceData::SetImageBuffer(Video::ImageBuffer* imageBuffer, int hotX, int hotY) {
     if (imageBuffer == cursorImage && hotX == cursorHotX && hotY == cursorHotY) return;
+    if (!WindowShowsCursor()) return;   // the read-back below stops the GPU for a whole frame's work
     uint32_t texels[32 * 32];
     _owner->Lock();
     const bool ok = imageBuffer->CopyFromTexture(texels, 32, 32);

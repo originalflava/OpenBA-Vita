@@ -331,6 +331,38 @@ mouse button, which the Vita has no way to send).
   10 fps. The D-pad moves the game's own pointer from control to control.
 - The launch file no longer quits by itself; the player leaves through Start > Quit.
 
+### The town frame's cost (round2 run) [M]
+
+613 s, no crash. 18 to 24 fps in normal play (round1: 11 to 21; the start view 13.9 -> ~20), 3D at 720x408.
+
+| Part | ms a frame |
+|---|---|
+| GPU busy | 35 to 43 (fragment 25 to 37, vertex 13 to 22, partly at the same time) |
+| Main thread | 37 to 40: update 22 to 31 (of it `Scene::Clean` 10 to 13.5, windows 1 to 5), draw 7 |
+| Render thread | 36 to 45 |
+
+30 fps needs the GPU and both threads under 33 ms.
+
+- **Cursor read-back**: `vkv_queue.c:290` stopped the GPU for ~50 ms on every change of the mouse cursor's shape (up
+  to 17 in 300 frames). `DeviceData::SetImageBuffer` read the 32x32 picture back for a system cursor the Vita has not.
+- **Multisampling**: with 4x, full-size shadows and 16x anisotropy, set by the player in Options, the town ran at
+  5.7 fps (GPU 173 ms, 1 MB of CDRAM free). `ext.scene_scale` turns itself off under multisampling.
+- **`Scene::Clean`** walks every object of the map each frame to find the ones that changed. The same small map on
+  Linux: 20,775 walked, 33 changed. A list of changed objects would make it near free; the flag is set in about a
+  dozen places (`Geometry::_dirtyFlags`), so that is work of its own.
+
+### Round 3 (round3 VPK): what it changes
+
+- No cursor read-back (`WindowShowsCursor`, vk_window.h).
+- No multisample modes in Options > Video (`WindowOffersMultisample`), and seed revision 8 sets the video keys back
+  to the fast ones once.
+- `ext.gamepad`: a panel that opens takes the D-pad; Circle closes it and the D-pad is back on the map or toolbar.
+- `ext.phone_menu` on, without its inset: finger-size buttons, the spinners' up and down side by side.
+- Options > Enhanced shows 3D resolution, Toolbar size, Frame rate cap and Clear cache again: the table was 27 rows
+  high with 32 rows in it.
+- `Scene::Clean` asks for the right cache lines early (32 bytes on the Cortex-A9; it had been written for 64) [H].
+- `[FrameLog]` counts the nodes walked and changed; `[SIMPROF]` splits the update by phase.
+
 ### Main RAM [M]
 
 - The game's newlib heap is 96 MB and the small-map run peaked at **75.5 MB**, with 143 MB of user memory

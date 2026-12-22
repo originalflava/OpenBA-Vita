@@ -67,6 +67,12 @@ public:
 
     // A full refresh (grows the arrays to hold `id`).
     void Store(int32_t id, const void* owner, const float box[6], uint32_t flags, int32_t detail);
+    // The two lines Valid and StoreHints touch for `id`, asked for early. Exact: no value changes.
+    void PrefetchHints(int32_t id) const {
+        if (id < 0 || id >= static_cast<int32_t>(_owner.size())) return;
+        __builtin_prefetch(&_rec[static_cast<size_t>(id)].flagsHint, 1);
+        __builtin_prefetch(&_owner[static_cast<size_t>(id)]);
+    }
     // Hints only; the caller has checked Valid(id, owner).
     void StoreHints(int32_t id, uint32_t flags, int32_t detail) {
         SideRecord& r = _rec[static_cast<size_t>(id)];

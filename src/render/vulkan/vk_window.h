@@ -29,4 +29,11 @@ bool WindowInstanceExtensions(std::vector<const char*>* extensions, std::string*
 // background has no native window for a moment).
 bool WindowCreateSurface(SDL_Window* window, VkInstance instance, VkSurfaceKHR* surface, std::string* why);
 
+// Whether the platform draws a mouse cursor over the window. False on the PS Vita, where the game draws its own.
+bool WindowShowsCursor();
+
+// Whether Options > Video lists the multisample modes the device has. False on the PS Vita: 4x, with full-size
+// shadows, ran the town at 6 fps, and it turns ext.scene_scale off (docs/VITA_LIMITS.md, round2 run).
+bool WindowOffersMultisample();
+
 }  // namespace VideoVulkan

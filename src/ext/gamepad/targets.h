@@ -28,6 +28,7 @@ struct Target {
     UI::DialogInstance* dialog = nullptr;
     UI::ButtonElement* button = nullptr;    // Kind::Button
     UI::ContainerElement* list = nullptr;   // the scrolling container around it
+    bool title = false;                     // on the window's title bar (its close button, its name to edit)
     Rect window;                            // that container's visible part, layout units
     float scale = 1.0f;                     // the dialog's own scale (_extDialogScale)
 };
